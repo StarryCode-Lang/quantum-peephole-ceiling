@@ -122,6 +122,17 @@
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
     {
+      "attribution_commit": "WORKTREE_2026-11-06",
+      "disposition": "POST_MANIFEST_EDIT",
+      "expected_bytes": 26686,
+      "expected_sha256": "d63ce65b405cf7f28ae15db573cd22069ae694abfd120de23acb818df6e6364c",
+      "file": "docs/references/unified_references.md",
+      "observed_bytes": 32596,
+      "observed_sha256": "560cbf4f30498b56a815691819d57c378d66471d98a9ef0ebcc0d78eebc6d962",
+      "recommended_option": "A",
+      "status": "KNOWN_DRIFT_ACCEPTED"
+    },
+    {
       "attribution_commit": "e1c450db2",
       "disposition": "POST_MANIFEST_EDIT",
       "expected_bytes": 8660,
@@ -138,8 +149,8 @@
       "expected_bytes": 41890,
       "expected_sha256": "e6d7471f3998da89edb94a534ac1656a76c3ad3ed87c3f5b5470bc5138c03220",
       "file": "docs/theory/framework.md",
-      "observed_bytes": 42987,
-      "observed_sha256": "d49ef104789a6bacbf1a38f904c9998d8c674265908029352901ba1761adb195",
+      "observed_bytes": 44753,
+      "observed_sha256": "f56001b47ca26677c338f1da5be760cf69a9e73fdc7350169df9b9bff42bc7d2",
       "recommended_option": "A",
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
@@ -218,8 +229,8 @@
   "register": "docs/review/release_drift_register.json",
   "schema_version": "release-chain-verification-v1",
   "status_counts": {
-    "KNOWN_DRIFT_ACCEPTED": 19,
-    "MATCH": 35023
+    "KNOWN_DRIFT_ACCEPTED": 20,
+    "MATCH": 35022
   },
   "verdict": "PASS_WITH_ACCEPTED_DRIFT"
 }

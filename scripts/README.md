@@ -1,6 +1,6 @@
 # scripts/ index
 
-130 scripts (2026-11-06 recount; the previous header said 119). The naming is intentionally verb-first: the prefix tells you what the script
+139 scripts (2026-11-11 recount; the previous header said 130). The naming is intentionally verb-first: the prefix tells you what the script
 *does*, not which experiment it belongs to. Read this file before adding a new one.
 
 ## Naming convention
@@ -10,7 +10,7 @@
 | `verify_*` | Independent checker for one frozen evidence package. Exits non-zero on mismatch. These are the reproducibility chain — do not delete. | 32 |
 | `generate_*` | Builds a verdict, manifest, or disposition JSON from frozen receipts. | 15 |
 | `audit_*` | Read-only audit that writes a CSV/JSON report and mutates nothing. | 12 |
-| `eNN_*.py` | Experiment scripts introduced by the review rounds (E47–E94; e4x 4 / e5x 11 / e6x 10 / e7x 10 / e8x 10 / e9x 5). | 50 |
+| `eNN_*.py` | Experiment scripts introduced by the review rounds (E47–E102; e4x 4 / e5x 11 / e6x 10 / e7x 10 / e8x 10 / e9x 7 / e10x 2). | 52 |
 | `build_*` | Packaging (restore capsules, readiness packages, evidence manifests). | 5 |
 | `reproduce_*` / `regenerate_*` | Full-corpus replay entry points. | 2 |
 
@@ -83,6 +83,8 @@ and carries an `EXPERIMENT_ID` plus a contract block in its docstring.
 | `e76_literature_scan.py` | E76 (2026-10-28) | Round-18 fielded arXiv sweep: 24 queries / 246 records / 0 failed. Added refs [129]–[133]; corrected the multi-qutrit Clifford completeness date (2025-08, not 2026-09). |
 | `e77_span_family_holm.py` | E77 (2026-10-28) | Fisher exact per family + Holm-Bonferroni over E72's content-class residual: the blanket "residual concentrates in structured families" claim is **withdrawn** — on greedy fixed points IQP/Oracle carry significantly more residual, RandomClifford/UCCSD significantly less (family-specific, not structure-generic). |
 | `e94_rigidity_lambda.py` | E94 (2026-11-06) | λ-stability of the rigidity decay (closes round-23 30-day item 4): extends E91's ρ curves to m=20 and fits λ per window length L. panel_2q: λ(2..5) = 0.900 / 0.789 / 0.689 / 0.582; panel_1q: λ(2,3) = 0.750 / 0.476; every fit stable far inside the registered ±0.02 criterion (max spread 4.4e-4). Reproduces the frozen E91 ρ(m,5) values and E87's two denominators exactly. 8 self-checks. |
+| `e101_valley_census.py` | E101 (2026-11-11) | Recomputes the cost profile of all 69 certified escapes from the frozen certificates, no search: **69/69 have exactly one reducing action**, preceded by `k` neutral exchanges (`k=0` 49 / `k=1` 11 / `k=2` 9), `depth = k+1` exact on 69/69, net gain only -1 (32) or -2 (37). Also registers **D12**: `barrier_height` is `climb` for the 35 enumerated cells and `peak` for the 34 witness-bounded cells. 9 self-checks. |
+| `e102_literature_scan_2026_11_11.py` | E102 (2026-11-11) | Round-25 fielded sweep: 24 `abs:"..." AND abs:"..."` queries / **415 unique records** (210 from 2026, latest 2026-11-09) / 237 already cited in `docs/`; authenticated GitHub snapshot of 12 repos (10 reachable, 8 with releases). Excludes its own output directory from the coverage corpus (see M10). |
 | `e91_rigidity_floor.py` | E91 (2026-11-04) | Exact counting law for the locally irreducible class, no search and no sampling: `V(m,L)` = words of length `m` whose every window of length `<= L` is geodesic, by DP on the last `L-1` generators; `m = D+1, L = D` by the two-window identity. Panel group: 20,568 of 10^10 at `(10, 9)` (2.057e-6); `rho(m,5)` peaks at m=7 (6.03%) then decays geometrically with lambda ~ 0.58. Reproduces E87's two fragment denominators (80,986 / 988,046) from the `G` sequence alone. 11 self-checks. |
 | `e92_literature_scan.py` | E92 (2026-11-04) | Round-23 arXiv sweep (20 fielded queries, 243 records, 92 from 2026) reusing E85's client. Found `2608.27592` (plateau-constrained selection: equal-cost orders give routed depths 228.6 / 233.8 / 256.7) — the strongest external corroboration of the neutral-move mechanism and the closest priority competitor. |
 | `e93_fragment_bench_dedup.py` | E93 (2026-11-04) | Defect D11: the fragment bench's 240 "instances" are **170 distinct circuits** -- `gen_trotter_zz` and `gen_arithmetic_phase` never consume their seed, so 80 rows are 10 circuits replicated 8x. `trotter_zz` has a reorder share of exactly 0 but 22.1% of the gap weight, so the duplication inflated it 8x: pooled `g_reorder/g_total` is **0.880**, not the published 0.710. Family-level conclusions are unaffected. 6 self-checks. |

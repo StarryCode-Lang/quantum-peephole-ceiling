@@ -34,6 +34,7 @@
 | M7 | **引擎版本漂移** | 同一输入不同引擎产出不同数，且无法判定谁对 | `engine_source_hashes()` 逐单元钉 + `engine_version` | round 13：successor-generation "last location wins" 缺陷；v14/v15 因此不再字节可再生 |
 | M8 | **作用域混淆（窗口 vs 整表）** | 窗口局部结论被写成整表结论 | `scope: window_local \| whole_listing` + 窗口坐标 | v16 `claim_boundary` 明文禁止"whole-listing meaning for window-local profiles" |
 | M9 | **规则库/字母表不在证书里** | "最优"相对什么无法复算 | `rule_library_sha256` + `rule_scope` + `alphabet` | 本轮 E75：同一片段的"价格"随 `(arity, L)` 从 30.25% 变到 0.00%，库不钉死则数字无意义 |
+| M10 | **测量工具把自己的输出当输入**（2026-11-11 新增） | 扫描脚本的语料包含上一轮的 `uncited_ids`，于是每条记录都"已被引用"，未覆盖数从 178 静默变成 0 | `corpus.excluded_paths`（排除工具自身输出目录）+ 未覆盖数必须与逐条标记交叉核对 | E102 首版：`cited_in_docs 415/415`；修复后 237/415。**这是惯例回退**：E83 的索引行早已写明"coverage check excludes earlier scans' own dumps"，但该规则只写在文档里、没有做成共享 helper，于是新脚本重犯。检查方法：把 `cited + uncited` 与记录总数对账，并断言 `uncited > 0` 时 `cited` 不等于总数 |
 
 ---
 

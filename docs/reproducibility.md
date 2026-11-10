@@ -132,6 +132,28 @@ the full 1,474-rule catalogue and the 2-qubit Clifford group; "the certified lan
 uses a rule longer than 2" is a statement about the frozen panel under `e44_core_v1`. Both are
 true and they must not be merged into one sentence.
 
+## Column-semantics rule for `barrier_height` (added 2026-11-11, defect D12)
+
+`data/v16/e45_landscape_integration/classification_complete.csv:barrier_height` carries
+**two different quantities under one name**, and the column must not be aggregated across
+tiers:
+
+| Tier | Rows | The value is | Verified |
+|---|---|---|---|
+| `EXACT_ENUMERATED_COMPLETE_BALL` | 35 | `climb = peak − baseline_cost` (0 for every row) | 35/35 |
+| `BOUNDED_ABOVE_BY_CERTIFIED_WITNESS` | 34 | `peak`, i.e. the **absolute** cost (equal to `baseline_cost` for every row) | 34/34 |
+
+Cause: `scripts/generate_v16_landscape_integration.py:175` writes the engine's
+`barrier_height` (already a height above the start) for the enumerated tier, while `:193`
+writes `peak` from `witness_metrics` (an absolute cost) for the witness-bounded tier.
+
+- The correct height above the start is `0` in **both** tiers, so the scientific statement
+  "no certified escape rises above its baseline" is unaffected (E101, 69/69).
+- A pooled mean, sum or histogram over the raw column adds heights to gate counts and is
+  meaningless. Convert first: enumerated rows keep the value; witness-bounded rows subtract
+  `baseline_cost`.
+- The column is frozen. The fix is a reader-side rule, not a data edit.
+
 ## Cross-experiment alignment admission gate (added 2026-11-06)
 
 **Every new experiment that re-measures a quantity another package already published must
