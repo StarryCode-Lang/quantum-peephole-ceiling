@@ -280,6 +280,16 @@ def exposable_pairs(
     through j-i-1 adjacent exchanges.  ``j = i + 1`` (distance 0) is included:
     ``GreedyGateCancellation`` does not merge rotations, so adjacent ``rz``
     pairs survive the frozen baseline (E54).
+
+    .. warning::
+       **Known defect D13 (2026-11-13).** The loop below stops at
+       ``size - 3``, so the final adjacent pair ``(size-2, size-1)`` is never
+       examined.  Use :func:`exposable_pairs_complete` for any new work.  This
+       function is kept byte-identical because the E56/E57/E58/E62 evidence
+       packages were produced with it and sealed historical evidence is never
+       rewritten (see ``docs/reproducibility.md``).  Measured blast radius of
+       the defect: 954 of 76,236 frozen window rows and 22 gates over 16 of 128
+       closure sources (``scripts/e103_span_law_exact.py``, Part A).
     """
 
     gates = state.gates
@@ -290,6 +300,57 @@ def exposable_pairs(
     first_dep, last_dep = _blocking(gates, max_d=max_d, deadline=deadline)
     found: list[dict[str, Any]] = []
     for i in range(size - 2):
+        if deadline is not None and (i & 255) == 0 and time.perf_counter() > deadline:
+            break
+        gi = gates[i]
+        limit = min(first_dep[i], size - 1)
+        for j in range(i + 1, limit + 1):
+            if last_dep[j] > i:
+                continue
+            rule = _pair_rule(gi, gates[j])
+            if rule is None:
+                continue
+            distance = j - i - 1
+            if distance > max_d:
+                continue
+            found.append(
+                {
+                    "i": i,
+                    "j": j,
+                    "distance": distance,
+                    "rule_id": rule,
+                    "predicted_horizon": distance + 1,
+                }
+            )
+    return found
+
+
+def exposable_pairs_complete(
+    state: LandscapeState,
+    max_d: int = CLOSURE_MAX_D,
+    deadline: float | None = None,
+) -> list[dict[str, Any]]:
+    """D13-corrected variant of :func:`exposable_pairs`.
+
+    The only difference is the outer loop bound: ``range(size - 1)`` instead of
+    ``range(size - 2)``, so the final adjacent pair is examined.  Every other
+    line, the commutation predicate, the blocking scans and the returned schema
+    are identical, which makes the two functions directly comparable.
+
+    The engine's own action generator (``_iter_pair_candidates``, which drives
+    the frozen landscape) enumerates ``zip(gates, gates[1:])`` and therefore
+    already covers that pair.  D13 is a defect of the review-grade criterion
+    only; the frozen ``data/`` evidence is unaffected.
+    """
+
+    gates = state.gates
+    size = len(gates)
+    if size < 3:
+        return []
+    max_d = min(max_d, _adaptive_cap(size))
+    first_dep, last_dep = _blocking(gates, max_d=max_d, deadline=deadline)
+    found: list[dict[str, Any]] = []
+    for i in range(size - 1):
         if deadline is not None and (i & 255) == 0 and time.perf_counter() > deadline:
             break
         gi = gates[i]

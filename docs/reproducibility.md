@@ -154,6 +154,33 @@ writes `peak` from `witness_metrics` (an absolute cost) for the witness-bounded 
   `baseline_cost`.
 - The column is frozen. The fix is a reader-side rule, not a data edit.
 
+## Criterion-selection rule for the span test (added 2026-11-13, defect D13)
+
+`scripts/e56_closure_criterion.py` exposes **two** span criteria and they are not
+interchangeable:
+
+| Function | Final adjacent pair | Use |
+|---|---|---|
+| `exposable_pairs` | **not examined** (`range(size - 2)`) | only to reproduce the sealed E56/E57/E58/E62 packages |
+| `exposable_pairs_complete` | examined (`range(size - 1)`) | every new measurement |
+
+D13 is an off-by-one in the review-grade criterion. The frozen landscape is **not**
+affected: the engine's own generator (`_iter_pair_candidates`) enumerates
+`zip(gates, gates[1:])` and therefore already covers the pair.
+
+Measured blast radius (`scripts/e103_span_law_exact.py`, `scripts/e103b_closure_blast_radius.py`):
+
+- window law: 478 windows / 954 rows change verdict; recall 0.960477 → 0.984585;
+- commutation closure: 70,293 → 62,952 (legacy) vs 70,293 → 62,930 (complete),
+  i.e. 22 gates over 16 of 128 sources, never worse.
+
+Rules:
+
+1. Any new script that needs the span criterion must import `exposable_pairs_complete`.
+2. `exposable_pairs` stays byte-identical; the sealed packages are not rewritten.
+3. `tests/test_span_criterion_d13.py` pins the difference; a change that makes the two
+   agree is a regression, not a fix.
+
 ## Cross-experiment alignment admission gate (added 2026-11-06)
 
 **Every new experiment that re-measures a quantity another package already published must

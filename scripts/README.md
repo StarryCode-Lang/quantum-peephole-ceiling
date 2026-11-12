@@ -1,6 +1,6 @@
 # scripts/ index
 
-139 scripts (2026-11-11 recount; the previous header said 130). The naming is intentionally verb-first: the prefix tells you what the script
+140 scripts (2026-11-13 recount; the 2026-11-11 header said 139). The naming is intentionally verb-first: the prefix tells you what the script
 *does*, not which experiment it belongs to. Read this file before adding a new one.
 
 ## Naming convention
@@ -10,7 +10,7 @@
 | `verify_*` | Independent checker for one frozen evidence package. Exits non-zero on mismatch. These are the reproducibility chain — do not delete. | 32 |
 | `generate_*` | Builds a verdict, manifest, or disposition JSON from frozen receipts. | 15 |
 | `audit_*` | Read-only audit that writes a CSV/JSON report and mutates nothing. | 12 |
-| `eNN_*.py` | Experiment scripts introduced by the review rounds (E47–E102; e4x 4 / e5x 11 / e6x 10 / e7x 10 / e8x 10 / e9x 7 / e10x 2). | 52 |
+| `eNN_*.py` | Experiment scripts introduced by the review rounds (E47–E104; e4x 4 / e5x 11 / e6x 10 / e7x 10 / e8x 10 / e9x 7 / e10x 5). | 55 |
 | `build_*` | Packaging (restore capsules, readiness packages, evidence manifests). | 5 |
 | `reproduce_*` / `regenerate_*` | Full-corpus replay entry points. | 2 |
 
@@ -110,3 +110,6 @@ and carries an `EXPERIMENT_ID` plus a contract block in its docstring.
    SHA-256 of every input it read.
 3. Do not rename or delete a script that appears in `release/prepaper_release_manifest.json`
    (35 of the 80 are bound); a rename is a release-drift event.
+| `e103_span_law_exact.py` | E103 (2026-11-13) | **D13** (the span criterion never examined the final adjacent pair) plus a three-level decidability ladder on the frozen 76,236-window panel: L0 = exchange span 98.4585%, L1 = +1 neutral step 99.4542%, L2 = +2 99.7018%, **0 false positives at every level, predicted depth exact on 100% of TP rows**. Attributes the 106 residual windows to 76 climb-first + 30 template-reducing, cross-checks the climb against the frozen `barrier_height` column (0 mismatches), and runs a GHZ n=4..20 negative control (0/0). 9 self-checks, 100 s. |
+| `e103b_closure_blast_radius.py` | E103b (2026-11-13) | Recomputes the E56 commutation closure on the 128 hash-checked panel roots with both criteria: legacy reproduces 70,293 -> 62,952 bit-exactly, the D13-corrected criterion gives 62,930 (22 gates, 16 sources improved, 0 worse). Sealed E56/E57/E58/E62 packages are not rewritten. 3 self-checks. |
+| `e104_literature_scan_2026_11_13.py` | E104 (2026-11-13) | Round-26 fielded sweep aimed at decidability / cost-neutral rewrites / compiler IR: 24 queries / **432 unique records** (227 from 2026, latest 2026-11-09) / 293 already cited / 255 new since the 2026-11-11 sweep; 11/12 repos reachable. |
