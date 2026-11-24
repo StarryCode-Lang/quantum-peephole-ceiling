@@ -7,6 +7,7 @@ historical research records.
 
 | Question | Document |
 |---|---|
+| Which files still count, which are archived, which must never be deleted? | [`DOCUMENT_MAP.md`](DOCUMENT_MAP.md) |
 | What is complete, improved, or still open? | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) |
 | How did the experiments evolve? | [`EXPERIMENT_HISTORY.md`](EXPERIMENT_HISTORY.md) |
 | How can the results be reproduced? | [`reproducibility.md`](reproducibility.md) |

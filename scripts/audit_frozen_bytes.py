@@ -81,6 +81,23 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def eol_variant_sha256(path: Path) -> tuple[str | None, str | None]:
+    """SHA-256 of the same file under the *other* line-ending convention.
+
+    The release manifest was generated on a Windows checkout (CRLF); a clean
+    LF checkout must not be reported as data loss.  Only the other convention
+    is tried, and only when the file actually contains line breaks, so any
+    non-EOL byte change still fails closed.
+    """
+
+    data = path.read_bytes()
+    if b"\r\n" in data:
+        return "crlf_to_lf", sha256_bytes(data.replace(b"\r\n", b"\n"))
+    if b"\n" in data:
+        return "lf_to_crlf", sha256_bytes(data.replace(b"\n", b"\r\n"))
+    return None, None
+
+
 def git_blob_sha(relative: str) -> str | None:
     """sha256 of ``HEAD:<relative>``; ``None`` when Git cannot produce it."""
 
@@ -170,11 +187,25 @@ def main() -> int:
                     "bytes_delta": str(path.stat().st_size),
                 }
             )
-        else:
-            counts["REAL_DRIFT"] += 1
+            continue
+        variant, variant_digest = eol_variant_sha256(path)
+        if variant_digest == expected:
+            counts["CRLF_DRIFT"] += 1
             problems.append(
-                {"path": relative, "status": "REAL_DRIFT", "expected": expected, "actual": actual}
+                {
+                    "path": relative,
+                    "status": "CRLF_DRIFT",
+                    "expected": expected,
+                    "actual": actual,
+                    "eol_variant": variant,
+                    "bytes_delta": str(path.stat().st_size),
+                }
             )
+            continue
+        counts["REAL_DRIFT"] += 1
+        problems.append(
+            {"path": relative, "status": "REAL_DRIFT", "expected": expected, "actual": actual}
+        )
 
     ok = counts["REAL_DRIFT"] == 0 and not counts["MISSING"]
     if args.allow_crlf:

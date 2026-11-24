@@ -157,8 +157,15 @@ Quantum 承接证书方法学（`ρ` 与价格无序是它的一个卖点）。
 （`{h,x,z}` 生成不了 24 元 1 比特 Clifford 群）的阈值，不是 Clifford 群的阈值。详见
 `docs/theory/decidability_frontier_2026-10-28.md` §6 erratum 与 `2026-10-29_innovation_scan.md` §2。
 
-## 约束（二十三轮一致）
+## 约束（2026-11-24 治理审计后修订）
 
-- `data/` 与 `release/` 不修改；`docs/manuscript/` 只读。
-- 本目录下的证据包是 **review-grade**，不在 `release/release_manifest.json` 的哈希链里。
-  论文正文引用时须说明这一点，或另建版本化证据包后再引用。
+- `data/` 与 `release/` 的**既有文件**不修改、不覆盖、不删除；新增版本一律新路径
+  （`data/vNN/`、`release/vNN_*.json`），旧文件字节不变。
+- `docs/manuscript/` 的**正文**只读；活的主张-证据账本外置到
+  `docs/review/claim_evidence_live.csv`，正文只出 patch 建议。
+- 本目录下的证据包是 **review-grade（P0）**。可按
+  `docs/review/GOVERNANCE_AUDIT_2026-11-24.md` §4 晋升到 P1（`data/vNN/` + verifier）
+  与 P2（release manifest 新条目）；**未晋升前不得当作已认证证据引用**。
+- 每轮至少晋升 1 个合格 P0 包到 P1；没有合格包就写明原因。
+- 治理审计全文：`docs/review/GOVERNANCE_AUDIT_2026-11-24.md`
+  （13 条规矩逐条判定 KEEP / RELAX / RETIRE）。

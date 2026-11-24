@@ -306,6 +306,20 @@ def verify_release_manifest():
                 h.update(chunk)
         return h.hexdigest()
 
+    def eol_variant_sha256(path):
+        """Hash under the other line-ending convention, or None if ambiguous.
+
+        The manifest was produced on a CRLF checkout; a clean LF checkout is
+        content-identical and must not be reported as data loss.  Any non-EOL
+        byte change still fails because only the other convention is tried.
+        """
+        data = path.read_bytes()
+        if b"\r\n" in data:
+            return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+        if b"\n" in data:
+            return hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()
+        return None
+
     try:
         with open(manifest_path) as f:
             manifest = json.load(f)
@@ -333,11 +347,14 @@ def verify_release_manifest():
 
         actual_sha = sha256_of(path)
         if actual_sha != expected_sha:
-            print(f"❌ {label}: SHA-256 mismatch")
-            print(f"   Expected: {expected_sha}")
-            print(f"   Actual:   {actual_sha}")
-            all_ok = False
-            continue
+            if eol_variant_sha256(path) == expected_sha:
+                print(f"i  {label}: line-ending drift accepted (content identical)")
+            else:
+                print(f"❌ {label}: SHA-256 mismatch")
+                print(f"   Expected: {expected_sha}")
+                print(f"   Actual:   {actual_sha}")
+                all_ok = False
+                continue
 
         try:
             n_rows = len(pd.read_csv(path))
