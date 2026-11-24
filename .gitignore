@@ -68,6 +68,8 @@ htmlcov/
 graphify-out/
 
 # WorkBuddy workspace data
+# canonical dir: .workbuddy/ (memory, quarantine). Legacy .workbuddy-ai/ was
+# merged into it on 2026-11-24; the ignore entry stays as a safety net.
 .workbuddy/
 .workbuddy-ai/
 .mimosa/
