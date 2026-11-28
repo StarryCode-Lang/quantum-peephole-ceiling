@@ -35,6 +35,9 @@
 | `data/DATA_CANONICAL.md` | 规范数据定义 | 冻结 |
 | `docs/reproducibility.md` | 复现命令与口径规则 | 冻结 |
 | `docs/EXPERIMENT_HISTORY.md` | 实验演化史 | 低频 |
+| `docs/review/2026-11-28_dependency_lock.md` | uv 依赖锁配方与 `--no-deps` 的退出 | 依赖变更时 |
+| `docs/review/2026-11-28_lf_manifest_repin.md` | LF 清单快照的产生与切换 | 清单重钉时 |
+| `release/*_2026-11-28.json` | **当前权威清单快照**（LF 字节）；旧 `release_manifest.json`、`prepaper_release_manifest.json` 是 2026-08-06 历史快照 | 重钉时（新日期快照） |
 
 ## 2 ARCHIVED（归档：只在查历史时读，**不可删**——被正文或索引引用）
 
@@ -50,10 +53,10 @@
 
 | 路径 | 绑定方式 | 规模 |
 |---|---|---|
-| `data/v2_fixed` … `data/v10` | `release/release_manifest.json`（37 datasets，SHA-256） | 约 120 MB |
-| `data/v11` | `release/prepaper_release_manifest.json`（34,545 路径） | 328 MB / 34.5k 文件 |
+| `data/v2_fixed` … `data/v10` | `release/release_manifest_2026-11-28.json`（37 datasets，SHA-256） | 约 120 MB |
+| `data/v11` | `release/prepaper_release_manifest_2026-11-28.json`（34,545 路径） | 328 MB / 34.5k 文件 |
 | `data/v12` … `data/v16` | 各自 `receipt.json` + verifier | 约 780 MB |
-| `release/*.json` | 哈希链 + verdict | 30 MB |
+| `release/*.json` | 哈希链 + verdict；当前清单为 `*_2026-11-28.json`，旧清单保留为历史快照 | 39.9 MB / 43 文件 |
 
 **规则**：删除或改写其中任一文件 → `reproduce_all --verify` 失败 → 项目从 T3 直接掉到 T0。
 大文件（`v14`/`v16` 的 `certificates.jsonl`，各 330 MB）是证书重放的原始输入，**不是缓存**。
@@ -81,13 +84,15 @@
 | 项 | 值 |
 |---|---|
 | `data/` | 1,232.5 MB / 36,891 文件 |
-| `docs/` | 86.5 MB / 1,003 文件 |
-| `release/` | 30.2 MB / 41 文件 |
-| 跟踪文件总数 | 37,989 |
-| 脚本 / 测试 | 162 / 206 |
+| `docs/` | 86.5 MB / 1,009 文件 |
+| `release/` | 39.9 MB / 43 文件 |
+| 跟踪文件总数 | 38,000 |
+| `scripts/` 文件 / `tests/` 文件 | 144 / 104 |
 | 空目录 | 0 |
 | 构建缓存 | 0 |
 
-> 完整性说明：35/37 个规范 CSV 的清单哈希记录于 CRLF checkout，当前工作树为 LF；
-> 已按 `docs/review/2026-11-24_cleanup_and_integrity.md` 的 D14 修复审计逻辑，
-> 内容未变、清单未改，`reproduce_all --verify` 恢复 PASS。
+> 完整性说明：2026-11-28 已把清单重钉为 **LF 快照**
+> （`release/*_2026-11-28.json`）。旧清单是 2026-08-06 CRLF checkout 的产物，
+> 字节不变、仍可审计，但不再是权威口径。`audit_frozen_bytes --allow-crlf`
+> 只用于旧清单；新清单走严格 raw hash，`reproduce_all --verify` 与链校验均为
+> 0 漂移 PASS。详见 `docs/review/2026-11-28_lf_manifest_repin.md`。

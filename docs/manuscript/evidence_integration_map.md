@@ -10,8 +10,7 @@
 
 ```bash
 python scripts/reproduce_all.py --verify
-python scripts/audit_frozen_bytes.py --manifest release/release_manifest.json \
-    --allow-crlf --dispositions docs/review/release_drift_register.json
+python scripts/audit_frozen_bytes.py --manifest release/release_manifest_2026-11-28.json
 python scripts/verify_release_chain_with_dispositions.py
 python scripts/verify_v14_readiness_verdict.py
 python scripts/verify_v15_readiness_verdict.py
@@ -21,52 +20,52 @@ python scripts/verify_v16_readiness_verdict.py
 ## 1 L0 — historical canonical datasets (v2_fixed–v8, v10)
 
 - **37 datasets / 96,289 result rows.**
-- Bound by `release/release_manifest.json` (release id `q-research-10.1.0-audit-fixes`, created `2026-08-06T11:21:30.483562+00:00`, sha256 `499b2a6c9ac327086890dfba43f2a94b69e2e7d28b5f5b7e05b6b83ac79cf7ae`).
+- Bound by `release/release_manifest_2026-11-28.json` (release id `q-research-10.1.0-audit-fixes`, created `2026-08-06T11:21:30.483562+00:00`, sha256 `abdaf64d159943d96967a983d7516347aa0e2cf682cb58a544b9cfb0ec7caa0a`).
 - Schema versions in use: `legacy_v2_v3`, `results_v1`, `results_v10`, `results_v2`, `results_v6`, `results_v7`, `results_v8`.
 - The two superseded provenance entries remain in the manifest; active canonical rows are 35 datasets.
-- The digests below are the manifest values (produced on a CRLF checkout). On a clean LF
-  checkout the same files verify as `EOL_DRIFT` / `CRLF_DRIFT` — content-identical after
-  line-ending normalisation, not a data change (D14, `docs/review/2026-11-24_cleanup_and_integrity.md`).
+- The digests below are from the 2026-11-28 LF snapshot and match the worktree
+  byte-for-byte. The 2026-08-06 manifests are superseded and stay byte-unchanged;
+  `.gitattributes` fixes `data/**` to LF to prevent recurrence.
 
 | Experiment | File | Rows | Schema | SHA-256 (first 16) |
 |---|---|---:|---|---|
-| E1 | `data/v2_fixed/e01/e01_phase_transition_v2_20260613_132653.csv` | 25,000 | `legacy_v2_v3` | `97efc30d5c6c3840` |
-| E2 | `data/v2_fixed/e02/e02_entanglement_density_v2_20260613_130455.csv` | 2,100 | `legacy_v2_v3` | `72ec3fc0d32aa98b` |
-| E3 | `data/v2_fixed/e03/e03_scaling_v2_20260611_224540.csv` | 12,000 | `legacy_v2_v3` | `c08cf5ef5927df4b` |
-| E4 | `data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv` | 400 | `legacy_v2_v3` | `496a5917dbb401a0` |
-| E5 | `data/v2_fixed/e05/e05_landscape_v2_20260613_130355.csv` | 6,000 | `legacy_v2_v3` | `e09ab43749ef39e4` |
-| E11 | `data/v4/e11/e11_merged_powered.csv` | 519 | `results_v1` | `3fe9f79934a1ed5e` |
-| E12 | `data/v4/e12/e12_compiler_baseline_e12_full_20260626_000134_nocoupling.csv` | 568 | `results_v1` | `798e6d81ec8f327d` |
-| E13 | `data/v4/e13/e13_structural_ceiling_e13_full_20260609_043322.csv` | 56 | `results_v1` | `5169ff846f45de43` |
-| HELDOUT | `data/v5/new_families_heldout.csv` | 125 | `results_v2` | `7ae795207c673820` |
-| ISOLATION | `data/v5/qiskit_pass_isolation.csv` | 100 | `results_v2` | `29780f1aa0ac81d3` |
-| E10 | `data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv` | 1,905 | `results_v2` | `4c8a28f45d99d6f4` |
-| E14 | `data/v5/e14/e14_extended_benchmark_e14_full_20260611_114726.csv` | 2,130 | `results_v2` | `bbd4acb346ae31c9` |
-| E15 | `data/v5/e15/e15_multi_compiler_e15_full_20260611_150934.csv` | 994 | `results_v2` | `5d24d8fd595b738d` |
-| E16 | `data/v5/e16/e16_window_scaling_e16_full_20260610_142547.csv` | 696 | `results_v2` | `e54973f6a5bcc489` |
-| E17 | `data/v5/e17/e17_connectivity_e17_full_20260610_150935.csv` | 755 | `results_v2` | `2a82d9e97de5fd6a` |
-| E18 | `data/v5/e18/e18_clifford_t_e18_full_20260610_052140.csv` | 270 | `results_v2` | `1929e1f6a70ca43d` |
-| CEILING_REPAIR | `data/v6/ceiling_repair/lofo_cv_results.csv` | 20 | `results_v6` | `19e64945c25cff87` |
-| E10_phase2b | `data/v6/e10_phase2b/e10_phase2b_validation_20260622_115818.csv` | 1,017 | `results_v6` | `f3f75237708d845a` |
-| E10_real_variance | `data/v6/e10_real_variance/e10_real_variance_20260623_012636.csv` | 700 | `results_v6` | `cca42a3c783da29f` |
-| WCL-E19 | `data/v6/e19/e19_wcl_listing_full_e19_full_20260620_123825.csv` | 10,000 | `results_v6` | `cbc2b78823a9e67c` |
-| MC-E20 | `data/v6/e20/multi_compiler_full.csv` | 1,070 | `results_v6` | `dfa892cfc74b65d4` |
-| E21 | `data/v6/e21/ceiling_aware_comparison.csv` | 1,140 | `results_v6` | `d8dc3953e74136e6` |
-| E25 | `data/v6/e25/e25_industry_benchmarks_e25_industry_proxies_20260711_042550.csv` | 66 | `results_v6` | `5545e6a199e5e3da` |
-| E29_multi_seed_e04 | `data/v6/e29_multi_seed_e04/e29_multi_seed_smoke_20260717_121732.csv` | 80 | `results_v6` | `178df9790f9fd5e5` |
+| E1 | `data/v2_fixed/e01/e01_phase_transition_v2_20260613_132653.csv` | 25,000 | `legacy_v2_v3` | `93ae1beedb31c1a1` |
+| E2 | `data/v2_fixed/e02/e02_entanglement_density_v2_20260613_130455.csv` | 2,100 | `legacy_v2_v3` | `c4e9aa957ea804af` |
+| E3 | `data/v2_fixed/e03/e03_scaling_v2_20260611_224540.csv` | 12,000 | `legacy_v2_v3` | `6eb60b33065abbff` |
+| E4 | `data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv` | 400 | `legacy_v2_v3` | `1dea1d96f4c25874` |
+| E5 | `data/v2_fixed/e05/e05_landscape_v2_20260613_130355.csv` | 6,000 | `legacy_v2_v3` | `63331defe5a6e610` |
+| E11 | `data/v4/e11/e11_merged_powered.csv` | 519 | `results_v1` | `a109435466b755b0` |
+| E12 | `data/v4/e12/e12_compiler_baseline_e12_full_20260626_000134_nocoupling.csv` | 568 | `results_v1` | `e2600196c42ee4df` |
+| E13 | `data/v4/e13/e13_structural_ceiling_e13_full_20260609_043322.csv` | 56 | `results_v1` | `458b679cce7c66c9` |
+| HELDOUT | `data/v5/new_families_heldout.csv` | 125 | `results_v2` | `096dc75ea2c11c5d` |
+| ISOLATION | `data/v5/qiskit_pass_isolation.csv` | 100 | `results_v2` | `f4f510b20c5730c4` |
+| E10 | `data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv` | 1,905 | `results_v2` | `a9ce72a449e87f68` |
+| E14 | `data/v5/e14/e14_extended_benchmark_e14_full_20260611_114726.csv` | 2,130 | `results_v2` | `054053dc1b9bf45e` |
+| E15 | `data/v5/e15/e15_multi_compiler_e15_full_20260611_150934.csv` | 994 | `results_v2` | `cac61d05c507e4d9` |
+| E16 | `data/v5/e16/e16_window_scaling_e16_full_20260610_142547.csv` | 696 | `results_v2` | `3bbc5157877e15a0` |
+| E17 | `data/v5/e17/e17_connectivity_e17_full_20260610_150935.csv` | 755 | `results_v2` | `2c8b51554a75da4c` |
+| E18 | `data/v5/e18/e18_clifford_t_e18_full_20260610_052140.csv` | 270 | `results_v2` | `782bc2131c95705b` |
+| CEILING_REPAIR | `data/v6/ceiling_repair/lofo_cv_results.csv` | 20 | `results_v6` | `57065c8776495816` |
+| E10_phase2b | `data/v6/e10_phase2b/e10_phase2b_validation_20260622_115818.csv` | 1,017 | `results_v6` | `f08909fe82f0619e` |
+| E10_real_variance | `data/v6/e10_real_variance/e10_real_variance_20260623_012636.csv` | 700 | `results_v6` | `a55c937214270caa` |
+| WCL-E19 | `data/v6/e19/e19_wcl_listing_full_e19_full_20260620_123825.csv` | 10,000 | `results_v6` | `1cd7c18946d51c29` |
+| MC-E20 | `data/v6/e20/multi_compiler_full.csv` | 1,070 | `results_v6` | `50f936b01473716f` |
+| E21 | `data/v6/e21/ceiling_aware_comparison.csv` | 1,140 | `results_v6` | `2b8da226eacf420e` |
+| E25 | `data/v6/e25/e25_industry_benchmarks_e25_industry_proxies_20260711_042550.csv` | 66 | `results_v6` | `501dee65d4214b9a` |
+| E29_multi_seed_e04 | `data/v6/e29_multi_seed_e04/e29_multi_seed_smoke_20260717_121732.csv` | 80 | `results_v6` | `4232b3b9670d9663` |
 | SOTA_BENCHMARK | `data/v6/sota_benchmark/aggregated/sota_comparison_aggregated.csv` | 105 | `results_v6` | `bfcaaa47588109fe` |
-| E10_PHASE2B_FULL | `data/v7/e10_phase2b_full/e10_phase2b_full_validation.csv` | 624 | `results_v7` | `a499d8f1e680d31f` |
-| E19_EXTENDED | `data/v7/e19_extended/e19_wcl_full_family.csv` | 960 | `results_v7` | `fbbae5095f32239a` |
-| E22 | `data/v7/e22/e22_gate_shuffle_ablation.csv` | 2,240 | `results_v7` | `4bb3ad28aa0882bf` |
-| E23 | `data/v7/e23/e23_ag_canonical_results.csv` | 160 | `results_v7` | `eecf3c52f30b2d19` |
-| E24 | `data/v7/e24/e24_theorem7_results.csv` | 75 | `results_v7` | `cdeb08e6a326d8b0` |
-| E26-pilot | `data/v7/e26/e26_bv_theory_results.csv` | 4 | `results_v7` | `ce044aa13a63735f` |
-| E29 | `data/v7/e29/e29_multi_seed_e04_full.csv` | 800 | `results_v7` | `68a814a853d95b9a` |
-| E27_new_families | `data/v8/e27_new_families/e27_new_families_v8.csv` | 675 | `results_v8` | `4d18b0833d7c6a11` |
-| HARDWARE_VALIDATION | `data/v8/hardware_validation/ehw_runs_full_20260720_150931.csv` | 288 | `results_v8` | `e6537e0ee9b59ca5` |
+| E10_PHASE2B_FULL | `data/v7/e10_phase2b_full/e10_phase2b_full_validation.csv` | 624 | `results_v7` | `823d423627a5f25b` |
+| E19_EXTENDED | `data/v7/e19_extended/e19_wcl_full_family.csv` | 960 | `results_v7` | `75fa2df7910d5360` |
+| E22 | `data/v7/e22/e22_gate_shuffle_ablation.csv` | 2,240 | `results_v7` | `d9176d36c1c4adf1` |
+| E23 | `data/v7/e23/e23_ag_canonical_results.csv` | 160 | `results_v7` | `769aec189b20dcf6` |
+| E24 | `data/v7/e24/e24_theorem7_results.csv` | 75 | `results_v7` | `e307c35d06ab90ef` |
+| E26-pilot | `data/v7/e26/e26_bv_theory_results.csv` | 4 | `results_v7` | `c74e1e6ebd44dd55` |
+| E29 | `data/v7/e29/e29_multi_seed_e04_full.csv` | 800 | `results_v7` | `bdccb3102c2f3ee0` |
+| E27_new_families | `data/v8/e27_new_families/e27_new_families_v8.csv` | 675 | `results_v8` | `d056229855326f20` |
+| HARDWARE_VALIDATION | `data/v8/hardware_validation/ehw_runs_full_20260720_150931.csv` | 288 | `results_v8` | `0ace6ff08b995e8d` |
 | E_listing_sensitivity_v8 | `data/v8/listing_sensitivity/listing_sensitivity_v8.csv` | 6,720 | `results_v8` | `1b53fb5e9a8aba14` |
-| E26 | `data/v8/phase2b_full/phase2b_full_validation_v8.csv` | 2,427 | `results_v8` | `93c398f6aea16f34` |
-| E30 | `data/v10/e30/e30_thm1a_wcl_results.csv` | 13,500 | `results_v10` | `e7195d2b3fa68f6b` |
+| E26 | `data/v8/phase2b_full/phase2b_full_validation_v8.csv` | 2,427 | `results_v8` | `733885288d73ca73` |
+| E30 | `data/v10/e30/e30_thm1a_wcl_results.csv` | 13,500 | `results_v10` | `6e7d370ca7c97c57` |
 
 ## 2 L1 — v9 non-canonical rerun evidence
 
@@ -76,7 +75,7 @@ python scripts/verify_v16_readiness_verdict.py
 
 ## 3 L2 — v11 sealed extensions (E31–E37)
 
-- **34,545 `data/v11/` paths** are bound by `release/prepaper_release_manifest.json` (sha256 `33909547430ede4c439a6a1090a45e3f712c1c84bf0c080265ded81f850585ef`).
+- **34,545 `data/v11/` paths** are bound by `release/prepaper_release_manifest_2026-11-28.json` (sha256 `883e466bd81c51f56917b4b877ba5cdf500197d7c303e583aecbc398670bde45`).
 - Each package carries its own `summary.json` / audit record; the counts in those files are authoritative.
 - Directories whose name contains `preflight_invalid` are **fail-closed controls**, not results.
 
@@ -141,8 +140,7 @@ violation because the v16 engine repair changed 93/34/1 exactness bookkeeping.
   window-local by construction, and the escape rate must be read per stratum
   (23 greedy roots / 481 w16 windows vs 50 raw roots / 18,274 windows).
 - **Library-relative completeness.** The shipped library's maximum source length is
-  5 (declared scope `e44_core_v1`: 4) against a panel threshold of 10, so completeness
-  claims are bounded by `T-9`/`PD-1`.
+  5 against a panel threshold of 10, so completeness claims are bounded by `T-9`/`PD-1`.
 - **External gates.** `external_cold_start`, `real_qpu`, and `release_authority` remain
   OPEN in `release/v16_readiness_verdict.json`; no hardware result is claimed.
 

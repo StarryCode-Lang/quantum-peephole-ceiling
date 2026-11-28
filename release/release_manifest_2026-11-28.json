@@ -1,0 +1,336 @@
+{
+  "created_utc": "2026-08-06T11:21:30.483562+00:00",
+  "datasets": [
+    {
+      "experiment_id": "E1",
+      "file": "data/v2_fixed/e01/e01_phase_transition_v2_20260613_132653.csv",
+      "rows": 25000,
+      "schema": "legacy_v2_v3",
+      "sha256": "93ae1beedb31c1a17d10b94ddce41a057ec8e54d881f2ec858d3184c569f3c61"
+    },
+    {
+      "experiment_id": "E2",
+      "file": "data/v2_fixed/e02/e02_entanglement_density_v2_20260613_130455.csv",
+      "rows": 2100,
+      "schema": "legacy_v2_v3",
+      "sha256": "c4e9aa957ea804af838d936b0c76be44f58c1346bc7a733884a168c7909320ca"
+    },
+    {
+      "experiment_id": "E3",
+      "file": "data/v2_fixed/e03/e03_scaling_v2_20260611_224540.csv",
+      "rows": 12000,
+      "schema": "legacy_v2_v3",
+      "sha256": "6eb60b33065abbffa19b08fed83656aad040dee50c3fe0cef98f472a289daca1"
+    },
+    {
+      "experiment_id": "E4",
+      "file": "data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv",
+      "rows": 400,
+      "schema": "legacy_v2_v3",
+      "sha256": "1dea1d96f4c258749e5464bf647e27c831ce68a81ccb92a7683456f92d60d4bb"
+    },
+    {
+      "experiment_id": "E5",
+      "file": "data/v2_fixed/e05/e05_landscape_v2_20260613_130355.csv",
+      "rows": 6000,
+      "schema": "legacy_v2_v3",
+      "sha256": "63331defe5a6e6108bf6353b76477dac9312bd8d1666a8fa00aa68c266448705"
+    },
+    {
+      "experiment_id": "E11",
+      "file": "data/v4/e11/e11_merged_powered.csv",
+      "rows": 519,
+      "schema": "results_v1",
+      "sha256": "a109435466b755b081343e8c84165ea954e3b907f97cbd71a1150218d6af5ec4"
+    },
+    {
+      "experiment_id": "E12",
+      "file": "data/v4/e12/e12_compiler_baseline_e12_full_20260626_000134_nocoupling.csv",
+      "rows": 568,
+      "schema": "results_v1",
+      "sha256": "e2600196c42ee4dfe0588912083891e58d2975c028838dcefa0a4e3aa324e14d"
+    },
+    {
+      "experiment_id": "E13",
+      "file": "data/v4/e13/e13_structural_ceiling_e13_full_20260609_043322.csv",
+      "rows": 56,
+      "schema": "results_v1",
+      "sha256": "458b679cce7c66c94b24d95190cb3983894b85f9b013d786cf1cb45e5f5881fc"
+    },
+    {
+      "experiment_id": "HELDOUT",
+      "file": "data/v5/new_families_heldout.csv",
+      "rows": 125,
+      "schema": "results_v2",
+      "sha256": "096dc75ea2c11c5d79adbda1311d378f52d40396537660529a8aaa86a54a804e"
+    },
+    {
+      "experiment_id": "ISOLATION",
+      "file": "data/v5/qiskit_pass_isolation.csv",
+      "rows": 100,
+      "schema": "results_v2",
+      "sha256": "f4f510b20c5730c457a12fce103bbc279bf3b97692578e723ab3a2efaaa53005"
+    },
+    {
+      "experiment_id": "E10",
+      "file": "data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv",
+      "rows": 1905,
+      "schema": "results_v2",
+      "sha256": "a9ce72a449e87f68c327fe7b77f2ee69ddb0af2936b7dd4176fe14d70d52d655"
+    },
+    {
+      "experiment_id": "E14",
+      "file": "data/v5/e14/e14_extended_benchmark_e14_full_20260611_114726.csv",
+      "rows": 2130,
+      "schema": "results_v2",
+      "sha256": "054053dc1b9bf45e024d11e7bb46cc3468b15dc67fa6fef28a6951ed9fdc5377"
+    },
+    {
+      "experiment_id": "E15",
+      "file": "data/v5/e15/e15_multi_compiler_e15_full_20260611_150934.csv",
+      "rows": 994,
+      "schema": "results_v2",
+      "sha256": "cac61d05c507e4d9981adf7ab11a1f35630991f92662e361d0b109b466fe8e1c"
+    },
+    {
+      "experiment_id": "E16",
+      "file": "data/v5/e16/e16_window_scaling_e16_full_20260610_142547.csv",
+      "rows": 696,
+      "schema": "results_v2",
+      "sha256": "3bbc5157877e15a07290498bafef0b370d9851e54d590ad2882edc994e713e0a"
+    },
+    {
+      "experiment_id": "E17",
+      "file": "data/v5/e17/e17_connectivity_e17_full_20260610_150935.csv",
+      "rows": 755,
+      "schema": "results_v2",
+      "sha256": "2c8b51554a75da4c6c23e25d8e592cb7fcddf682649f1d7b8597df6ec2f225a0"
+    },
+    {
+      "experiment_id": "E18",
+      "file": "data/v5/e18/e18_clifford_t_e18_full_20260610_052140.csv",
+      "rows": 270,
+      "schema": "results_v2",
+      "sha256": "782bc2131c95705b578bfc01f095e60be8f92b4de2e81bc4a5f0983dff6140e4"
+    },
+    {
+      "experiment_id": "CEILING_REPAIR",
+      "file": "data/v6/ceiling_repair/lofo_cv_results.csv",
+      "rows": 20,
+      "schema": "results_v6",
+      "sha256": "57065c877649581667fb41ff3a846a9a279cc474887406db850d3f310beb1830"
+    },
+    {
+      "experiment_id": "E10_phase2b",
+      "file": "data/v6/e10_phase2b/e10_phase2b_validation_20260622_115818.csv",
+      "rows": 1017,
+      "schema": "results_v6",
+      "sha256": "f08909fe82f0619e97240ffd724d89b00900ce2962781b3c43d00e4d0da6ebb0"
+    },
+    {
+      "experiment_id": "E10_real_variance",
+      "file": "data/v6/e10_real_variance/e10_real_variance_20260623_012636.csv",
+      "rows": 700,
+      "schema": "results_v6",
+      "sha256": "a55c937214270caaa13cd4557910255b18849386faa22396c3ecae5f6b26be1a"
+    },
+    {
+      "experiment_id": "WCL-E19",
+      "file": "data/v6/e19/e19_wcl_listing_full_e19_full_20260620_123825.csv",
+      "rows": 10000,
+      "schema": "results_v6",
+      "sha256": "1cd7c18946d51c29cae6e3a68264af2d0d92c7f535966620cf627d284c6a5b85"
+    },
+    {
+      "experiment_id": "MC-E20",
+      "file": "data/v6/e20/multi_compiler_full.csv",
+      "rows": 1070,
+      "schema": "results_v6",
+      "sha256": "50f936b01473716f3d20f03d6aee0a8d64a94bdf5da83162d9ef5888d50b99f8"
+    },
+    {
+      "experiment_id": "E21",
+      "file": "data/v6/e21/ceiling_aware_comparison.csv",
+      "rows": 1140,
+      "schema": "results_v6",
+      "sha256": "2b8da226eacf420e33e13962a32891c695ddd70659332a24fdc326e1eebe276f"
+    },
+    {
+      "experiment_id": "E25",
+      "file": "data/v6/e25/e25_industry_benchmarks_e25_industry_proxies_20260711_042550.csv",
+      "rows": 66,
+      "schema": "results_v6",
+      "sha256": "501dee65d4214b9a5a3c05227b9a842daccca085d7e085a5058fcca5afbf0667"
+    },
+    {
+      "experiment_id": "E29_multi_seed_e04",
+      "file": "data/v6/e29_multi_seed_e04/e29_multi_seed_smoke_20260717_121732.csv",
+      "rows": 80,
+      "schema": "results_v6",
+      "sha256": "4232b3b9670d9663d1ff32739afb078169174f1298d4fe7ee38e8c9a00acc839",
+      "superseded": true,
+      "superseded_by": "v7/e29 (800 rows)"
+    },
+    {
+      "experiment_id": "SOTA_BENCHMARK",
+      "file": "data/v6/sota_benchmark/aggregated/sota_comparison_aggregated.csv",
+      "rows": 105,
+      "schema": "results_v6",
+      "sha256": "bfcaaa47588109fe4a07bd61a49d55df3d0dfe476dd40656d48c3cfa9345fe31"
+    },
+    {
+      "experiment_id": "E10_PHASE2B_FULL",
+      "file": "data/v7/e10_phase2b_full/e10_phase2b_full_validation.csv",
+      "rows": 624,
+      "schema": "results_v7",
+      "sha256": "823d423627a5f25b91f7856182619c07deafcd5fc3a86932523d138171d9dff8"
+    },
+    {
+      "experiment_id": "E19_EXTENDED",
+      "file": "data/v7/e19_extended/e19_wcl_full_family.csv",
+      "rows": 960,
+      "schema": "results_v7",
+      "sha256": "75fa2df7910d536019276c4f5f6ba3569504886b314304247f7bb4f01672a9c3"
+    },
+    {
+      "experiment_id": "E22",
+      "file": "data/v7/e22/e22_gate_shuffle_ablation.csv",
+      "rows": 2240,
+      "schema": "results_v7",
+      "sha256": "d9176d36c1c4adf1ce7f27cbe42900db2543f6f60ac6314d1f443f53bcc3072e"
+    },
+    {
+      "experiment_id": "E23",
+      "file": "data/v7/e23/e23_ag_canonical_results.csv",
+      "rows": 160,
+      "schema": "results_v7",
+      "sha256": "769aec189b20dcf66ffa21b261c166a87940b3ec46158ccaadd6ddd12ea52a19"
+    },
+    {
+      "experiment_id": "E24",
+      "file": "data/v7/e24/e24_theorem7_results.csv",
+      "rows": 75,
+      "schema": "results_v7",
+      "sha256": "e307c35d06ab90ef9e0e1a8de499ce0978b8bc7d2e294ce0fe7315813d2fc11d"
+    },
+    {
+      "experiment_id": "E26-pilot",
+      "file": "data/v7/e26/e26_bv_theory_results.csv",
+      "rows": 4,
+      "schema": "results_v7",
+      "sha256": "c74e1e6ebd44dd550e64802bc96e8bc1e136a36db19b3840390890579548994c",
+      "superseded": true,
+      "superseded_by": "bv_theory_v8.csv in v8/phase2b_full (E26, n=3..10)"
+    },
+    {
+      "experiment_id": "E29",
+      "file": "data/v7/e29/e29_multi_seed_e04_full.csv",
+      "rows": 800,
+      "schema": "results_v7",
+      "sha256": "bdccb3102c2f3ee01c56dbc4e1efdd7afb74334ed86e9abcb80efa45a23ea06b"
+    },
+    {
+      "experiment_id": "E27_new_families",
+      "file": "data/v8/e27_new_families/e27_new_families_v8.csv",
+      "rows": 675,
+      "schema": "results_v8",
+      "sha256": "d056229855326f20ac1f529ca264c97903dafd96834843465e1df68404bc9305"
+    },
+    {
+      "experiment_id": "HARDWARE_VALIDATION",
+      "file": "data/v8/hardware_validation/ehw_runs_full_20260720_150931.csv",
+      "rows": 288,
+      "schema": "results_v8",
+      "sha256": "0ace6ff08b995e8d9a7c1ab7bce60d23ee1c6b08675da41329a0fd780a01d279"
+    },
+    {
+      "experiment_id": "E_listing_sensitivity_v8",
+      "file": "data/v8/listing_sensitivity/listing_sensitivity_v8.csv",
+      "rows": 6720,
+      "schema": "results_v8",
+      "sha256": "1b53fb5e9a8aba1486418599ef09661c08448fbcfaa098c2836b5ab3ac61e698"
+    },
+    {
+      "experiment_id": "E26",
+      "file": "data/v8/phase2b_full/phase2b_full_validation_v8.csv",
+      "rows": 2427,
+      "schema": "results_v8",
+      "sha256": "733885288d73ca7308dfe4e3d18968eaa98725ef427eb684b8856a33ec53d295"
+    },
+    {
+      "experiment_id": "E30",
+      "file": "data/v10/e30/e30_thm1a_wcl_results.csv",
+      "rows": 13500,
+      "schema": "results_v10",
+      "sha256": "6e7d370ca7c97c571513564ac00ee750202c98e4e4c844fed2bdf9444b5862af"
+    }
+  ],
+  "environment": {
+    "env_id": "q-research-10.1.0-audit-fixes",
+    "packages": {
+      "matplotlib": "3.9.0",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "qiskit": "2.4.1",
+      "scipy": "1.13.1",
+      "tqdm": "4.66.4"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "git": {
+    "branch": "master",
+    "commit": "bf8e8ae58897626c37364d57e07e658860a0d83e",
+    "dirty": true
+  },
+  "release_id": "q-research-10.1.0-audit-fixes",
+  "reproduction": {
+    "conda_env": "q-research",
+    "entrypoints": [
+      "conda run -n q-research python -m pytest tests/ -q",
+      "conda run -n q-research python scripts/reproduce_all.py --verify",
+      "conda run -n q-research python experiments/e11_real_circuit_benchmark/run.py --mode smoke",
+      "conda run -n q-research python experiments/e12_compiler_baseline/run.py --mode smoke",
+      "conda run -n q-research python experiments/e13_structural_ceiling/run.py --mode smoke",
+      "conda run -n q-research python scripts/generate_release_manifest.py"
+    ],
+    "full_experiment_entrypoints": [
+      "conda run -n q-research python experiments/e11_real_circuit_benchmark/run.py --mode full",
+      "conda run -n q-research python experiments/e12_compiler_baseline/run.py --mode full --both",
+      "conda run -n q-research python experiments/e13_structural_ceiling/run.py --mode full",
+      "conda run -n q-research python experiments/e14_extended_benchmark/run.py --mode full",
+      "conda run -n q-research python experiments/e15_multi_compiler/run.py --mode full",
+      "conda run -n q-research python experiments/e16_window_scaling/run.py --mode full",
+      "conda run -n q-research python experiments/e17_connectivity/run.py --mode full",
+      "conda run -n q-research python experiments/e18_clifford_t/run.py --mode full",
+      "conda run -n q-research python experiments/e19_wcl_listing/run.py --mode full",
+      "conda run -n q-research python experiments/e10_phase1_vs_phase2/run_phase2b.py",
+      "conda run -n q-research python experiments/e21_ceiling_aware/run.py --mode full"
+    ],
+    "random_seed_policy": "recorded_per_row"
+  },
+  "schema_version": "1.0.0",
+  "source_hashes": {
+    "analysis/structural_ceiling.py": "c36dbb5e951cf5fd7ea2e9655ada682d1bf05b9d2934e394ebba65bad57e5102",
+    "experiments/e11_real_circuit_benchmark/run.py": "8fd1ce53ed0c76f938d1230eb307725202a645c0dc886f442de4972b1a88ecb0",
+    "experiments/e12_compiler_baseline/run.py": "10f7595c9adbe703d05441e503aea4ad795eaacfc60f43ce1fc71f9253dfbf1e",
+    "experiments/e13_structural_ceiling/run.py": "97948883da9a12095d926ac796187d617a7329e2b6c007cb270aa9d203961141",
+    "experiments/e19_wcl_listing/run.py": "32f8a9a46eda191a90dd0e49470db5281d475a314419fb9ad08a671285928bf4",
+    "scripts/generate_release_manifest.py": "e485bdcd9f1f8c364ee015a9d234319b7b521ab7ffe43073341263ca967b00ee",
+    "src/circuits/generator_v2.py": "75bb4876f85c2b5bf9f77d515eb2a3076c6cedaab1054471e88343f27655d232",
+    "src/circuits/real_benchmarks.py": "5f137e8efaf872cc2205f2e2cac5e4420c014d7fa3ac0cf440e04dad7e4dd82a",
+    "src/optimisation/_gate_predicates.py": "c7c0c6a7c985e5e4f19b2699323679f94b3f5040376b9a3224d40364b6bf83f2",
+    "src/optimisation/base.py": "5e5926e2766a28560a113efe048b94f152180fd1f60d8df7c5be1a7ba8161da2",
+    "src/optimisation/ceiling_aware.py": "f0f8268617d0cd04459fcfaa767625eade353abe695286fd6ec78961af75cd4d",
+    "src/optimisation/phase1/genetic_algorithm.py": "8d6f49439efa1af2b7eff090513870448a6bae0c05e908c5288cef6914498d88",
+    "src/optimisation/phase1/greedy.py": "b98c2139ca49ca8829024acff8bc18c46d7cbbd176163b90fa97c2ef98102fb1",
+    "src/optimisation/phase1/random_local_search.py": "6a80965d806a5d6f7432612dbb2d47b4e73f864e034d33c2ad339c9b107a3bba",
+    "src/optimisation/phase1/simulated_annealing.py": "d0d41781d939165d515bd875fbe496ec1f09ed233faf311a5eeac9bc60faa18c",
+    "src/optimisation/phase1/wire_traversal.py": "c78ce84f0ce8f5e5e1991d6322fed32817184959edb34569bdaa164126b457eb",
+    "src/optimisation/phase2/commutation_rewriter.py": "a53769804a1e7e5d6a1e02146e12dbe79774a011fca4fc0990755ced3475a83d",
+    "src/optimisation/phase2/template_matcher.py": "ca20a31e266fa0640a11b157f948f9826fa7baac02f230fe4983207d6b1997c8"
+  },
+  "repinned": "2026-11-28",
+  "line_ending": "lf",
+  "supersedes": "release/release_manifest.json"
+}

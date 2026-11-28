@@ -106,3 +106,31 @@
 4. 已知失败：`tests/test_metric_audit_ledger.py` 与 `test_verify_metric_audit_ledger.py`
    的 metric-ledger 断言失败**已于同日修复**（D15，见
    `2026-11-28_metric_registry_refresh.md`）：9 条证据哈希过期，指针值与状态均未变。
+
+## 8 D17：per-cell timeout 把进程启动算进计算预算
+
+**症状**：全量 `pytest tests/ -q` 跑完后，
+`tests/test_e31_pyzx_large_semantic_audit.py::test_pyzx_proves_selected_large_cells_and_rejects_mutants`
+失败，状态是 `PARTIAL_ZX_PROOFS_INCLUDE_INCONCLUSIVE_OR_TIMEOUT`；
+单独跑同一测试 40–48 s **必定通过**。
+
+**根因**：`analysis/e31_pyzx_large_semantic_audit._bounded_proof` 用
+`process.join(timeout_seconds)` 计时，而 Windows 的 `spawn` 要在子进程里重新
+import `pyzx` / `qiskit` / 本模块。全量套件把机器压满时，光启动就可能吃掉
+30 s 的证明预算，于是**可证的单元被记成 TIMEOUT**，metric 7.25 从 PASS 掉成 PARTIAL。
+
+**修复**（不改判据、不放大预算）：
+
+1. 子进程入口先 `ready.set()`，再开始解析与 ZX 化简；
+2. 父进程先 `ready.wait(startup_grace_seconds=120)`，**之后**才用 `join(timeout_seconds)` 计计算时间；
+3. 新增状态 `STARTUP_TIMEOUT`（120 s 还起不来 = 环境故障），与 `TIMEOUT`（算不完）分开；
+4. 结果里回报 `startup_seconds`，让耗时归因可见。
+
+**回归断言**（`tests/test_e31_pyzx_large_semantic_audit.py`）：
+
+- 0.001 s 预算 → 必须 `TIMEOUT`，**不得**是 `STARTUP_TIMEOUT`，且 `startup_seconds > 0`；
+- 60 s 预算下同一电路 → `PROVED_EQUAL` / `decision=True`；
+- 原 9 单元 + 1 变体断言保持不变（PASS 全证、变体不被证明相等）。
+
+这是一次**测试稳定性缺陷**，不是数据或结论变化：审计算法与判据一字未改，
+只是把"机器忙"从"证明失败"里分离出去。

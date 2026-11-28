@@ -70,3 +70,14 @@
 | `audit_frozen_bytes.py --manifest release/release_manifest.json --allow-crlf --dispositions …` | `ok: true`（2 MATCH + 35 CRLF_DRIFT） |
 | `reproduce_all.py --verify` | **PASS**（数据完整 + 结构检查全过） |
 | `pytest tests/test_audit_eol_normalization.py` | 4 passed |
+
+---
+
+## 2026-11-28 后续：已重钉为 LF 快照
+
+本文 §3 的建议已执行，但采用**新版本快照**而非原地改旧清单：
+`release/release_manifest_2026-11-28.json` 与
+`release/prepaper_release_manifest_2026-11-28.json` 记录当前 LF 工作树，
+旧文件字节不变。`reproduce_all` 与链校验已切换到新清单并恢复严格逐字节；
+`audit_frozen_bytes --allow-crlf` 仅保留给旧清单审计。详见
+`docs/review/2026-11-28_lf_manifest_repin.md`。

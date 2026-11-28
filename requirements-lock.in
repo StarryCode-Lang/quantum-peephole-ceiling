@@ -1,0 +1,12 @@
+# Lock recipe: runtime dependencies plus transitive pins that make the lock
+# resolve without --no-deps.  requirements.txt stays the runtime direct list.
+-r requirements.txt
+
+# tzap 0.8.0 requires pennylane>=0.40.  pennylane 0.45 moved to numpy>=2.0,
+# while this project's tested baseline is numpy==1.26.4.  Pin 0.44 instead.
+pennylane==0.44.0
+pennylane-lightning==0.44.0
+# pennylane 0.44 imports gast in autograph but does not declare it.
+gast==0.7.0
+# Test accelerator (optional; the authoritative gate is the serial run).
+pytest-xdist==3.8.0

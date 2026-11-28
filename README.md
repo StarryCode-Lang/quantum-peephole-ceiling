@@ -149,7 +149,7 @@ Start with the [project status](docs/PROJECT_STATUS.md),
 ## Reproducibility rules
 
 - Canonical data are controlled by `data/DATA_CANONICAL.md` and
-  `release/release_manifest.json`.
+  `release/release_manifest_2026-11-28.json`.
 - Sealed historical evidence is never rewritten to improve a later result.
 - Resource and semantic failures remain visible in receipts.
 - A verifier passing supports only the gate that verifier checks.

@@ -102,3 +102,13 @@ verdict = PASS_WITH_ACCEPTED_DRIFT
 - `EOL_DRIFT` 是内容等价的判定，不代表 manifest 已经正确；下次 release 重钉时
   应把 manifest 改成 LF 哈希，并加 `.gitattributes` 固定换行约定。
 - 旧 registry 的 `created_utc` 保留；没有用当前时间冒充“新证据”。
+
+---
+
+## 2026-11-28 后续：D16 已由 LF 重钉根治
+
+本文写作时链校验用 `EOL_DRIFT` 容忍 122 个差异。同日已发新清单快照
+`release/prepaper_release_manifest_2026-11-28.json`，链校验切换后
+**35,042 条全部 MATCH、0 漂移、verdict=PASS**；`EOL_DRIFT` 分支已移除。
+旧清单与本文的 122 条记录保留为历史证据。详见
+`docs/review/2026-11-28_lf_manifest_repin.md`。

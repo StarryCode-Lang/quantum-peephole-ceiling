@@ -12,6 +12,8 @@
 |---|---|---|
 | `2026-11-28_runtime_audit.md` | md | 运行时间审计：平台上限未公开；e103 2.68x、pytest 2.19x；3x 的可行边界 |
 | `2026-11-28_metric_registry_refresh.md` | md | D15（9 条证据哈希过期，外科式刷新）+ D16（122 个 EOL 差异不再误报未登记漂移） |
+| `2026-11-28_lf_manifest_repin.md` | md | LF 快照重钉：新 release/prepaper manifest，旧文件字节不变；链校验 35,043/35,043 MATCH |
+| `2026-11-28_dependency_lock.md` | md | 依赖锁根治：`requirements-lock.in` 钉 pennylane 0.44 + gast，去掉 `--no-deps`；顺带修好 tzap 死适配器 |
 | `cleanup_2026-10-24.md` | md | 2026-10-24 cleanup record: what was deleted, what was restored, and why `data/` was not touched |
 | `qiskit_l3_monotonicity_issue_2026-10-24.md` | md | Qiskit L3 non-monotonicity — historical record; **closed 2026-10-25**: fixed in 2.6.1 per E63 |
 | `e31_contrast_expansion_limitation_2026-08-24.md` | md | E31 factorial contrast-expansion limitation (2026-08-24) |

@@ -14,7 +14,7 @@ Options:
     --figures: Generate publication-quality figures
     --tests: Run the unit test suite via ``pytest tests/ -q``
     --verify: Verify data integrity — every canonical CSV listed in
-        release/release_manifest.json must exist with a matching SHA-256
+        release/release_manifest_2026-11-28.json must exist with a matching SHA-256
         checksum and row count, followed by per-experiment structural checks
         (metadata, required columns, source-hash drift warnings)
 """
@@ -36,7 +36,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 # ``--all`` stays a fast reproduction check and never silently escalates to a
 # multi-hour full run if an experiment's default changes. Full-scale reruns
 # remain available by invoking each experiment script directly (see
-# release/release_manifest.json ``full_experiment_entrypoints``).
+# release/release_manifest_2026-11-28.json ``full_experiment_entrypoints``).
 EXPERIMENTS = {
     "E1": {
         "script": "experiments/e01_phase_transition/run.py",
@@ -280,7 +280,7 @@ def generate_figures():
 
 
 def verify_release_manifest():
-    """Verify every canonical dataset against release/release_manifest.json.
+    """Verify every canonical dataset against release/release_manifest_2026-11-28.json.
 
     Each manifest dataset entry pins the file path, expected row count, and
     SHA-256 checksum. A missing file, unreadable CSV, row-count mismatch, or
@@ -294,7 +294,7 @@ def verify_release_manifest():
     print("Verifying Canonical Datasets vs Release Manifest")
     print(f"{'='*60}")
 
-    manifest_path = PROJECT_ROOT / "release" / "release_manifest.json"
+    manifest_path = PROJECT_ROOT / "release" / "release_manifest_2026-11-28.json"
     if not manifest_path.exists():
         print(f"❌ Release manifest not found: {manifest_path}")
         return False
@@ -305,20 +305,6 @@ def verify_release_manifest():
             for chunk in iter(lambda: f.read(1 << 20), b""):
                 h.update(chunk)
         return h.hexdigest()
-
-    def eol_variant_sha256(path):
-        """Hash under the other line-ending convention, or None if ambiguous.
-
-        The manifest was produced on a CRLF checkout; a clean LF checkout is
-        content-identical and must not be reported as data loss.  Any non-EOL
-        byte change still fails because only the other convention is tried.
-        """
-        data = path.read_bytes()
-        if b"\r\n" in data:
-            return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
-        if b"\n" in data:
-            return hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()
-        return None
 
     try:
         with open(manifest_path) as f:
@@ -347,14 +333,11 @@ def verify_release_manifest():
 
         actual_sha = sha256_of(path)
         if actual_sha != expected_sha:
-            if eol_variant_sha256(path) == expected_sha:
-                print(f"i  {label}: line-ending drift accepted (content identical)")
-            else:
-                print(f"❌ {label}: SHA-256 mismatch")
-                print(f"   Expected: {expected_sha}")
-                print(f"   Actual:   {actual_sha}")
-                all_ok = False
-                continue
+            print(f"❌ {label}: SHA-256 mismatch")
+            print(f"   Expected: {expected_sha}")
+            print(f"   Actual:   {actual_sha}")
+            all_ok = False
+            continue
 
         try:
             n_rows = len(pd.read_csv(path))
@@ -379,12 +362,12 @@ def verify_release_manifest():
 
 
 def audit_frozen_bytes():
-    """Run the byte-level manifest audit for both release manifests.
+    """Run the byte-level manifest audit for both LF snapshot manifests.
 
     ``verify_release_manifest`` above already hashes the 37 canonical datasets.
-    This adds the 35,042-path preprint chain, and it is the check that catches
-    CRLF drift: round 19 found a frozen CSV whose worktree bytes differed from
-    its blob by 6,721 carriage returns while ``git status`` reported clean.
+    This adds the 35,042-path preprint chain.  The 2026-11-28 snapshots pin the
+    LF worktree, so the audit is strict: a mismatch is a real change, not an
+    artifact of the checkout platform.
     """
     print(f"\n{'='*60}")
     print("Auditing frozen bytes (manifest-level, not git status)")
@@ -394,12 +377,11 @@ def audit_frozen_bytes():
         print("❌ scripts/audit_frozen_bytes.py missing")
         return False
     ok = True
-    for manifest in ("release/release_manifest.json", "release/prepaper_release_manifest.json"):
-        cmd = [sys.executable, str(script), "--manifest", manifest, "--allow-crlf", "--quiet"]
-        # The preprint chain has 19 reviewed drifts attributed to named commits. They are
-        # accepted only through the register, so an unregistered change still fails here.
-        if manifest.endswith("prepaper_release_manifest.json"):
-            cmd += ["--dispositions", "docs/review/release_drift_register.json"]
+    for manifest in (
+        "release/release_manifest_2026-11-28.json",
+        "release/prepaper_release_manifest_2026-11-28.json",
+    ):
+        cmd = [sys.executable, str(script), "--manifest", manifest, "--quiet"]
         proc = subprocess.run(cmd, cwd=PROJECT_ROOT)
         status = "✅ PASS" if proc.returncode == 0 else "❌ FAIL"
         print(f"  {status}: {manifest}")
@@ -411,7 +393,7 @@ def verify_data():
     """Verify data integrity.
 
     Two phases, both must pass:
-    1. Authoritative check: every canonical CSV in release/release_manifest.json
+    1. Authoritative check: every canonical CSV in release/release_manifest_2026-11-28.json
        must exist with matching SHA-256 checksum and row count.
     2. Structural check: per-experiment metadata.json, required CSV columns,
        and (warning-only) source-hash drift since data generation.

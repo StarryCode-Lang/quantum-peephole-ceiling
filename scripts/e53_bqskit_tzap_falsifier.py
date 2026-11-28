@@ -107,14 +107,22 @@ def run_bqskit(circuit: Any) -> Any:
 
 
 def run_tzap(circuit: Any) -> Any:
-    """tzap minimises CNOT count of the linear-reversible part only."""
+    """tzap minimises CNOT count of the linear-reversible part only.
 
-    from tzap.framework import gauss  # noqa: PLC0415
+    tzap 0.8.0 ships ``tzap.qiskit.optimize`` (a PassManager wrapper) and
+    ``tzap.optimize_qasm``.  The 2026-10-22 sealed run recorded tzap as a gap
+    ("no wheel for this interpreter"), so this adapter is exercised by
+    ``tests/test_tzap_adapter.py`` rather than by re-running the sealed panel.
+    """
 
-    raise RuntimeError(f"tzap API unavailable in this environment: {gauss.__name__}")
+    from tzap.qiskit import optimize as tzap_optimize  # noqa: PLC0415
+
+    return tzap_optimize(circuit, level="O3", fixpoint=True)
 
 
 OPTIMIZERS = {
+    # The sealed 2026-10-22 rows contain bqskit only; tzap is validated by its
+    # own adapter test so this package can never be overwritten by a rerun.
     "bqskit_qsearch": run_bqskit,
 }
 

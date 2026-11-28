@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_manifest_and_listing_dataset_are_synchronized():
-    manifest = json.loads((ROOT / "release" / "release_manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "release" / "release_manifest_2026-11-28.json").read_text(encoding="utf-8"))
     entry = next(item for item in manifest["datasets"] if item["experiment_id"] == "E_listing_sensitivity_v8")
     path = ROOT / entry["file"]
 

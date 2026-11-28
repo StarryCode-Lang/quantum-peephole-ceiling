@@ -27,7 +27,11 @@ def _sha(path: Path) -> str:
 
 
 def _proof_worker(original_qasm: str, optimized_qasm: str, mutate: bool,
-                  output: mp.Queue) -> None:
+                  output: mp.Queue, ready: "mp.synchronize.Event") -> None:
+    # Windows spawn re-imports this module (and pyzx/qiskit) in the child.  That
+    # startup cost must not be charged to the proof budget, so signal readiness
+    # before any parsing or ZX work begins.
+    ready.set()
     try:
         original = pyzx.Circuit.from_qasm(original_qasm)
         optimized = pyzx.Circuit.from_qasm(optimized_qasm)
@@ -40,6 +44,7 @@ def _proof_worker(original_qasm: str, optimized_qasm: str, mutate: bool,
         output.put({
             "decision": True if decision is True else None,
             "wall_seconds": time.perf_counter() - started,
+            "startup_seconds": None,
             "original_pyzx_gates": len(original.gates),
             "optimized_pyzx_gates": len(optimized.gates),
             "original_graph_vertices": original.to_graph().num_vertices(),
@@ -50,18 +55,37 @@ def _proof_worker(original_qasm: str, optimized_qasm: str, mutate: bool,
 
 
 def _bounded_proof(original_qasm: str, optimized_qasm: str, *, mutate: bool,
-                   timeout_seconds: float) -> dict[str, object]:
+                   timeout_seconds: float,
+                   startup_grace_seconds: float = 120.0) -> dict[str, object]:
     context = mp.get_context("spawn")
     output = context.Queue()
+    ready = context.Event()
     process = context.Process(
-        target=_proof_worker, args=(original_qasm, optimized_qasm, mutate, output)
+        target=_proof_worker, args=(original_qasm, optimized_qasm, mutate, output, ready)
     )
+    started = time.perf_counter()
     process.start()
+    # D17: the timeout used to start at process.start(), so on a loaded machine
+    # the child's spawn+import could consume the whole budget and a provable
+    # cell was reported as TIMEOUT.  Wait for the worker's ready signal first.
+    if not ready.wait(startup_grace_seconds):
+        process.terminate(); process.join(5)
+        return {
+            "status": "STARTUP_TIMEOUT",
+            "decision": None,
+            "startup_grace_seconds": float(startup_grace_seconds),
+            "startup_seconds": time.perf_counter() - started,
+        }
+    startup_seconds = time.perf_counter() - started
     process.join(timeout_seconds)
     if process.is_alive():
         process.terminate(); process.join(5)
-        return {"status": "TIMEOUT", "decision": None,
-                "timeout_seconds": float(timeout_seconds)}
+        return {
+            "status": "TIMEOUT",
+            "decision": None,
+            "timeout_seconds": float(timeout_seconds),
+            "startup_seconds": startup_seconds,
+        }
     try:
         result = output.get_nowait()
     except queue.Empty:
@@ -69,6 +93,7 @@ def _bounded_proof(original_qasm: str, optimized_qasm: str, *, mutate: bool,
                 "error": f"worker exited {process.exitcode} without a result"}
     if "error" in result:
         return {"status": "ERROR", "decision": None, **result}
+    result["startup_seconds"] = startup_seconds
     return {"status": "PROVED_EQUAL" if result["decision"] is True else "INCONCLUSIVE",
             **result}
 
