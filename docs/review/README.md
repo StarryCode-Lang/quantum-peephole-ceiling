@@ -10,6 +10,7 @@
 
 | 文件 | 类型 | 首行标题 / 用途 |
 |---|---|---|
+| `2026-11-28_runtime_audit.md` | md | 运行时间审计：平台上限未公开；e103 2.68x、pytest 2.19x；3x 的可行边界 |
 | `cleanup_2026-10-24.md` | md | 2026-10-24 cleanup record: what was deleted, what was restored, and why `data/` was not touched |
 | `qiskit_l3_monotonicity_issue_2026-10-24.md` | md | Qiskit L3 non-monotonicity — historical record; **closed 2026-10-25**: fixed in 2.6.1 per E63 |
 | `e31_contrast_expansion_limitation_2026-08-24.md` | md | E31 factorial contrast-expansion limitation (2026-08-24) |

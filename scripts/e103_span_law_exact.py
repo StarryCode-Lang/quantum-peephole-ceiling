@@ -55,9 +55,11 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import sys
 import time
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -127,19 +129,36 @@ def neutral_actions(state) -> list[Any]:
     ]
 
 
-def lookahead_depth(state, budget: int, deadline: float | None = None) -> int | None:
+_MISSING = object()
+
+
+def lookahead_depth(
+    state,
+    budget: int,
+    deadline: float | None = None,
+    root_span: int | None | object = _MISSING,
+) -> int | None:
     """Smallest certificate depth over neutral prefixes of length <= budget.
 
     Returns ``None`` when no span certificate is visible within ``budget``
     neutral steps.  Sound: a neutral prefix leaves the cost unchanged, so a
     ``pair_v1`` cancellation after it still yields a strictly cheaper state.
+
+    ``root_span`` lets the caller pass the already-computed span of ``state``
+    (Part C computes it for L0 anyway), and the frontier is deduplicated by
+    ``state_hash``: a state first reached with fewer neutral steps dominates
+    every later occurrence, because the span depends only on the state.
     """
 
     frontier = [state]
+    seen = {state.state_hash: 0}
     best: int | None = None
     for used in range(budget + 1):
         for node in frontier:
-            span = d_min(exposable_pairs_complete(node))
+            if used == 0 and root_span is not _MISSING:
+                span = root_span
+            else:
+                span = d_min(exposable_pairs_complete(node))
             if span is not None:
                 candidate = used + span + 1
                 if best is None or candidate < best:
@@ -154,7 +173,14 @@ def lookahead_depth(state, budget: int, deadline: float | None = None) -> int | 
             return best
         nxt = []
         for node in frontier:
-            nxt.extend(action.post_state for action in neutral_actions(node))
+            for action in neutral_actions(node):
+                post = action.post_state
+                digest = post.state_hash
+                previous = seen.get(digest)
+                if previous is not None and previous <= used + 1:
+                    continue
+                seen[digest] = used + 1
+                nxt.append(post)
         frontier = nxt
         if not frontier:
             return best
@@ -258,30 +284,70 @@ def part_a_b(out: Path, roots: dict[str, Any]) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------- Part C
-def part_c(out: Path, rows: list[dict[str, Any]], roots: dict[str, Any], budget: int) -> dict[str, Any]:
-    cache: dict[tuple[str, int, int], dict[str, int | None]] = {}
-    deadline = time.perf_counter() + 3600.0
+def _eval_window(state, budget: int, deadline: float | None) -> dict[str, int | None]:
+    span = d_min(exposable_pairs_complete(state))
+    depth0 = None if span is None else span + 1
+    depth1 = depth2 = None
+    if depth0 is not None and depth0 <= 2:
+        # Monotone ladder: one neutral step cannot beat an already-visible
+        # depth-1/2 certificate, so L1 and L2 inherit it.
+        depth1 = depth2 = depth0
+    else:
+        if budget >= 1:
+            depth1 = lookahead_depth(state, 1, deadline, root_span=span)
+        if budget >= 2 and (depth1 is None or depth1 > 2):
+            depth2 = lookahead_depth(state, 2, deadline, root_span=span)
+        else:
+            depth2 = depth1
+    return {"L0": depth0, "L1": depth1, "L2": depth2}
+
+
+_WINDOW_WORKER: dict[str, Any] = {}
+
+
+def _init_window_worker(roots: dict[str, Any], budget: int, deadline_seconds: float) -> None:
+    _WINDOW_WORKER["roots"] = roots
+    _WINDOW_WORKER["budget"] = budget
+    _WINDOW_WORKER["deadline"] = time.perf_counter() + deadline_seconds
+
+
+def _eval_window_key(key: tuple[str, int, int]) -> tuple[tuple[str, int, int], dict[str, int | None]]:
+    source_id, width, start = key
+    state = window_state(_WINDOW_WORKER["roots"][source_id], start, width)
+    return key, _eval_window(state, _WINDOW_WORKER["budget"], _WINDOW_WORKER["deadline"])
+
+
+def part_c(
+    out: Path,
+    rows: list[dict[str, Any]],
+    roots: dict[str, Any],
+    budget: int,
+    workers: int = 1,
+) -> dict[str, Any]:
+    keys: list[tuple[str, int, int]] = []
+    seen_keys: set[tuple[str, int, int]] = set()
     for row in rows:
         key = (row["source_id"], int(row["window_width"]), int(row["window_start"]))
-        horizon = int(row["horizon"])
-        if key in cache:
+        if key in seen_keys:
             continue
-        state = window_state(roots[key[0]], key[2], key[1])
-        span = d_min(exposable_pairs_complete(state))
-        depth0 = None if span is None else span + 1
-        depth1 = depth2 = None
-        if depth0 is not None and depth0 <= 2:
-            # Monotone ladder: one neutral step cannot beat an already-visible
-            # depth-1/2 certificate, so L1 and L2 inherit it.
-            depth1 = depth2 = depth0
-        else:
-            if budget >= 1:
-                depth1 = lookahead_depth(state, 1, deadline)
-            if budget >= 2 and (depth1 is None or depth1 > 2):
-                depth2 = lookahead_depth(state, 2, deadline)
-            else:
-                depth2 = depth1
-        cache[key] = {"L0": depth0, "L1": depth1, "L2": depth2}
+        seen_keys.add(key)
+        keys.append(key)
+
+    cache: dict[tuple[str, int, int], dict[str, int | None]] = {}
+    if workers > 1 and len(keys) >= 256:
+        chunk = max(16, len(keys) // (workers * 16))
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_init_window_worker,
+            initargs=(roots, budget, 3600.0),
+        ) as pool:
+            for key, result in pool.map(_eval_window_key, keys, chunksize=chunk):
+                cache[key] = result
+    else:
+        deadline = time.perf_counter() + 3600.0
+        for key in keys:
+            state = window_state(roots[key[0]], key[2], key[1])
+            cache[key] = _eval_window(state, budget, deadline)
 
     for row in rows:
         key = (row["source_id"], int(row["window_width"]), int(row["window_start"]))
@@ -327,7 +393,57 @@ def part_c(out: Path, rows: list[dict[str, Any]], roots: dict[str, Any], budget:
 
 
 # --------------------------------------------------------------------- Part D
-def part_d(out: Path, rows: list[dict[str, Any]], roots: dict[str, Any]) -> dict[str, Any]:
+_ATTR_WORKER: dict[str, Any] = {}
+
+
+def _init_attr_worker(roots: dict[str, Any]) -> None:
+    _ATTR_WORKER["roots"] = roots
+
+
+def _attribute_item(item: tuple[str, int, int, int, str, str]) -> dict[str, Any]:
+    sid, width, start, horizon, family, root_kind = item
+    state = window_state(_ATTR_WORKER["roots"][sid], start, width)
+    cert = search_landscape_horizons_compact(
+        state,
+        RULE_LIBRARY,
+        [horizon],
+        state_budget=SEARCH_BUDGET,
+        rule_scope=RULE_SCOPE,
+        time_budget_seconds=SEARCH_SECONDS,
+    )[str(horizon)]
+    path = (cert.get("witnesses") or {}).get("escape") or []
+    reducing = [a for a in path if a["cost_delta"] < 0]
+    cumulative = 0
+    peak = 0
+    for action in path:
+        cumulative += action["cost_delta"]
+        peak = max(peak, cumulative)
+    return {
+        "source_id": sid,
+        "circuit_family": family,
+        "root_kind": root_kind,
+        "window_width": width,
+        "window_start": start,
+        "horizon": horizon,
+        "status": cert["status"],
+        "escape_depth": cert.get("escape_depth"),
+        "n_steps": len(path),
+        "deltas": "|".join(str(a["cost_delta"]) for a in path),
+        "rules": "|".join(a["rule_id"] for a in path),
+        "reducing_rule": reducing[0]["rule_id"] if reducing else "",
+        "reducing_family": (reducing[0]["rule_id"].split(":")[0] if reducing else ""),
+        "neutral_prefix": len(path) - len(reducing),
+        "climb": peak,
+        "climbs": peak > 0,
+    }
+
+
+def part_d(
+    out: Path,
+    rows: list[dict[str, Any]],
+    roots: dict[str, Any],
+    workers: int = 1,
+) -> dict[str, Any]:
     residual = [r for r in rows if r["verdict_L2"] == "FN"]
     # Frozen cross-check: ``window_results.csv:barrier_height`` is the engine's
     # own minimax barrier, computed independently of this script.  A climbing
@@ -347,45 +463,20 @@ def part_d(out: Path, rows: list[dict[str, Any]], roots: dict[str, Any]) -> dict
         key = (row["source_id"], int(row["window_width"]), int(row["window_start"]))
         unique.setdefault(key, row)
 
-    attributed = []
-    for (sid, width, start), row in sorted(unique.items()):
-        state = window_state(roots[sid], start, width)
-        horizon = int(row["horizon"])
-        cert = search_landscape_horizons_compact(
-            state,
-            RULE_LIBRARY,
-            [horizon],
-            state_budget=SEARCH_BUDGET,
-            rule_scope=RULE_SCOPE,
-            time_budget_seconds=SEARCH_SECONDS,
-        )[str(horizon)]
-        path = (cert.get("witnesses") or {}).get("escape") or []
-        reducing = [a for a in path if a["cost_delta"] < 0]
-        cumulative = 0
-        peak = 0
-        for action in path:
-            cumulative += action["cost_delta"]
-            peak = max(peak, cumulative)
-        attributed.append(
-            {
-                "source_id": sid,
-                "circuit_family": row["circuit_family"],
-                "root_kind": row["root_kind"],
-                "window_width": width,
-                "window_start": start,
-                "horizon": horizon,
-                "status": cert["status"],
-                "escape_depth": cert.get("escape_depth"),
-                "n_steps": len(path),
-                "deltas": "|".join(str(a["cost_delta"]) for a in path),
-                "rules": "|".join(a["rule_id"] for a in path),
-                "reducing_rule": reducing[0]["rule_id"] if reducing else "",
-                "reducing_family": (reducing[0]["rule_id"].split(":")[0] if reducing else ""),
-                "neutral_prefix": len(path) - len(reducing),
-                "climb": peak,
-                "climbs": peak > 0,
-            }
-        )
+    items = [
+        (sid, width, start, int(row["horizon"]), row["circuit_family"], row["root_kind"])
+        for (sid, width, start), row in sorted(unique.items())
+    ]
+    if workers > 1 and len(items) >= 256:
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_init_attr_worker,
+            initargs=(roots,),
+        ) as pool:
+            attributed = list(pool.map(_attribute_item, items, chunksize=4))
+    else:
+        _ATTR_WORKER["roots"] = roots
+        attributed = [_attribute_item(item) for item in items]
     _write_csv(out / "residual_attribution.csv", attributed)
 
     barrier_mismatch = [
@@ -516,6 +607,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", type=Path, default=OUTPUT_ROOT)
     parser.add_argument("--lookahead-budget", type=int, default=2)
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=min(6, os.cpu_count() or 1),
+        help="parallel workers for Part C (1 = serial)",
+    )
     parser.add_argument("--skip-closure", action="store_true", help="no-op; kept for CLI compatibility")
     parser.add_argument("--skip-negative-control", action="store_true")
     args = parser.parse_args()
@@ -536,11 +633,11 @@ def main() -> int:
         row["horizon"] = int(row["horizon"])
 
     print("Part C ...", flush=True)
-    c = part_c(out, rows, roots, args.lookahead_budget)
+    c = part_c(out, rows, roots, args.lookahead_budget, args.workers)
     print(json.dumps(c, indent=2), flush=True)
 
     print("Part D ...", flush=True)
-    d = part_d(out, rows, roots)
+    d = part_d(out, rows, roots, args.workers)
     print(json.dumps(d, indent=2), flush=True)
 
     e = {"skipped": True}
