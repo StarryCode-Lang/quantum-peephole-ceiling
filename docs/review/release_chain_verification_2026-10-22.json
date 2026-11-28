@@ -23,28 +23,6 @@
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
     {
-      "attribution_commit": "af8ed604b",
-      "disposition": "POST_MANIFEST_EDIT",
-      "expected_bytes": 483,
-      "expected_sha256": "ffd75627541b9c277429b4933d589f969cc4458c7db405746ffd665cfc9cdfdb",
-      "file": "data/v10/prepaper/external_baselines/quartz/adapter/build_quartz_windows.cmd",
-      "observed_bytes": 496,
-      "observed_sha256": "5635055a70a1cd09fd148e38fffca16824234a37eb2d55b6360c8c3c25145718",
-      "recommended_option": "A",
-      "status": "KNOWN_DRIFT_ACCEPTED"
-    },
-    {
-      "attribution_commit": "af8ed604b",
-      "disposition": "POST_MANIFEST_EDIT",
-      "expected_bytes": 1441,
-      "expected_sha256": "6c46befb190c55099aec685c8c9e09c41530fd82fdbc930d1f2d7c9a6a12eb2a",
-      "file": "data/v10/prepaper/external_baselines/quartz/adapter/quartz_test_optimize_io.patch",
-      "observed_bytes": 1483,
-      "observed_sha256": "2c58f5202c13b033e86202aff42ca4d84452d4f9901a0c4ae19fbf28c7386baa",
-      "recommended_option": "A",
-      "status": "KNOWN_DRIFT_ACCEPTED"
-    },
-    {
       "attribution_commit": "87019d8fc",
       "disposition": "POST_MANIFEST_EDIT",
       "expected_bytes": 14545,
@@ -172,7 +150,7 @@
       "expected_sha256": "f0a0ac1c05d92305a90fa88d5f8bf33d442c71df8b51538fa482ec5ae39b956b",
       "file": "docs/review/metric_audit_ledger_2026-08-24.csv",
       "observed_bytes": 1104540,
-      "observed_sha256": "8aa0ab9c84fe35799f8c8ddfd1f8ceced979d3cca4be6a44af1f3bdbe55b5be7",
+      "observed_sha256": "150b0422fc33e9b9ea1110529019e3c8edf4d14c3eb7a34f55c024865964f4c0",
       "recommended_option": "B",
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
@@ -183,7 +161,7 @@
       "expected_sha256": "c6aa90af6812f8a943f20badbb72b25ad91486349a6f077cea75c6fb8ded7115",
       "file": "docs/review/metric_audit_resolution_2026-08-24.md",
       "observed_bytes": 1033,
-      "observed_sha256": "07247b5dd337f492651facc90c166e520ff0c5e5aff7c021c6f92b2d2f650527",
+      "observed_sha256": "3ec4d17343684fc69678f05a40d745944b8076fc42ee2ede8c65edf03658574f",
       "recommended_option": "A",
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
@@ -194,7 +172,7 @@
       "expected_sha256": "ffddeb1255125d3a9ee84f48e53c6664ca11f026f883d769267d4d2400e0a10f",
       "file": "docs/review/metric_audit_summary_2026-08-24.json",
       "observed_bytes": 800,
-      "observed_sha256": "b6e511a2a6ec5c0612ab1da968041a7707293ee1489b436c5eaa69de8e25968b",
+      "observed_sha256": "1b996385efdfae12d2f96ceddbf153262c3403d41fec382117e2710821084d8c",
       "recommended_option": "A",
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
@@ -205,7 +183,7 @@
       "expected_sha256": "6170358ee14183f606871d907138d492dd6861debe051f4b808c289a4481ac3b",
       "file": "docs/review/metric_evidence_registry_2026-08-26.json",
       "observed_bytes": 1530667,
-      "observed_sha256": "2ce5f965fe1e2bf430e81e038282ad6869ace1f7fa1713e1ee2f12aae5c883d4",
+      "observed_sha256": "f199dd4a781063015e5a53386e5054b72d8ccdf45764a47afefbd37ee134334d",
       "recommended_option": "A",
       "status": "KNOWN_DRIFT_ACCEPTED"
     },
@@ -221,16 +199,1239 @@
       "status": "KNOWN_DRIFT_ACCEPTED"
     }
   ],
-  "date": "2026-10-22",
+  "date": "2026-11-28",
   "entry_count": 35042,
+  "eol_drift": [
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3751417,
+      "expected_sha256": "bd16840d315f693b16cf5eba81a04a91d6a79ecd28128a2868f62964b86b9eff",
+      "file": "data/v10/prepaper/audit/workspace_directory_inventory.csv",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3718705,
+      "observed_sha256": "edaaa88fec72398d397298010f80e26754b2f83232e6dad1909c40b3990abb87",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 38150472,
+      "expected_sha256": "1c5c9e166736c70172878f99571ac485752560f579859444e8071c8abeec2702",
+      "file": "data/v10/prepaper/audit/workspace_file_inventory.csv",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 37973705,
+      "observed_sha256": "5d708e35bbc20a10f008684ef27de61ed8af63253da44f28a9e97c39be8c8a58",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4117,
+      "expected_sha256": "9d3ae20d02f8b559d8db253be2aacc36096f659500425dad7bda5c8c5c0fbedb",
+      "file": "data/v11/e32_telemetry/cells/e32-01f24f79f2ebdda2ce15b3b9.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3985,
+      "observed_sha256": "ecb02cde91d72205f1aa6f6d478db4600355ba5e85c37e5c67bd5611f58e6fbb",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3411,
+      "expected_sha256": "61b8f5c810b17af6b66e627a0f0e6988fbeec65ffdc5ce0c00200ef1a50120ec",
+      "file": "data/v11/e32_telemetry/cells/e32-061ec4e40b7bfb873d6ae687.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3301,
+      "observed_sha256": "92ba9ab70188033d40ae8ea5f16575796873bb3b5be7a2f1cc767e5f8b06a953",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3418,
+      "expected_sha256": "477f284a41c7d554efe952685498e71a9f2fbdeb693ba59addfba2ce61b85b64",
+      "file": "data/v11/e32_telemetry/cells/e32-0666f742029bed3bed915250.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3308,
+      "observed_sha256": "86132eb501a32956a3c4e70c8705e7d7e18d40ef7458b6ee9f96c57ca1c28d32",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3419,
+      "expected_sha256": "7797b7ff9e74fc8647941dca1c3818d3e3bd67b72c6ff9bd04d05c938223eb02",
+      "file": "data/v11/e32_telemetry/cells/e32-06b07ca4666cbfcb780f3c4b.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3309,
+      "observed_sha256": "470bca2e8855d7aba345fb93aabcf7fe0da2e02e71df641188bb814d9d7710ae",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4164,
+      "expected_sha256": "af95139567e5ff047407ef6864c58e63ee049370b33546a6e0490ea99b307074",
+      "file": "data/v11/e32_telemetry/cells/e32-095ac2954856a81ed1c044fa.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4032,
+      "observed_sha256": "fa8c5e13d3a5fabd5cabe6a2c0937c1dad4fe43a8f07e28562bf93fd27aadf58",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3437,
+      "expected_sha256": "0fb1cc1ad474ec675bad4f0236c3800520041103ead35754907faf95141009be",
+      "file": "data/v11/e32_telemetry/cells/e32-0f426ede90bab2cd6bd69a51.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3327,
+      "observed_sha256": "62fa4e0417d0de9c6218c583d02aa6470509185e6b5c9aed06e4409bdb1e7a70",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3436,
+      "expected_sha256": "c385392d470bdb652f8e6445a12c6fd661b7f731ac38d5ad0986ad73b8b00cf5",
+      "file": "data/v11/e32_telemetry/cells/e32-0fb90451f6f53f59e646e709.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3326,
+      "observed_sha256": "5e9dcafb9386ffe79475173f3fafa9a91b7fdc46c6930b1a0710a288751017ed",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4093,
+      "expected_sha256": "3e149c7e94be8f576fdbef247ffb362712d50d7065a26b12eb5491f50efbe7aa",
+      "file": "data/v11/e32_telemetry/cells/e32-0fc390fad000630f5e18ce91.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3961,
+      "observed_sha256": "cae5bfa445d7677fe86818400fdd05d8787e78ec8b34c63e7d447e9a3ccc0522",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4146,
+      "expected_sha256": "b47ac32d584159d963ae9e6e1b1319fb60fcb1287be3aa74152f9380260df85f",
+      "file": "data/v11/e32_telemetry/cells/e32-10fddc69ec001b48a3923387.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4014,
+      "observed_sha256": "4254253ce2bb8dc07463dcbc8f3d86f8caca946392091d70be56840f8620de41",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4144,
+      "expected_sha256": "38dfdc6303d0a05c42d8b32af74311eec7f529e82a4c6d7e25d768b281f9ad49",
+      "file": "data/v11/e32_telemetry/cells/e32-123b409cbb489770de8dbb52.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4012,
+      "observed_sha256": "2b46637583430cfbabec239a8ca5b04275997d5e41e65dbb83f4387cb8d112db",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4846,
+      "expected_sha256": "7c610c150b101a5af0274ddb9db2fc27bad5f87ee1a0972ebd1ca5d42090d8c9",
+      "file": "data/v11/e32_telemetry/cells/e32-196dcfb71e435e16e9da4180.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4692,
+      "observed_sha256": "a403bf4608dd56068ddb05eb720cf687e6d4d27396ad72fec36a0177c0b40fb3",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4140,
+      "expected_sha256": "4948ccf8ce4a8bbf39e739ea7f9541bf541b3a99e2759f5b294bd0d2e804c0fd",
+      "file": "data/v11/e32_telemetry/cells/e32-1bc76c3e6bc9ede4b286c005.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4008,
+      "observed_sha256": "61153988f696c1c0fc4c8fd1e719583089e1b4b3040e30e86b71b56abdb854fe",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4134,
+      "expected_sha256": "7315d68f86c1013fe27f3c9cef7d43008d9fef8188e885507e8a243cb0dca906",
+      "file": "data/v11/e32_telemetry/cells/e32-21ee227686a6809124a50ad3.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4002,
+      "observed_sha256": "82a8f54a6813bc1b2c1700b27d3f13f2e7fab4f347d8a92f7fc3ca4e2c9d4258",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4133,
+      "expected_sha256": "e3fa85ce31d4b327582625a254b8da025681f1ea41d7be3a768b1c4af522dea2",
+      "file": "data/v11/e32_telemetry/cells/e32-24a9451871b9fde4c18acc9e.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4001,
+      "observed_sha256": "cbb6e2564a34a1b9f8fb0fc6c02b0a73f2079a8d3d3bfeae8dd7b5143114a525",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3426,
+      "expected_sha256": "b0fec02ffc0ee35ed407b6808890a849fd90feb3e2eb2719a415bea2bf1bb033",
+      "file": "data/v11/e32_telemetry/cells/e32-28507f342dee592642319d15.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3316,
+      "observed_sha256": "29919248a7c48fa6786eee904a3cf8c01077220804042e2d586c06913ebb6d5f",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3445,
+      "expected_sha256": "5f663243e1de6342727d791267552147895fa8a699524ae9c5d275f7d9991294",
+      "file": "data/v11/e32_telemetry/cells/e32-2bf011b79b4e1235eeebcdf0.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3335,
+      "observed_sha256": "f9b0d18c881639964e51df43379b37cd4b5d5a4ed3b12acc8e21bb01146ffe4e",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4105,
+      "expected_sha256": "8d7af647c0e811e28e411007caa02f20cab819f321f4ab602f66706644e1bfc8",
+      "file": "data/v11/e32_telemetry/cells/e32-2f305b81c91a2ba1e1b85416.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3973,
+      "observed_sha256": "948e8a67abb3c0a83b213e71099dbfd90a259e7d6cb024b9fc363671ce81ab87",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4083,
+      "expected_sha256": "17f49aef6dfc16d18739c9b88fec5aaf59cb5210d2d6a599446c8d1bbf505efd",
+      "file": "data/v11/e32_telemetry/cells/e32-31bf525719146d1178d5d3a5.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3951,
+      "observed_sha256": "5d7524a434ceae7add01c9104e40e670187e53572a4b2e13c1786affa7027c8e",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4109,
+      "expected_sha256": "e0eb7e4ff219ff6b1507db9fbda0e4b96080267c650e631917a5629549753d28",
+      "file": "data/v11/e32_telemetry/cells/e32-32be27515ecaa4924cfe157c.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3977,
+      "observed_sha256": "143ba22e316be89848bba9e3007775e9608ffc83fb6c9559e85cc7382fd032ed",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3407,
+      "expected_sha256": "e27db4bf7e2e80c73d060b8b3842d5327263669d42e4832e55ff6285f8188009",
+      "file": "data/v11/e32_telemetry/cells/e32-3ed85309fb070c00fb89abde.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3297,
+      "observed_sha256": "4951dd9e453af3ecad4647f8718cf9ded22f520cd3c5b7dcf17f80892157ffb5",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4170,
+      "expected_sha256": "5513d0d3775fe99ae0e805feb24ce3a69dbbdcaee85ddbe4fc9aea80b142f229",
+      "file": "data/v11/e32_telemetry/cells/e32-3f764e57744e7b81b8111a40.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4038,
+      "observed_sha256": "59e8635bbf73d3dcf7e8295eb37fb393b9ff9bc0d96fcabb6472e83dadc6ece2",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3436,
+      "expected_sha256": "3f8a17ff09e3a14e4d1c17924464077f53bd7c518803dcfe955f70ed1338c636",
+      "file": "data/v11/e32_telemetry/cells/e32-431b08d47cb07e2da95405f3.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3326,
+      "observed_sha256": "78909245e45c470f04a16f75d915a0c1c5ca99f15b778c016d4279691822c424",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3407,
+      "expected_sha256": "a255ac7112b75d4d641df8bed002f405d26d3dbecf27f64e9eb3ef82f549ca60",
+      "file": "data/v11/e32_telemetry/cells/e32-5812e998cb8fd8e4b7d01f0e.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3297,
+      "observed_sha256": "f48fcacf92cbd48308e89259ba6322a2f05f3c5afdffcaf086a118da60e0f24f",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3412,
+      "expected_sha256": "5bcb60dce3f0cde9d8ebb56588a3c22e2f496f09285736b07d8d45a847583cd8",
+      "file": "data/v11/e32_telemetry/cells/e32-58acbfb4e0b62fc7d2c763ac.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3302,
+      "observed_sha256": "3992bacd27b09a1eb6da06bf49151ebed8d995a86c9071153422afd73ccce7ba",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4170,
+      "expected_sha256": "933d34ef373ccd0ec85671fbceb4b31f96b37ba36f53dea2c269cd2c9e48d152",
+      "file": "data/v11/e32_telemetry/cells/e32-5f6134a0ddff10b4ef0ce28f.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4038,
+      "observed_sha256": "a5e5d1f76c9869b1904d3aa0241a37865544fb102b5f6bb0a2b49e581df5e51b",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4829,
+      "expected_sha256": "816abbf2c91cd3032541779a6f72787ae11289239ad7cb39b16c224130cd924f",
+      "file": "data/v11/e32_telemetry/cells/e32-62983418c99c555e9d12b511.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4675,
+      "observed_sha256": "9dba6eb7c00cf8730fa322f66684fb4296882ee3adfba5373ae457bd94485aa0",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3383,
+      "expected_sha256": "1c21da4cdce61f146b06d3857dcb9501aa0733dad620a0005f61e3fb962ecf92",
+      "file": "data/v11/e32_telemetry/cells/e32-63815766f543b0c5da300f6c.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3273,
+      "observed_sha256": "d5a0b2026222d2593014e0fa171ae7369e39ad756ca16ed02386b21dd9669509",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4121,
+      "expected_sha256": "de4050fca00ff285bcef7fd1778f6fdb9ec0acf398219955d638163e4c969d2a",
+      "file": "data/v11/e32_telemetry/cells/e32-6428d08f4a5206cc96590302.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3989,
+      "observed_sha256": "f9dec2cd263d3a7175b23f21abdd065f95530ea6b9e578860f5634d1c7d27276",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3432,
+      "expected_sha256": "f957e82d730d3935efff369ea67777685ad7c1c84571814819125073b05ed847",
+      "file": "data/v11/e32_telemetry/cells/e32-693f4e1d4a68334b1437ac99.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3322,
+      "observed_sha256": "a8f5c3a4c21cac7b47289c3a9e5c2e0be6c361944fda70233787a15e5d2d647a",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3436,
+      "expected_sha256": "ddc62f64267d579636157f4029095d1d46fcd6cdc54f22c2203e197ab7312cba",
+      "file": "data/v11/e32_telemetry/cells/e32-6bd350f75003c7d146a0a496.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3326,
+      "observed_sha256": "7ae39c5d6321e9452af98fc8e3f568b843ff164bf043f7b285dfca1fa0429058",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3413,
+      "expected_sha256": "8f481ebdf97a14de522104558fa5ec5bc87a537f33b938baa344af790d20ad27",
+      "file": "data/v11/e32_telemetry/cells/e32-6f702804273cbbb984113aad.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3303,
+      "observed_sha256": "25d99ad2c5cc1d06537f401708dc0d1a0463d870f8d273b880b466e0a5931eb6",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3427,
+      "expected_sha256": "f4006dddecd05427d76dedc8b977b56c4e479abd5f1386d64ced5fa4fd24994a",
+      "file": "data/v11/e32_telemetry/cells/e32-727d951c92910663e6eb2d3a.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3317,
+      "observed_sha256": "9440917e32cf9f946e5aab72623fd0a6501640f2594aaf0becdf19f75fbe1c97",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3412,
+      "expected_sha256": "56f0f00817131e21c69d5a64affd17d8b9d8534fb2d04c041f59283748244e91",
+      "file": "data/v11/e32_telemetry/cells/e32-7474b8b7c57211011f6a30cb.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3302,
+      "observed_sha256": "8a112c00ce07dc06711bca08f263f238657136fa3c571034547b955bc0cc044b",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4142,
+      "expected_sha256": "75a0a10cb106b870e10e1599a8a899724aa10e28e98dc48cbd0e4336920f8e85",
+      "file": "data/v11/e32_telemetry/cells/e32-74f0db148ae4fc418fa1d3c7.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4010,
+      "observed_sha256": "f603af04b6fb68d2fbad34f96992ecb412f3d2a28c29d9fc484962afbb5be498",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4131,
+      "expected_sha256": "2a8c555f2390aa18a87937260aef67bce9558a3ee69730e9b0cd2b9919d13d84",
+      "file": "data/v11/e32_telemetry/cells/e32-7b813ace0f2652ac0f9d3ee3.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3999,
+      "observed_sha256": "e974dead1f074ea5121472e62e297591547641903514dacfd02de83126b984f2",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3428,
+      "expected_sha256": "9d92b1cef1f1156f698ab4196878c4135a0fc28600485df40e420818d12868e8",
+      "file": "data/v11/e32_telemetry/cells/e32-7d007ece606e7904e8c96e61.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3318,
+      "observed_sha256": "eac0a3841770e56dd4a6d2e9ae6945520f01fbb1b7f95bbb1b2d171708ee4ca9",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4156,
+      "expected_sha256": "eb3c36f9131616ea2df51ab270eed5eb4b6179c50688b5109e2f7e5a1a07254d",
+      "file": "data/v11/e32_telemetry/cells/e32-7d9dd4c93d483fc889a89eff.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4024,
+      "observed_sha256": "5f267f70bbbd10c71df9475c7e7b95a41d07df2e07d42720837d571ef7d827aa",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4126,
+      "expected_sha256": "f3d35450ec6382d9705774e23d88d5e1cf8dfbc6c476cc773797daae7a979e88",
+      "file": "data/v11/e32_telemetry/cells/e32-7e21ac3c5824cafa1b9afbb0.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3994,
+      "observed_sha256": "08345d7988abbbb01b58b073a35b5d8916c3bb57505c7255cac4262a922b69cb",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4144,
+      "expected_sha256": "92e1c51704851dafd8c44712d35854206628451de8ef640222d2de9c73ca0b0b",
+      "file": "data/v11/e32_telemetry/cells/e32-805cf7aa1b4d5294d895c2b2.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4012,
+      "observed_sha256": "6237aeb52c5f8c273f545a1f39f12379637a7b73939fb48d362e04e0b08f783e",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4161,
+      "expected_sha256": "d53b7b2975703d6e832c85251fcc09aefa0bf83ed9237e926f95c9f7afcb1817",
+      "file": "data/v11/e32_telemetry/cells/e32-8134639cc0f3e4e62dbff59f.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4029,
+      "observed_sha256": "22835174d040d622dcdcfa66f74399c91b857296d2c09dd73066a743ae7b5c56",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4840,
+      "expected_sha256": "69573e9e8f7621c85bc09e329669f6864362f2f4f12f010cc0b7c1020feea3d8",
+      "file": "data/v11/e32_telemetry/cells/e32-8219ee8141c777eeea108c38.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4686,
+      "observed_sha256": "73f74ce009ad49828dfa7729c841f79f13c3b20730a2ed44daf59f963febb9e4",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3426,
+      "expected_sha256": "4f6e553a7372b56856098cffc2601c9c59c2f7d61b780de7c86c9a59cceb6436",
+      "file": "data/v11/e32_telemetry/cells/e32-821f2e7ba9d66e9582e05590.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3316,
+      "observed_sha256": "8ecd0685f429c61df2aad3e14f53a8cbee431eb2063db3d0ad0a756a78c3fde1",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3415,
+      "expected_sha256": "2c58ae624bc3dc34b11abbee5f673f66bb01e9aba756c52294ca6b1c3aeab432",
+      "file": "data/v11/e32_telemetry/cells/e32-829050fa06aa3aedc215a719.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3305,
+      "observed_sha256": "fb80cfcd49d993eee349e19d10147958b3926778fd5e60871c8ad1808c8f9aa3",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4125,
+      "expected_sha256": "ef278c6a2ba19697544b1fe208cb5399eb72b7b12905e935f2fe274e81939fb8",
+      "file": "data/v11/e32_telemetry/cells/e32-883c6a2927850ade7f362c7b.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3993,
+      "observed_sha256": "ffdd73b056e3f4ef9c4a0450bcbcc43adec87507662f2a338f78cbab54c6ef6c",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3421,
+      "expected_sha256": "0233254453034aeacd7de46d24937d3e8586697b9c509c238e13569e79e41a28",
+      "file": "data/v11/e32_telemetry/cells/e32-911bfb36119cb42e4d44e8f9.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3311,
+      "observed_sha256": "a3bfb45ad172592d8b4a87ac0bbb3d4f8aa51cfaeee4fd70aac9608178bb2573",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4138,
+      "expected_sha256": "d533140a7e099137f5ded9db444f341ce62628fdac0ed49dde8e907d49887d55",
+      "file": "data/v11/e32_telemetry/cells/e32-9a5acf65407b7cb94e20d7ed.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4006,
+      "observed_sha256": "9ee0966f872349a29a1a6afed2bfdd89fb6860a5c39e2be71b4a9277079529a7",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3421,
+      "expected_sha256": "d6ff513761f170c587f5a1c3fb14f05c9bc3f5bf6273e4a1d16aa9015fe86084",
+      "file": "data/v11/e32_telemetry/cells/e32-9b0809dbd6da62d7f51f158b.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3311,
+      "observed_sha256": "54b6d044d908f7f1b583f30cd48bcafff5f7efdaf5c5d7edebb7a81742f023a1",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3430,
+      "expected_sha256": "492bb48610fc979a3dc3046d76140831125a18454abc828de11c7673ff1c91d0",
+      "file": "data/v11/e32_telemetry/cells/e32-9b71f69070a987330b8a178a.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3320,
+      "observed_sha256": "85645b28a11d079a6db40539c83d92d7ef1fc8cc6c1107d8c9cb31ff69b3c82e",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4152,
+      "expected_sha256": "449b8fdc9b4c5618ed717cb1fb233f11ae42a7ca7cb73c9351577b74422506cc",
+      "file": "data/v11/e32_telemetry/cells/e32-9b9b7180c68d291721cd1461.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4020,
+      "observed_sha256": "8cc739e6804e8fbf1187646be8a531c27818bed066b85a73b43e9e40292c5884",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4841,
+      "expected_sha256": "2fd9f3a461e00f9debf7c1737b304d1315837cccdf8b3ec5323d080cc4a336b2",
+      "file": "data/v11/e32_telemetry/cells/e32-9baa9175de0d5dea061f25ee.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4687,
+      "observed_sha256": "348fd34330e57d41d9d7e8944a444933dfad046c5082c7072b5bde5a28461ca1",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4067,
+      "expected_sha256": "e73cd4d537d7e8817f87186bbafc2ba22153dedcb5f6efc62268417e4e66bf27",
+      "file": "data/v11/e32_telemetry/cells/e32-9c6baf37f33c0b2934352035.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3935,
+      "observed_sha256": "e17fead6e692ecb1a85419ea5faaa2c33bfada932e715b994605df65122aeb2f",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4124,
+      "expected_sha256": "31f65021b15045ac7a0a76525595e7bb85fab04317886174a67cc690802a3fc5",
+      "file": "data/v11/e32_telemetry/cells/e32-9d8ee65b85eb47889befeb6d.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3992,
+      "observed_sha256": "a9f3da438e04c39d7ced31128aa2e7af54d803a87d18582c57b1eefaaff143ca",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4077,
+      "expected_sha256": "6543649638201bda453ffac25d465cad325ac272b906f72d83cd37a23e7b1e4e",
+      "file": "data/v11/e32_telemetry/cells/e32-9deca008323669684e24d8ab.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3945,
+      "observed_sha256": "5f554b28bebaf52128d61080ab0e5240278f448e7047db4894c4281a422fbc25",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3412,
+      "expected_sha256": "979d2be242b4479aa73d06ef2bfb743cabe7f37bf0e9a30f1f61450612605188",
+      "file": "data/v11/e32_telemetry/cells/e32-9e0f0e259e7bf2aeea2bd6e9.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3302,
+      "observed_sha256": "5514851b14b7c29165a72b5df64213c2d17e82c6f8807eb1d01218ca63a4d974",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4144,
+      "expected_sha256": "b466cd37ed5616c6fc6d48b486f470fb9e2a90f02ba5b7957e3999075d850427",
+      "file": "data/v11/e32_telemetry/cells/e32-9e9fd08c9d27974ce3589006.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4012,
+      "observed_sha256": "fc28be5a6008d3f639e8e0e788ec49766bca4205afa935881836af40bcf89835",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4119,
+      "expected_sha256": "88a8d95961bcef18abef6b9bdb079612793ac6ff58166ad17f3bb2666b84245c",
+      "file": "data/v11/e32_telemetry/cells/e32-9faadaef4a30c6bd6ba2af29.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3987,
+      "observed_sha256": "b4dd0b371524178eee228bc0b53b399079f38757f155c198375c24ddb4250a5d",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3411,
+      "expected_sha256": "d6d88401d331f70c1f6719908ee268ea090e25050a487a07dc6b7160407c0ad7",
+      "file": "data/v11/e32_telemetry/cells/e32-9ff3ff15131f19a177405557.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3301,
+      "observed_sha256": "3d7768dfcf903de0a649565db94e50ce2d145d47517dc07db366c0282e78857c",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4118,
+      "expected_sha256": "bbc1e5be14d853f62d73baa81b934248386346f213e6c00c0d08d2c5e86c1ef2",
+      "file": "data/v11/e32_telemetry/cells/e32-a398fa40572f59d0c9158dfd.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3986,
+      "observed_sha256": "0e946ca004eee8861f91d91f78402fe19bd3c4302238e6025dbc68ed9602d5a3",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3391,
+      "expected_sha256": "e9c1920f35b2810e39caf144f6fe4dc01178c49f51d80623189f1bba614f8406",
+      "file": "data/v11/e32_telemetry/cells/e32-a464f3e992a153cb29da1cc2.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3281,
+      "observed_sha256": "2b9ada6301caa1da577be8c4ac26eb75b84bb78500fef8e78867e7464d1cf95e",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3408,
+      "expected_sha256": "3694b1b695618d178737c4e8a5921c822d36531acb055ec692019a9058ae1a9b",
+      "file": "data/v11/e32_telemetry/cells/e32-aa587a00a992087ce322b325.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3298,
+      "observed_sha256": "9b7513b1312b655b92cda36e4dc9d8253d1d25fcb83147e53a9c93ede8e8cf9c",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4151,
+      "expected_sha256": "d420423f9dbbbde65138b3be67ae825e93c434adc7fc4c5b64297c83ad369d56",
+      "file": "data/v11/e32_telemetry/cells/e32-aefbb26a05c7df35ec9d7404.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4019,
+      "observed_sha256": "e06d251c93a7fcb31d555173c6096dfecb7d1d06f149be18ff3e1ab154470894",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3437,
+      "expected_sha256": "13e6032dd2674d82bf975516124b4fd6a72f6b3da4936661a33676a1afa9fa9a",
+      "file": "data/v11/e32_telemetry/cells/e32-b3d5216957d028dbea19be34.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3327,
+      "observed_sha256": "1a42274983f92f026862cd8f7aa9f5719e41d61e9b271881ebcab1d75ede178c",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4860,
+      "expected_sha256": "67187e7af65d045ed9a9367a69bded04f9785dfc8fc4cf862750e78a32a267da",
+      "file": "data/v11/e32_telemetry/cells/e32-b9bc05df53f6b581d6c8a0eb.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4706,
+      "observed_sha256": "9efceae8810fec764be4a71166fe12e567ba5333b7f7121b69a09a6ddd257d06",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3415,
+      "expected_sha256": "04cb4c12305ccb89b8ddbab04242de56938924dc99fdc43b777dceb1e7b29070",
+      "file": "data/v11/e32_telemetry/cells/e32-ba9e427b5fa3b9ac8ae32124.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3305,
+      "observed_sha256": "49b88689be47877ec5a20e3447ded8a051f9d61fbc2937472d25f3eabe9e21b5",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4889,
+      "expected_sha256": "1b636cb34e2612797c385ee72c5f51f897362eac5fb3acf6d9809d214681d936",
+      "file": "data/v11/e32_telemetry/cells/e32-bdd1058c853719a08f1289f8.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4735,
+      "observed_sha256": "335d64fd0f2ac4caf908f5295281f51ca05add497ec3373e5d943d3c99dd784c",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4136,
+      "expected_sha256": "55639cdc30138d3f19efc4a2ded122165ea3f977d2d87eba5724bb5eb101977e",
+      "file": "data/v11/e32_telemetry/cells/e32-c4da9af50d3d460b929c0696.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4004,
+      "observed_sha256": "5aff39bcb6c90f104792f97ffd415404a6764e40e758984e1fac2408466748ed",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3392,
+      "expected_sha256": "afe61ac826d32134396993a8f03d75ddb602718b35f2cf425125ad9189799709",
+      "file": "data/v11/e32_telemetry/cells/e32-c4dbf5524198036f53e4dded.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3282,
+      "observed_sha256": "24eb0f44b2134323956f5e4ccd61283379e042a84377f46d230af8328e41a34d",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4172,
+      "expected_sha256": "bb3a057cb42562cced3cfa39a803b21cbd46bdf60ee653ff5a84d2aa853d26a0",
+      "file": "data/v11/e32_telemetry/cells/e32-c6c5be9051585da078405007.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4040,
+      "observed_sha256": "c501e905337297dcf497eeb5068c43c4393b56a1848495623b8cebbec407180b",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4076,
+      "expected_sha256": "7e699bf44ca5e4d38a5e615d514af6c41db28989c2c31c04f7e63566d22833eb",
+      "file": "data/v11/e32_telemetry/cells/e32-c742d11e8c8320d63c426fc2.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3944,
+      "observed_sha256": "8adf8fa70057057f1eccb07ea71edd476968f8202a93a4f9e6e3685bdb4ec8d5",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3421,
+      "expected_sha256": "493785cbfc32a32978efdbebe5d74f6e861167960c6233a8995eed55361b9a60",
+      "file": "data/v11/e32_telemetry/cells/e32-cad3975dac8f68157c9382fa.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3311,
+      "observed_sha256": "619b13b727c6118457cb3fe338a7dd513f921467019cb459ceff5511d656be65",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3434,
+      "expected_sha256": "470506b11a11383163dc53160a1f0ea76ffe361d76e7a9eb65498b54992fa4ca",
+      "file": "data/v11/e32_telemetry/cells/e32-cb85c06928d4b0606cbfc7c9.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3324,
+      "observed_sha256": "cece7ffa2db279f20c5ca0b49a8a6876c7a534e290a5db68ede61b86e9918565",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4123,
+      "expected_sha256": "4d33822f97c31591ebdade76ab6b640c031078b62de2f8cb0681d2153956d437",
+      "file": "data/v11/e32_telemetry/cells/e32-cf624872d79157644963ee79.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3991,
+      "observed_sha256": "b8c3c0616e269af609537e64922a16c86aeb9fca568eac9c41114556d87beeb8",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4854,
+      "expected_sha256": "73d77721316c9bd960b69f0ac1d18ad5ed19b316b7a3e626cba5293d4d849d90",
+      "file": "data/v11/e32_telemetry/cells/e32-d5532aa685bc1ba3722ff043.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4700,
+      "observed_sha256": "222c8a969f393d5c7d8e9404b0477643d39670e68e43c3a5a21602f0c96237da",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3421,
+      "expected_sha256": "0385f54ea3dacffc61e1d0fe884bba4d35597f9cb9158278f77bdff8bdafaa97",
+      "file": "data/v11/e32_telemetry/cells/e32-d6e12ec1b26ab299957005fb.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3311,
+      "observed_sha256": "1ad72babf7ac8aba3123648d3e32e6a676a4e2bb33a6dfedd42cc19e59211035",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3413,
+      "expected_sha256": "452302b400767a36a641f6beb07ff811ff7223e3b2aeac9a2b7857b103124a2e",
+      "file": "data/v11/e32_telemetry/cells/e32-d9c06f28d1e854c59315da31.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3303,
+      "observed_sha256": "71b1c34e1b6e92c7440b1b3a4b6dd14269fa411acc87195479a27f7263d28183",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3418,
+      "expected_sha256": "d2e05f891bfd3713bc0326dd13374097256cfeb5b0ee91146dcd009694eab3a0",
+      "file": "data/v11/e32_telemetry/cells/e32-dc4182c127e5786a8b7e0032.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3308,
+      "observed_sha256": "4bb512ecd9952d171f0e888e3756e35985d359ed482388fe8976449d2a2be937",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4155,
+      "expected_sha256": "d963273fda7f2eef0431d192fee8c55c59df5d30b196b55aea4d129b619ab696",
+      "file": "data/v11/e32_telemetry/cells/e32-e687f92593e2851fd5e81722.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4023,
+      "observed_sha256": "ee63261c77b57e7119343f80b546e039097b5a5f3dd9dd77cf79fbfab045afd4",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3382,
+      "expected_sha256": "0b0c8c7ea9189f49baa24a652a5d640c30c29bed3a5be814c8bd339f8f06735c",
+      "file": "data/v11/e32_telemetry/cells/e32-e77900346adfb6bf62a561dc.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3272,
+      "observed_sha256": "4123743b47d67aa6ece98615a44d8d9c17fea75ad626bd9a01055ba9607f0f51",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3393,
+      "expected_sha256": "7cb9e1b6e8f9e91a50364736e53b187588e003f745699da9b88bcccda63416ba",
+      "file": "data/v11/e32_telemetry/cells/e32-e8d5b296391d394dc65ddc4d.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3283,
+      "observed_sha256": "307e1e20d7afb1622b518c497c606fd8c023a319722ed2bb93ab93ea0ca33380",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4066,
+      "expected_sha256": "52e5e3dbe59a342d4d11d1a1010bd66eaf3bbf6c654ba5fef3f69ab78a41c2fa",
+      "file": "data/v11/e32_telemetry/cells/e32-f22dbc163efdda7431e666c2.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3934,
+      "observed_sha256": "5efb0af9a22e3cc179c16d63a54166695fc2392dfd73d3537fc92c12b1125753",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3416,
+      "expected_sha256": "594a323d459148081ac8dcd2bd19c21a1f7fd9c46a37cc018eecd754ee9c0774",
+      "file": "data/v11/e32_telemetry/cells/e32-f44bf55813b684a08c864021.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3306,
+      "observed_sha256": "19fbf8733fcfbe2d0673272d834ac040697f42cb74b89e641aa1721993910dd7",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3415,
+      "expected_sha256": "094fd5aa11c7be14853fadb52ce2542d7abb33b431ac0727dfbbb7c7a003d270",
+      "file": "data/v11/e32_telemetry/cells/e32-f4a7bdd7c07d99f205301d59.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3305,
+      "observed_sha256": "c990097eb29753fc33117eb313c9ad28a9334f88b6c25747a981480bc81df411",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3426,
+      "expected_sha256": "41578e0b7b944f17474b715970dd65b0da29e5e32d79a3a192ab3613066f2333",
+      "file": "data/v11/e32_telemetry/cells/e32-f5b3e94f568c1c37f0cb1ff7.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3316,
+      "observed_sha256": "eb9c18b6b5ba5068ecc91b99ff8f0d5cdf6c2588902357a2bc43730d88127dd2",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4153,
+      "expected_sha256": "e7f3bd0d2f74f52f70a4170c4d8eba05eb8befb687ba7482d7ccf80a2a7d96cb",
+      "file": "data/v11/e32_telemetry/cells/e32-f67a12cec7bbe23193cf0f0d.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4021,
+      "observed_sha256": "af6c0c47586ab8ae740b999cd2a109a85566135f714c90f02b676cc7d4c1a7fc",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4180,
+      "expected_sha256": "78fdb21778787b1355ae0ea8291aa11cce22e1b51d59890621b8d45d05e5d8fb",
+      "file": "data/v11/e32_telemetry/cells/e32-f800dd109150f8de9817db56.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4048,
+      "observed_sha256": "7cba61152cd116f93684d4deac26c2f5a6decb9cb08e10974d4dfabeae167551",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3429,
+      "expected_sha256": "afcae32bca4b003beabde7fe260a0c979b2afcd08012574db8ef4008feb940c1",
+      "file": "data/v11/e32_telemetry/cells/e32-f9b08b6e8d9af9168611923b.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3319,
+      "observed_sha256": "bd681b7d12c221d81e85a5af6fdd17a25dfc2d471717ba531249a43cd83b6504",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4152,
+      "expected_sha256": "5b52b60b4aafd707bfd2bb453ec109a52f0ece53572dd746f5a44b0e7858169e",
+      "file": "data/v11/e32_telemetry/cells/e32-fcfbb5269f6588c054f9ce90.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4020,
+      "observed_sha256": "7387176f3efe26a4111bf2437020bf435756d7922dbe265c832aa41058cf72e9",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 3423,
+      "expected_sha256": "894f47ddd44165ebc6deae2235b782d4429328ea9ca63910464deb229a8d5ae0",
+      "file": "data/v11/e32_telemetry/cells/e32-fd8fb8a45be28cd0b75d9683.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 3313,
+      "observed_sha256": "054f794a3c25846123c3e5484c0302f877f85db9d27eed3010bce807494abb9c",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4180,
+      "expected_sha256": "1baf0b742affcc739bf6a67184e8a4188e71d2d171cbf8ef044bd6c9cf819c00",
+      "file": "data/v11/e32_telemetry/cells/e32-ff4016b214be7ecd851f15d5.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4048,
+      "observed_sha256": "7a0150afca15aed98bf780dc5b6e1a2630a2c839fd91b03d1a1bb41d0cbb800e",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 437,
+      "expected_sha256": "55e017610f8c510488a707feb151f2527883270c6011d9ba50f3f0240f22e9a7",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/ghz_8_alg.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 416,
+      "observed_sha256": "fec966b68ece2ef45dfd035013c1795f924f522e73c5d0341f2d0c1ae8bf3a95",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 437,
+      "expected_sha256": "55e017610f8c510488a707feb151f2527883270c6011d9ba50f3f0240f22e9a7",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/ghz_8_indep.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 416,
+      "observed_sha256": "fec966b68ece2ef45dfd035013c1795f924f522e73c5d0341f2d0c1ae8bf3a95",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 649,
+      "expected_sha256": "d5b7d556d98b90ba907a48da4f6366728c2a7d9801357705668ad8cedfefb44f",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/ghz_8_mapped.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 616,
+      "observed_sha256": "25e1586262d36609c250bff672648f5ef124c465a43483f09ade20071026ef6a",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 756,
+      "expected_sha256": "810c8648f7c47a516858446d8344c757c1ea06b07b0d803bcd9e1e210011a667",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/ghz_8_nativegates.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 713,
+      "observed_sha256": "39f566199bdbf61dd975db7b496f066bf3ee98de82efb8f143c8bf477a6c6cb1",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 505,
+      "expected_sha256": "8a92d2956ac0999e3d30bab8adc0ad743270ccb83b5313c9f5bbeab0f5f394be",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qft_5_alg.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 493,
+      "observed_sha256": "858ec3cad1f46684248978d30ada9751ab56a38f92d9385908be446567d69b16",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 486,
+      "expected_sha256": "1dfc56ea7099e61cc8595ae3ee0361c434db1c238e7f8564e35f4947afb53e26",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qft_5_indep.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 461,
+      "observed_sha256": "f9b0fb6d67feaa82e1ebf5a8f499a3a08fb779e5b30b9f36a6a29e9745c22355",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 1696,
+      "expected_sha256": "393450718b40a652e76f3de65137312425a77c1658df2cee8b2ce00dc90a49d9",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qft_5_mapped.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 1589,
+      "observed_sha256": "47b823ce22ba222183e62347c4bc4eec052cb6c848178a80c1049350c6cc32e6",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 1072,
+      "expected_sha256": "4d18774e0c451f133c9fe6ea44195aa495445f9432762d90022d2c4acab58d91",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qft_5_nativegates.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 1008,
+      "observed_sha256": "3f3322791108380edce086c551987180e30741968693b550b0f21b2c083d2969",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4395,
+      "expected_sha256": "650ccbbc016914d2fb984b59e06cfba6578353ffc2df320bcd145493ff7ea61a",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qwalk_5_alg.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4326,
+      "observed_sha256": "a55fa5a3454d67c5d7316ff7dd6323aba44434a5246b60ed9b1bd0a70edfeb4f",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 9688,
+      "expected_sha256": "ac9e7e90d4169d66a3e22883ce9d3d96b719d38629a60347b3a10e3e9b8b75d9",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qwalk_5_indep.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 9224,
+      "observed_sha256": "6b3d8a0cb27a5d54c8acfb10ffa2f56cd9e0e39eda779958fa156bdb4c56841b",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 23848,
+      "expected_sha256": "c142238be0ca1332962bd7d43cce306f4b5241db57f349efcfd2f53521327886",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qwalk_5_mapped.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 22365,
+      "observed_sha256": "4ef889889913cadadc199f381460599889114df605d21942b642089c4b4af803",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 18230,
+      "expected_sha256": "20f02d2dd9e3d9479425bbd7ff0c77e38e1cb5edf5e02c615af8edebbebdc810",
+      "file": "data/v11/e34_mqt_cross_abstraction/qasm/qwalk_5_nativegates.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 17287,
+      "observed_sha256": "bc0929cbd2424eeab17838d48cc9001339ebd9f0abb84fb750192bd7dd90dd84",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 437,
+      "expected_sha256": "55e017610f8c510488a707feb151f2527883270c6011d9ba50f3f0240f22e9a7",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/ghz_8_alg.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 416,
+      "observed_sha256": "fec966b68ece2ef45dfd035013c1795f924f522e73c5d0341f2d0c1ae8bf3a95",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 437,
+      "expected_sha256": "55e017610f8c510488a707feb151f2527883270c6011d9ba50f3f0240f22e9a7",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/ghz_8_indep.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 416,
+      "observed_sha256": "fec966b68ece2ef45dfd035013c1795f924f522e73c5d0341f2d0c1ae8bf3a95",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 649,
+      "expected_sha256": "d5b7d556d98b90ba907a48da4f6366728c2a7d9801357705668ad8cedfefb44f",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/ghz_8_mapped.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 616,
+      "observed_sha256": "25e1586262d36609c250bff672648f5ef124c465a43483f09ade20071026ef6a",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 756,
+      "expected_sha256": "810c8648f7c47a516858446d8344c757c1ea06b07b0d803bcd9e1e210011a667",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/ghz_8_nativegates.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 713,
+      "observed_sha256": "39f566199bdbf61dd975db7b496f066bf3ee98de82efb8f143c8bf477a6c6cb1",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 505,
+      "expected_sha256": "8a92d2956ac0999e3d30bab8adc0ad743270ccb83b5313c9f5bbeab0f5f394be",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qft_5_alg.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 493,
+      "observed_sha256": "858ec3cad1f46684248978d30ada9751ab56a38f92d9385908be446567d69b16",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 486,
+      "expected_sha256": "1dfc56ea7099e61cc8595ae3ee0361c434db1c238e7f8564e35f4947afb53e26",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qft_5_indep.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 461,
+      "observed_sha256": "f9b0fb6d67feaa82e1ebf5a8f499a3a08fb779e5b30b9f36a6a29e9745c22355",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 1696,
+      "expected_sha256": "393450718b40a652e76f3de65137312425a77c1658df2cee8b2ce00dc90a49d9",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qft_5_mapped.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 1589,
+      "observed_sha256": "47b823ce22ba222183e62347c4bc4eec052cb6c848178a80c1049350c6cc32e6",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 1072,
+      "expected_sha256": "4d18774e0c451f133c9fe6ea44195aa495445f9432762d90022d2c4acab58d91",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qft_5_nativegates.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 1008,
+      "observed_sha256": "3f3322791108380edce086c551987180e30741968693b550b0f21b2c083d2969",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4395,
+      "expected_sha256": "52fe300d4c31a74d759505969fd449d9b1014fdd331dbe1dff0b408448aa05db",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qwalk_5_alg.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4326,
+      "observed_sha256": "0a3e8bb59a356184d80e212f399831177f97eb224bba34595d4255a9b122bcc2",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 9688,
+      "expected_sha256": "ac9e7e90d4169d66a3e22883ce9d3d96b719d38629a60347b3a10e3e9b8b75d9",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qwalk_5_indep.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 9224,
+      "observed_sha256": "6b3d8a0cb27a5d54c8acfb10ffa2f56cd9e0e39eda779958fa156bdb4c56841b",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 23848,
+      "expected_sha256": "c142238be0ca1332962bd7d43cce306f4b5241db57f349efcfd2f53521327886",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qwalk_5_mapped.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 22365,
+      "observed_sha256": "4ef889889913cadadc199f381460599889114df605d21942b642089c4b4af803",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 18230,
+      "expected_sha256": "20f02d2dd9e3d9479425bbd7ff0c77e38e1cb5edf5e02c615af8edebbebdc810",
+      "file": "data/v11/e34_mqt_cross_abstraction_preflight_invalid_barrier/qasm/qwalk_5_nativegates.qasm",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 17287,
+      "observed_sha256": "bc0929cbd2424eeab17838d48cc9001339ebd9f0abb84fb750192bd7dd90dd84",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4154,
+      "expected_sha256": "bda7ee2b09411346d8e6772e3d723772b6db4b6dc976ef8aed69228fbf75690c",
+      "file": "data/v11/e37_energy_cost_telemetry/workload_receipts/block_00.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4022,
+      "observed_sha256": "f1348d137a00ddd4b9d56c1b60f86a74d07d0ee9d209dae15dfb98a05ae63d3a",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4154,
+      "expected_sha256": "86dbcd3bbc232dc1bc40162bb598c0185828413c449c41ece51cd96b48b3328f",
+      "file": "data/v11/e37_energy_cost_telemetry/workload_receipts/block_01.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4022,
+      "observed_sha256": "c4c590ab8e18de441fe88994f55ab53cb590c73995a4b0eb5d49388f5695025f",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4151,
+      "expected_sha256": "a7dcffb870c7ac9bc761063c1cc6c5dec497b6124a39f35d14d7426f8187b30c",
+      "file": "data/v11/e37_energy_cost_telemetry/workload_receipts/block_02.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4019,
+      "observed_sha256": "62b0be5daeb9e6309538e987e67a208f8f470fe6ef2c9ae59c2c352ef5ef5c88",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4154,
+      "expected_sha256": "bc7172ef28c1891a8b04aab551e7e4045c79cc6af5ebb5a6bb3126e2d71d0902",
+      "file": "data/v11/e37_energy_cost_telemetry/workload_receipts/block_03.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4022,
+      "observed_sha256": "646080ee5326d889f3cb86ccd48ce05db51cd4f02b4d8ef9d36ea913f4951948",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 4154,
+      "expected_sha256": "b91728eb3bc48893bc40b4458c849ecf35fb9bc8dbba0eef05ce8513b7adc6d5",
+      "file": "data/v11/e37_energy_cost_telemetry/workload_receipts/block_04.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 4022,
+      "observed_sha256": "fdb0587ec166fb5ea697d6dbf14bc8ebd4b7904b7f4bdb4944b275311103a470",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 5331,
+      "expected_sha256": "51be4b5f9f46f8fca40ce838fbba607c5efdd3a7e900042edba63e5d868ec0c0",
+      "file": "release/prepaper_external_blockers.csv",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 5302,
+      "observed_sha256": "602f1fb453697dba7c10d7334e8410bd6c520f3aa12488c59f5cbca0c8149409",
+      "status": "EOL_DRIFT"
+    },
+    {
+      "eol_variant": "lf_to_crlf",
+      "expected_bytes": 7298,
+      "expected_sha256": "55396594062418383d3b726bcaf07900bb5f0cf0d9e12f2a2be2f546015ae481",
+      "file": "release/prepaper_retrospective_binding_audit.json",
+      "note": "content identical after line-ending normalisation",
+      "observed_bytes": 7200,
+      "observed_sha256": "16af00a857d29e3181e1442ea0325da3086f90b0cdd36cda3eb37d5d96a70870",
+      "status": "EOL_DRIFT"
+    }
+  ],
   "failures": [],
   "manifest": "release/prepaper_release_manifest.json",
-  "note": "PASS_WITH_ACCEPTED_DRIFT means every mismatch is registered and attributed. It does not mean the manifest is correct: the owner still has to re-pin or supersede the entry in release/, which this project's write scope excludes.",
+  "note": "PASS_WITH_ACCEPTED_DRIFT means every mismatch is registered and attributed, or differs from the manifest only in line endings (EOL_DRIFT, content-identical after normalisation). It does not mean the manifest is correct: the owner still has to re-pin or supersede the entry in release/, which this project's write scope excludes.",
   "register": "docs/review/release_drift_register.json",
   "schema_version": "release-chain-verification-v1",
   "status_counts": {
-    "KNOWN_DRIFT_ACCEPTED": 20,
-    "MATCH": 35022
+    "EOL_DRIFT": 122,
+    "KNOWN_DRIFT_ACCEPTED": 18,
+    "MATCH": 34902
   },
   "verdict": "PASS_WITH_ACCEPTED_DRIFT"
 }

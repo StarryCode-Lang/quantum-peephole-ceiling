@@ -110,20 +110,27 @@
           "observed_sha256": "46bb73faebf4b6fc26849af31888b60e573ea84dd92bf57b737923674acd83c5",
           "root_cause": "metric 15.06 evidence hash re-derived after the SBOM repair (commit 5992c19ce)",
           "superseded_on": "2026-10-27"
+        },
+        {
+          "attribution_commit": "87019d8fc",
+          "observed_bytes": 1104540,
+          "observed_sha256": "8aa0ab9c84fe35799f8c8ddfd1f8ceced979d3cca4be6a44af1f3bdbe55b5be7",
+          "root_cause": "The manifest was generated from a dirty working tree (manifest.git.dirty = true); the recorded hash f0a0ac1c never existed in any commit. A later wave, commit 87019d8fc (2026-09-08), rewrote 708 assessment cells across 7 columns while leaving rows (592), schema (20 columns), metric_sha256, target and target_sha256 unchanged.",
+          "superseded_on": "2026-11-28"
         }
       ],
       "evidence": "docs/review/release_drift_disposition_2026-10-18.md",
       "file": "docs/review/metric_audit_ledger_2026-08-24.csv",
       "first_recorded": "2026-10-18",
-      "last_observed": "2026-10-27",
+      "last_observed": "2026-11-28",
       "observed_bytes": 1104540,
-      "observed_sha256": "8aa0ab9c84fe35799f8c8ddfd1f8ceced979d3cca4be6a44af1f3bdbe55b5be7",
+      "observed_sha256": "150b0422fc33e9b9ea1110529019e3c8edf4d14c3eb7a34f55c024865964f4c0",
       "recommended_action": "Keep metric_audit_ledger_2026-08-24.csv frozen as historical and add metric_audit_ledger_2026-09-08.csv as the active entry marked superseded, matching the E29-smoke / E26-pilot policy in data/DATA_CANONICAL.md.",
       "recommended_option": "B",
-      "recorded_by": "science_boost 2026-10-22 (decision package)",
+      "recorded_by": "science_boost 2026-10-22 (decision package); 2026-11-28 D15 refresh",
       "recorded_bytes": 1091059,
       "recorded_sha256": "f0a0ac1c05d92305a90fa88d5f8bf33d442c71df8b51538fa482ec5ae39b956b",
-      "root_cause": "The manifest was generated from a dirty working tree (manifest.git.dirty = true); the recorded hash f0a0ac1c never existed in any commit. A later wave, commit 87019d8fc (2026-09-08), rewrote 708 assessment cells across 7 columns while leaving rows (592), schema (20 columns), metric_sha256, target and target_sha256 unchanged."
+      "root_cause": "Regenerated from the D15-refreshed registry. 592 rows and PASS 190 / PARTIAL 343 / FAIL 18 / NA 31 / EXTERNAL 10 are unchanged."
     },
     {
       "attribution_commit": "87019d8fc",
@@ -136,19 +143,26 @@
           "observed_sha256": "857d59bdb835d0c41ebdb9cecebb8193fdf8334a70aaec0ac69e3b6a0e34d97e",
           "root_cause": "metric 15.06 evidence hash re-derived after the SBOM repair (commit 5992c19ce)",
           "superseded_on": "2026-10-27"
+        },
+        {
+          "attribution_commit": "87019d8fc",
+          "observed_bytes": 1033,
+          "observed_sha256": "07247b5dd337f492651facc90c166e520ff0c5e5aff7c021c6f92b2d2f650527",
+          "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash.",
+          "superseded_on": "2026-11-28"
         }
       ],
       "file": "docs/review/metric_audit_resolution_2026-08-24.md",
       "first_recorded": "2026-10-22",
-      "last_observed": "2026-10-27",
+      "last_observed": "2026-11-28",
       "observed_bytes": 1033,
-      "observed_sha256": "07247b5dd337f492651facc90c166e520ff0c5e5aff7c021c6f92b2d2f650527",
+      "observed_sha256": "3ec4d17343684fc69678f05a40d745944b8076fc42ee2ede8c65edf03658574f",
       "recommended_action": "Re-pin this entry from the named commit when the manifest is regenerated; no data change is implied.",
       "recommended_option": "A",
-      "recorded_by": "scripts/verify_release_chain_with_dispositions.py",
+      "recorded_by": "scripts/verify_release_chain_with_dispositions.py; 2026-11-28 D15 refresh",
       "recorded_bytes": 887,
       "recorded_sha256": "c6aa90af6812f8a943f20badbb72b25ad91486349a6f077cea75c6fb8ded7115",
-      "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash."
+      "root_cause": "Regenerated from the D15-refreshed registry; report text unchanged apart from hashes."
     },
     {
       "attribution_commit": "87019d8fc",
@@ -161,19 +175,26 @@
           "observed_sha256": "715b3a97f8b5948e5bcc5729ed8ab6a3ddf1e10736fdd7c6447b59273f8dd4b0",
           "root_cause": "metric 15.06 evidence hash re-derived after the SBOM repair (commit 5992c19ce)",
           "superseded_on": "2026-10-27"
+        },
+        {
+          "attribution_commit": "87019d8fc",
+          "observed_bytes": 800,
+          "observed_sha256": "b6e511a2a6ec5c0612ab1da968041a7707293ee1489b436c5eaa69de8e25968b",
+          "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash.",
+          "superseded_on": "2026-11-28"
         }
       ],
       "file": "docs/review/metric_audit_summary_2026-08-24.json",
       "first_recorded": "2026-10-22",
-      "last_observed": "2026-10-27",
+      "last_observed": "2026-11-28",
       "observed_bytes": 800,
-      "observed_sha256": "b6e511a2a6ec5c0612ab1da968041a7707293ee1489b436c5eaa69de8e25968b",
+      "observed_sha256": "1b996385efdfae12d2f96ceddbf153262c3403d41fec382117e2710821084d8c",
       "recommended_action": "Re-pin this entry from the named commit when the manifest is regenerated; no data change is implied.",
       "recommended_option": "A",
-      "recorded_by": "scripts/verify_release_chain_with_dispositions.py",
+      "recorded_by": "scripts/verify_release_chain_with_dispositions.py; 2026-11-28 D15 refresh",
       "recorded_bytes": 822,
       "recorded_sha256": "ffddeb1255125d3a9ee84f48e53c6664ca11f026f883d769267d4d2400e0a10f",
-      "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash."
+      "root_cause": "Regenerated from the D15-refreshed registry; only the registry/ledger hashes changed."
     },
     {
       "attribution_commit": "dbbdf7837",
@@ -182,13 +203,23 @@
       "file": "docs/review/metric_evidence_registry_2026-08-26.json",
       "first_recorded": "2026-10-22",
       "observed_bytes": 1530667,
-      "observed_sha256": "2ce5f965fe1e2bf430e81e038282ad6869ace1f7fa1713e1ee2f12aae5c883d4",
+      "observed_sha256": "f199dd4a781063015e5a53386e5054b72d8ccdf45764a47afefbd37ee134334d",
       "recommended_action": "Re-pin this entry from the named commit when the manifest is regenerated; no data change is implied.",
       "recommended_option": "A",
-      "recorded_by": "scripts/verify_release_chain_with_dispositions.py",
+      "recorded_by": "scripts/verify_release_chain_with_dispositions.py; 2026-11-28 D15 refresh",
       "recorded_bytes": 1512046,
       "recorded_sha256": "6170358ee14183f606871d907138d492dd6861debe051f4b808c289a4481ac3b",
-      "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash. 2026-10-26: second edit — metric 15.06 evidence hash refreshed to the repaired SBOM (same dependency-declaration repair)."
+      "root_cause": "D15: 9 evidence_refs pinned the pre-2026-08-31 hash of release/prepaper_retrospective_binding_audit.json. All 9 pointers still match their expected strings, so no status changed; the registry was refreshed in place.",
+      "drift_history": [
+        {
+          "attribution_commit": "dbbdf7837",
+          "observed_bytes": 1530667,
+          "observed_sha256": "2ce5f965fe1e2bf430e81e038282ad6869ace1f7fa1713e1ee2f12aae5c883d4",
+          "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash. 2026-10-26: second edit — metric 15.06 evidence hash refreshed to the repaired SBOM (same dependency-declaration repair).",
+          "superseded_on": "2026-11-28"
+        }
+      ],
+      "last_observed": "2026-11-28"
     },
     {
       "attribution_commit": "e4250beec",

@@ -34,6 +34,7 @@ import hashlib
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,22 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def eol_variant_sha256(path: Path) -> tuple[str | None, str | None]:
+    """Hash the file under the other line-ending convention.
+
+    The manifest was produced on a CRLF checkout; a clean LF checkout is
+    content-identical and must not be reported as unregistered drift.  Only
+    the other convention is tried, so any non-EOL byte change still fails.
+    """
+
+    data = path.read_bytes()
+    if b"\r\n" in data:
+        return "crlf_to_lf", hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+    if b"\n" in data:
+        return "lf_to_crlf", hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()
+    return None, None
 
 
 def load_register() -> dict[str, dict[str, Any]]:
@@ -78,6 +95,16 @@ def check(item: dict[str, Any], registered: dict[str, dict[str, Any]]) -> dict[s
     record.update({"observed_sha256": observed_sha, "observed_bytes": observed_bytes})
     if observed_sha == record["expected_sha256"]:
         record["status"] = "MATCH"
+        return record
+    variant, variant_sha = eol_variant_sha256(path)
+    if variant_sha == record["expected_sha256"]:
+        record.update(
+            {
+                "status": "EOL_DRIFT",
+                "eol_variant": variant,
+                "note": "content identical after line-ending normalisation",
+            }
+        )
         return record
     entry = registered.get(relative)
     if entry is not None and str(entry.get("observed_sha256")) == observed_sha:
@@ -123,7 +150,7 @@ def main() -> int:
     failures = [r for r in results if r["status"] in {"MISSING", "DRIFT_UNREGISTERED"}]
     report = {
         "schema_version": "release-chain-verification-v1",
-        "date": "2026-10-22",
+        "date": date.today().isoformat(),
         "manifest": str(MANIFEST.relative_to(ROOT)).replace("\\", "/"),
         "register": str(REGISTER.relative_to(ROOT)).replace("\\", "/"),
         "entry_count": len(results),
@@ -131,14 +158,18 @@ def main() -> int:
         "verdict": "PASS_WITH_ACCEPTED_DRIFT" if not failures else "FAIL",
         "failures": failures if not args.summary_only else failures[:20],
         "accepted_drift": [r for r in results if r["status"] == "KNOWN_DRIFT_ACCEPTED"],
+        "eol_drift": [r for r in results if r["status"] == "EOL_DRIFT"],
         "note": (
-            "PASS_WITH_ACCEPTED_DRIFT means every mismatch is registered and attributed. "
-            "It does not mean the manifest is correct: the owner still has to re-pin or "
-            "supersede the entry in release/, which this project's write scope excludes."
+            "PASS_WITH_ACCEPTED_DRIFT means every mismatch is registered and attributed, or "
+            "differs from the manifest only in line endings (EOL_DRIFT, content-identical after "
+            "normalisation). It does not mean the manifest is correct: the owner still has to "
+            "re-pin or supersede the entry in release/, which this project's write scope excludes."
         ),
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.report.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\r\n"
+    )
 
     print(f"[verify] {counts}", flush=True)
     for record in failures[:20]:

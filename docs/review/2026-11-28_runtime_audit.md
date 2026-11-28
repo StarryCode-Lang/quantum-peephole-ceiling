@@ -104,4 +104,5 @@
    chunk ≈ `总数/(workers*16)`；**小于 256 项的循环不要并行**（实测 Part D 并行后总时间 26→34 s）。
 3. 单轮 ≤2 h，30 分钟 checkpoint；平台上限未公开，不要把"没超时"当保证。
 4. 已知失败：`tests/test_metric_audit_ledger.py` 与 `test_verify_metric_audit_ledger.py`
-   共 3–4 条 metric-ledger 断言失败，与本次改动无关，串行/并行都复现；单独登记，不计入性能回归。
+   的 metric-ledger 断言失败**已于同日修复**（D15，见
+   `2026-11-28_metric_registry_refresh.md`）：9 条证据哈希过期，指针值与状态均未变。
