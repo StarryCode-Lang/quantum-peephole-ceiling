@@ -101,11 +101,11 @@ complete beyond the fragment's Cayley diameter (`T-9`,
 
 ## Quick start
 
-Python 3.12 is required.
+Python 3.12 is required (uv-managed).
 
 ```bash
-conda env create -f environment.yml
-conda activate q-research
+uv venv .venv --python 3.12
+uv pip sync requirements-lock.txt
 python -m pytest tests/ -q
 ```
 
