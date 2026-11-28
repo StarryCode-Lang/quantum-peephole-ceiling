@@ -31,6 +31,7 @@
 | `docs/review/science_boost/README.md` | 轮次编年 + 当前主线 | 每轮 |
 | `docs/PROJECT_STATUS.md` | 关闭项与外部门 | 每轮（增量） |
 | `docs/theory/THEOREM_REGISTRY.md` | 定理 ID 唯一来源 | 新定理时 |
+| `docs/review/claim_evidence_live.csv` | 活的主张-证据账本（status / grade / effect size / tier） | 每轮 |
 | `data/DATA_CANONICAL.md` | 规范数据定义 | 冻结 |
 | `docs/reproducibility.md` | 复现命令与口径规则 | 冻结 |
 | `docs/EXPERIMENT_HISTORY.md` | 实验演化史 | 低频 |
@@ -80,7 +81,7 @@
 | 项 | 值 |
 |---|---|
 | `data/` | 1,232.5 MB / 36,891 文件 |
-| `docs/` | 86.5 MB / 1,002 文件 |
+| `docs/` | 86.5 MB / 1,003 文件 |
 | `release/` | 30.2 MB / 41 文件 |
 | 跟踪文件总数 | 37,989 |
 | 脚本 / 测试 | 162 / 206 |
