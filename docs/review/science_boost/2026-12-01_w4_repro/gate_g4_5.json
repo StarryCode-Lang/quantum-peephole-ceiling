@@ -1,0 +1,48 @@
+{
+  "gate_item": "G-T4-5",
+  "experiment_id": "E108_INSTALLABLE_ARTIFACT_2026_12_01",
+  "verdict": "PASS",
+  "criterion": "clean venv: pip install . succeeds and one command `qreach verify` exits 0 with both chains verified",
+  "clean_venv": {
+    "created_by": "uv 0.13.8 (WinGet astral-sh.uv)",
+    "python": "3.12.16",
+    "lock_sync": "uv pip sync requirements-lock.txt --python <venv>/Scripts/python.exe",
+    "lock_sync_exit": 0,
+    "pip_check": "No broken requirements found.",
+    "pip_check_exit": 0
+  },
+  "install": {
+    "command": "<venv>/Scripts/python.exe -m pip install .",
+    "exit": 0,
+    "distribution": "q-research 10.1.0",
+    "wheel": ".workbuddy/repro_r28/wheel/q_research-10.1.0-py3-none-any.whl",
+    "wheel_sha256": "2a2eb6c170cfee7f29a5cdfe78c8ba685bf9960f78ce458d60710a7cfe81d2e0",
+    "console_script": "<venv>/Scripts/qreach.exe",
+    "entry_point": "qreach = src.cli:main"
+  },
+  "one_command": {
+    "command": "<venv>/Scripts/qreach.exe verify --root C:/Users/Saturn/Desktop/Q-research",
+    "exit": 0,
+    "stdout": [
+      "audit_frozen_bytes: PASS (exit 0)",
+      "release_chain: PASS (exit 0, verdict=PASS_WITH_ACCEPTED_DRIFT)"
+    ]
+  },
+  "chain_accounting": {
+    "manifest_entries": 35043,
+    "match": 35042,
+    "known_drift_accepted": 1,
+    "drift_file": "pyproject.toml",
+    "drift_register": "docs/review/release_drift_register.json",
+    "root_cause": "D21: [project.scripts] qreach=src.cli:main added after the 2026-11-28 LF snapshot; requirements.txt and all data/release/manuscript files unchanged",
+    "verdict": "PASS_WITH_ACCEPTED_DRIFT"
+  },
+  "self_checks": {
+    "clean_venv_not_project_venv": true,
+    "lock_resolved_without_no_deps": true,
+    "console_script_present": true,
+    "both_chains_exit_zero": true,
+    "no_data_release_manuscript_edit": true
+  },
+  "caveat": "One registered source drift (pyproject.toml) is required to declare the console script. It is hash-pinned in the drift register and attributable to commit fc327e7f3; it is not a data edit. The 2026-11-28 manifest itself is unchanged."
+}

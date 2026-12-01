@@ -200,8 +200,18 @@
       "attribution_commit": "dbbdf7837",
       "commit_date": "2026-10-26",
       "disposition": "POST_MANIFEST_EDIT",
+      "drift_history": [
+        {
+          "attribution_commit": "dbbdf7837",
+          "observed_bytes": 1530667,
+          "observed_sha256": "2ce5f965fe1e2bf430e81e038282ad6869ace1f7fa1713e1ee2f12aae5c883d4",
+          "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash. 2026-10-26: second edit \u2014 metric 15.06 evidence hash refreshed to the repaired SBOM (same dependency-declaration repair).",
+          "superseded_on": "2026-11-28"
+        }
+      ],
       "file": "docs/review/metric_evidence_registry_2026-08-26.json",
       "first_recorded": "2026-10-22",
+      "last_observed": "2026-11-28",
       "observed_bytes": 1530667,
       "observed_sha256": "f199dd4a781063015e5a53386e5054b72d8ccdf45764a47afefbd37ee134334d",
       "recommended_action": "Re-pin this entry from the named commit when the manifest is regenerated; no data change is implied.",
@@ -209,17 +219,7 @@
       "recorded_by": "scripts/verify_release_chain_with_dispositions.py; 2026-11-28 D15 refresh",
       "recorded_bytes": 1512046,
       "recorded_sha256": "6170358ee14183f606871d907138d492dd6861debe051f4b808c289a4481ac3b",
-      "root_cause": "D15: 9 evidence_refs pinned the pre-2026-08-31 hash of release/prepaper_retrospective_binding_audit.json. All 9 pointers still match their expected strings, so no status changed; the registry was refreshed in place.",
-      "drift_history": [
-        {
-          "attribution_commit": "dbbdf7837",
-          "observed_bytes": 1530667,
-          "observed_sha256": "2ce5f965fe1e2bf430e81e038282ad6869ace1f7fa1713e1ee2f12aae5c883d4",
-          "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash. 2026-10-26: second edit — metric 15.06 evidence hash refreshed to the repaired SBOM (same dependency-declaration repair).",
-          "superseded_on": "2026-11-28"
-        }
-      ],
-      "last_observed": "2026-11-28"
+      "root_cause": "D15: 9 evidence_refs pinned the pre-2026-08-31 hash of release/prepaper_retrospective_binding_audit.json. All 9 pointers still match their expected strings, so no status changed; the registry was refreshed in place."
     },
     {
       "attribution_commit": "e4250beec",
@@ -264,7 +264,7 @@
       "recorded_by": "scripts/verify_release_chain_with_dispositions.py",
       "recorded_bytes": 454757,
       "recorded_sha256": "2a4fefea4b0e0161ebf90d4192af0dfcf0ced372f488f9e4569dc0e62e8731db",
-      "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash. 2026-10-26: second edit — requirements-lock.txt extended with the bqskit/tzap dependency subtree (E53/E55/E58 declaration repair) and the SBOM regenerated; hash refreshed accordingly."
+      "root_cause": "Edited after the manifest snapshot (manifest created_utc 2026-08-31T09:44:39Z). The manifest was never re-pinned, so the entry records a pre-edit hash. 2026-10-26: second edit \u2014 requirements-lock.txt extended with the bqskit/tzap dependency subtree (E53/E55/E58 declaration repair) and the SBOM regenerated; hash refreshed accordingly."
     },
     {
       "attribution_commit": "94fe4fd3c",
@@ -380,6 +380,21 @@
       "recorded_bytes": 26686,
       "recorded_sha256": "d63ce65b405cf7f28ae15db573cd22069ae694abfd120de23acb818df6e6364c",
       "root_cause": "Round 24 (2026-11-06): additive section Q ([95]-[108]) plus same-day append [109]-[111] from the deep-sweep report (2609.29210, 2608.22801, 2101.01332). No earlier entry or cross-reference map was modified."
+    },
+    {
+      "attribution_commit": "fc327e7f3",
+      "commit_date": "2026-12-01",
+      "disposition": "POST_MANIFEST_SOURCE_EDIT",
+      "file": "pyproject.toml",
+      "first_recorded": "2026-12-01",
+      "observed_bytes": 1120,
+      "observed_sha256": "c595975b9f5137a251a9edd1e7c04921e17757ab3b617acd4e780b36380f90dd",
+      "recommended_action": "Re-pin pyproject.toml at the next manifest regeneration (scripts/generate_lf_manifests.py); the edit adds a console-script entry only, no data or dependency change.",
+      "recommended_option": "A",
+      "recorded_by": "scripts/verify_release_chain_with_dispositions.py",
+      "recorded_bytes": 1077,
+      "recorded_sha256": "78b16225c7a7cd08b6051a6a75b5c8fd262931e296bce8bc44d5deaad87a6202",
+      "root_cause": "G-T4-5 artifact packaging: [project.scripts] qreach=src.cli:main added after the 2026-11-28 LF snapshot. requirements.txt is unchanged."
     }
   ],
   "last_scan": "2026-10-31",

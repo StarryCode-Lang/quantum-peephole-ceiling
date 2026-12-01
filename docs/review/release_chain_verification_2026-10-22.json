@@ -1,6 +1,18 @@
 {
-  "accepted_drift": [],
-  "date": "2026-11-30",
+  "accepted_drift": [
+    {
+      "attribution_commit": "fc327e7f3",
+      "disposition": "POST_MANIFEST_SOURCE_EDIT",
+      "expected_bytes": 1077,
+      "expected_sha256": "78b16225c7a7cd08b6051a6a75b5c8fd262931e296bce8bc44d5deaad87a6202",
+      "file": "pyproject.toml",
+      "observed_bytes": 1120,
+      "observed_sha256": "c595975b9f5137a251a9edd1e7c04921e17757ab3b617acd4e780b36380f90dd",
+      "recommended_option": "A",
+      "status": "KNOWN_DRIFT_ACCEPTED"
+    }
+  ],
+  "date": "2026-12-01",
   "entry_count": 35043,
   "failures": [],
   "manifest": "release/prepaper_release_manifest_2026-11-28.json",
@@ -8,7 +20,8 @@
   "register": "docs/review/release_drift_register.json",
   "schema_version": "release-chain-verification-v1",
   "status_counts": {
-    "MATCH": 35043
+    "KNOWN_DRIFT_ACCEPTED": 1,
+    "MATCH": 35042
   },
-  "verdict": "PASS"
+  "verdict": "PASS_WITH_ACCEPTED_DRIFT"
 }
