@@ -385,6 +385,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--limit", type=int, default=0, help="debug: first N jobs only")
+    parser.add_argument("--stride", type=int, default=1, help="deterministic job subsample stride")
+    parser.add_argument("--from-csv", action="store_true", help="regenerate summary/MANIFEST from an existing window_effect.csv (no search)")
     args = parser.parse_args()
 
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
@@ -414,32 +416,62 @@ def main() -> int:
             "mqt_manifest": sha256_file(MQT_PKG / "MANIFEST.json"),
             "rule_library": sha256_file(RULE_LIBRARY),
         },
+        "driver_sha256": sha256_file(Path(__file__)),
+        "argv": sys.argv[1:],
     }
     write_json(OUTPUT_ROOT / "protocol.json", protocol)
 
+    if args.from_csv:
+        csv_path = OUTPUT_ROOT / "window_effect.csv"
+        with csv_path.open(encoding="utf-8", newline="") as handle:
+            raw = list(csv.DictReader(handle))
+        int_fields = ("window_width", "window_start", "horizon", "exact",
+                      "measured_saving", "pred_saving_closure", "pred_saving_single",
+                      "error_closure", "error_single", "exact_closure", "exact_single",
+                      "witness_has_l3_template", "closure_uses_l3_template")
+        results = []
+        for row in raw:
+            converted = dict(row)
+            for field in int_fields:
+                converted[field] = int(row[field]) if row[field] != "" else ""
+            results.append(converted)
+        jobs = []
+        plan = [{"cell": key, "width": width,
+                 "windows": len({r["window_start"] for r in results
+                                 if r["panel"] + "::" + r["circuit"] == key
+                                 and r["window_width"] == width})}
+                for key, width in sorted({(r["panel"] + "::" + r["circuit"], r["window_width"])
+                                          for r in results})]
+        print(f"[E107] from-csv: {len(results)} rows", flush=True)
+    else:
+        results = []
+
+    if args.stride > 1:
+        jobs = jobs[::args.stride]
     if args.limit:
         jobs = jobs[:args.limit]
     print(f"[E107] {len(jobs)} window jobs over {len(plan)} cells "
           f"({len(states)} circuits)", flush=True)
 
-    results: list[dict[str, Any]] = []
-    if args.workers > 1 and len(jobs) >= 256:
-        chunk = max(4, len(jobs) // (args.workers * 16))
-        with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker,
-                                 initargs=(states, lengths, families)) as pool:
-            for index, rows in enumerate(pool.map(_evaluate, jobs, chunksize=chunk), 1):
-                results.extend(rows)
-                if index % 200 == 0:
-                    print(f"[E107] {index}/{len(jobs)} windows "
-                          f"({time.perf_counter() - started:.0f}s)", flush=True)
-    else:
-        _init_worker(states, lengths, families)
-        for index, job in enumerate(jobs, 1):
-            results.extend(_evaluate(job))
+    if not args.from_csv:
+        results = []
+        if args.workers > 1 and len(jobs) >= 256:
+            chunk = max(4, len(jobs) // (args.workers * 16))
+            with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker,
+                                     initargs=(states, lengths, families)) as pool:
+                for index, rows in enumerate(pool.map(_evaluate, jobs, chunksize=chunk), 1):
+                    results.extend(rows)
+                    if index % 200 == 0:
+                        print(f"[E107] {index}/{len(jobs)} windows "
+                              f"({time.perf_counter() - started:.0f}s)", flush=True)
+        else:
+            _init_worker(states, lengths, families)
+            for index, job in enumerate(jobs, 1):
+                results.extend(_evaluate(job))
+        write_csv(OUTPUT_ROOT / "window_effect.csv", results)
 
     results.sort(key=lambda r: (r["panel"], r["circuit"], r["window_width"],
                                 r["window_start"], r["horizon"]))
-    write_csv(OUTPUT_ROOT / "window_effect.csv", results)
 
     pooled_closure = score(results, "closure")
     pooled_single = score(results, "single")
@@ -504,7 +536,6 @@ def main() -> int:
         "verdict": ("PASS" if (pooled_closure.get("exact_rate", 0) >= EXACT_THRESHOLD
                                and pooled_closure.get("mae", 1e9) <= MAE_THRESHOLD)
                     else "FAIL"),
-        "wall_seconds_excluded_from_evidence": round(time.perf_counter() - started, 1),
     }
     write_json(OUTPUT_ROOT / "summary.json", summary)
 
