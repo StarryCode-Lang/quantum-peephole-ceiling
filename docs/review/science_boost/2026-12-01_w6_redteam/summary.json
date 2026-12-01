@@ -164,9 +164,9 @@
       "class": "repro",
       "severity": "H",
       "numeric": true,
-      "one_line": "frozen manifest lacks pyzx and pytket versions and covers none of this round artifacts; git dirty=true",
-      "evidence": "release_manifest_2026-11-28.json environment/source_hashes/git; protocol.json is untracked (git ??), pins only 3 input hashes, no driver hash, no stride field",
-      "refute": "manifest pinning pyzx/pytket plus script and input hashes on a clean tree"
+      "one_line": "versions and driver unpinned: environment has no pyzx/pytket; protocol untracked without driver hash or stride; --from-csv can regenerate summary without search; manifest non-recursion is an accepted risk closed by three verified pointers",
+      "evidence": "release_manifest_2026-11-28.json environment/source_hashes/git; protocol.json is untracked (git ??), pins only 3 input hashes, no driver hash, no stride field; stats_pointer.json hashes match disk (07043928/916c16e1/10970830/30a0240d); data/v18/e107_effect_size_law/receipt.json carries stats_layer with CIs and the Holm-floor note",
+      "refute": "pin pyzx/pytket versions and driver sha256 plus stride in protocol, or declare --from-csv outputs as non-evidence; manifest recursion is waived"
     },
     {
       "id": "D3",
@@ -609,10 +609,24 @@
       "rates_note": "96/204 (below vs corrected) and 87/204 (old vs corrected) are round-2 values; 28/210 is the round-1 archive figure"
     },
     "defect_diagnosis": "four status columns share the name 'status' but sit on four horizons (1+Sigma g / Sigma g / H'-1 / H'); renaming treats the cause, adding a horizon column only mitigates; renaming needs schema unfreeze",
-    "limitation_status": "three-misread paragraph forwarded to team-lead for approval; W1 notes keeps the two-misread original until approved"
+    "limitation_status": "approved by team-lead: three-misread paragraph replaces §5.1; W1 to repack MANIFEST",
+    "stats_pointer_verified": true
   },
   "severity_changes": {
     "A4": "H -> M (both readings valid; attack narrowed to schema self-description)",
     "B5": "H -> M (retracted: 14 -> 0 after depth<=sum_g coupling)"
-  }
+  },
+  "accepted_risks": [
+    {
+      "id": "D2.manifest_recursion",
+      "decision": "accepted risk / won't fix this round",
+      "why": "recursion would break the 3/3 byte-identity check and the 5-file data/v18 hashes",
+      "mitigation": [
+        "docs/review/science_boost/2026-12-01_w2_main/STATS_LAYER.md",
+        "docs/review/science_boost/2026-12-01_w2_main/stats_pointer.json",
+        "data/v18/e107_effect_size_law/receipt.json#stats_layer"
+      ],
+      "verified": true
+    }
+  ]
 }
