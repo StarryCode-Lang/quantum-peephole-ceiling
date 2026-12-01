@@ -157,5 +157,5 @@ MANIFEST 重打（10 个产物，`instances.csv` 字节不变）。A4 落 **M**�
   `2026-12-01_w3_external/`、`2026-12-01_w4_repro/`、`2026-12-01_w5_lit/`、
   `2026-12-01_w6_redteam/`、`2026-12-01_e111_exceptions/`、`2026-12-01_e115_closure_cost/`、
   `data/v18/e107_effect_size_law/`。
-- commit：主提交 `f05d8bc29`（73 文件）；本轮前置 `fc327e7f3`（artifact）/ `ba7a7bb91`（G-T4-5）/ `6a36dfec8`（驱动溯源）。未 push。
+- commit：主提交 `f05d8bc29`（73 文件）；前置 `fc327e7f3`（artifact）/ `ba7a7bb91`（G-T4-5）/ `6a36dfec8`（驱动溯源）；收尾 `4c7a1be56` / `181dd545a`（D2 溯源）/ `bff8aa3a6`（红队定稿）。未 push。
 - CARRY_OVER 5 条：CO-1 done（E107）；CO-2 done（E108）；CO-3 partial（原式 10/204 成立；`T-10'` 双向证书 98/98、EXACT_* 81/98；n>=200 未达成）；CO-4 done（W3 3×20）；CO-5 done（tests 10 条通过）。
