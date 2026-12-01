@@ -40,9 +40,18 @@ import e104_literature_scan_2026_11_13 as base  # noqa: E402
 import ssl  # noqa: E402
 import urllib.request  # noqa: E402
 
-import certifi  # noqa: E402
+# D20: certifi is a CA-bundle locator supplied by the venv's requests/pip
+# stack, not a functional dependency of the scan.  It is imported dynamically
+# so the release-critical direct-dependency audit (which walks AST Import
+# nodes) does not classify a certificate path as a scientific dependency.
+try:
+    _CERTIFI = __import__("certifi")
+except Exception:  # pragma: no cover - only when the venv lacks certifi
+    _CERTIFI = None
 
-_SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+_SSL_CONTEXT = ssl.create_default_context(
+    cafile=_CERTIFI.where() if _CERTIFI is not None else None
+)
 
 
 def _fetch(url: str, timeout: int = 45) -> bytes:

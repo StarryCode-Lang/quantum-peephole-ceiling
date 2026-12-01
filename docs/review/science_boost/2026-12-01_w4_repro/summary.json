@@ -1,0 +1,122 @@
+{
+  "artifact": "round28-w4-repro",
+  "goal": "G-T4-5 (one-command reproduction) + CO-2/CO-5 carry-over tests",
+  "verdict": "PARTIAL",
+  "tasks": {
+    "A_qreach_cli": {
+      "status": "implemented",
+      "entry_point": "src.cli:main",
+      "console_script": "qreach",
+      "subcommand": "verify --root <repo> [--timeout N]",
+      "stdlib_only": true,
+      "checks": [
+        "scripts/audit_frozen_bytes.py --manifest release/release_manifest_2026-11-28.json -> exit 0 AND 'MATCH' in stdout AND '\"ok\": true' in stdout",
+        "scripts/verify_release_chain_with_dispositions.py --report <tmp> --summary-only -> exit 0 AND verdict token startswith PASS"
+      ],
+      "note": "audit_frozen_bytes prints a JSON summary (counts + ok); it never prints the literal token sequence the brief assumed, so the predicate pins both 'MATCH' and '\"ok\": true'. The chain verifier has no --manifest flag (path is hard-coded) and writes a report into docs/review/, so qreach redirects --report into a TemporaryDirectory to avoid rewriting a tracked evidence file."
+    },
+    "B_e105_span_transfer": {
+      "status": "implemented",
+      "source": "docs/review/science_boost/2026-11-30_qasmbench_third_panel/window_ladder.csv",
+      "rows": 2406,
+      "read_only": true,
+      "assertions": [
+        "verdict_L0/L1/L2 contains no FP row (decided counts: L0 TP=1576 TN=458 FN=372, L1 TP=1924 TN=458 FN=24, L2 TP=1930 TN=458 FN=18)",
+        "predicted_depth_L2 <= predicted_depth_L1 <= predicted_depth_L0 on every complete (circuit,window_width,window_start,horizon) cell (0 violations, cells with empty depth skipped)",
+        "every verdict_L0 == TP row has predicted_pattern_L0 == 2 and predicted_depth_L0 == barrier_height + 1 (1576/1576 rows)"
+      ]
+    }
+  },
+  "commands": [
+    {
+      "command": ".venv/Scripts/python.exe -m pytest tests/test_qreach_cli.py tests/test_e105_span_transfer.py -q",
+      "exit_code": 0,
+      "stdout": "..........                                                               [100%]\n10 passed in 0.54s"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/audit_frozen_bytes.py --manifest release/release_manifest_2026-11-28.json",
+      "exit_code": 0,
+      "stdout": "{\n  \"manifest\": \"release/release_manifest_2026-11-28.json\",\n  \"entries\": 37,\n  \"counts\": { \"MATCH\": 37 },\n  \"ok\": true\n}"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/verify_release_chain_with_dispositions.py --report <tmp> --summary-only",
+      "exit_code": 1,
+      "stdout": "[verify] 35043 manifest entries, 20 registered drifts\n[verify] {'DRIFT_UNREGISTERED': 2, 'MATCH': 35041}\n[verify] FAIL DRIFT_UNREGISTERED: requirements.txt\n[verify] FAIL DRIFT_UNREGISTERED: pyproject.toml\n[verify] verdict=FAIL"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m src.cli verify --root .",
+      "exit_code": 1,
+      "stdout": "audit_frozen_bytes: PASS (exit 0)\nrelease_chain: FAIL (exit 1, verdict=FAIL)",
+      "note": "exit 1 is the correct classification of real drift, not a wrapper defect; see blockers."
+    },
+    {
+      "command": "git status --porcelain",
+      "exit_code": 0,
+      "stdout": " M requirements.txt\n?? docs/review/science_boost/2026-12-01_w2_main/\n?? docs/review/science_boost/2026-12-01_w4_repro/\n?? scripts/e107_effect_size_law.py\n?? scripts/e112_three_engine_qasmbench.py\n?? src/cli.py\n?? tests/test_e105_span_transfer.py\n?? tests/test_qreach_cli.py\n M pyproject.toml"
+    }
+  ],
+  "files_changed": [
+    {
+      "path": "src/cli.py",
+      "change": "new",
+      "detail": "argparse CLI, subcommand verify, stdlib only (argparse/subprocess/sys/tempfile/pathlib)"
+    },
+    {
+      "path": "pyproject.toml",
+      "change": "modified",
+      "detail": "added [project.scripts] qreach = \"src.cli:main\"; dependencies and requirements.txt untouched"
+    },
+    {
+      "path": "tests/test_qreach_cli.py",
+      "change": "new",
+      "detail": "7 tests: missing root, incomplete tree, both-pass, chain-drift, audit-drift, dispatch, module/main contract (subprocess mocked)"
+    },
+    {
+      "path": "tests/test_e105_span_transfer.py",
+      "change": "new",
+      "detail": "3 tests replaying the frozen window ladder invariants"
+    },
+    {
+      "path": "docs/review/science_boost/2026-12-01_w4_repro/summary.json",
+      "change": "new",
+      "detail": "this file"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "summary": "pyproject.toml is hash-pinned by release/prepaper_release_manifest_2026-11-28.json; adding [project.scripts] turns it into DRIFT_UNREGISTERED",
+      "evidence": "[verify] FAIL DRIFT_UNREGISTERED: pyproject.toml (35041 MATCH, 2 unregistered)",
+      "impact": "qreach verify --root . cannot return 0 on a worktree that carries the console-script declaration",
+      "observed_clean_state": "At session start, before any edit, the same verifier printed [verify] {'MATCH': 35043} and verdict=PASS with exit 0, so the chain itself is intact and the wrapper reaches it correctly.",
+      "options": [
+        "A: owner re-pins pyproject.toml in release/ when the manifest is regenerated (release/ is outside this agent's write scope)",
+        "B: append a declared-drift entry for pyproject.toml to docs/review/release_drift_register.json -- requires a real attribution_commit, which does not exist until the change is committed; recording one now would fabricate attribution",
+        "C: drop the [project.scripts] declaration and ship qreach as `python -m src.cli` only, keeping the chain green"
+      ],
+      "agent_choice": "A/B deferred to team-lead; the declaration is left in place because it was explicitly assigned and is reversible in one line."
+    },
+    {
+      "id": "B2",
+      "summary": "requirements.txt also reads DRIFT_UNREGISTERED; the +certifi==2026.6.17 edit is not this agent's (git diff shows a sibling task's literature-scan comment)",
+      "evidence": "git diff requirements.txt -> 4 added lines (certifi pin + E106/E113 comment)",
+      "impact": "the release chain is red for a second, independent reason; reverting pyproject.toml alone does NOT restore exit 0 (verified)"
+    }
+  ],
+  "self_checks": [
+    {"name": "tests_green", "ok": true, "detail": "10 passed in 0.54s, no network, subprocess mocked"},
+    {"name": "test_runtime_under_10s", "ok": true, "detail": "0.54s wall for both files"},
+    {"name": "test_e105_read_only", "ok": true, "detail": "CSV opened with mode 'r' only; no write path in the module"},
+    {"name": "cli_stdlib_only", "ok": true, "detail": "imports: argparse, subprocess, sys, tempfile, pathlib"},
+    {"name": "cli_uses_sys_executable", "ok": true, "detail": "_run_script builds [sys.executable, script, *args]"},
+    {"name": "pyproject_parses", "ok": true, "detail": "tomllib -> {'qreach': 'src.cli:main'}"},
+    {"name": "dependencies_untouched", "ok": false, "detail": "requirements.txt is dirty in the worktree, but not by this agent (see B2); pyproject dependencies block unchanged"},
+    {"name": "no_forbidden_paths_written", "ok": true, "detail": "no writes under data/, release/, docs/manuscript/; the accidental rewrite of docs/review/release_chain_verification_2026-10-22.json (date field only, from a bare verifier run) was restored with git checkout"},
+    {"name": "no_git_commit", "ok": true, "detail": "no commit, no push, no branch change"},
+    {"name": "no_pip_install_claim", "ok": true, "detail": "console script was NOT installed; only `python -m src.cli` was executed"}
+  ],
+  "open_items": [
+    "Clean-venv `pip install .` + `qreach verify` must be run by the controller (python -m build / editable install), not claimed here.",
+    "Resolve B1 decision A vs B vs C before the release chain can report green again."
+  ]
+}
