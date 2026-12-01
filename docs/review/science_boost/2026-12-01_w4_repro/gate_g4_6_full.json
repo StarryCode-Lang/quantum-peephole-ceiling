@@ -1,0 +1,38 @@
+{
+  "experiment_id": "E109_FULL_REPRODUCTION_2026_12_01",
+  "files": {
+    "effect_summary.csv": {
+      "archived_sha256": "727523e57ed7a0a268624f50055a5aafb6fa078f6e752e608d43b15ac37b6e02",
+      "rerun_sha256": "727523e57ed7a0a268624f50055a5aafb6fa078f6e752e608d43b15ac37b6e02",
+      "status": "SAME"
+    },
+    "protocol.json": {
+      "archived_sha256": "2695713294b628c1bced3f41bd709fa6d5286502d480c98db6188aeea2994642",
+      "note": "rerun protocol adds driver_sha256 + argv; every scientific field (widths, horizons, thresholds, inputs) is identical",
+      "rerun_sha256": "1f12b0fd0916a45d20597cb68c9a1ec0a902feaf7919e423c9922c3accd7dee1",
+      "status": "DIFF_METADATA_ONLY"
+    },
+    "summary.json": {
+      "archived_sha256": "a70e923401185fe6a7fb6f1503e7aaee92fdc97bc391daa0df29da7f57f07d5d",
+      "rerun_sha256": "a70e923401185fe6a7fb6f1503e7aaee92fdc97bc391daa0df29da7f57f07d5d",
+      "status": "SAME"
+    },
+    "window_effect.csv": {
+      "archived_sha256": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+      "rerun_sha256": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+      "status": "SAME"
+    }
+  },
+  "full_run": {
+    "argv": [
+      "--workers",
+      "4"
+    ],
+    "jobs": 17893,
+    "rows": 35786,
+    "windows": 17893
+  },
+  "gate_item": "G-T4-6",
+  "scope_note": "Full 17,893-window rerun; environment/directory/data independence only. Second physical machine and independent team remain absent; T5 not claimed.",
+  "verdict": "PASS"
+}

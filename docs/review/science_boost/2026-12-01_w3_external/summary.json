@@ -1,0 +1,546 @@
+{
+  "contract": {
+    "no_git_actions": true,
+    "read_only_scope": [
+      "data/",
+      "release/",
+      "docs/manuscript/",
+      "the input panel package"
+    ],
+    "reads": {
+      "adapters": [
+        "scripts/e48_external_falsifier.py",
+        "scripts/e105_qasmbench_third_panel.py"
+      ],
+      "instances": "docs/review/science_boost/2026-11-30_qasmbench_third_panel/instances/*.qasm",
+      "panel_census": "docs/review/science_boost/2026-11-30_qasmbench_third_panel/census_circuit.csv",
+      "panel_manifest": "docs/review/science_boost/2026-11-30_qasmbench_third_panel/MANIFEST.json",
+      "rule_library": "data/v13/e43_quartz_rule_import/generation_a/rule_library.json"
+    },
+    "writes": [
+      "docs/review/science_boost/2026-12-01_w3_external"
+    ]
+  },
+  "engines": {
+    "available": [
+      "qiskit_l3",
+      "pyzx_full_reduce",
+      "pytket_fpo"
+    ],
+    "configs": {
+      "pytket_fpo": {
+        "config": "qiskit_to_tk -> FullPeepholeOptimise(target_2qb_gate=CX, allow_swaps=True) -> tk_to_qiskit(replace_implicit_swaps=True)",
+        "impl": "scripts/e48_external_falsifier.py run_pytket_fpo (imported, not copied)",
+        "package": "pytket"
+      },
+      "pyzx_full_reduce": {
+        "config": "from_qasm -> to_graph -> full_reduce(quiet=True) -> extract_circuit -> to_basic_gates -> gate remap",
+        "impl": "scripts/e48_external_falsifier.py run_pyzx_full_reduce (imported, not copied)",
+        "package": "pyzx"
+      },
+      "qiskit_l3": {
+        "config": "basis_gates={h,x,rz,cx}, optimization_level=3, layout_method=trivial, routing_method=basic, seed_transpiler=42",
+        "impl": "local run_qiskit_l3 (qiskit.transpile)",
+        "package": "qiskit"
+      }
+    },
+    "unavailable": {}
+  },
+  "excluded_rows": [
+    {
+      "circuit": "basis_trotter_n4",
+      "engine": "qiskit_l3",
+      "equivalence_status": "verified_equivalent",
+      "error": "",
+      "status": "OK"
+    },
+    {
+      "circuit": "basis_trotter_n4",
+      "engine": "pyzx_full_reduce",
+      "equivalence_status": "verified_equivalent",
+      "error": "",
+      "status": "OK"
+    },
+    {
+      "circuit": "quantumwalks_n2",
+      "engine": "pyzx_full_reduce",
+      "equivalence_status": "",
+      "error": "TypeError: Phase expression '-1.58730875641222e-05' contains unbound variables",
+      "status": "ENGINE_ERROR"
+    },
+    {
+      "circuit": "basis_trotter_n4",
+      "engine": "pytket_fpo",
+      "equivalence_status": "verified_equivalent",
+      "error": "",
+      "status": "OK"
+    }
+  ],
+  "experiment_id": "E112_THREE_ENGINE_QASMBENCH_2026_12_01",
+  "inputs": {
+    "census_sha256": "a528a572c080a141a803545b1fd5cb18c6483acb2c9110931c3e6dc1ea624701",
+    "panel": "docs/review/science_boost/2026-11-30_qasmbench_third_panel",
+    "panel_manifest_sha256": "df8ecfcb24b01fc6069e666e231e9ccd41fb42db085d4f0b6e201d31d6ca0908",
+    "per_instance": [
+      {
+        "circuit": "adder_n4",
+        "file": "adder_n4.qasm",
+        "input_gates": 23,
+        "input_note": "",
+        "sha256": "30f0be9eb50d37ab2de7c87676e32ff7c66bc67eff32dfeafa0cf69951d92438",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "basis_change_n3",
+        "file": "basis_change_n3.qasm",
+        "input_gates": 237,
+        "input_note": "",
+        "sha256": "2d998840327e516c71142442f6d9c2924962a8fad2e12e70a2c90d53a78be851",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "basis_trotter_n4",
+        "file": "basis_trotter_n4.qasm",
+        "input_gates": 3894,
+        "input_note": "",
+        "sha256": "9ead0e7d5f41cb6675c19457d4e414b77cf90c78cea3e0412bcccdc3f9f73dd5",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "bell_n4",
+        "file": "bell_n4.qasm",
+        "input_gates": 135,
+        "input_note": "",
+        "sha256": "1f3a1115385d87f6a444189776e521d6bba1d300f96454e85cb58bb3e297bf81",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "cat_state_n4",
+        "file": "cat_state_n4.qasm",
+        "input_gates": 4,
+        "input_note": "",
+        "sha256": "caa882935bb73087db2edbee2aa77133965bdda3aec9687166f9e96b9a2ef8ff",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "deutsch_n2",
+        "file": "deutsch_n2.qasm",
+        "input_gates": 5,
+        "input_note": "",
+        "sha256": "56a7b3389495fb497df1a331abb7d4f64ac57d397aaa1c1169d0ac33a10889cd",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "dnn_n2",
+        "file": "dnn_n2.qasm",
+        "input_gates": 918,
+        "input_note": "",
+        "sha256": "ce0359edb654e5dd1f54035e07cec177d2f50ae1ecd45b651ba71637854b7921",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "error_correctiond3_n5",
+        "file": "error_correctiond3_n5.qasm",
+        "input_gates": 114,
+        "input_note": "",
+        "sha256": "c33b5a03491bceb26ca6d494632936614df035a352d437369eca28087ae72ff5",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "fredkin_n3",
+        "file": "fredkin_n3.qasm",
+        "input_gates": 19,
+        "input_note": "",
+        "sha256": "5ede0e9d4cdc723afcdb515f16f984bf47cf53423e12fcafc10ee03bd9577996",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "grover_n2",
+        "file": "grover_n2.qasm",
+        "input_gates": 16,
+        "input_note": "",
+        "sha256": "afd134759fa0eefb9f84a88d3e9f156cd54e83b10177d02c33bb6f519c08b813",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "hs4_n4",
+        "file": "hs4_n4.qasm",
+        "input_gates": 28,
+        "input_note": "",
+        "sha256": "f362ca9ffd7f045f517dfe4d67350794ac998f4eb427586a804eed9379340f63",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "iswap_n2",
+        "file": "iswap_n2.qasm",
+        "input_gates": 9,
+        "input_note": "",
+        "sha256": "0c6d4dffaeb32c5758511cb51d5f89bcb6c97f3f60c1f5e3cbbeabb53c53ed50",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "linearsolver_n3",
+        "file": "linearsolver_n3.qasm",
+        "input_gates": 35,
+        "input_note": "",
+        "sha256": "ad98aaab04fdd11eed43b6839122909c568ff848dd0b97ed09c11346dd592c42",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "lpn_n5",
+        "file": "lpn_n5.qasm",
+        "input_gates": 11,
+        "input_note": "",
+        "sha256": "4216e9b4fdf9f22e6ae4f92a67aac8c634209093db4e3f0290f5413165b4de87",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "pea_n5",
+        "file": "pea_n5.qasm",
+        "input_gates": 98,
+        "input_note": "",
+        "sha256": "0ab8129a30be0350c68704b5fcd91f2dfb4c868303c5ad761af411f277f91660",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "qec_en_n5",
+        "file": "qec_en_n5.qasm",
+        "input_gates": 25,
+        "input_note": "",
+        "sha256": "d7b95967326b65050c5e645c180f2361f8cb3513dae7936de0e0cf53a63fec58",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "qft_n4",
+        "file": "qft_n4.qasm",
+        "input_gates": 36,
+        "input_note": "",
+        "sha256": "62c6c8c7ddd95ac2b5367420b9925dbf82d6fb45725f089f01619a639621ad60",
+        "sha256_match": true,
+        "variant": "barrier_stripped"
+      },
+      {
+        "circuit": "qrng_n4",
+        "file": "qrng_n4.qasm",
+        "input_gates": 4,
+        "input_note": "",
+        "sha256": "627d604f685cebe71f4d079cea6a9266a8d6a136279b6199b32cbc010079a184",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "quantumwalks_n2",
+        "file": "quantumwalks_n2.qasm",
+        "input_gates": 75,
+        "input_note": "",
+        "sha256": "dea93828107b2b17f6381ed75cb8d985bc8790be74a7378179b441932a84e80b",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      },
+      {
+        "circuit": "teleportation_n3",
+        "file": "teleportation_n3.qasm",
+        "input_gates": 8,
+        "input_note": "",
+        "sha256": "71891c017af93f74cf72b1f222b26d02650ec23242ba9c96b0e8c34da93a5bd6",
+        "sha256_match": true,
+        "variant": "as_downloaded"
+      }
+    ]
+  },
+  "interpretation_notes": [
+    "Prediction and measurement are both gate counts, but not the same optimizers: the criterion is the project's rewrite closure, the measurement is an external engine's output after projection into the frozen basis.  A positive bias means the criterion promises more saving than the engine delivers.",
+    "The L0 reprojection can inflate an external engine's count (it expands general single-qubit gates); this is the same convention applied to all engines and to the baseline in E99/E100, and it is stated rather than corrected.",
+    "MAE/RMSE are in absolute gates; saving_fraction in engine_rows.csv gives the relative view.  Spearman is null when the prediction has zero variance."
+  ],
+  "prediction_coverage": {
+    "budget_seconds_per_circuit": 60.0,
+    "circuits": 20,
+    "max_steps": 200,
+    "partial_deadline": [
+      "basis_trotter_n4"
+    ],
+    "status_ok": 19
+  },
+  "predictions": [
+    {
+      "circuit": "adder_n4",
+      "greedy_steps": 0,
+      "input_gates": 23,
+      "predicted_gates_after": 23,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "basis_change_n3",
+      "greedy_steps": 97,
+      "input_gates": 237,
+      "predicted_gates_after": 127,
+      "predicted_saving": 110,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "basis_trotter_n4",
+      "greedy_steps": 16,
+      "input_gates": 3894,
+      "predicted_gates_after": 3872,
+      "predicted_saving": 22,
+      "prediction_status": "PARTIAL_DEADLINE"
+    },
+    {
+      "circuit": "bell_n4",
+      "greedy_steps": 36,
+      "input_gates": 135,
+      "predicted_gates_after": 99,
+      "predicted_saving": 36,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "cat_state_n4",
+      "greedy_steps": 0,
+      "input_gates": 4,
+      "predicted_gates_after": 4,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "deutsch_n2",
+      "greedy_steps": 0,
+      "input_gates": 5,
+      "predicted_gates_after": 5,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "dnn_n2",
+      "greedy_steps": 200,
+      "input_gates": 918,
+      "predicted_gates_after": 676,
+      "predicted_saving": 242,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "error_correctiond3_n5",
+      "greedy_steps": 0,
+      "input_gates": 114,
+      "predicted_gates_after": 114,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "fredkin_n3",
+      "greedy_steps": 0,
+      "input_gates": 19,
+      "predicted_gates_after": 19,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "grover_n2",
+      "greedy_steps": 2,
+      "input_gates": 16,
+      "predicted_gates_after": 12,
+      "predicted_saving": 4,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "hs4_n4",
+      "greedy_steps": 8,
+      "input_gates": 28,
+      "predicted_gates_after": 14,
+      "predicted_saving": 14,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "iswap_n2",
+      "greedy_steps": 0,
+      "input_gates": 9,
+      "predicted_gates_after": 9,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "linearsolver_n3",
+      "greedy_steps": 10,
+      "input_gates": 35,
+      "predicted_gates_after": 23,
+      "predicted_saving": 12,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "lpn_n5",
+      "greedy_steps": 2,
+      "input_gates": 11,
+      "predicted_gates_after": 7,
+      "predicted_saving": 4,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "pea_n5",
+      "greedy_steps": 0,
+      "input_gates": 98,
+      "predicted_gates_after": 98,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "qec_en_n5",
+      "greedy_steps": 1,
+      "input_gates": 25,
+      "predicted_gates_after": 23,
+      "predicted_saving": 2,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "qft_n4",
+      "greedy_steps": 0,
+      "input_gates": 36,
+      "predicted_gates_after": 36,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "qrng_n4",
+      "greedy_steps": 0,
+      "input_gates": 4,
+      "predicted_gates_after": 4,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "quantumwalks_n2",
+      "greedy_steps": 32,
+      "input_gates": 75,
+      "predicted_gates_after": 42,
+      "predicted_saving": 33,
+      "prediction_status": "OK"
+    },
+    {
+      "circuit": "teleportation_n3",
+      "greedy_steps": 0,
+      "input_gates": 8,
+      "predicted_gates_after": 8,
+      "predicted_saving": 0,
+      "prediction_status": "OK"
+    }
+  ],
+  "protocol_file": "protocol.json",
+  "purpose": "carry-over CO-4: prediction-vs-measured comparison of >=3 engines on >=20 QASMBench circuits (admission table item 4)",
+  "roster": {
+    "census_pass_count": 24,
+    "census_total_rows": 30,
+    "unused_after_first_20": [
+      "toffoli_n3",
+      "variational_n4",
+      "vqe_n4",
+      "wstate_n3"
+    ],
+    "used": [
+      "adder_n4",
+      "basis_change_n3",
+      "basis_trotter_n4",
+      "bell_n4",
+      "cat_state_n4",
+      "deutsch_n2",
+      "dnn_n2",
+      "error_correctiond3_n5",
+      "fredkin_n3",
+      "grover_n2",
+      "hs4_n4",
+      "iswap_n2",
+      "linearsolver_n3",
+      "lpn_n5",
+      "pea_n5",
+      "qec_en_n5",
+      "qft_n4",
+      "qrng_n4",
+      "quantumwalks_n2",
+      "teleportation_n3"
+    ],
+    "used_count": 20
+  },
+  "scope_reduction": null,
+  "self_checks": {
+    "all": true,
+    "circuits_at_least_20": true,
+    "engines_at_least_3": true,
+    "every_row_has_status_and_equivalence_field": true,
+    "instance_sha256_match_panel_manifest": true,
+    "no_scope_reduction": true,
+    "outputs_inside_frozen_basis": true,
+    "per_engine_row_counts_complete": true,
+    "predictions_computed_or_explicitly_partial": true,
+    "usable_engines_have_rows": true
+  },
+  "self_checks_passed": 10,
+  "self_checks_total": 10,
+  "statistics": {
+    "pytket_fpo": {
+      "equivalence_rate": 1.0,
+      "mae": 78.368421,
+      "mean_bias_pred_minus_measured": 12.789474,
+      "mean_measured_saving": 11.263158,
+      "mean_predicted_saving": 24.052632,
+      "n": 19,
+      "rmse": 150.576611,
+      "rows_failed": 0,
+      "rows_total": 20,
+      "rows_uncertified": 0,
+      "spearman_p": 0.002449,
+      "spearman_rho": 0.652727
+    },
+    "pyzx_full_reduce": {
+      "equivalence_rate": 0.95,
+      "mae": 47.555556,
+      "mean_bias_pred_minus_measured": -17.222222,
+      "mean_measured_saving": 40.777778,
+      "mean_predicted_saving": 23.555556,
+      "n": 18,
+      "rmse": 113.518966,
+      "rows_failed": 1,
+      "rows_total": 20,
+      "rows_uncertified": 0,
+      "spearman_p": 0.000309,
+      "spearman_rho": 0.753135
+    },
+    "qiskit_l3": {
+      "equivalence_rate": 1.0,
+      "mae": 45.421053,
+      "mean_bias_pred_minus_measured": -18.157895,
+      "mean_measured_saving": 42.210526,
+      "mean_predicted_saving": 24.052632,
+      "n": 19,
+      "rmse": 143.043424,
+      "rows_failed": 0,
+      "rows_total": 20,
+      "rows_uncertified": 0,
+      "spearman_p": 0.09286,
+      "spearman_rho": 0.396462
+    }
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "python": "3.12.16",
+    "pytket": "2.18.0",
+    "pytket-qiskit": "0.77.0",
+    "pyzx": "0.10.5",
+    "qiskit": "2.4.1",
+    "scipy": "1.13.1"
+  }
+}

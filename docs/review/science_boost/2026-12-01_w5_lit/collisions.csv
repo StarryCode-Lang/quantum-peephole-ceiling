@@ -1,0 +1,44 @@
+id,date,title,arxiv,doi,level,reason
+arxiv:2507.09682,2025-07-13,OrQstrator: An AI-Powered Framework for Advanced Quantum Circuit Optimization,2507.09682,,adjacent,DRL 编排器在多个优化器间选择（含模板电路实例化）；不判定单条规则的可达性
+doi:10.1007/s41870-025-02713-8,2025-08-29,Template-based optimization of universal quantum reversible logic design for enhanced metrics,,10.1007/s41870-025-02713-8,adjacent,模板法优化可逆逻辑设计并报告指标提升；不含“模式跨度内门数 = 最少交换数”的定量命题
+doi:10.1145/3808254,2026-06-08,Equality Saturation for Quantum Circuit Optimization,,10.1145/3808254,adjacent,e-graph 饱和重写用于量子电路；覆盖规则应用闭包，但不给交换次数刻画
+arxiv:2606.21103,2026-06-19,On the Reachability Problem on Monoid-Labelled Undirected Graphs,2606.21103,,adjacent,幺半群标号无向图上的标号可达性复杂度；抽象图论，无电路/模板语义
+arxiv:2607.19059,2026-07-21,On the completeness of transformation rules in reversible logic synthesis,2607.19059,10.48550/arxiv.2607.19059,adjacent,可逆电路变换规则集的完备性（含 template-based rewriting）；判的是规则够不够，不是应用一条规则的最少交换数
+arxiv:2610.29095,2026-07-26,Fast Template Matching for Quantum Circuits Using Hypergraph,2610.29095,10.1145/3770743.3804087,adjacent,模板匹配 + 交换性；优化的是匹配复杂度（超图表示），未给出模式出现所需最少交换数
+arxiv:2610.05012,2026-10-04,Decompiling Quantum Assembly into Structured Programs,2610.05012,,adjacent,反编译恢复 SWAP 与程序结构并做等价检查；不给出模板出现的最少交换数
+arxiv:2412.12397,2024-12-16,Quantum Re-Uploading for Calorimetry: Optimized Architectures with Extended Expressivity,2412.12397,,none,主题相邻但未触及局部重写可达性或交换数度量
+doi:10.1155/que2/9017796,2025-01-01,Q2SV: A High‐Level Synthesis Approach for State Vector Quantum Simulation,,10.1155/que2/9017796,none,主题相邻但未触及局部重写可达性或交换数度量
+doi:10.1155/jnt/9968645,2025-01-01,Novel Design of Resource‐Constrained Quantum Reversible Logic Gates at Optimal Cost and Depth,,10.1155/jnt/9968645,none,可逆逻辑门库设计（代价/深度最优），不涉及既有规则库上的重写可达性
+arxiv:2505.00543,2025-05-01,GULPS: Two-Qubit Gate Synthesis via Linear Programming for Heterogeneous Instruction Sets,2505.00543,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2505.24459,2025-05-30,Quantum Search for Gravitational Wave of Massive Black Hole Binaries,2505.24459,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2506.20465,2025-06-25,Scalable and Tunable In-Plane Ge/Si(001) Nanowires Grown by Molecular Beam Epitaxy,2506.20465,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2507.08951,2025-07-11,Structural optimization of lattice-matched Sc0.14Al0.86N/GaN superlattices for photonic applications,2507.08951,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2507.21768,2025-07-29,Polarized-boson pairs at NLO in the SMEFT,2507.21768,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2509.15520,2025-09-19,Conformational Dynamics of 8-Oxoguanine Mispairing Reveal a Mechanism of Polymerase λ Misincorporation,2509.15520,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2509.21793,2025-09-26,Compiling by Proving: Language-Agnostic Automatic Optimization from Formal Semantics,2509.21793,,none,all-path reachability 编译成语义重写规则，非量子、无交换数度量，仅方法邻近
+arxiv:2511.18770,2025-11-24,HOPPS: Hardware-Aware Optimal Phase Polynomial Synthesis with Blockwise Optimization for Quantum Circuits,2511.18770,10.1109/hipc66333.2025.00010,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2512.14701,2025-12-02,Commutator-Governed Energy Exchange in Single-Ancilla Coherent Feedback,2512.14701,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2512.08778,2025-12-09,Backwards Gamma-Ray Bursts: Searching for Exploding Primordial Black Holes in Short-Duration GRB Catalogs,2512.08778,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2512.21432,2025-12-24,A Modal Approach to Constrain Inflation through Numerical Bispectra,2512.21432,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2604.18585,2026-01-22,RECURSUM: Automated Code Generation for Recurrence Relations Exceeds Expert Optimization via LayeredCodegen,2604.18585,,none,主题相邻但未触及局部重写可达性或交换数度量
+doi:10.1109/icoecit68303.2026.11497309,2026-01-28,Optimization Techniques for Efficient Quantum Compilation on NISQ Devices,,10.1109/icoecit68303.2026.11497309,none,编译流程工程优化，无规则级代价命题
+arxiv:2602.03840,2026-02-03,Investigating Quantum Circuit Designs Using Neuro-Evolution,2602.03840,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2602.04641,2026-02-04,Abstract Framework for All-Path Reachability Analysis toward Safety and Liveness Verification (Full Version),2602.04641,,none,通用程序的 all-path 可达性框架，非量子电路，无交换度量
+doi:10.1109/qccl70331.2026.11668561,2026-02-13,Optimized Compilation of Logical Clifford Circuits,2602.12831,10.1109/qccl70331.2026.11668561,none,逻辑 Clifford 电路编译优化，不涉及重写可达性
+arxiv:2603.05540,2026-03-04,Attention Meets Reachability: Structural Equivalence and Efficiency in Grammar-Constrained LLM Decoding,2603.05540,,none,语法约束解码中的可达性，非电路重写
+arxiv:2603.18693,2026-03-19,Cross-Ecosystem Vulnerability Analysis for Python Applications,2603.18693,,none,Python 依赖漏洞分析，与量子编译无关
+arxiv:2605.13929,2026-05-13,Linear-Time T-Gate Optimization via Random Abstraction,2605.13929,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2605.27420,2026-05-19,Hybrid Classical-Quantum Neural Networks for Multi-Characteristic Co-Optimization of Recessed-Gate AlGaN/GaN MIS-HEMTs,2605.27420,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2606.04629,2026-06-03,Circuit-Level Noise Estimation via Shuttling in Plaquette Circuits,2606.04629,,none,线路级噪声估计，template 指物理线路模板，与重写无关
+arxiv:2606.28130,2026-06-26,A Reproducible Pipeline for Symmetry-Respecting Excited States on Near-Term Quantum Computers: The H2O/STO-3G Case,2606.28130,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2607.14293,2026-07-15,Real-Time Detection of Charge Jumps in Superconducting Qubits with a Convolutional Neural Network,2607.14293,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2607.13897,2026-07-15,"RF Spectrogram Anomaly Detection with Quantum Kitchen Sinks: Architecture, Representation, and Hardware Validation",2607.13897,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2607.24445,2026-07-27,"Finite-Precision Algebraic Quantum Field Theory: Quantum Parcels, Locality, Modular Structure and Factors",2607.24445,,none,代数量子场论的 Clifford 代数语境，非电路重写
+arxiv:2607.27521,2026-07-29,Floquet Abelian Multicycle Codes,2607.27521,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2608.05604,2026-08-06,SkillZip: Contract-Preserving Graph Compression for Scalable Agent Skill Libraries,2608.05604,,none,智能体技能库压缩，仅在举例中出现量子，主题不相关
+arxiv:2609.01451,2026-09-01,Behavioral Memory under Symmetry in One-Way Quantum Automata,2609.01451,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2609.11641,2026-09-10,Distinguishing a pseudoscalar from a vector $t\bar t$ resonance with top-quark spin correlations at the HL-LHC,2609.11641,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2609.22856,2026-09-19,A Controlled Evaluation of Quantum Correlation Refinement for Few-Shot Semantic Segmentation: Resource Cost and IBM Quantum Hardware Validation,2609.22856,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2609.35489,2026-09-28,Fourier-Geometric Circuit Design for Gate and Entanglement Placement in Quantum Neural Networks,2609.35489,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2610.22689,2026-10-15,Circuit Synthesis for Variational Quantum Algorithms: The Depth of Algebra and Geometry,2610.22689,,none,主题相邻但未触及局部重写可达性或交换数度量
+arxiv:2611.29556,2026-11-22,"Differentiable collision-model control for multipartite state engineering: reachability, geometry, and preparation cost",2611.29556,,none,控制论意义下的可达性，exchange 指相互作用而非门交换，无电路语义

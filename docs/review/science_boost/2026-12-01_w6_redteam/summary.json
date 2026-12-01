@@ -1,0 +1,618 @@
+{
+  "round": "2026-12-01",
+  "agent": "w6-redteam",
+  "schema": "red_team_summary_v1",
+  "counts": {
+    "H": 6,
+    "M": 12,
+    "L": 2,
+    "total": 20
+  },
+  "per_class": {
+    "statistics": 5,
+    "systems": 5,
+    "quantum": 5,
+    "repro": 5
+  },
+  "attacks": [
+    {
+      "id": "A1",
+      "class": "statistics",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "denominator identity holds (35786 = 35745 + 41; 17893x2 = 35786; 17893+17852 = 35745) but headline is carried by 48.65% zero-saving rows, and all 41 exclusions are h=3 rows in the single cell pean5 @ qasmbench width32 - exactly the weakest layer",
+      "evidence": "window_effect.csv measured {0:17391,1:5167,...}; exact==0 rows: horizon{3:41} x panel{qasmbench:41} x width{32:41} x circuit{pea_n5:41}, 41 distinct windows; summary.json rows/scored_rows/excluded_non_exact/by_horizon.rows; circuit.nunique()=53 vs 30+24=54 (qft_n4 collision)",
+      "refute": "stratified panel x horizon x saving>0 table; state h3 denominator as 17,852/17,893; rerun those 41 windows at a higher budget; use (panel,circuit) keys"
+    },
+    {
+      "id": "A2",
+      "class": "statistics",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "closure IS a bounded search but at <=195 action enumerations vs a 20,000-state budget (<=0.975%); so the claim to fix is wording ('<=1% budget surrogate'), not the numbers; it is also a monotone lower bound and the L>=3 template path fires on only 55 rows; the 41 excluded rows are exactly the L3-witness subgroup complement (3347-3306=41), so censoring is correlated with the template hypothesis",
+      "evidence": "e107:218-262 (greedy_reduce/_neutral_children/closure, cap=64); e107:112-113 (NEUTRAL_CAP=64, STATE_BUDGET=20000); certified_landscape.py:980,1040-1042 (expanded/states_seen); window_effect.csv error_closure {0:35483,-1:248,-2:14}; summary.json subgroups.closure_l3_template rows=55 exact=0.963636 and l3_template_windows=3347 (independently reproduced); stats/stats_summary.csv witness_has_l3_template rows=3306/22 clusters, closure_l3_template rows=55/3 clusters; 3347-3306=41; stats/summary.json censoring.detail (rows=41, in_l3_template_subgroup=41, measured_saving non-null)",
+      "refute": "run T-A2a (instrument enum_calls/neutral_seen/cap_hit vs search expanded): R<0.05 and cap_rate<0.05 keeps the '1% surrogate' reading, cap_rate>=0.05 demotes it to 'same search, smaller budget'; also run h=4 (predicted <0.90) and enable templates on the 3,274 rows"
+    },
+    {
+      "id": "A3",
+      "class": "statistics",
+      "severity": "H",
+      "numeric": true,
+      "one_line": "predicted vs measured nearly unrelated: Pearson 0.319, sign agreement 78%, 39/60 runs save <=0, max error 1761 gates",
+      "evidence": "engine_rows.csv predicted_saving/saving_gates (n=59)",
+      "refute": "per-engine error intervals and a total-conservation decomposition, or retract cross-engine predictability"
+    },
+    {
+      "id": "A4",
+      "class": "statistics",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "schema ambiguity, not a data error: certified (two-sided: witness at H' and exact no-escape at H'-1) is 121 while corrected_exact (single-search status) is 97; for the 98 target-closing rows below_exact is 98/98 and corrected_exact is 81/98 - both readings are valid, and I misread each of them once; collision rates are structural (96/204 and 87/204), so the table needs a horizon column, not better readers; 10/204 are L=3 degenerate rows where H'=H",
+      "evidence": "instances.csv round 2: target-closing 98 with below_exact 98/98 and below_escape 0/98, corrected_exact 81/98; certified 121 vs corrected_exact 97 (25 gap); partition 127+77=204; old_horizon==sum_g+1 204/204; H' closed form reproduces 204/204; horizon views Sigma g / 1+Sigma g / H'-1 / H'; collision rates 96/204 and 87/204",
+      "refute": "while the schema is frozen: ship column_glossary plus the three-step limitation; rename to certified_two_sided / search_exact_at_H only after unfreeze; otherwise this rises to H"
+    },
+    {
+      "id": "A5",
+      "class": "statistics",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "all 5 bootstrap p-values sit at the 2/(B+1) floor so Holm (5/5 reject) constrains nothing; the template subgroup rests on 3 clusters pooled and only 2 at h=2, where the percentile interval is an interpolation between two clusters rather than a CI; v4 encodes the degenerate member and a warning as machine-readable fields",
+      "evidence": "stats/bootstrap.json (p at floor x5; holm_sensitivity family_size=4; holm.degenerate_estimates_in_family=1; interpretation_warning; subgroups.closure_l3_template.bootstrap_support_clusters={h2:2,h3:3,pooled:3}); stats/stats_summary.csv (rows=55/n_clusters=3/cluster_power_flag=1); stats/MANIFEST.json matches disk (v4 hashes); bootstrap_support_clusters {h2:2,h3:3,pooled:3} => at most 3 distinct replicates at h=2",
+      "refute": "power analysis by cluster count; set underpowered=1 when n_clusters<10; drop the degenerate paired estimate from the Holm family; report effect-interval bounds (+0.24072 / -0.388527) instead of Holm"
+    },
+    {
+      "id": "B1",
+      "class": "systems",
+      "severity": "H",
+      "numeric": false,
+      "one_line": "closure predictor is itself a bounded search over the same action set; the no-search claim is false",
+      "evidence": "e107:218-257; e105:270-300, 282",
+      "refute": "closed-form predictor that enumerates no actions, validated on held-out circuits"
+    },
+    {
+      "id": "B2",
+      "class": "systems",
+      "severity": "H",
+      "numeric": true,
+      "one_line": "18/18 L2 false negatives contain quartz witnesses while predicted_rule_L2 is 100% pair rules (2034/2034)",
+      "evidence": "window_ladder.csv predicted_rule_L2 vs witness_rules",
+      "refute": "predictor that emits quartz templates, with TP/FN reported for those rows"
+    },
+    {
+      "id": "B3",
+      "class": "systems",
+      "severity": "M",
+      "numeric": false,
+      "one_line": "termination/complexity unstated: cap 64, budget 20000 states, 30 s/window; truncated rows dropped from denominator",
+      "evidence": "e107:92-93,112-113; certified_landscape.py:980,1023-1025,1142-1146,1050",
+      "refute": "complexity bound in |actions|,h,cap plus explicit out-of-budget counts"
+    },
+    {
+      "id": "B4",
+      "class": "systems",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "rule domain mismatch: 414 quartz tokens in witnesses, 0 quartz in predictions; 507+ templates decorative",
+      "evidence": "e105:95; window_ladder.csv token counts",
+      "refute": "an L3 level whose predictions include templates"
+    },
+    {
+      "id": "B5",
+      "class": "systems",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "the 14-row lower-bound conflict is retracted after the depth<=sum_g coupling test (0 of 96 conflict); W1 reports 2 true conflicts in instances_round1.csv that I cannot verify; the surviving ask is to pin both bounds to one horizon per row",
+      "evidence": "instances.csv round 2: 96 rows corrected-escape x below-no-escape, depth>sum_g 96/96, depth<=sum_g 0/96; W1-reported instances_round1.csv:16 (quartz_v1:169_2) and :32 (quartz_v1:195_2)",
+      "refute": "merge below/corrected into one horizon-annotated pair and publish the coupling field for those 2 rows"
+    },
+    {
+      "id": "C1",
+      "class": "quantum",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "verified_equivalent is fidelity>=0.99 numerical unitary check; 1% error is same order as 8.3% gate saving claims",
+      "evidence": "src/equivalence.py:127-141; engine_rows equivalence_method 55/60 numerical",
+      "refute": "per-row fidelity plus threshold sensitivity at 0.999/0.9999"
+    },
+    {
+      "id": "C2",
+      "class": "quantum",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "measurement/classical control stripped before certification; teleportation/qrng/error-correction save 0 where certified",
+      "evidence": "e105:203; engine_rows teleportation savings 0/-21/-6",
+      "refute": "density-matrix or sampled semantic equivalence including measurement"
+    },
+    {
+      "id": "C3",
+      "class": "quantum",
+      "severity": "H",
+      "numeric": true,
+      "one_line": "cross-engine gate counts incomparable: pytket 100 vs 23 for adder_n4; 15/20 pytket rows negative",
+      "evidence": "engine_rows output_gates/saving_gates; variant counts",
+      "refute": "recompute under a fixed gate set and cost model (2q count + depth)"
+    },
+    {
+      "id": "C4",
+      "class": "quantum",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "largest saving 3167 predicted as 22 under PARTIAL_DEADLINE; 1.6e-5 float phase triggers TypeError",
+      "evidence": "engine_rows basis_trotter_n4; quantumwalks_n2/pyzx ENGINE_ERROR",
+      "refute": "error reported separately for |saving|>100 and a phase-normalized rerun"
+    },
+    {
+      "id": "C5",
+      "class": "quantum",
+      "severity": "L",
+      "numeric": true,
+      "one_line": "benchmarks <=5 qubits, no connectivity/noise; 39/60 outputs not smaller; hardware claims already disclaimed",
+      "evidence": "engine_rows n_qubits max=5; GATE_BOARD.md:16",
+      "refute": ">=10-qubit connectivity-aware benchmark, or explicit logical-layer scope"
+    },
+    {
+      "id": "D1",
+      "class": "repro",
+      "severity": "H",
+      "numeric": true,
+      "one_line": "byte-identity can be bypassed by --from-csv (regenerate summary/MANIFEST from an existing CSV) and the grid can be thinned by --stride without any record",
+      "evidence": "git diff --stat scripts/e107_effect_size_law.py = 45+/16-; flags at lines 388 and 389/422/454; protocol.json has no stride field and is untracked; window_effect.csv 35786 rows",
+      "refute": "full-grid run plus two-run sha256 manifest proving summary came from search (record stride and driver sha256)"
+    },
+    {
+      "id": "D2",
+      "class": "repro",
+      "severity": "H",
+      "numeric": true,
+      "one_line": "frozen manifest lacks pyzx and pytket versions and covers none of this round artifacts; git dirty=true",
+      "evidence": "release_manifest_2026-11-28.json environment/source_hashes/git; protocol.json is untracked (git ??), pins only 3 input hashes, no driver hash, no stride field",
+      "refute": "manifest pinning pyzx/pytket plus script and input hashes on a clean tree"
+    },
+    {
+      "id": "D3",
+      "class": "repro",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "no version/seed/runtime columns; ENGINE_ERROR row silently dropped so n=59 not 60",
+      "evidence": "engine_rows.csv columns; aggregation n=59",
+      "refute": "version/seed/duration columns and failure rows kept in denominators"
+    },
+    {
+      "id": "D4",
+      "class": "repro",
+      "severity": "M",
+      "numeric": true,
+      "one_line": "prediction_status=OK includes a 1761-gate error and a 200-step greedy cap hit",
+      "evidence": "engine_rows basis_trotter/dnn_n2 status and greedy_steps",
+      "refute": "split run_status vs accuracy_status with a quantitative OK definition"
+    },
+    {
+      "id": "D5",
+      "class": "repro",
+      "severity": "L",
+      "numeric": false,
+      "one_line": "outputs redirectable via env vars and stored in the same tree as inputs; no input sha columns",
+      "evidence": "e107:99-101; e105:97-100",
+      "refute": "read-only data dir, input sha256 sidecars, no env redirection"
+    }
+  ],
+  "top3": [
+    {
+      "id": "A3",
+      "number": "Pearson 0.319; 39/60 runs saving<=0; basis_trotter 22 predicted vs -1739 measured (1761 gates)"
+    },
+    {
+      "id": "D2",
+      "number": "manifest lacks pyzx/pytket and any e105/e107 hash; protocol untracked; --from-csv bypasses byte-identity"
+    },
+    {
+      "id": "B2",
+      "number": "18/18 L2 FNs carry quartz witnesses; predicted_rule_L2 pair 2034/2034; template path 55/35,745 rows"
+    }
+  ],
+  "numeric_attacks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "B2",
+    "B4",
+    "B5",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+  ],
+  "retraction_recommendations": [
+    "G-T4-3: do not claim 'predicts the effect size' - 0 over-predictions in 35,745 rows means a monotone lower bound; state 'certified lower bound, tight on 99.27% of windows'",
+    "downgrade 'closure incl. L>=3 templates' to 'pair-rule closure; templates active on 55 rows (0.15%)'",
+    "retract cross-engine prediction-accuracy claim (qiskit/pyzx/pytket)",
+    "retract certified-lower-bound and 91%-no-counterexample wording in instances.csv until verdict columns reconcile",
+    "headline 0.99267 must always be reported next to mqt x h3 x saving>0 = 0.96922 and the 41-row excluded cell",
+    "do not sell Holm as a control: all 5 p-values are at the 2/(B+1) floor; report interval bounds (+0.24072 exact, -0.388527 MAE)"
+  ],
+  "artifacts": [
+    "red_team.md"
+  ],
+  "self_checks": {
+    "forbidden_files_read": false,
+    "forbidden_scope": "w1_theory/w3_external/w5_lit .md and summary.json unread; w2_main summary.json read only with explicit team-lead authorization, aggregate fields only",
+    "every_attack_has_evidence": true,
+    "numeric_attacks_count": 17,
+    "min_numeric_required": 3,
+    "wall_clock_in_output": false,
+    "evidence_files_modified": false,
+    "numeric_rebuttal_list_items": 10,
+    "stale_vs_current_separated": true,
+    "denominator_identity_verified": true,
+    "cap_binding_unobservable_flagged": true,
+    "stats_layer_verified_from_csv": true,
+    "git_state_checked": true,
+    "e114_v2_reverified": true,
+    "manifests_checked": [
+      "release/release_manifest_2026-11-28.json",
+      "docs/review/science_boost/2026-12-01_w2_main/MANIFEST.json",
+      "docs/review/science_boost/2026-12-01_w2_main/stats/MANIFEST.json"
+    ],
+    "e114_version_checked": "v4",
+    "w1_corrections_accepted": true,
+    "retractions_logged": 2,
+    "counts_after_w1_reconciliation": {
+      "H": 6,
+      "M": 12,
+      "L": 2,
+      "total": 20
+    },
+    "w6_misreads": 3
+  },
+  "input_files_read": [
+    ".workbuddy/state/GATE_BOARD.md",
+    "docs/review/science_boost/2026-12-01_w2_main/window_effect.csv",
+    "docs/review/science_boost/2026-11-30_qasmbench_third_panel/window_ladder.csv",
+    "docs/review/science_boost/2026-12-01_w1_theory/instances.csv",
+    "docs/review/science_boost/2026-12-01_w3_external/engine_rows.csv",
+    "docs/review/science_boost/2026-12-01_w5_lit/records.csv",
+    "scripts/e105_qasmbench_third_panel.py",
+    "scripts/e107_effect_size_law.py",
+    "src/optimisation/certified_landscape.py",
+    "src/equivalence.py",
+    "release/release_manifest_2026-11-28.json",
+    "docs/review/science_boost/2026-12-01_w2_main/summary.json (authorized: aggregate fields only)"
+  ],
+  "evidence_state": {
+    "current": {
+      "window_effect_rows": 35786,
+      "windows": 17893,
+      "scored_rows": 35745,
+      "exact_rate": 0.99267,
+      "mae": 0.007721,
+      "max_abs_error": 2,
+      "over_predictions": 0,
+      "under_predictions": 262,
+      "panels": {
+        "mqt": 21942,
+        "qasmbench": 13844
+      },
+      "circuits": 53,
+      "widths": [
+        4,
+        6,
+        8,
+        16,
+        32
+      ],
+      "horizons": [
+        2,
+        3
+      ],
+      "excluded_rows": 41,
+      "excluded_cell": "qasmbench x width32 x pea_n5 (all err=0; including them gives 0.992679)",
+      "stratified_weakest_cell": {
+        "cell": "mqt x horizon3 x saving>0",
+        "exact": 0.96922,
+        "mae": 0.02
+      },
+      "zero_saving_share": 0.4865,
+      "const0_predictor_exact": 0.4865,
+      "l3_template": {
+        "witness_rows": 3347,
+        "closure_used_rows": 55,
+        "exact_used": 0.96364,
+        "exact_witness_unused": 0.97984,
+        "exact_no_template": 0.99396
+      },
+      "denominator_check": {
+        "rows": 35786,
+        "scored_rows": 35745,
+        "excluded_non_exact": 41,
+        "identity_holds": true,
+        "windows": 17893,
+        "windows_x_horizons": 35786,
+        "by_horizon_rows": {
+          "2": 17893,
+          "3": 17852
+        },
+        "excluded_all_horizon3": true,
+        "excluded_cell": "pea_n5 @ qasmbench x width32, 41 distinct windows, all h=3",
+        "excluded_error_if_scored": 0.0
+      },
+      "cost_parity": {
+        "closure_enumeration_bound": 195,
+        "closure_bound_derivation": "1 initial greedy_reduce + <=64 neutral nodes, each <=3 greedy steps, each 1 iter_legal_actions",
+        "search_state_budget": 20000,
+        "ratio_upper_bound": 0.00975,
+        "cap": 64,
+        "cap_binding_observable_in_artifact": false,
+        "probe": "T-A2a: log enum_calls/neutral_seen/cap_hit vs certificate.expanded",
+        "decision": "R<0.05 and cap_rate<0.05 -> '1% budget surrogate'; cap_rate>=0.05 -> 'same search, smaller budget'"
+      },
+      "stats_layer": {
+        "bootstrap_B": 2000,
+        "p_value_floor": 0.0009995002498750624,
+        "p_at_floor_subgroups": 5,
+        "holm_thresholds": [
+          0.01,
+          0.0125,
+          0.016666666666666666,
+          0.025,
+          0.05
+        ],
+        "holm_is_vacuous": true,
+        "pooled_exact_cluster_ci": [
+          0.98418,
+          0.999402
+        ],
+        "pooled_exact_stratified_ci": [
+          0.991775,
+          0.993538
+        ],
+        "ci_width_ratio_cluster_over_stratified": 8.635,
+        "closure_l3_template": {
+          "rows": 55,
+          "clusters": 3,
+          "exact": 0.963636,
+          "ci": [
+            0.928571,
+            1.0
+          ],
+          "underpowered_flag": 0
+        },
+        "witness_has_l3_template": {
+          "rows": 3306,
+          "clusters": 22,
+          "exact": 0.980036,
+          "diff_ci": [
+            0.918706,
+            0.99889
+          ],
+          "diff_ci_equals_closure_ci": true,
+          "single_exact": 0.0
+        },
+        "panel_effect_gap": {
+          "mqt": [
+            0.186811,
+            0.100567,
+            0.28117
+          ],
+          "qasmbench": [
+            0.625734,
+            0.531496,
+            0.697755
+          ]
+        },
+        "excluded_41_all_in_l3_witness_subgroup": true,
+        "excluded_derivation": "l3_template_windows 3347 - scored 3306 = 41",
+        "e114_version": "v4",
+        "closure_l3_template_cluster_power_flag": 1,
+        "flagged_rows": 26,
+        "holm_sensitivity": {
+          "family_size": 4,
+          "rejects": 4
+        },
+        "censoring_block_present": true,
+        "censoring_note": "41 rows have measured_saving non-null (witness found, optimality unproven): a known lower bound, not a missing observation",
+        "input_sha256": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+        "manifest_verified": true,
+        "closed_subitems": [
+          "underpowered flag missing (fixed via cluster_power_flag)"
+        ],
+        "live_subitems": [
+          "p-values at the 2/(B+1) floor so Holm constrains nothing",
+          "main Holm family still size 5 including one degenerate paired estimate (sensitivity family=4 is not a substitute)"
+        ],
+        "e114_hashes": {
+          "bootstrap.json": "070439282a3abf56d3bf2cd6d96af652bc10430ce5b214a1cb9fbc554c5bdf06",
+          "stats_summary.csv": "916c16e1f912aacc5a170c2287363c6611b986c309b4f23df460469540638b41",
+          "summary.json": "109708308401dddbb81db44305443c12286bf12f38c48206180f2e7f4971a877",
+          "MANIFEST.json": "30a0240d1beac86b92e8ce05a41a34f7b50eb8bfeddbaf4d871eed6d455b653f",
+          "verified_against_disk": true
+        },
+        "bootstrap_support_clusters": {
+          "closure_l3_template": {
+            "h2": 2,
+            "h3": 3,
+            "pooled": 3
+          }
+        },
+        "degenerate_estimates_in_family": 1,
+        "holm_interpretation_warning_present": true,
+        "open_action_owner": "team-lead: add stats_layer pointer to E107 summary.json and cover stats/ in E107 MANIFEST",
+        "frozen_by_w2": true,
+        "frozen_final_numbers": {
+          "pooled_exact": [
+            0.99267,
+            0.98418,
+            0.999402
+          ],
+          "pooled_mae": [
+            0.007721,
+            0.000617,
+            0.016285
+          ],
+          "paired_exact_diff": [
+            0.356302,
+            0.24072,
+            0.466907
+          ],
+          "paired_abs_error_diff": [
+            -0.568051,
+            -0.752896,
+            -0.388527
+          ],
+          "denominator": {
+            "scored": 35745,
+            "exact": 35483,
+            "under": 262
+          },
+          "clusters": 54
+        },
+        "h2_two_cluster_note": "2 support clusters at h=2 give at most 3 distinct bootstrap replicates; the percentile interval is an interpolation between the two clusters, not a coverage-guaranteed CI"
+      },
+      "artifact_drift": {
+        "e107_modified_uncommitted": true,
+        "diff_stat": "45 insertions, 16 deletions",
+        "new_flags": [
+          "--stride (line 388)",
+          "--from-csv (lines 389/422/454)"
+        ],
+        "from_csv_bypasses_search": true,
+        "stride_recorded_in_protocol": false,
+        "protocol_tracked": false,
+        "protocol_driver_hash_pinned": false,
+        "protocol_input_hashes": [
+          "mqt_manifest",
+          "qasmbench_manifest",
+          "rule_library"
+        ]
+      }
+    },
+    "stale_retracted": {
+      "file": "2026-12-01_w2_main/window_effect.csv",
+      "rows": 48,
+      "why": "smoke-test residue (2 circuits x 2 configs); superseded by the full run at 2026-12-01 20:04",
+      "retracted_claims": [
+        "0.16% coverage (48/>=3e4)",
+        "target only {2,4}, MAE<=0.2 undiscriminating"
+      ],
+      "note": "no run_state marker distinguished smoke vs full output; logged as a D-class identifiability issue"
+    }
+  },
+  "falsifiable_predictions": [
+    "T-A2a: closure enum_calls / search expanded < 0.05 and cap_rate < 0.05 would keep the <=1% surrogate framing",
+    "horizon 4 on mqt (saving>0) will fall below 0.90 exact",
+    "enabling quartz templates on the 3,274 template-witness rows will not raise exact above 0.99396",
+    "re-generating summary.json via --from-csv from the same CSV will reproduce byte-identical output, so the two-run sha check does not test determinism of the search"
+  ],
+  "handoff_to_w1": {
+    "owner": "w1-theory",
+    "required_in_round2": [
+      "derive a single final_status column with precedence WITNESS_CERTIFIED_SEARCH_INCOMPLETE > RESOURCE_BOUNDED > EXACT_ESCAPE > EXACT_H_LOCAL_OPTIMUM",
+      "fix 28 rows verdict=COUNTEREXAMPLE_NO_ESCAPE but corrected_status=EXACT_ESCAPE (lines 2..211, L {4:21,5:7})",
+      "fix 14 rows lb_status=EXACT_H_LOCAL_OPTIMUM but status=EXACT_ESCAPE (lines 6,103-105,119-122,187-190,204,210)",
+      "resolve 14 rows qiskit_status=OCCURRENCE_LOST while occurrence_ok=1 in all 210 rows"
+    ]
+  },
+  "w1_reconciliation": {
+    "file_replaced_in_place": true,
+    "old_columns_gone": [
+      "status",
+      "depth",
+      "lb_status"
+    ],
+    "new_columns": [
+      "old_horizon",
+      "old_status",
+      "old_depth",
+      "corrected_*",
+      "below_*",
+      "certified",
+      "verdict",
+      "certificate"
+    ],
+    "rows": 204,
+    "verdict_split": {
+      "CORRECTED_MATCH": 121,
+      "CORRECTED_VACUOUS": 77,
+      "CORRECTED_DEPTH_MISMATCH": 6
+    },
+    "match_rows_depth_equals_hprime": "121/121",
+    "mismatch_rows_depth_equals_hprime_minus_1": "6/6",
+    "hprime_minus_sum_g": {
+      "1": 10,
+      "2": 20,
+      "3": 174
+    },
+    "lb_conflicts_after_coupling": 0,
+    "lb_conflict_rows_examined": 96,
+    "w1_reported_true_conflicts": 2,
+    "w1_true_conflicts_file": "instances_round1.csv (not read by W6)",
+    "negative_control_value_to_cite": "40/47 = 0.851 (W1); do not mix with round-1 148/210",
+    "retracted_by_w6": [
+      "28/210 verdict contradiction",
+      "14/210 lower-bound conflict",
+      "98/98 impossible (wrong criterion used)",
+      "25 certifications without support"
+    ],
+    "hprime_formula_verified": "204/204 from gaps",
+    "circularity_retracted": true,
+    "certified_vs_exact": {
+      "certified_two_sided": 121,
+      "search_exact": 97,
+      "gap_explained": "certificate needs only the H'-1 leg to be exact"
+    },
+    "target_closing": {
+      "rows": 98,
+      "exact": 81,
+      "incomplete": 17
+    },
+    "denominator_layers": {
+      "total": 204,
+      "vacuous": 77,
+      "below_budget": 1,
+      "with_witness": 127,
+      "w1_reported_with_witness": 126
+    },
+    "two_sided_certificate": {
+      "rows": 98,
+      "below_exact": 98,
+      "below_no_escape": 98,
+      "search_exact": 81
+    },
+    "partition": "127 with witness (121 MATCH + 6 MISMATCH) + 77 vacuous = 204",
+    "w6_misreads": 3,
+    "schema_frozen": true,
+    "limitation_text_agreed": "two misreads, both removable without recomputation: (1) lb_status@sum_g vs status@sum_g+1 seen as a same-horizon conflict (96 rows look conflicting, 0 after the depth<=sum_g coupling); (2) certified treated as EXACT_* (25 rows). Defect is column self-description, not data.",
+    "citation_rule": "cite instances.csv (round 2) by path; instances_round1.csv is archive only",
+    "horizon_views": {
+      "lb_status": "Sigma g",
+      "status": "1 + Sigma g",
+      "below_status": "H' - 1",
+      "corrected_status": "H'",
+      "old_horizon_minus_sum_g": "1 for 204/204",
+      "collision_rate_lb_vs_corrected": "96/204",
+      "collision_rate_old_vs_corrected": "87/204",
+      "w1_table_value_not_reproduced": "28/204 (likely round-1 210-row figure)",
+      "rows_where_hprime_equals_old_horizon": {
+        "rows": 10,
+        "old_status": "EXACT_ESCAPE (no missed solution)"
+      },
+      "degenerate_rows": {
+        "rows": 10,
+        "why": "L=3 makes min(k,3-k)=1 so H'=H; all old_status=EXACT_ESCAPE with old_depth=old_horizon"
+      },
+      "rates_note": "96/204 (below vs corrected) and 87/204 (old vs corrected) are round-2 values; 28/210 is the round-1 archive figure"
+    },
+    "defect_diagnosis": "four status columns share the name 'status' but sit on four horizons (1+Sigma g / Sigma g / H'-1 / H'); renaming treats the cause, adding a horizon column only mitigates; renaming needs schema unfreeze",
+    "limitation_status": "three-misread paragraph forwarded to team-lead for approval; W1 notes keeps the two-misread original until approved"
+  },
+  "severity_changes": {
+    "A4": "H -> M (both readings valid; attack narrowed to schema self-description)",
+    "B5": "H -> M (retracted: 14 -> 0 after depth<=sum_g coupling)"
+  }
+}

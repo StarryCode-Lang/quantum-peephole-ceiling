@@ -1,0 +1,36 @@
+{
+  "corrected_certificate": "escape_depth == H' (witness) AND exact no-escape at H'-1 (lower bound); the witness search itself may truncate at the small budget",
+  "decision_rule": {
+    "corrected": "n >= 200 certified instances and every one matches depth == H'",
+    "counterexample": "otherwise, with every miss listed"
+  },
+  "experiment_id": "E110_GAP_SUM_PROBE_2026_12_01_ROUND2",
+  "hypothesis": "T-10': depth == 1 + sum_k g_k * min(k, L-k)",
+  "instance_source": "every scored round-1 instance (instances_round1.csv, skip == '')",
+  "instances": 204,
+  "negative_control": {
+    "construction": "replace exactly one pattern op by a different gate on the same qubits; fillers unchanged",
+    "exclusion": "instances whose mutation re-introduces a root reducing action are excluded and reported",
+    "expectation": "no escape",
+    "horizon": "H'",
+    "mutation_gate": "first of ['h','x','rz'] different from the original",
+    "mutation_index": "ordinal % L"
+  },
+  "search_contract": {
+    "corrected_search": {
+      "horizon": "1 + sum g_k*min(k,L-k)",
+      "state_budget": 20000
+    },
+    "function": "search_landscape_horizons_compact",
+    "lower_bound_search": {
+      "horizon": "H' - 1",
+      "state_budget": 200000
+    },
+    "old_formula_search": {
+      "horizon": "1 + sum g",
+      "state_budget": 20000
+    },
+    "rule_scope": "full",
+    "time_budget_seconds": 90.0
+  }
+}

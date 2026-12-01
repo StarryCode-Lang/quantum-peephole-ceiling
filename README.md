@@ -89,6 +89,22 @@ same sources (see `docs/theory/exposability_criterion_2026-10-23.md`), and
 98.2% of that extra reduction is single-qubit gate merging (see
 `docs/review/science_boost/2026-10-24_innovation_scan.md`).
 
+### Round 28 (2026-12-01): tier T4
+
+- **Effect-size law (G-T4-3)**: `docs/review/science_boost/2026-12-01_w2_main/`
+  and `data/v18/e107_effect_size_law/` — 17,893 windows / 35,745 scored,
+  neutral-prefix closure exact **99.267%**, MAE **0.00772**, zero
+  over-predictions. It is a certified lower bound, tight on 99.267%.
+- **Artifact (G-T4-5)**: clean venv `pip install .` then `qreach verify`
+  exits 0 (35,042 MATCH + one declared `pyproject.toml` drift, D21).
+- **Reproduction (G-T4-6, equivalence)**: two independent runs 5/5
+  byte-identical; a stdlib-only third-party recompute matches every headline
+  number. A second physical machine and an independent team remain absent.
+- **Theory correction**: `T-10`'s L>=3 formula `1 + sum g_k` is refuted by
+  191/201 exact instances; `T-10'` (`1 + sum g_k * min(k, L-k)`) is proved and
+  reduces to `EX-1` at L=2. See `docs/theory/THEOREM_REGISTRY.md`.
+- Tier ledger: T3 -> T4 with the G-T4-6 equivalence caveat; T5 is not claimed.
+
 The repository is engineering-verified but the v16 scientific verdict remains
 `NOT_READY_FOR_PAPER` because enumerated landscape quantities for 34 long-listing
 cells and external execution gates have not been established. Paper writing and

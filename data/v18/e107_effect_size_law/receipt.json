@@ -1,0 +1,158 @@
+{
+  "bootstrap": {
+    "note": "cluster bootstrap over 54 circuits; Holm p-values hit the 2/(B+1) floor and are reported as interval evidence, not as a discriminating test (W6 A5)",
+    "pooled_exact_rate_ci": [
+      0.98418,
+      0.999402
+    ],
+    "pooled_mae_ci": [
+      0.000617,
+      0.016285
+    ],
+    "resamples": 2000,
+    "seed": 20261201,
+    "source": "docs/review/science_boost/2026-12-01_w2_main/stats/summary.json"
+  },
+  "by_horizon": {
+    "2": {
+      "exact": 17846,
+      "exact_rate": 0.997373,
+      "mae": 0.002627,
+      "max_abs_error": 1,
+      "mean_measured": 0.9968,
+      "mean_predicted": 0.9942,
+      "over_predictions": 0,
+      "rmse": 0.051252,
+      "rows": 17893,
+      "under_predictions": 47,
+      "within_one": 17893
+    },
+    "3": {
+      "exact": 17637,
+      "exact_rate": 0.987957,
+      "mae": 0.012828,
+      "max_abs_error": 2,
+      "mean_measured": 1.2721,
+      "mean_predicted": 1.2592,
+      "over_predictions": 0,
+      "rmse": 0.119984,
+      "rows": 17852,
+      "under_predictions": 215,
+      "within_one": 17838
+    }
+  },
+  "claim_boundary": "DF-7 neutral-prefix closure predicts the horizon search saving exactly on 99.267% of 35,745 scored windows across QASMBench (24 circuits) and MQT (30 circuits), widths 4/6/8/16/32, horizons 2/3. The predictor never over-predicts (0/35,745): it is a certified lower bound that is tight on 99.267%. On windows with measured saving > 0 the exact rate is 98.573% (n=18,354); the worst cell (mqt, h=3, saving>0) is 96.922%. L>=3 templates are active in only 55 rows (exact 96.36%), so the L>=3 domain is not where the accuracy comes from. The predictor is a bounded surrogate, not a search-free algorithm: median 10 action enumerations, max 89, neutral cap 64 binds on 17.99% of subsampled rows (E115).",
+  "cost": {
+    "cap_hit_rate": 0.179899,
+    "enum_calls_max": 89,
+    "enum_calls_median": 10,
+    "exact_when_cap_hit": 0.977654,
+    "exact_when_no_cap": 0.995098,
+    "note": "bounded surrogate: max 89 enumerations vs state_budget 20,000; ratio to search.expanded median 1.2 (same order, not cheaper in enumeration count)",
+    "source": "docs/review/science_boost/2026-12-01_e115_closure_cost/summary.json"
+  },
+  "effect": {
+    "exact": 35483,
+    "exact_rate": 0.99267,
+    "mae": 0.007721,
+    "max_abs_error": 2,
+    "mean_measured": 1.1343,
+    "mean_predicted": 1.1266,
+    "over_predictions": 0,
+    "rmse": 0.092221,
+    "rows": 35745,
+    "under_predictions": 262,
+    "within_one": 35731
+  },
+  "excluded_disclosure": "all 41 excluded rows are qasmbench / pea_n5 / width 32 / horizon 3, closure error 0; including them changes exact_rate by +0.000009",
+  "excluded_non_exact": 41,
+  "experiment_id": "E107_EFFECT_SIZE_LAW_2026_12_01",
+  "gate_item": "G-T4-3",
+  "known_defects": [
+    "D21: pyproject.toml carries a declared source drift for the qreach console script; the 2026-11-28 manifest is unchanged",
+    "D22: E107 protocol archived before driver hash/argv fields were added; provenance.json records the exact full-run driver sha256 594cdac9..."
+  ],
+  "reproduction": {
+    "driver_sha256": "072a1e525cf82a2fc986905d53f13b7f88199ddfc57076b8c375fb4a0006bf62",
+    "files_byte_identical": "5/5",
+    "full_rerun": {
+      "evidence": "docs/review/science_boost/2026-12-01_w4_repro/gate_g4_6_full.json",
+      "files_byte_identical": "3/3 (window_effect.csv, effect_summary.csv, summary.json)",
+      "protocol": "differs only by driver_sha256/argv metadata",
+      "windows": 17893
+    },
+    "third_party_recompute": "docs/review/science_boost/2026-12-01_w4_repro/e109_third_party_recompute.out.json (MATCH, 0 problems)",
+    "two_independent_runs": "docs/review/science_boost/2026-12-01_w4_repro/gate_g4_6.json"
+  },
+  "self_checks": {
+    "both_horizons_per_window": true,
+    "horizon_monotone": true,
+    "no_over_prediction": true,
+    "rows_accounted": true
+  },
+  "stats_layer": {
+    "clusters": 54,
+    "exact_rate_ci": [
+      0.98418,
+      0.999402
+    ],
+    "experiment_id": "E114_EFFECT_BOOTSTRAP_2026_12_01",
+    "mae_ci": [
+      0.000617,
+      0.016285
+    ],
+    "note": "main E107 summary carries point estimates only; intervals/Holm/censoring live in stats/. Holm p-values sit at the 2/(B+1) floor and one contrast is degenerate, so cite interval lower bounds.",
+    "path": "docs/review/science_boost/2026-12-01_w2_main/stats/summary.json",
+    "pointer": "docs/review/science_boost/2026-12-01_w2_main/STATS_LAYER.md",
+    "resamples": 2000,
+    "seed": 20261201,
+    "sha256": {
+      "MANIFEST.json": "30a0240d1beac86b92e8ce05a41a34f7b50eb8bfeddbaf4d871eed6d455b653f",
+      "bootstrap.json": "070439282a3abf56d3bf2cd6d96af652bc10430ce5b214a1cb9fbc554c5bdf06",
+      "stats_summary.csv": "916c16e1f912aacc5a170c2287363c6611b986c309b4f23df460469540638b41",
+      "summary.json": "109708308401dddbb81db44305443c12286bf12f38c48206180f2e7f4971a877"
+    }
+  },
+  "subgroups": {
+    "closure_l3_template": {
+      "exact": 53,
+      "exact_rate": 0.963636,
+      "mae": 0.036364,
+      "max_abs_error": 1,
+      "mean_measured": 2.1636,
+      "mean_predicted": 2.1273,
+      "over_predictions": 0,
+      "rmse": 0.190693,
+      "rows": 55,
+      "under_predictions": 2,
+      "within_one": 55
+    },
+    "pair_only_witness": {
+      "exact": 32243,
+      "exact_rate": 0.993958,
+      "mae": 0.006042,
+      "max_abs_error": 1,
+      "mean_measured": 1.0858,
+      "mean_predicted": 1.0797,
+      "over_predictions": 0,
+      "rmse": 0.077731,
+      "rows": 32439,
+      "under_predictions": 196,
+      "within_one": 32439
+    },
+    "witness_l3_template": {
+      "exact": 3240,
+      "exact_rate": 0.980036,
+      "mae": 0.024198,
+      "max_abs_error": 2,
+      "mean_measured": 1.6104,
+      "mean_predicted": 1.5862,
+      "over_predictions": 0,
+      "rmse": 0.180743,
+      "rows": 3306,
+      "under_predictions": 66,
+      "within_one": 3292
+    }
+  },
+  "verdict": "PASS"
+}

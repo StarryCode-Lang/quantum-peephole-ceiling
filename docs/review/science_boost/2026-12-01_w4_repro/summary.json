@@ -1,7 +1,8 @@
 {
   "artifact": "round28-w4-repro",
   "goal": "G-T4-5 (one-command reproduction) + CO-2/CO-5 carry-over tests",
-  "verdict": "PARTIAL",
+  "verdict": "COMPLETE",
+  "verdict_note": "Both carry-overs delivered and green: qreach verify exits 0 (PASS_WITH_ACCEPTED_DRIFT after the D21 registration, commit fc327e7f3), 10 tests pass. Earlier PARTIAL reflected the unregistered pyproject drift, now resolved by the controller's decision.",
   "tasks": {
     "A_qreach_cli": {
       "status": "implemented",
@@ -27,6 +28,141 @@
       ]
     }
   },
+  "e114_recomputation": {
+    "requested_by": "w2-main",
+    "verdict": "REPRODUCED",
+    "subject": "docs/review/science_boost/2026-12-01_w2_main/stats/",
+    "input": {
+      "path": "docs/review/science_boost/2026-12-01_w2_main/window_effect.csv",
+      "sha256": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+      "sha256_matches_claim": true,
+      "rows": 35786,
+      "scored_rows": 35745,
+      "excluded_non_exact": 41,
+      "windows": 17893,
+      "cells": 232,
+      "cells_definition_recovered": "distinct (panel, circuit, window_width) == len(plan) in scripts/e107_effect_size_law.py:504"
+    },
+    "artifact_version": "v4, frozen by the author at handoff ('no further changes'). Hashes below are the v4 values and are identical to what I measured before the announcement, so my two reruns were already against v4.",
+    "v1_history": "v1 (bootstrap c01b62dc…, stats dbadff8c…, summary d23f39b8…), v2 (bootstrap 9b937aba…, stats 916c16e1…, summary a3f8e9bb…) and an intermediate v3 were all superseded during this session. Do not cite them.",
+    "version_discrepancy": {
+      "status": "RESOLVED",
+      "detail": "the v3 hashes quoted in one handoff (bootstrap ab708edb…, summary a3f8e9bb…) were an intermediate state, not a live contradiction: v4 superseded them before the message was read. v4 is the frozen final version and its four hashes match both my independent recomputation and the bytes on disk.",
+      "superseded_versions": {
+        "v1": "bootstrap c01b62dc…, stats dbadff8c…, summary d23f39b8…",
+        "v3_intermediate": "bootstrap ab708edb…, summary a3f8e9bb…",
+        "v4_final": "bootstrap 07043928…, stats 916c16e1…, summary 10970830…, MANIFEST 30a0240d1beac86b…"
+      },
+      "manifest_is_now_whitelist_based": "MANIFEST.json registers only ARTIFACTS = (bootstrap.json, stats_summary.csv, summary.json); stray files in --output (redirected stdout, editor backups) are deliberately excluded. This is recorded so the out.txt incident below is not read as nondeterminism.",
+      "how_resolved": "hash equality on all four files against the author's v4 list, plus three byte-identical reruns of the final script"
+    },
+    "artifact_hashes": {
+      "bootstrap.json": {"expected": "070439282a3abf56d3bf2cd6d96af652bc10430ce5b214a1cb9fbc554c5bdf06", "committed_matches": true, "rerun_matches": true},
+      "stats_summary.csv": {"expected": "916c16e1f912aacc5a170c2287363c6611b986c309b4f23df460469540638b41", "committed_matches": true, "rerun_matches": true, "note": "unchanged from v2, so the table-level cross-checks did not need redoing"},
+      "summary.json": {"expected": "109708308401dddbb81db44305443c12286bf12f38c48206180f2e7f4971a877", "committed_matches": true, "rerun_matches": true},
+      "MANIFEST.json": {"expected": "30a0240d1beac86b92e8ce05a41a34f7b50eb8bfeddbaf4d871eed6d455b653f", "committed_matches": true, "rerun_matches": true, "note": "MANIFEST lists exactly these three artifact hashes, so the directory is self-consistent"}
+    },
+    "independent_rerun": {
+      "command": ".venv/Scripts/python.exe scripts/e114_effect_bootstrap.py --input docs/review/science_boost/2026-12-01_w2_main --output <tmp> --resamples 2000 --seed 20261201",
+      "exit_code": 0,
+      "runs": 2,
+      "duration_note": "~50 s per run",
+      "result": "both runs byte-identical to the on-disk copies for bootstrap.json, stats_summary.csv, summary.json and MANIFEST.json (the second run went to a clean directory; MANIFEST equality only holds when --output holds nothing but the four artifacts, because the script hashes whatever files it finds there)"
+    },
+    "cli_fix_verification": {
+      "relative_input": "accepted, exit 0 (was a ValueError at relative_to(ROOT) before the fix)",
+      "csv_as_input": "accepted, exit 0, full artifact set written",
+      "bad_path": "exit 1, message 'no window_effect.csv behind --input C:\\nope. Pass either the E107 artefact directory or its window_effect.csv; nothing to infer and no interval is written.', and the output directory stays empty",
+      "manifest_footgun": {
+        "status": "FIXED_AND_REVERIFIED",
+        "was": "MANIFEST.json hashed every file it found in --output, so redirecting the script's own stdout into that directory added an out.txt entry and changed the MANIFEST hash",
+        "fix": "MANIFEST now registers a whitelist, ARTIFACTS = (bootstrap.json, stats_summary.csv, summary.json)",
+        "my_reproduction_after_fix": "I reran with stdout redirected into --output on purpose: the directory held out.txt, MANIFEST listed exactly the three artifacts, out.txt was absent from the list, MANIFEST sha256 stayed 30a0240d1beac86b…, and all three artifacts were byte-identical to disk",
+        "consequence_for_this_ledger": "none; no hash needed recording a second time",
+        "diagnostic_heuristic": "if MANIFEST.json and the artifacts ever appear to disagree, read the registered key set first: it is strictly the three artifacts. A fourth entry such as out.txt proves the run used a pre-fix script, not that the artifacts drifted."
+      }
+    },
+    "reporting_guidance": {
+      "use_intervals_not_p_values": "per team-lead: the manuscript cites the bootstrap intervals, not the Holm p-values, because every p sits at the 0.001 resampling floor and is a floor rather than a measured quantity.",
+      "l3_subgroup_phrasing": "describe the L3-template subgroup as a conditional estimate on the certifiable subset, not as an unconditional subgroup rate, and disclose all 41 censored rows",
+      "mae_sign": "bootstrap.json.meta.metric_definitions now fixes mae_diff = mean(|err_closure|) - mean(|err_single|); negative means closure is closer to the measured saving. Both my -0.568051 and the signed +0.568051 are consistent with that definition."
+    },
+    "independent_statistics": {
+      "method": "recomputed from window_effect.csv with an independent reader (csv + sum), not by calling e114",
+      "exact_rate_pooled": "35483/35745 = 0.992670 (claim 0.992670)",
+      "mae_pooled": "276/35745 = 0.007721 (claim 0.007721)",
+      "h2": "exact_rate 0.997373, mae 0.002627",
+      "h3": "exact_rate 0.987957, mae 0.012828",
+      "clusters": "54 distinct (panel, circuit)",
+      "paired_exact_diff": "0.356302 (claim 0.356302)",
+      "mae_diff_absolute": "-0.568051 (claim -0.568051)",
+      "sign_note": "the signed-error difference is +0.568051; the registered -0.568051 is the |error| difference. Same data, the claim uses the absolute convention. Not a discrepancy."
+    },
+    "v2_field_checks": {
+      "rerun_command": ".venv/Scripts/python.exe scripts/e114_effect_bootstrap.py --input <abs>/2026-12-01_w2_main --output <tmp> --resamples 2000 --seed 20261201",
+      "rerun_exit_code": 0,
+      "rerun_duration_note": "~52 s; all three v2 artifacts byte-identical to the committed copies",
+      "cluster_power_flag": {
+        "column_present": true,
+        "flagged_subgroups": ["closure_l3_template"],
+        "flagged_row_count": 26,
+        "closure_l3_template_n_clusters": "3 at pooled level (h2 support 2, h3 support 3), n_rows 55",
+        "underpowered_column": "all zero, as claimed; the 3-cluster subgroup is no longer silently presented as adequately powered",
+        "verified_by": "read stats_summary.csv directly; 3 distinct (panel, circuit) in closure_uses_l3_template==1 rows: mqt/qwalk_n4, qasmbench/hs4_n4, qasmbench/wstate_n3"
+      },
+      "censoring": {
+        "rows": 41,
+        "all_status": "WITNESS_CERTIFIED_SEARCH_INCOMPLETE",
+        "all_panel_circuit": "qasmbench/pea_n5",
+        "all_window_width": 32,
+        "all_horizon": 3,
+        "all_witness_has_l3_template": 1,
+        "consistency": "recounted from window_effect.csv independently: 41 non-EXACT rows, identical profile; l3-template subgroup total 3347 = 3306 scored + 41 censored, so the censoring is 100% inside the L3-template subgroup and that subgroup estimate is conditional on the certifiable subset",
+        "accounting_block_matches": true
+      },
+      "holm_sensitivity_excluding_degenerate": {
+        "family_size": 4,
+        "excluded": ["witness_has_l3_template"],
+        "thresholds": [0.0125, 0.016667, 0.025, 0.05],
+        "all_reject": true,
+        "main_family_untouched": "holm.exact_rate_diff still has 5 entries (family=5, preregistered), so the sensitivity analysis does not replace the main result",
+        "degeneracy_verified": "witness_has_l3_template has exact_single == 0 on all 3306 rows (independent sum), and its paired-contrast CI (0.918706, 0.998890) is identical digit-for-digit to its closure CI, which is exactly the degeneracy the exclusion addresses",
+        "v4_machine_readable_fields": {
+          "summary_json": "holm.interpretation_warning present; holm.degenerate_estimates_in_family = 1",
+          "bootstrap_json": "holm.interpretation_warning present; holm.family_members = [pooled, qasmbench, mqt, witness_has_l3_template, pair_only_witness]; holm.degenerate_estimates_in_family ABSENT",
+          "finding": "the warning text says 'family of 5 tests, 1 degenerate (witness_has_l3_template); every p sits at the bootstrap floor 2/(B+1), so a 5/5 rejection is not evidence that multiplicity was controlled'. That wording is the correct one to carry into the paper.",
+          "known_deviation": "KNOWN AND ACCEPTED, DEFERRED to next round. holm.degenerate_estimates_in_family exists in summary.json (=1) but NOT in bootstrap.json, whose holm block is [alpha, exact_rate_diff, family_members, interpretation_warning, mae_diff, note]. Both the author and I checked key presence directly. We do NOT claim both JSONs carry the field.",
+          "why_deferred": "the count is redundant (the bootstrap warning string already says '1 degenerate (witness_l3_template)'), and adding the key would change bootstrap.json bytes and invalidate all four v4 hashes, forcing a third verification pass across w4/w6/controller. Recorded instead of fixed.",
+          "next_round_action": "add holm.degenerate_estimates_in_family to bootstrap.json so it matches summary.json"
+        }
+      },
+      "unchanged_point_estimates": {
+        "pooled_exact_rate": "0.992670 [0.984180, 0.999402]",
+        "pooled_mae": "0.007721 [0.000617, 0.016285]",
+        "paired_exact_diff": "+0.356302 [0.240720, 0.466907]",
+        "paired_mae_diff": "-0.568051 [-0.752896, -0.388527]",
+        "denominator": "35745 = E107 scored_rows, 54 clusters; independently recomputed as 35483/35745 and 276/35745"
+      },
+      "self_checks_block": "present in stats/summary.json: all_draw_counts_equal_resamples, denominator_matches_e107, pairs_cover_all_rows all true"
+    },
+    "driver_script_risk": {
+      "claim_checked": "scripts/e107_effect_size_law.py is modified in the worktree; protocol.json pins inputs only",
+      "confirmed": true,
+      "git_status": " M scripts/e107_effect_size_law.py (45 insertions, 16 deletions)",
+      "diff_bound": "changes are confined to main(): two opt-in flags (--stride default 1, --from-csv default False) and moving the search block under 'if not args.from_csv'. _evaluate and write_csv are byte-identical to HEAD (2655 B and 578 B, compared as source text).",
+      "consequence": "the measured cells cannot have been produced by altered scoring code, but whether the archived CSV came from a live search or from --from-csv cannot be proven retrospectively, because both paths emit identical summaries.",
+      "pin_candidates": {
+        "e107_at_HEAD": "594cdac938bac0363086e4c5655ed9613880f8d8e8c0883775d42ffeab8cbe3c",
+        "e107_in_worktree": "418598ce058a3cac1210898b219724e6a68fc5c938b1a89d0b691697215bebca"
+      },
+      "recommended_fix": "record driver_sha256 inside protocol.json at generation time (or pin scripts/e107_effect_size_law.py in the E107 MANIFEST); protocol.json currently cannot distinguish the two modes.",
+      "v2_response": "stats/bootstrap.json meta now carries upstream_driver_pinned=false and upstream_driver_note='E107 protocol pins input hashes but not the driver script; this run therefore pins the CSV it consumed (input_sha256) and nothing about how that CSV was produced'. That is the honest wording; the residual risk is disclosed in the artifact rather than claimed away, and the E107-side pin is still open."
+    },
+    "cli_hazards_found": [
+      "--input must be absolute: a relative path reaches Path.relative_to(ROOT) at scripts/e114_effect_bootstrap.py:422 and raises ValueError",
+      "--input is a directory, not a CSV: passing .../window_effect.csv yields 'missing <path>\\window_effect.csv; nothing to infer' and exit 1 (correct fail-closed, but the message suggests a different remedy)"
+    ]
+  },
   "commands": [
     {
       "command": ".venv/Scripts/python.exe -m pytest tests/test_qreach_cli.py tests/test_e105_span_transfer.py -q",
@@ -50,9 +186,16 @@
       "note": "exit 1 is the correct classification of real drift, not a wrapper defect; see blockers."
     },
     {
+      "command": ".venv/Scripts/python.exe -m src.cli verify --root .",
+      "exit_code": 0,
+      "stdout": "audit_frozen_bytes: PASS (exit 0)\nrelease_chain: PASS (exit 0, verdict=PASS_WITH_ACCEPTED_DRIFT)",
+      "note": "post-decision rerun after the D21 drift registration and the certifi commit; the earlier exit 1 in this file was the correct classification of two unregistered drifts, not a wrapper defect."
+    },
+    {
       "command": "git status --porcelain",
       "exit_code": 0,
-      "stdout": " M requirements.txt\n?? docs/review/science_boost/2026-12-01_w2_main/\n?? docs/review/science_boost/2026-12-01_w4_repro/\n?? scripts/e107_effect_size_law.py\n?? scripts/e112_three_engine_qasmbench.py\n?? src/cli.py\n?? tests/test_e105_span_transfer.py\n?? tests/test_qreach_cli.py\n M pyproject.toml"
+      "stdout": " M requirements.txt\n?? docs/review/science_boost/2026-12-01_w2_main/\n?? docs/review/science_boost/2026-12-01_w4_repro/\n?? scripts/e107_effect_size_law.py\n?? scripts/e112_three_engine_qasmbench.py\n?? src/cli.py\n?? tests/test_e105_span_transfer.py\n?? tests/test_qreach_cli.py\n M pyproject.toml",
+      "note": "snapshot taken during the W4 run, before the controller committed fc327e7f3 / ba7a7bb91 / 6a36dfec8"
     }
   ],
   "files_changed": [
@@ -82,27 +225,62 @@
       "detail": "this file"
     }
   ],
+  "artifact_ownership": {
+    "directory": "docs/review/science_boost/2026-12-01_w4_repro/",
+    "why_mixed": "the controller used this directory as a scratch area for the E108/E109 gate work. The files below are listed by author so that packaging does not credit W4 with work it did not do.",
+    "controller_files_not_w4": [
+      {"file": "e109_compare.py", "owner": "controller", "purpose": "E108/E109 comparison driver"},
+      {"file": "e109_third_party_recompute.py", "owner": "controller", "purpose": "E108/E109 third-party recompute driver"},
+      {"file": "e109_third_party_recompute.out.json", "owner": "controller", "purpose": "recompute result (MATCH, 0 problems) cited by E107 provenance for the post-run --from-csv aggregation"},
+      {"file": "gate_g4_5.json", "owner": "controller", "purpose": "gate record"},
+      {"file": "gate_g4_6.json", "owner": "controller", "purpose": "gate record"}
+    ],
+    "w4_files": [
+      {"file": "summary.json", "owner": "w4-repro", "purpose": "this ledger"},
+      {"file": "src/cli.py", "owner": "w4-repro", "purpose": "qreach CLI (outside this directory, committed in fc327e7f3)"},
+      {"file": "tests/test_qreach_cli.py", "owner": "w4-repro", "purpose": "CLI contract tests, 7 cases"},
+      {"file": "tests/test_e105_span_transfer.py", "owner": "w4-repro", "purpose": "E105 frozen-ladder invariants, 3 cases"},
+      {"file": "pyproject.toml", "owner": "w4-repro", "purpose": "[project.scripts] qreach entry only; registered as drift D21"}
+    ],
+    "verification": "git status and file mtimes agree with this split; no controller file was modified by this agent, and none of my four deliverables carries a controller header."
+  },
   "blockers": [
     {
       "id": "B1",
+      "status": "RESOLVED",
+      "resolution": "team-lead chose option B (declared drift, no rollback, no manifest rebuild). docs/review/release_drift_register.json now carries 1 pyproject.toml entry (disposition POST_MANIFEST_SOURCE_EDIT, attribution_commit fc327e7f3, recorded_sha256 78b16225… -> observed_sha256 c595975b…). I verified the registered observed_sha256 equals the sha256 of the current pyproject.toml bytes, so the entry is not stale.",
+      "post_decision_state": "release chain: 35,042 MATCH + 1 KNOWN_DRIFT_ACCEPTED -> verdict=PASS_WITH_ACCEPTED_DRIFT, exit 0. `python -m src.cli verify --root .` now prints audit PASS + chain PASS and returns 0 (26.6 s).",
+      "minor_gap": "the register entry leaves decision_id / decision_ref null even though the decision is referred to as D21 in review; harmless for the verifier (it matches on hash) but the paper trail is thinner than the identifier suggests.",
       "summary": "pyproject.toml is hash-pinned by release/prepaper_release_manifest_2026-11-28.json; adding [project.scripts] turns it into DRIFT_UNREGISTERED",
       "evidence": "[verify] FAIL DRIFT_UNREGISTERED: pyproject.toml (35041 MATCH, 2 unregistered)",
       "impact": "qreach verify --root . cannot return 0 on a worktree that carries the console-script declaration",
       "observed_clean_state": "At session start, before any edit, the same verifier printed [verify] {'MATCH': 35043} and verdict=PASS with exit 0, so the chain itself is intact and the wrapper reaches it correctly.",
-      "options": [
-        "A: owner re-pins pyproject.toml in release/ when the manifest is regenerated (release/ is outside this agent's write scope)",
-        "B: append a declared-drift entry for pyproject.toml to docs/review/release_drift_register.json -- requires a real attribution_commit, which does not exist until the change is committed; recording one now would fabricate attribution",
-        "C: drop the [project.scripts] declaration and ship qreach as `python -m src.cli` only, keeping the chain green"
-      ],
-      "agent_choice": "A/B deferred to team-lead; the declaration is left in place because it was explicitly assigned and is reversible in one line."
+      "agent_choice": "declaration left in place as assigned; escalation to team-lead was correct because resolving it required a write to an audit register that needs a real attribution commit."
     },
     {
       "id": "B2",
-      "summary": "requirements.txt also reads DRIFT_UNREGISTERED; the +certifi==2026.6.17 edit is not this agent's (git diff shows a sibling task's literature-scan comment)",
-      "evidence": "git diff requirements.txt -> 4 added lines (certifi pin + E106/E113 comment)",
-      "impact": "the release chain is red for a second, independent reason; reverting pyproject.toml alone does NOT restore exit 0 (verified)"
+      "status": "RESOLVED",
+      "resolution": "requirements.txt is clean at HEAD (certifi pin committed); it no longer appears in git status and no longer drifts. The release chain now reports exactly one accepted drift, the pyproject one.",
+      "summary": "requirements.txt also read DRIFT_UNREGISTERED; the +certifi==2026.6.17 edit was not this agent's (a sibling task's literature-scan comment)",
+      "evidence": "git diff requirements.txt showed 4 added lines (certifi pin + E106/E113 comment) at the time of the W4 run",
+      "impact": "the release chain was red for a second, independent reason at that moment; reverting pyproject.toml alone did NOT restore exit 0 (verified)"
     }
   ],
+  "e107_driver_boundary": {
+    "decision_owner": "team-lead",
+    "wording_adopted": "input fixed + scoring function unchanged, and adopt the E114 v2/v3 meta wording: upstream_driver_pinned=false, i.e. the artifact pins the CSV it consumed and nothing about how that CSV was produced. No MANIFEST pin is added.",
+    "full_run_driver_sha256": "594cdac938bac0363086e4c5655ed9613880f8d8e8c0883775d42ffeab8cbe3c",
+    "full_run_driver_source": "git commit fc327e7f3:scripts/e107_effect_size_law.py (I recomputed this hash from git, it matches docs/review/science_boost/2026-12-01_w2_main/provenance.json independent of that file)",
+    "head_driver_sha256": "072a1e525cf82a2fc986905d53f13b7f88199ddfc57076b8c375fb4a0006bf62",
+    "head_driver_equals_worktree": true,
+    "why_two_hashes": "the --stride/--from-csv patch landed on disk after the full run started (fc327e7f3 -> 6a36dfec8), so the process that produced the archived CSV was executing the fc327e7f3 blob",
+    "unchanged_scoring": "score(), subgroup(), _evaluate(), write_csv() are byte-identical between the two versions; only CLI plumbing changed (reviewer check: git diff fc327e7f3..6a36dfec8 -- scripts/e107_effect_size_law.py)",
+    "from_csv_use": "used once, post-run, at 20:06 local, to strip the wall-clock diagnostic field from summary.json; no statistic changed, and the result was cross-checked by an external recompute report (MATCH, 0 problems)",
+    "e109_rerun": "pins driver_sha256=072a1e52… plus argv in its own protocol and did not use --from-csv. Per team-lead the scope is narrow: that pin proves the two E109 reproductions used the same driver. It is NOT retro-authentication of the archived full run.",
+    "pin_values_are_post_hoc": "594cdac9… and 072a1e52… are observations I derived after the fact from git blobs, not hashes recorded at generation time. They are evidence about which source tree existed, not proof of which process ran.",
+    "not_done_intentionally": "no E107 archived file was touched by this agent; provenance.json was authored by team-lead",
+    "residual_risk": "for the archived full-run CSV the driver identity rests on provenance plus the fc327e7f3 blob, not on a hash recorded at generation time. This is disclosed rather than hidden, and it is why the weaker wording is the right one."
+  },
   "self_checks": [
     {"name": "tests_green", "ok": true, "detail": "10 passed in 0.54s, no network, subprocess mocked"},
     {"name": "test_runtime_under_10s", "ok": true, "detail": "0.54s wall for both files"},
@@ -110,13 +288,38 @@
     {"name": "cli_stdlib_only", "ok": true, "detail": "imports: argparse, subprocess, sys, tempfile, pathlib"},
     {"name": "cli_uses_sys_executable", "ok": true, "detail": "_run_script builds [sys.executable, script, *args]"},
     {"name": "pyproject_parses", "ok": true, "detail": "tomllib -> {'qreach': 'src.cli:main'}"},
-    {"name": "dependencies_untouched", "ok": false, "detail": "requirements.txt is dirty in the worktree, but not by this agent (see B2); pyproject dependencies block unchanged"},
+    {"name": "dependencies_untouched", "ok": true, "detail": "requirements.txt is clean at HEAD; pyproject dependencies block unchanged; only [project.scripts] was added"},
+    {"name": "qreach_verify_exit_zero", "ok": true, "detail": "python -m src.cli verify --root . -> audit PASS + chain PASS (verdict=PASS_WITH_ACCEPTED_DRIFT), exit 0, 26.6 s, after the D21 drift registration"},
+    {"name": "drift_registration_matches_worktree", "ok": true, "detail": "register observed_sha256 c595975b… == sha256 of current pyproject.toml"},
     {"name": "no_forbidden_paths_written", "ok": true, "detail": "no writes under data/, release/, docs/manuscript/; the accidental rewrite of docs/review/release_chain_verification_2026-10-22.json (date field only, from a bare verifier run) was restored with git checkout"},
     {"name": "no_git_commit", "ok": true, "detail": "no commit, no push, no branch change"},
     {"name": "no_pip_install_claim", "ok": true, "detail": "console script was NOT installed; only `python -m src.cli` was executed"}
   ],
   "open_items": [
-    "Clean-venv `pip install .` + `qreach verify` must be run by the controller (python -m build / editable install), not claimed here.",
-    "Resolve B1 decision A vs B vs C before the release chain can report green again."
+    {
+      "item": "Clean-venv install check",
+      "status": "CLOSED_BY_CONTROLLER",
+      "detail": "commit ba7a7bb91 'gate(r28): G-T4-5 flips -- clean-venv pip install . + qreach verify exit 0'. This agent did not run pip install and does not claim it; the gate is recorded in history, not asserted here."
+    },
+    {
+      "item": "B1 decision (A re-pin / B declared drift / C drop the console script)",
+      "status": "CLOSED",
+      "detail": "option B: one KNOWN_DRIFT_ACCEPTED entry in docs/review/release_drift_register.json (attribution fc327e7f3). Chain now PASS_WITH_ACCEPTED_DRIFT, qreach verify exit 0."
+    },
+    {
+      "item": "E114 CLI ergonomics (--input required an absolute path; a CSV path was appended to itself)",
+      "status": "CLOSED_BY_W2",
+      "detail": "fixed upstream: the display path is resolved before relative_to, and --input now accepts either the E107 directory or the CSV. I re-tested all three paths: relative dir exit 0, CSV input exit 0, bad path exit 1 with an accurate message and an empty output directory."
+    },
+    {
+      "item": "E114 MANIFEST hashed stray files in --output (out.txt incident)",
+      "status": "CLOSED_BY_W2",
+      "detail": "fixed to a three-artifact whitelist without changing any artifact byte. I re-ran the exact failure scenario (stdout redirected into --output): MANIFEST stayed 30a0240d…, listed only the three artifacts, and all three were byte-identical to disk."
+    },
+    {
+      "item": "E114 bootstrap.json lacks holm.degenerate_estimates_in_family while summary.json has it",
+      "status": "KNOWN_DEVIATION_ACCEPTED_DEFERRED",
+      "detail": "machine-readable degeneracy count lives only in summary.json; bootstrap.json carries it in the warning string and in exact_single. Author and I both checked key presence. Deliberately not fixed now: the key is redundant, and editing bootstrap.json would invalidate all four frozen v4 hashes and force a third verification pass. Next round: add the key to bootstrap.json."
+    }
   ]
 }
