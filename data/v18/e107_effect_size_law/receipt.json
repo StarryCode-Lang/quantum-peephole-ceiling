@@ -51,6 +51,23 @@
     "note": "bounded surrogate: max 89 enumerations vs state_budget 20,000; ratio to search.expanded median 1.2 (same order, not cheaper in enumeration count)",
     "source": "docs/review/science_boost/2026-12-01_e115_closure_cost/summary.json"
   },
+  "driver": {
+    "from_csv_used_in_reproduction": false,
+    "full_run_argv": [
+      "--workers",
+      "4"
+    ],
+    "full_run_sha256": "594cdac938bac0363086e4c5655ed9613880f8d8e8c0883775d42ffeab8cbe3c",
+    "full_run_stride": 1,
+    "note": "full run archived before driver_sha256/argv fields existed; provenance.json records the exact hash. E109 reruns pin the hash and argv in protocol.json; their logs show per-window evaluation, not from-csv aggregation.",
+    "rerun_argv": [
+      "--workers",
+      "4",
+      "--stride",
+      "15"
+    ],
+    "rerun_sha256": "072a1e525cf82a2fc986905d53f13b7f88199ddfc57076b8c375fb4a0006bf62"
+  },
   "effect": {
     "exact": 35483,
     "exact_rate": 0.99267,

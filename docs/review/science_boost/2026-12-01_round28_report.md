@@ -85,16 +85,22 @@ G-T4-1/2/4 守住；T5 的两条外部门（真实硬件、独立团队复现）
    39/60 行引擎 saving<=0，最大 +1761 门）。**回应：接受，改成划界证据**。判据预测
    的是 peephole 节省，不是完整 transpiler 的节省；W3 的 60 行散点与 MAE
    10.95/15.45/1.58 证明「判据不能替代引擎」，不是「判据能预测引擎」。
-2. **D2（artifact 溯源）**：四点——`--from-csv` 可绕过搜索；E107 顶层 MANIFEST 不覆盖
-   `stats/`；主 summary 无驱动哈希；E110 `instances.csv` 原地覆盖。**回应：逐条分账**。
+2. **D2（artifact 溯源）**：五点——`--from-csv` 可绕过搜索；E107 顶层 MANIFEST 不覆盖
+   `stats/`；主 summary 无驱动哈希；E110 `instances.csv` 原地覆盖；**引擎版本未在清单钉住**。
+   **回应：逐条分账**。
    ① E109 是真实搜索（日志有 `200/1193 windows` 进度），protocol 钉
    `driver_sha256 + argv`；`--from-csv` 只在 20:06 用于剔除 summary 墙钟字段，
    已写进 `provenance.json`。② `stats/MANIFEST.json` 单独覆盖 4 件套，指针见
    `STATS_LAYER.md` 与 v18 receipt；顶层不递归是刻意保留 5 文件哈希可复验。
-   ③ full run 驱动 sha256 `594cdac9…` 在 `provenance.json`，归档标
+   ③ full run 驱动 sha256 `594cdac9…` 在 `provenance.json`；v18 receipt 新增 `driver` 块
+   （full/rerun 哈希、argv、`stride=1`、`from_csv_used_in_reproduction=false`）；归档标
    `upstream_driver_pinned=false`。④ E110 保留 `instances_round1.csv` 只读副本，
    `instances.csv` = round 2 引用源，W1 用 `round2_notes.md` 写 `supersedes`；
-   不改 CSV 列集（改了会让下游引用全失效）。
+   不改 CSV 列集（改了会让下游引用全失效）。⑤ 引擎版本：
+   `2026-12-01_w3_external/environment_provenance.json` 记录 qiskit 2.4.1 / pytket 2.18.0 /
+   pytket-qiskit 0.77.0 / pyzx 0.10.5 / numpy 1.26.4 / Python 3.12.16，并列出与清单
+   `environment` 的差异（清单仍是 Python 3.12.12 conda、缺 pytket/pyzx）；清单冻结不改，
+   重钉是 owner 动作。**归因已闭合；清单重钉仍记 H**。
 3. **B2（组成偏差）**：三个「独立基准」共享同一规则库与同一引擎，不是独立实现。
    **回应：接受，收窄措辞**。G-T4-1 是 **3 个语料库（corpora）**，不是 3 个独立
    实现；独立实现证据只有 W3 的三引擎对比，而它恰好说明判据不是完整优化器。
