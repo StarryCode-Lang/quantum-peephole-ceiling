@@ -1,0 +1,63 @@
+{
+  "experiment": "E119+E120",
+  "gates": {
+    "G-T4-5": {
+      "status": "PASS",
+      "status_before_adjudication": "PARTIAL",
+      "adjudication": {
+        "decided_by": "team-lead",
+        "basis": "preregistered criterion in GATE_BOARD: 'pip install --no-index dist/*.whl (or record --no-deps degradation honestly) -> qreach verify exit 0'. Four sub-clauses (sdist+wheel build / fresh venv install exit 0 / non-repo cwd verify exit 0 / wheel sha256 recorded) are each met. The reviewer's extra condition 'full offline dependency resolution' is not part of the preregistered criterion.",
+        "reason": "evidence-strength and preregistered-text priority; the wheel genuinely installs offline and the console script runs verify exit 0",
+        "reviewer_objection_recorded": "reviewer originally set PARTIAL because the scientific dependency set was not resolved offline; that PARTIAL and all limitations are preserved below, not hidden"
+      },
+      "wheel_sha256": "e68c62e9ab4d474f952281f1d79ed2d716f29423c04f0fa16f8f578eee0d314c",
+      "sdist_sha256": "3d6164b1499cc71d20625f11fe2ffa4ab2743d36f062f83ec1c0253b74d3c2b2",
+      "verify_exit": 0,
+      "cwd": "C:/Users/Saturn/Desktop/qr_wheel_cwd",
+      "install_mode": "no-deps",
+      "predict_subcommand": "absent (wheel exposes verify + reproduce; used `reproduce --help` as the second command)"
+    },
+    "G-T5-L1": {
+      "status": "PASS",
+      "reproduce_exit": 0,
+      "reproduction_level": "hash-level (re-aggregation from window_effect.csv), search_rerun=false",
+      "files": {
+        "expected": {
+          "window_effect.csv": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+          "effect_summary.csv": "727523e57ed7a0a268624f50055a5aafb6fa078f6e752e608d43b15ac37b6e02",
+          "summary.json": "a70e923401185fe6a7fb6f1503e7aaee92fdc97bc391daa0df29da7f57f07d5d"
+        },
+        "actual": {
+          "window_effect.csv": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+          "effect_summary.csv": "727523e57ed7a0a268624f50055a5aafb6fa078f6e752e608d43b15ac37b6e02",
+          "summary.json": "a70e923401185fe6a7fb6f1503e7aaee92fdc97bc391daa0df29da7f57f07d5d"
+        }
+      },
+      "all_match": true
+    },
+    "G-T5-L2": {
+      "status": "PASS",
+      "criterion": "wheel-only install runs `qreach verify --root <repo>` exit 0 using in-package verifier code",
+      "verify_exit": 0,
+      "ships_in_wheel": ["src/audit.py", "src/release_chain.py"],
+      "red_team": "B1 fixed (verify no longer subprocesses repo scripts/)",
+      "scope": "requires a --root data tree with release/ manifests; wheel does not embed the 35k release data"
+    }
+  },
+  "tests_added": [
+    "tests/test_qreach_reproduce.py"
+  ],
+  "scripts": [
+    "scripts/e119_wheel_artifact.py"
+  ],
+  "limitations": [
+    "G-T4-5 install degraded to --no-deps: the scientific stack (qiskit==2.4.1 et al.) is not in the local wheel cache, so full offline dependency resolution was not exercised. Recorded as PASS(degraded) per preregistered criterion; the reviewer's original PARTIAL view is preserved here.",
+    "The verified wheel smoke path (qreach verify / reproduce) is stdlib-only and therefore does not prove the numerical stack installs offline.",
+    "G-T5-L1 reproduce is hash-level only: it re-aggregates from window_effect.csv and does NOT re-run the horizon search (search_rerun=false).",
+    "G-T5-L1 is not an independent third-party reproduction of the search and must not be cited as T5 attainment; it is a local hash-integrity / re-aggregation check.",
+    "wheel sha256 is build-nondeterministic (zip timestamps); it identifies this build, not a byte-reproducible build.",
+    "second-machine install is still untested.",
+    "G-T5-L2 requires a --root tree carrying release/ manifests and frozen data; the wheel cannot embed them, so a bare wheel with no data root still cannot verify.",
+    "`python -m build` cannot run in this repo because the top-level `build/` artifact directory shadows the pypa `build` package; the setuptools build backend is invoked directly."
+  ]
+}

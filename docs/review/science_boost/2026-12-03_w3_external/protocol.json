@@ -1,0 +1,156 @@
+{
+  "configs": {
+    "effort_1": "low effort: qiskit optimization_level=1 / pytket RemoveRedundancies / pyzx basic_optimization",
+    "effort_3": "high effort: qiskit optimization_level=3 / pytket FullPeepholeOptimise / pyzx full_reduce",
+    "why_engine_effort_not_window": "window width (8/16) or horizon (2/3) cannot change the engine run: with n<=10 both windows collapse to the whole circuit, so config would not produce independent measurements.  The two-level effort knob is the config dimension that genuinely scales compute, as required for the compute accounting (circuit x engine x config)."
+  },
+  "counting": {
+    "excluded_pseudo_instructions": [
+      "barrier",
+      "delay",
+      "measure",
+      "reset",
+      "snapshot"
+    ],
+    "input_gates": "normalized gate count (E45 NAM_BASIS {h,x,rz,cx}, optimization_level=0 translation, layout trivial, routing basic)",
+    "output_projection": "every engine output rebased into {h,x,rz,cx} with optimization_level=0, then counted",
+    "saving_fraction": "1 - output_gates / input_gates",
+    "saving_gates": "input_gates - output_gates"
+  },
+  "engines": {
+    "pytket": {
+      "effort_1": "qiskit_to_tk -> RemoveRedundancies -> tk_to_qiskit(replace_implicit_swaps=True)",
+      "effort_3": "qiskit_to_tk -> FullPeepholeOptimise(target_2qb_gate=CX, allow_swaps=True) -> tk_to_qiskit(replace_implicit_swaps=True)",
+      "impl": "scripts/e48_external_falsifier.py (imported, not copied)",
+      "package": "pytket"
+    },
+    "pyzx": {
+      "effort_1": "basic_optimization(no ZX full_reduce) -> to_basic_gates",
+      "effort_3": "from_qasm -> to_graph -> full_reduce(quiet=True) -> extract_circuit -> to_basic_gates",
+      "impl": "scripts/e48_external_falsifier.py + local run_pyzx_basic",
+      "package": "pyzx"
+    },
+    "qiskit": {
+      "effort_1": "optimization_level=1, layout_method=trivial, routing_method=basic, seed=42",
+      "effort_3": "optimization_level=3, layout_method=trivial, routing_method=basic, seed=42",
+      "impl": "local run_qiskit (qiskit.transpile, basis {h,x,rz,cx})",
+      "package": "qiskit"
+    }
+  },
+  "equivalence": {
+    "accept": "status == verified_equivalent",
+    "certifier": "src.equivalence.certify_equivalence (exact numerical unitary, phase-agnostic, threshold 0.99, exact path <= 12 qubits)",
+    "compare": "normalized input circuit vs the counted (rebased) engine output",
+    "on_reject": "UNCERTIFIED, kept in comparison.csv, excluded from saving statistics"
+  },
+  "experiment_id": "E121_THREE_ENGINE_30X2_2026_12_03",
+  "fail_closed": "an engine that fails to import, times out, or raises is recorded per row (ENGINE_UNAVAILABLE / TIMEOUT / ENGINE_ERROR); a roster candidate that cannot be normalized is a named fail_closed entry; no engine and no circuit is ever substituted or silently dropped",
+  "prediction": {
+    "budgeted_failure": "PARTIAL_DEADLINE is kept for inspection but excluded from stats",
+    "config_independence": "computed once per circuit; identical for effort_1 and effort_3, because the criterion answers before any engine runs",
+    "rule": "deterministic greedy closure over the whole circuit (E112 criterion)",
+    "step": "enumerate iter_legal_actions(e44_core_v1); smallest cost_delta; ties by (rule_id, location, binding); apply post_state",
+    "stopping": "no negative-cost action, 200 steps, or 60s wall"
+  },
+  "preregistered": true,
+  "question": "Does the criterion's no-search greedy prediction of gates saved agree with the saving measured by three independent engines on >=30 circuits at two effort levels?",
+  "registered_before_run": true,
+  "roster": {
+    "fail_closed": [
+      {
+        "circuit": "bb84_n8",
+        "reason": "mid_circuit_measurement",
+        "stage": "normalize"
+      },
+      {
+        "circuit": "hhl_n10",
+        "reason": "PARSE_FAIL:QASM2ParseError",
+        "stage": "normalize"
+      },
+      {
+        "circuit": "qpe_n9",
+        "reason": "mid_circuit_measurement",
+        "stage": "normalize"
+      },
+      {
+        "circuit": "vqe_uccsd_n6",
+        "reason": "PARSE_FAIL:QASM2ParseError",
+        "stage": "normalize"
+      },
+      {
+        "circuit": "vqe_uccsd_n8",
+        "reason": "PARSE_FAIL:QASM2ParseError",
+        "stage": "normalize"
+      },
+      {
+        "circuit": "inverseqft_n4",
+        "reason": "UNSUPPORTED_INPUT:classical_operands;if_else;mid_circuit_measurement",
+        "stage": "panel_census"
+      },
+      {
+        "circuit": "ipea_n2",
+        "reason": "UNSUPPORTED_INPUT:classical_operands;if_else;mid_circuit_measurement;reset",
+        "stage": "panel_census"
+      },
+      {
+        "circuit": "qaoa_n3",
+        "reason": "UNSUPPORTED_INPUT:mid_circuit_measurement",
+        "stage": "panel_census"
+      },
+      {
+        "circuit": "qec_sm_n5",
+        "reason": "UNSUPPORTED_INPUT:classical_operands;if_else;mid_circuit_measurement",
+        "stage": "panel_census"
+      },
+      {
+        "circuit": "shor_n5",
+        "reason": "UNSUPPORTED_INPUT:classical_operands;if_else;mid_circuit_measurement;reset",
+        "stage": "panel_census"
+      },
+      {
+        "circuit": "vqe_uccsd_n4",
+        "reason": "UNSUPPORTED_INPUT:PARSE_FAIL:QASM2ParseError",
+        "stage": "panel_census"
+      }
+    ],
+    "load_policy": "read-only; e105 load_circuit + D14 barrier-strip fallback reused by import; new instances copied once and sha256-pinned in this package",
+    "new_candidates_attempted": [
+      "adder_n10",
+      "bb84_n8",
+      "dnn_n8",
+      "hhl_n7",
+      "hhl_n10",
+      "ising_n10",
+      "qaoa_n6",
+      "qpe_n9",
+      "sat_n7",
+      "simon_n6",
+      "vqe_uccsd_n6",
+      "vqe_uccsd_n8"
+    ],
+    "panel_pass_count": 24,
+    "roster_count": 31,
+    "selection": "all 24 E105-PASS instances plus every NEW_CANDIDATE that passes the same normalize + certify_equivalence gate",
+    "source": "docs/review/science_boost/2026-11-30_qasmbench_third_panel (E105 third panel) + fresh QASMBench small n<=10 candidates copied into instances_new/"
+  },
+  "statistics": {
+    "denominator": "n = certified rows with a usable prediction; no imputation",
+    "included": "status == OK and prediction_status == OK",
+    "metrics": [
+      "n",
+      "MAE",
+      "RMSE",
+      "mean_bias_pred_minus_measured",
+      "pearson_r",
+      "pearson_p",
+      "sign_agreement"
+    ],
+    "sign_agreement": "fraction of usable rows where sign(predicted) == sign(measured); 0 is treated as its own sign",
+    "unit": "(circuit, engine, config)"
+  },
+  "versions_expected": {
+    "pytket": "2.18.0",
+    "pyzx": "0.10.5",
+    "qiskit": "2.4.1"
+  }
+}

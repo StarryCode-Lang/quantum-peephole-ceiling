@@ -1,0 +1,89 @@
+{
+  "by_role": {
+    "A": 5,
+    "B": 5,
+    "C": 5,
+    "D": 5
+  },
+  "by_severity": {
+    "H": 7,
+    "L": 1,
+    "M": 12
+  },
+  "experiment": "W6",
+  "isolation": {
+    "files_read": [
+      ".workbuddy/state/GATE_BOARD.md",
+      "data/v18/e107_effect_size_law/summary.json",
+      "data/v18/e107_effect_size_law/protocol.json",
+      "data/v18/e107_effect_size_law/MANIFEST.json",
+      "data/v18/e107_effect_size_law/receipt.json",
+      "data/v18/e107_effect_size_law/provenance.json",
+      "data/v17/e105_qasmbench_third_panel/summary.json",
+      "docs/review/science_boost/2026-12-01_w1_theory/instances.csv",
+      "docs/review/science_boost/2026-12-01_w1_theory/negative_control.csv",
+      "docs/review/science_boost/2026-12-01_w1_theory/lower_bound.csv",
+      "docs/review/science_boost/2026-12-01_w1_theory/summary.json",
+      "docs/review/science_boost/2026-12-01_w1_theory/protocol.json",
+      "docs/review/science_boost/2026-12-01_w1_theory/protocol_round2.json",
+      "docs/review/science_boost/2026-12-01_w1_theory/MANIFEST.json",
+      "docs/review/science_boost/2026-12-01_w2_main/summary.json",
+      "docs/review/science_boost/2026-12-01_w2_main/protocol.json",
+      "docs/review/science_boost/2026-12-01_w2_main/stats/summary.json",
+      "docs/review/science_boost/2026-12-01_w2_main/stats/stats_summary.csv",
+      "docs/review/science_boost/2026-12-01_w2_main/stats_pointer.json",
+      "docs/review/science_boost/2026-12-01_e111_exceptions/summary.json",
+      "docs/review/science_boost/2026-12-01_e111_exceptions/protocol.json",
+      "docs/review/science_boost/2026-12-01_e111_exceptions/by_size.csv",
+      "docs/review/science_boost/2026-12-01_e115_closure_cost/summary.json",
+      "docs/review/science_boost/2026-12-01_e115_closure_cost/protocol.json",
+      "docs/review/science_boost/2026-12-01_e115_closure_cost/cost_rows.csv",
+      "docs/review/science_boost/2026-12-01_w3_external/summary.json",
+      "docs/review/science_boost/2026-12-01_w3_external/protocol.json",
+      "docs/review/science_boost/2026-12-01_w3_external/environment_provenance.json",
+      "docs/review/science_boost/2026-12-01_w3_external/engine_rows.csv",
+      "docs/review/science_boost/2026-12-01_w3_external/MANIFEST.json",
+      "docs/review/science_boost/2026-12-01_w4_repro/summary.json",
+      "docs/review/science_boost/2026-12-01_w4_repro/gate_g4_5.json",
+      "docs/review/science_boost/2026-12-01_w4_repro/gate_g4_6.json",
+      "docs/review/science_boost/2026-12-01_w4_repro/gate_g4_6_full.json",
+      "docs/review/science_boost/2026-12-01_w5_lit/summary.json",
+      "docs/review/science_boost/2026-12-01_w5_lit/collisions.csv",
+      "docs/review/science_boost/2026-12-01_w5_lit/records.csv",
+      "docs/review/science_boost/2026-12-01_w5_lit/queries.json",
+      "docs/review/science_boost/2026-12-01_w5_lit/MANIFEST.json",
+      "docs/review/science_boost/2026-12-01_w6_redteam/summary.json",
+      "scripts/e107_effect_size_law.py",
+      "src/cli.py",
+      "pyproject.toml",
+      "requirements.txt",
+      "requirements-lock.in",
+      "requirements-lock.txt",
+      "Dockerfile",
+      "environment.yml",
+      ".workbuddy/repro_r28/wheel/q_research-10.1.0-py3-none-any.whl (zip listing + sha256)"
+    ],
+    "read_md_from_round28_report": false,
+    "read_md_from_round29": false
+  },
+  "new_evidence_dirs": [
+    "docs/review/science_boost/2026-12-03_w3_external (only instances_new/*.qasm; no CSV/JSON at check time)",
+    "docs/review/science_boost/2026-12-03_w5_lit (empty at check time)"
+  ],
+  "new_evidence_seen": false,
+  "top3": [
+    {
+      "id": "C1",
+      "one_line": "6 witness rows have depth 6 < H'=7; 5 of them are the only L=4 gap=1;2;1 cell; summary still says counterexamples=0"
+    },
+    {
+      "id": "C2",
+      "one_line": "min(k,L-k) has no derivation; L=5 is one equation in 4 weights, and the only discriminating cell 1;2;1 returns 5/6 depth 6, refuting w2=2"
+    },
+    {
+      "id": "B1",
+      "one_line": "the wheel has 34 entries and no data/release/scripts; qreach verify needs the source tree, so the offline-artifact gate can only pass by pointing --root back at the repo"
+    }
+  ],
+  "total": 20
+}

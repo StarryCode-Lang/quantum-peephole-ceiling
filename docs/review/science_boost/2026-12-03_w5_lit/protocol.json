@@ -1,0 +1,853 @@
+{
+ "experiment": "E122",
+ "scan_date": "2026-12-03",
+ "window": "submittedDate:[202301010000 TO 202612032359]",
+ "axes": {
+  "A": "peephole / rule-based rewriting",
+  "B": "commutation-aware matching / template matching",
+  "C": "compilation ceiling / priced completeness",
+  "D": "listing-model search space"
+ },
+ "endpoints": {
+  "arxiv": "http://export.arxiv.org/api/query",
+  "s2_bulk": "https://api.semanticscholar.org/graph/v1/paper/search/bulk",
+  "openalex": "https://api.openalex.org/works"
+ },
+ "transport": {
+  "user_agent": "q-research-scan/1.1 (mailto:research@example.org)",
+  "tls": "venv certifi bundle (D18)",
+  "certifi": "C:\\Users\\Saturn\\Desktop\\Q-research\\.venv\\Lib\\site-packages\\certifi\\cacert.pem",
+  "retry_policy": {
+   "arxiv": "3 attempts, 2/5/9 s gap",
+   "s2": "4 attempts, 4/8/14 s gap (bulk endpoint only)",
+   "openalex": "3 attempts (2 retries), 4/8 s gap"
+  },
+  "per_query_delay_s": {
+   "arxiv": 3.0,
+   "s2": 3.5,
+   "openalex": 1.5
+  }
+ },
+ "queries": {
+  "arxiv": [
+   {
+    "name": "a_peephole_quantum",
+    "axis": "A",
+    "expression": "abs:\"peephole\" AND abs:\"quantum circuit\""
+   },
+   {
+    "name": "a_peephole_opt",
+    "axis": "A",
+    "expression": "abs:\"peephole\" AND abs:\"optimization\" AND abs:\"circuit\""
+   },
+   {
+    "name": "a_peephole_broad",
+    "axis": "A",
+    "expression": "abs:\"peephole optimization\""
+   },
+   {
+    "name": "a_rule_based",
+    "axis": "A",
+    "expression": "abs:\"rule-based\" AND abs:\"quantum\" AND abs:\"circuit\""
+   },
+   {
+    "name": "a_rewrite_rule",
+    "axis": "A",
+    "expression": "abs:\"rewrite rule\" AND abs:\"quantum\""
+   },
+   {
+    "name": "a_local_rewrite",
+    "axis": "A",
+    "expression": "abs:\"local\" AND abs:\"rewriting\" AND abs:\"circuit\""
+   },
+   {
+    "name": "a_gate_cancel",
+    "axis": "A",
+    "expression": "abs:\"gate cancellation\" AND abs:\"circuit\""
+   },
+   {
+    "name": "a_pattern_match_circuit",
+    "axis": "A",
+    "expression": "abs:\"pattern matching\" AND abs:\"circuit\" AND abs:\"optimization\""
+   },
+   {
+    "name": "a_opt_pass",
+    "axis": "A",
+    "expression": "abs:\"optimization pass\" AND abs:\"quantum\""
+   },
+   {
+    "name": "a_circuit_rewriting",
+    "axis": "A",
+    "expression": "abs:\"circuit rewriting\""
+   },
+   {
+    "name": "a_algebraic_rewrite",
+    "axis": "A",
+    "expression": "abs:\"algebraic\" AND abs:\"rewriting\" AND abs:\"quantum\""
+   },
+   {
+    "name": "b_template_matching",
+    "axis": "B",
+    "expression": "abs:\"template\" AND abs:\"matching\" AND abs:\"quantum\""
+   },
+   {
+    "name": "b_template_rewrite",
+    "axis": "B",
+    "expression": "abs:\"template\" AND abs:\"rewrite\" AND abs:\"circuit\""
+   },
+   {
+    "name": "b_template_based",
+    "axis": "B",
+    "expression": "abs:\"template-based\" AND abs:\"optimization\" AND abs:\"quantum\""
+   },
+   {
+    "name": "b_commutation_reach",
+    "axis": "B",
+    "expression": "abs:\"commutation\" AND abs:\"reachability\""
+   },
+   {
+    "name": "b_commutation_opt",
+    "axis": "B",
+    "expression": "abs:\"commutation\" AND abs:\"optimization\" AND abs:\"circuit\""
+   },
+   {
+    "name": "b_commutation_template",
+    "axis": "B",
+    "expression": "abs:\"commutation\" AND abs:\"template\""
+   },
+   {
+    "name": "b_swap_distance",
+    "axis": "B",
+    "expression": "abs:\"swap distance\" AND abs:\"circuit\""
+   },
+   {
+    "name": "b_exchange_gate",
+    "axis": "B",
+    "expression": "abs:\"exchange\" AND abs:\"gate\" AND abs:\"optimization\" AND abs:\"circuit\""
+   },
+   {
+    "name": "b_commuting_gates",
+    "axis": "B",
+    "expression": "abs:\"commuting gates\" AND abs:\"circuit\""
+   },
+   {
+    "name": "b_qubit_mapping",
+    "axis": "B",
+    "expression": "abs:\"qubit mapping\" AND abs:\"swap\""
+   },
+   {
+    "name": "c_compiler_optimality",
+    "axis": "C",
+    "expression": "abs:\"quantum compiler\" AND abs:\"optimality\""
+   },
+   {
+    "name": "c_compilation_lower",
+    "axis": "C",
+    "expression": "abs:\"quantum compilation\" AND abs:\"lower bound\""
+   },
+   {
+    "name": "c_completeness",
+    "axis": "C",
+    "expression": "abs:\"completeness\" AND abs:\"quantum\" AND abs:\"circuit\""
+   },
+   {
+    "name": "c_rewrite_system",
+    "axis": "C",
+    "expression": "abs:\"rewrite system\" AND abs:\"circuit\""
+   },
+   {
+    "name": "c_rewrite_complete",
+    "axis": "C",
+    "expression": "abs:\"rewrite system\" AND abs:\"completeness\""
+   },
+   {
+    "name": "c_gate_count_opt",
+    "axis": "C",
+    "expression": "abs:\"gate count\" AND abs:\"optimal\" AND abs:\"circuit\""
+   },
+   {
+    "name": "c_zx_rewrite",
+    "axis": "C",
+    "expression": "abs:\"ZX-calculus\" AND abs:\"rewrite\""
+   },
+   {
+    "name": "c_phase_poly",
+    "axis": "C",
+    "expression": "abs:\"phase polynomial\" AND abs:\"optimization\""
+   },
+   {
+    "name": "c_clifford_t",
+    "axis": "C",
+    "expression": "abs:\"Clifford+T\" AND abs:\"synthesis\""
+   },
+   {
+    "name": "c_transpilation_opt",
+    "axis": "C",
+    "expression": "abs:\"transpilation\" AND abs:\"optimal\""
+   },
+   {
+    "name": "d_rewrite_reach",
+    "axis": "D",
+    "expression": "abs:\"rewrite\" AND abs:\"reachability\""
+   },
+   {
+    "name": "d_reach_decidable",
+    "axis": "D",
+    "expression": "abs:\"reachability\" AND abs:\"decidable\" AND abs:\"circuit\""
+   },
+   {
+    "name": "d_term_rewriting",
+    "axis": "D",
+    "expression": "abs:\"term rewriting\" AND abs:\"quantum\""
+   },
+   {
+    "name": "d_search_space",
+    "axis": "D",
+    "expression": "abs:\"search space\" AND abs:\"circuit\" AND abs:\"optimization\""
+   },
+   {
+    "name": "d_egraph",
+    "axis": "D",
+    "expression": "abs:\"e-graph\" AND abs:\"quantum\""
+   },
+   {
+    "name": "d_equivalence_check",
+    "axis": "D",
+    "expression": "abs:\"equivalence checking\" AND abs:\"quantum circuit\""
+   },
+   {
+    "name": "d_equivalence_verify",
+    "axis": "D",
+    "expression": "abs:\"equivalence\" AND abs:\"verification\" AND abs:\"quantum\""
+   },
+   {
+    "name": "d_synthesis_search",
+    "axis": "D",
+    "expression": "abs:\"circuit synthesis\" AND abs:\"search\""
+   },
+   {
+    "name": "d_qasmbench",
+    "axis": "D",
+    "expression": "abs:\"QASMBench\""
+   },
+   {
+    "name": "d_mqtbench",
+    "axis": "D",
+    "expression": "abs:\"MQT Bench\""
+   },
+   {
+    "name": "d_benchmark_suite",
+    "axis": "D",
+    "expression": "abs:\"benchmark suite\" AND abs:\"quantum\""
+   },
+   {
+    "name": "d_transpiler_bench",
+    "axis": "D",
+    "expression": "abs:\"transpiler\" AND abs:\"benchmark\" AND abs:\"quantum\""
+   }
+  ],
+  "s2": [
+   {
+    "name": "s2_peephole",
+    "term": "quantum+circuit+peephole"
+   },
+   {
+    "name": "s2_rule_rewrite",
+    "term": "quantum+circuit+rewrite+rule"
+   },
+   {
+    "name": "s2_template",
+    "term": "quantum+circuit+template+matching"
+   },
+   {
+    "name": "s2_commutation",
+    "term": "quantum+circuit+commutation+optimization"
+   },
+   {
+    "name": "s2_reachability",
+    "term": "quantum+circuit+rewrite+reachability"
+   },
+   {
+    "name": "s2_compiler_optimal",
+    "term": "quantum+compiler+optimality"
+   },
+   {
+    "name": "s2_equivalence",
+    "term": "quantum+circuit+equivalence+checking"
+   },
+   {
+    "name": "s2_qasmbench",
+    "term": "QASMBench+quantum+benchmark"
+   },
+   {
+    "name": "s2_mqtbench",
+    "term": "MQT+Bench+quantum"
+   },
+   {
+    "name": "s2_transpiler",
+    "term": "quantum+transpiler+optimization+benchmark"
+   }
+  ],
+  "openalex": [
+   {
+    "name": "oa_peephole",
+    "term": "quantum circuit peephole optimization"
+   },
+   {
+    "name": "oa_template",
+    "term": "quantum circuit template matching"
+   },
+   {
+    "name": "oa_reachability",
+    "term": "quantum circuit rewrite reachability"
+   },
+   {
+    "name": "oa_commutation",
+    "term": "quantum circuit commutation optimization"
+   },
+   {
+    "name": "oa_equivalence",
+    "term": "quantum circuit equivalence checking"
+   },
+   {
+    "name": "oa_compile",
+    "term": "quantum compiler optimality lower bound"
+   },
+   {
+    "name": "oa_benchmark",
+    "term": "quantum benchmark suite QASMBench MQT"
+   },
+   {
+    "name": "oa_rewrite",
+    "term": "quantum circuit rewriting rule"
+   }
+  ]
+ },
+ "dedup": {
+  "precedence": [
+   "doi",
+   "arxiv",
+   "normalised title"
+  ],
+  "title_normalisation": "lowercase, non-alphanumeric -> single space, strip",
+  "id_formation": "doi:<doi> > arxiv:<id> > title:<sha1[0:12]>"
+ },
+ "diff_contract": {
+  "previous": "docs/review/science_boost/2026-12-01_w5_lit/records.csv",
+  "new": "id absent from previous id set AND doi/arxiv absent from previous sets",
+  "disappeared": "previous id absent from current store (by id, doi, arxiv)"
+ },
+ "collision_contract": {
+  "window_start": "2024-12-01",
+  "sentence_rule": "direct = 3 sentences (what/difference/priority), adjacent = 1 sentence",
+  "id_rule": "no DOI/arXiv id is fabricated; unverifiable rows are labelled id_unverified"
+ },
+ "query_ledger": [
+  {
+   "query": "a_peephole_quantum",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 3,
+   "new": 0
+  },
+  {
+   "query": "a_peephole_opt",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 3,
+   "new": 0
+  },
+  {
+   "query": "a_peephole_broad",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 10,
+   "new": 0
+  },
+  {
+   "query": "a_rule_based",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 17,
+   "new": 0
+  },
+  {
+   "query": "a_rewrite_rule",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 30,
+   "new": 0
+  },
+  {
+   "query": "a_local_rewrite",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 18,
+   "new": 0
+  },
+  {
+   "query": "a_gate_cancel",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 3,
+   "new": 0
+  },
+  {
+   "query": "a_pattern_match_circuit",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 5,
+   "new": 0
+  },
+  {
+   "query": "a_opt_pass",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 17,
+   "new": 0
+  },
+  {
+   "query": "a_circuit_rewriting",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 7,
+   "new": 0
+  },
+  {
+   "query": "a_algebraic_rewrite",
+   "axis": "A",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 23,
+   "new": 0
+  },
+  {
+   "query": "b_template_matching",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 16,
+   "new": 0
+  },
+  {
+   "query": "b_template_rewrite",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 6,
+   "new": 0
+  },
+  {
+   "query": "b_template_based",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 2,
+   "new": 0
+  },
+  {
+   "query": "b_commutation_reach",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 21,
+   "new": 0
+  },
+  {
+   "query": "b_commutation_opt",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "b_commutation_template",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 28,
+   "new": 0
+  },
+  {
+   "query": "b_swap_distance",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 1,
+   "new": 0
+  },
+  {
+   "query": "b_exchange_gate",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 21,
+   "new": 0
+  },
+  {
+   "query": "b_commuting_gates",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 12,
+   "new": 0
+  },
+  {
+   "query": "b_qubit_mapping",
+   "axis": "B",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 25,
+   "new": 0
+  },
+  {
+   "query": "c_compiler_optimality",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "c_compilation_lower",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 1,
+   "new": 0
+  },
+  {
+   "query": "c_completeness",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "c_rewrite_system",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 14,
+   "new": 0
+  },
+  {
+   "query": "c_rewrite_complete",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 34,
+   "new": 0
+  },
+  {
+   "query": "c_gate_count_opt",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "c_zx_rewrite",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 29,
+   "new": 0
+  },
+  {
+   "query": "c_phase_poly",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 10,
+   "new": 0
+  },
+  {
+   "query": "c_clifford_t",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 49,
+   "new": 0
+  },
+  {
+   "query": "c_transpilation_opt",
+   "axis": "C",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "d_rewrite_reach",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 29,
+   "new": 0
+  },
+  {
+   "query": "d_reach_decidable",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 3,
+   "new": 0
+  },
+  {
+   "query": "d_term_rewriting",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 4,
+   "new": 0
+  },
+  {
+   "query": "d_search_space",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "d_egraph",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 1,
+   "new": 0
+  },
+  {
+   "query": "d_equivalence_check",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 25,
+   "new": 0
+  },
+  {
+   "query": "d_equivalence_verify",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "d_synthesis_search",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 25,
+   "new": 0
+  },
+  {
+   "query": "d_qasmbench",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 19,
+   "new": 0
+  },
+  {
+   "query": "d_mqtbench",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 10,
+   "new": 0
+  },
+  {
+   "query": "d_benchmark_suite",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "d_transpiler_bench",
+   "axis": "D",
+   "source": "arxiv",
+   "status": "OK",
+   "hits": 41,
+   "new": 0
+  },
+  {
+   "query": "s2_peephole",
+   "source": "s2",
+   "status": "OK",
+   "hits": 8,
+   "new": 0
+  },
+  {
+   "query": "s2_rule_rewrite",
+   "source": "s2",
+   "status": "OK",
+   "hits": 79,
+   "new": 0
+  },
+  {
+   "query": "s2_template",
+   "source": "s2",
+   "status": "OK",
+   "hits": 47,
+   "new": 0
+  },
+  {
+   "query": "s2_commutation",
+   "source": "s2",
+   "status": "OK",
+   "hits": 37,
+   "new": 0
+  },
+  {
+   "query": "s2_reachability",
+   "source": "s2",
+   "status": "OK",
+   "hits": 10,
+   "new": 0
+  },
+  {
+   "query": "s2_compiler_optimal",
+   "source": "s2",
+   "status": "OK",
+   "hits": 263,
+   "new": 0
+  },
+  {
+   "query": "s2_equivalence",
+   "source": "s2",
+   "status": "OK",
+   "hits": 136,
+   "new": 0
+  },
+  {
+   "query": "s2_qasmbench",
+   "source": "s2",
+   "status": "OK",
+   "hits": 23,
+   "new": 0
+  },
+  {
+   "query": "s2_mqtbench",
+   "source": "s2",
+   "status": "ERROR:S2 bulk HTTP 429",
+   "hits": 0,
+   "new": 0
+  },
+  {
+   "query": "s2_transpiler",
+   "source": "s2",
+   "status": "OK",
+   "hits": 10,
+   "new": 0
+  },
+  {
+   "query": "oa_peephole",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_template",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_reachability",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_commutation",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_equivalence",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_compile",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_benchmark",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  },
+  {
+   "query": "oa_rewrite",
+   "source": "openalex",
+   "status": "OK",
+   "hits": 50,
+   "new": 0
+  }
+ ],
+ "source_status": {
+  "arxiv": {
+   "queries_ok": 43,
+   "queries_total": 43,
+   "records": 789
+  },
+  "s2": {
+   "queries_ok": 9,
+   "queries_total": 10,
+   "records": 583,
+   "endpoint": "bulk only"
+  },
+  "openalex": {
+   "queries_ok": 8,
+   "queries_total": 8,
+   "records": 330
+  }
+ },
+ "runtime_seconds": 0.5,
+ "environment": {
+  "python": "3.12.16",
+  "platform": "win32"
+ },
+ "cache": "C:\\Users\\Saturn\\AppData\\Local\\Temp\\e122_raw_cache.json",
+ "outputs": [
+  "records.jsonl",
+  "records.csv",
+  "new_records.csv",
+  "diff.json",
+  "collision.json",
+  "must_cite.md",
+  "citation_graph.json",
+  "protocol.json",
+  "summary.json",
+  "MANIFEST.json"
+ ]
+}

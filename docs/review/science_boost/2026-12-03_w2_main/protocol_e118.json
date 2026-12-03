@@ -1,0 +1,52 @@
+{
+  "circuits": {
+    "built": 32,
+    "refused": 0
+  },
+  "compute_floor": {
+    "expansions": 1000000,
+    "wall_min": 12.0
+  },
+  "criterion": "E105 L2 ladder, unchanged",
+  "deadline_seconds": 1800.0,
+  "experiment_id": "E118_EXCEPTION_SEARCH_N11_N13_2026_12_03",
+  "gate_id": "G-T4-2(n=11..13)",
+  "generator": "src.circuits.generator_v2.generate_circuit(n, depth=12, seed=s)",
+  "horizons": [
+    2,
+    3
+  ],
+  "inputs": {
+    "driver_sha256": "7ecfaba7d04dc36c0012b05ae0a439cc42294582074052bac83cdd144d8e9da5",
+    "rule_library": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+  },
+  "max_windows_per_cell": 300,
+  "max_windows_per_cell_reference": 40,
+  "preregistered": true,
+  "reference_size": 10,
+  "reference_window_rule": "same stride as test cells, truncated to the first 40 starts (matched subset)",
+  "rule_scope": "e44_core_v1",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "state_budget": 20000,
+  "test_sizes": [
+    11,
+    12,
+    13
+  ],
+  "time_budget_seconds": 30.0,
+  "verdict_rule": "PASS iff FP==0 and every test size has TP>=1 and depth is exact on every TP row",
+  "widths": [
+    8,
+    16,
+    32
+  ]
+}

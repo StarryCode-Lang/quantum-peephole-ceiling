@@ -1,0 +1,23 @@
+{
+  "experiment": "E117",
+  "files": {
+    "comparison.json": "3dd0de6f0308ddc04df50adc69564c4247489d9a50f9ec0f466a1db7aa785f61",
+    "measurements.csv": "5ed3a6086376e212e06dfee3f3345440ab943d66b9eb9a93f14b83ac9c20b862",
+    "predictions.json": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd",
+    "protocol_e117.json": "80db12533dac2cba8e5c62e0b76288798e31e8d40fb3ff47ec8f6b930c3725c1",
+    "summary.json": "712a2e54022e149fec261c2188c993ca5e94348e3b2a1169acc09e1dd225c43f"
+  },
+  "gate": {
+    "exact": 0.979921,
+    "id": "G-T4-3-OOS",
+    "mae": 0.022382,
+    "n": 37352,
+    "over_prediction": 0,
+    "status": "PASS"
+  },
+  "note": "MANIFEST.json does not hash itself; receipt.json references this file.",
+  "package": "data/v19/e117_oos_effect_prediction",
+  "protocol": "protocol_e117.json",
+  "source_round": 29,
+  "verifier": "scripts/verify_v19_oos_prediction.py"
+}

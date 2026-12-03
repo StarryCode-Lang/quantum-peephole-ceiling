@@ -1,0 +1,36 @@
+{
+  "gate_item": "G-T5-L2",
+  "experiment_id": "E120_REPRODUCE_COMMAND_2026_12_03",
+  "verdict": "PASS",
+  "criterion": "after installing the wheel (no repository scripts/ on sys.path), `qreach verify --root <repo>` exits 0 by using verifier code that ships inside the wheel",
+  "red_team_defect": {
+    "id": "B1",
+    "claim": "the wheel contains only src/ and dist-info, no data/, release/, or scripts/; src/cli.py invoked scripts/audit_frozen_bytes.py by subprocess, so a wheel-installed third party could not run `qreach verify`",
+    "status": "confirmed and fixed"
+  },
+  "fix": {
+    "approach": "down-shift the audit and release-chain verifier logic into the package",
+    "new_modules": ["src/audit.py", "src/release_chain.py"],
+    "verify_change": "src/cli.py verify() now runs `python -m src.audit` and `python -m src.release_chain` with --root, instead of subprocess-ing scripts/*.py; scripts/ need not be present",
+    "scripts_kept": "scripts/audit_frozen_bytes.py and scripts/verify_release_chain_with_dispositions.py are left unchanged (not gutted to thin wrappers) because tests/test_audit_eol_normalization.py imports helper functions directly from the script file; the algorithm and printed output are identical, and neither script is hash-bound by any release manifest",
+    "new_wheel_entries": ["src/audit.py", "src/release_chain.py"]
+  },
+  "evidence": {
+    "wheel_sha256": "e68c62e9ab4d474f952281f1d79ed2d716f29423c04f0fa16f8f578eee0d314c",
+    "wheel_contains": ["src/audit.py", "src/release_chain.py", "src/cli.py"],
+    "installed_site_packages_has_src_audit": ".workbuddy/venv_wheel/Lib/site-packages/src/audit.py",
+    "cwd": "C:/Users/Saturn/Desktop/qr_wheel_cwd (no src/ on disk)",
+    "command": "qreach verify --root C:/Users/Saturn/Desktop/Q-research",
+    "exit": 0,
+    "stdout": [
+      "audit_frozen_bytes: PASS (exit 0)",
+      "release_chain: PASS (exit 0, verdict=PASS_WITH_ACCEPTED_DRIFT)"
+    ]
+  },
+  "regression": {
+    "tests": ["tests/test_qreach_cli.py", "tests/test_audit_eol_normalization.py", "tests/test_qreach_reproduce.py"],
+    "command": "pytest tests/test_qreach_cli.py tests/test_audit_eol_normalization.py tests/test_qreach_reproduce.py -q",
+    "result": "14 passed"
+  },
+  "scope_note": "G-T5-L2 proves the *code* needed for `qreach verify` ships in the wheel. It still requires a --root tree that carries release/ manifests and the frozen data; the wheel does not and cannot embed the 35k-entry release data. 'Wheel alone, no data root' is explicitly out of scope."
+}
