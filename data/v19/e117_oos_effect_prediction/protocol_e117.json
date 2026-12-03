@@ -1,4 +1,6 @@
 {
+  "attestation_passed": true,
+  "attestation_sha256": "b8d16890f10e7c84c64e072b3328b500cfbee620539af42252de37261c26ee4b",
   "census": {
     "cells": 60,
     "circuits": 60,
@@ -54,6 +56,7 @@
       ]
     }
   },
+  "frozen_before_measurement_evidence": "separate --phase predict and --phase measure processes; predictions.json mtime 2026-12-03T01:29:48Z < measure start 2026-12-03T01:29:57Z; disk hash re-checked and 400 windows replayed",
   "gate_id": "G-T4-3-OOS",
   "horizons": [
     2,
@@ -67,6 +70,7 @@
   "max_windows_per_cell": 200,
   "measure_start_epoch": 1796261397.169,
   "measure_started_after_predictions": true,
+  "measure_started_at_utc": "2026-12-03T01:29:57Z",
   "measure_wall_seconds": 663.7,
   "measure_workers": 2,
   "measurement": {
@@ -81,9 +85,11 @@
     "over_prediction_max": 0,
     "window_config_combos_min": 30000
   },
+  "predict_and_measure_same_process": false,
   "predict_wall_seconds": 326.5,
   "predict_workers": 2,
   "prediction_schedule": "written to predictions.json by this phase; sha256 recorded here",
+  "predictions_bytes": 2320061,
   "predictions_mtime_epoch": 1796261388.059,
   "predictions_rule_library_sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295",
   "predictions_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd",

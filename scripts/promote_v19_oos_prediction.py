@@ -25,6 +25,7 @@ FILES = (
     "comparison.json",
     "protocol_e117.json",
     "summary.json",
+    "attestation.json",
 )
 
 

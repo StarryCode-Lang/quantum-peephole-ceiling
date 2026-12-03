@@ -143,6 +143,18 @@
       "under_prediction": 415
     }
   },
+  "censoring": {
+    "censored_by_family": {},
+    "censored_by_horizon": {},
+    "censored_by_n": {},
+    "censored_by_width": {},
+    "censoring_share": 0.0,
+    "n_censored": 0,
+    "n_scored": 37352,
+    "n_total": 37352,
+    "planned_rows": 37352,
+    "rule": "rows whose search status does not start with EXACT are excluded from the denominator"
+  },
   "criterion_constants": {
     "measure_phase": {
       "criterion_constants_used": "none -- predictions are read from predictions.json, hash-verified",
@@ -169,6 +181,16 @@
   },
   "experiment_id": "E117_OOS_EFFECT_PREDICTION_2026_12_03",
   "gate_id": "G-T4-3-OOS",
+  "oos_panel_check": {
+    "e107_panel_circuits": 54,
+    "e107_panel_source": "data/v18/e107_effect_size_law/window_effect.csv",
+    "e107_panel_values": [
+      "mqt",
+      "qasmbench"
+    ],
+    "family_token_hits_in_e107_panel": [],
+    "holdout_circuits": 60
+  },
   "pooled": {
     "exact": 36602,
     "exact_rate": 0.979921,
@@ -186,6 +208,7 @@
   "rows_total": 37352,
   "scored_window_config_combos": 37352,
   "self_checks": {
+    "denominators_reported": true,
     "no_over_prediction": true,
     "prediction_written_before_measurement": true,
     "predictions_hash_matches_protocol": true,
@@ -195,5 +218,6 @@
     "EXACT_ESCAPE": 24691,
     "EXACT_H_LOCAL_OPTIMUM": 12661
   },
-  "window_config_combos": 37352
+  "window_config_combos": 37352,
+  "window_config_combos_source": "len(measurements.csv)"
 }

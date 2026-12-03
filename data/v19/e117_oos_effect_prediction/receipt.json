@@ -5,8 +5,12 @@
     "id": "G-T4-3-OOS",
     "mae": 0.022382,
     "n": 37352,
+    "n_censored": 0,
+    "n_scored": 37352,
+    "n_total": 37352,
     "over_prediction": 0,
-    "status": "PASS"
+    "status": "PASS",
+    "status_rule": "PASS requires exact>=0.90, MAE<=0.20, over_prediction==0, measured combos>=30000 and a passed freeze attestation"
   },
   "limitations": [
     "The predictor is a certified lower bound: over_prediction == 0 is structural, not empirical.",
@@ -14,10 +18,24 @@
     "Single machine; no second-machine reproduction.",
     "The three holdout families are synthetic generators, not external corpora."
   ],
-  "manifest_sha256": "8db77ecc739aa43326e67a4c58d7499abee30e5dfe3d77c9547cd5a0f0403ad5",
+  "manifest_sha256": "724a56f544c7a16bc98f697e04036767be77e4a59259d389bbf842adafbe3b2f",
   "prereg": {
+    "attestation_passed": true,
+    "attestation_sha256": "b8d16890f10e7c84c64e072b3328b500cfbee620539af42252de37261c26ee4b",
+    "gap_seconds": 9.11,
     "measure_started_after_predictions": true,
-    "predictions_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd"
+    "measure_started_at_utc": "2026-12-03T01:29:57Z",
+    "predict_and_measure_same_process": false,
+    "predictions_bytes": 2320061,
+    "predictions_mtime_utc": "2026-12-03T01:29:48Z",
+    "predictions_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd",
+    "replay_sample": {
+      "examples": [],
+      "mismatches": 0,
+      "note": "verification only; the gate is scored against predictions.json as frozen",
+      "rows_compared": 400,
+      "sample": 400
+    }
   },
   "reproduction": {
     "files": [
@@ -25,7 +43,8 @@
       "measurements.csv",
       "comparison.json",
       "protocol_e117.json",
-      "summary.json"
+      "summary.json",
+      "attestation.json"
     ],
     "how": "scripts/verify_v19_oos_prediction.py recomputes the gate numbers from predictions.json + measurements.csv"
   },

@@ -40,3 +40,17 @@
 - E112：MAE 78.37 / 47.56 / 45.42；n=19/18/19；mean measured 11.26 / 40.78 / 42.21。
 - wheel：34 entries，data/ 与 release/ 均 False；sha256 与 gate_g4_5 claim 一致。
 - MANIFEST 校验：w1/w2/e111/e115/w3/w5 的已列文件全部 MATCH；w4_repro 无 MANIFEST。
+
+## 追加：E116 新证据（2026-12-03_w1_theory，仅读 CSV/JSON）
+
+w1 在收到 C1 后补了 `refutation_check.csv`、`protocol_amendment.json`、`summary.json`、`MANIFEST.json`，并把 `depth_equality_rate==1.0` 以 **post-hoc amendment** 加入 PASS。要点：
+
+- gate 现在 `n_valid=416`、`exact_status_rate=1.0`、`counterexamples=0`、`neg_n_scored=120` 全过；`neg_clean_rate=0.9333` 与 `depth_equality_rate=0.8328` 未过，status=PARTIAL。即 R28 的 n<200 与 exact 0.8265 已被 200k 预算修掉，剩下的两个失败点是负对照与深度等式。
+- `depth_equality`：F1_L3 1.0（52）、F2_L4 0.7857（112）、F3_L5 0.9970（338）、R_refutation 0.5484（62）；family-equal 0.8328，pooled 0.9060。**pooled 被 L=5 均匀 gap 族抬高**。
+- `R_L4_121`（28 条同 `(L=4,gaps=1;2;1)`）给出 4 种深度 {4:1,5:1,6:18,7:8}，只有 8/28 达 H'=7；`target_closing` 恰好是这 8 条。这是 C6 的核心：depth 不是 `(L,gaps)` 的函数。
+- `R_L4_111`（28 条）给出 {3:1,4:1,5:26}，26/28 达 H'=5。
+- carry-over：旧 77 条 VACUOUS 重跑后 `two_sided_valid=48`、`two_sided_valid_exact=1`；n_valid=416 是新增 F1/F2/F3，不是补旧洞。A7。
+- 新负对照 120 条全 exact，112 clean / 8 leak；8 条 leak 的 rule_id 全部在 `R_L4_121` 内（157,158,159,162,163,166,167,169），与深度失败完全重叠。C7。
+- 复核：`summary.refutation_check.R_L4_121.observed_depths` 与 CSV 一致（{4:1,5:1,6:18,7:8}，合计 28）；我早前读到 {3:1,4:1,5:26,7:8}（合计 36）是 10:10 前的旧版本，B6 撤回。
+
+结论更新：C1/C2 已被 w1 以"降级为上界 + 条件等式"的方式实质承认；本轮红队新增的攻击重心移到 **C6（f(L,gaps) 不可能精确）**、**A7（416 是换样本不是补洞）**、**C7（负对照与深度失败同源）**，以及 **B7（amendment 与 protocol.json 判据分裂）**。

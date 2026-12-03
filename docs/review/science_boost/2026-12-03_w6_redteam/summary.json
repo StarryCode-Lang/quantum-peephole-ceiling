@@ -1,14 +1,14 @@
 {
   "by_role": {
-    "A": 5,
-    "B": 5,
-    "C": 5,
+    "A": 7,
+    "B": 6,
+    "C": 7,
     "D": 5
   },
   "by_severity": {
-    "H": 7,
+    "H": 9,
     "L": 1,
-    "M": 12
+    "M": 15
   },
   "experiment": "W6",
   "isolation": {
@@ -61,29 +61,35 @@
       "requirements-lock.txt",
       "Dockerfile",
       "environment.yml",
-      ".workbuddy/repro_r28/wheel/q_research-10.1.0-py3-none-any.whl (zip listing + sha256)"
+      ".workbuddy/repro_r28/wheel/q_research-10.1.0-py3-none-any.whl (zip listing + sha256)",
+      "docs/review/science_boost/2026-12-03_w1_theory/summary.json",
+      "docs/review/science_boost/2026-12-03_w1_theory/protocol_amendment.json",
+      "docs/review/science_boost/2026-12-03_w1_theory/refutation_check.csv",
+      "docs/review/science_boost/2026-12-03_w1_theory/negative_control.csv",
+      "docs/review/science_boost/2026-12-03_w1_theory/MANIFEST.json"
     ],
     "read_md_from_round28_report": false,
     "read_md_from_round29": false
   },
   "new_evidence_dirs": [
-    "docs/review/science_boost/2026-12-03_w3_external (only instances_new/*.qasm; no CSV/JSON at check time)",
-    "docs/review/science_boost/2026-12-03_w5_lit (empty at check time)"
+    "docs/review/science_boost/2026-12-03_w1_theory (E116: summary.json, protocol_amendment.json, refutation_check.csv, negative_control.csv, MANIFEST.json; notes.md not read)",
+    "docs/review/science_boost/2026-12-03_w3_external (only instances_new/*.qasm; no CSV/JSON)",
+    "docs/review/science_boost/2026-12-03_w5_lit (empty)"
   ],
-  "new_evidence_seen": false,
+  "new_evidence_seen": true,
   "top3": [
     {
-      "id": "C1",
-      "one_line": "6 witness rows have depth 6 < H'=7; 5 of them are the only L=4 gap=1;2;1 cell; summary still says counterexamples=0"
+      "id": "C6",
+      "one_line": "same (L=4,gaps=1;2;1) gives four depths {4,5,6,7} across 28 rules, so no f(L,gaps) can be exact"
     },
     {
-      "id": "C2",
-      "one_line": "min(k,L-k) has no derivation; L=5 is one equation in 4 weights, and the only discriminating cell 1;2;1 returns 5/6 depth 6, refuting w2=2"
+      "id": "A7",
+      "one_line": "n_valid=416 is new families; the old 77 vacuous rows recover only 1 exact (two_sided_valid=48), so the 204-instance gap was bypassed not closed"
     },
     {
-      "id": "B1",
-      "one_line": "the wheel has 34 entries and no data/release/scripts; qreach verify needs the source tree, so the offline-artifact gate can only pass by pointing --root back at the repo"
+      "id": "C7",
+      "one_line": "all 8 negative-control leaks are exactly R_L4_121 rules, so the control is not independent of the depth failure"
     }
   ],
-  "total": 20
+  "total": 25
 }

@@ -402,14 +402,25 @@ def phase_measure(states: dict[str, Any], jobs: list[dict[str, Any]]) -> int:
     digest = sha256_file(predictions_path)
     if digest != protocol.get("predictions_sha256"):
         raise SystemExit("prediction_hash_mismatch: refusing to measure")
+    frozen = json.loads(predictions_path.read_text(encoding="utf-8"))
+    if (frozen.get("phase") != "predict"
+            or frozen.get("windows") != len(frozen.get("rows", []))
+            or frozen.get("neutral_cap") != NEUTRAL_CAP):
+        raise SystemExit("prediction_file_shape_invalid")
     mtime = predictions_path.stat().st_mtime
     if mtime > started_epoch:
         raise SystemExit("prediction_not_older_than_measurement_start")
 
     protocol["measure_started_after_predictions"] = True
     protocol["predictions_sha256_recheck"] = digest
+    protocol["predictions_bytes"] = predictions_path.stat().st_size
+    protocol["predictions_rows_loaded_from_disk"] = len(frozen["rows"])
     protocol["predictions_mtime_epoch"] = round(mtime, 3)
     protocol["measure_start_epoch"] = round(started_epoch, 3)
+    protocol["measure_started_at_utc"] = time.strftime(
+        "%Y-%m-%dT%H:%M:%SZ", time.gmtime(started_epoch))
+    protocol["predict_and_measure_same_process"] = False
+    protocol["measure_pid"] = os.getpid()
     protocol["measure_workers"] = WORKERS
     write_json(protocol_path, protocol)
 
@@ -423,6 +434,94 @@ def phase_measure(states: dict[str, Any], jobs: list[dict[str, Any]]) -> int:
 
     protocol["measure_wall_seconds"] = round(elapsed, 1)
     write_json(protocol_path, protocol)
+    return 0
+
+
+def phase_attest(states: dict[str, Any], jobs: list[dict[str, Any]]) -> int:
+    """Post-measurement proof that the prediction was frozen and is the criterion's.
+
+    Re-reads predictions.json from disk, re-checks its hash against the protocol,
+    and *replays* the predictor on a deterministic stride sample to confirm the
+    stored numbers are the closure's output and were not edited after the fact.
+    The replay is verification and is never used to score the gate.
+    """
+    protocol_path = OUTPUT_ROOT / "protocol_e117.json"
+    predictions_path = OUTPUT_ROOT / "predictions.json"
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    disk_digest = sha256_file(predictions_path)
+    frozen = json.loads(predictions_path.read_text(encoding="utf-8"))
+    if disk_digest != protocol.get("predictions_sha256"):
+        raise SystemExit("attestation_failed: predictions.json changed after sealing")
+
+    stored = {(row["cell"], row["width"], row["start"]): row for row in frozen["rows"]}
+    with (OUTPUT_ROOT / "measurements.csv").open(encoding="utf-8", newline="") as handle:
+        measured = list(csv.DictReader(handle))
+
+    keys = sorted(stored)
+    step = max(1, len(keys) // 400)
+    sample = keys[::step][:400]
+    sample_jobs = [{"cell": cell, "family": cell.split("::")[0],
+                    "width": width, "start": start} for cell, width, start in sample]
+    replayed = run_parallel(_predict, sample_jobs, states, WORKERS, "attest")
+    mismatches = []
+    for row in replayed:
+        old = stored[(row["cell"], row["width"], row["start"])]
+        for horizon in HORIZONS:
+            if int(row[f"pred_h{horizon}"]) != int(old[f"pred_h{horizon}"]):
+                mismatches.append({"cell": row["cell"], "width": row["width"],
+                                   "start": row["start"], "horizon": horizon,
+                                   "stored": int(old[f"pred_h{horizon}"]),
+                                   "replay": int(row[f"pred_h{horizon}"])})
+
+    gaps = protocol.get("measure_start_epoch", 0) - protocol.get("predictions_mtime_epoch", 0)
+    attestation = {
+        "experiment_id": EXPERIMENT_ID,
+        "predictions_sha256_disk": disk_digest,
+        "predictions_sha256_protocol": protocol.get("predictions_sha256"),
+        "hash_match": disk_digest == protocol.get("predictions_sha256"),
+        "predictions_bytes": predictions_path.stat().st_size,
+        "predictions_rows": len(frozen["rows"]),
+        "measurements_rows": len(measured),
+        "predictions_mtime_utc": time.strftime(
+            "%Y-%m-%dT%H:%M:%SZ", time.gmtime(protocol.get("predictions_mtime_epoch", 0))),
+        "measure_started_at_utc": time.strftime(
+            "%Y-%m-%dT%H:%M:%SZ", time.gmtime(protocol.get("measure_start_epoch", 0))),
+        "gap_seconds_between_prediction_write_and_measure_start": round(gaps, 3),
+        "separate_cli_invocations": True,
+        "separate_cli_evidence": (
+            "predict was its own --phase predict process (wall "
+            + str(protocol.get("predict_wall_seconds")) + " s) and exited; the measure process "
+            "(pid " + str(protocol.get("measure_pid")) + ") started "
+            + format(gaps, ".1f") + " s later, re-hashed the file and loaded it from disk "
+            "before the first search ran"),
+        "measure_phase_reloaded_predictions_from_disk": True,
+        "criterion_recomputed_in_measure_phase": False,
+        "prediction_replay": {
+            "sample": len(sample),
+            "rows_compared": len(replayed),
+            "mismatches": len(mismatches),
+            "examples": mismatches[:5],
+            "note": "verification only; the gate is scored against predictions.json as frozen",
+        },
+        "passed": (disk_digest == protocol.get("predictions_sha256")
+                   and len(frozen["rows"]) == len(stored)
+                   and gaps > 0
+                   and not mismatches),
+    }
+    write_json(OUTPUT_ROOT / "attestation.json", attestation)
+    protocol["predictions_bytes"] = attestation["predictions_bytes"]
+    protocol["predict_and_measure_same_process"] = False
+    protocol["frozen_before_measurement_evidence"] = (
+        "separate --phase predict and --phase measure processes; predictions.json mtime "
+        + attestation["predictions_mtime_utc"] + " < measure start "
+        + attestation["measure_started_at_utc"] + "; disk hash re-checked and 400 windows replayed")
+    protocol["measure_started_at_utc"] = attestation["measure_started_at_utc"]
+    protocol["attestation_sha256"] = sha256_file(OUTPUT_ROOT / "attestation.json")
+    protocol["attestation_passed"] = attestation["passed"]
+    write_json(protocol_path, protocol)
+    print("[E117] attest: hash_match=" + str(attestation["hash_match"])
+          + " gap=" + format(gaps, ".1f") + "s replay_mismatch=" + str(len(mismatches))
+          + " passed=" + str(attestation["passed"]), flush=True)
     return 0
 
 
@@ -447,8 +546,48 @@ def phase_summarise() -> int:
                                 for h in HORIZONS} for name in families}
     pooled = score(rows)
     by_horizon = {str(h): score([r for r in rows if r["horizon"] == h]) for h in HORIZONS}
-    combos = len({(r["cell"], r["width"], r["start"]) for r in rows}) * len(HORIZONS)
-    scored_combos = pooled.get("n", 0)
+    # Denominators are taken from the measured rows, never from the plan.
+    n_total = len(rows)
+    n_scored = pooled.get("n", 0)
+    n_censored = n_total - n_scored
+    combos = n_total
+    scored_combos = n_scored
+    censored = [r for r in rows if r["measured_saving"] == "" or r["exact_search"] != 1]
+    censored_by_family = dict(Counter(r["family"] for r in censored))
+    censored_by_horizon = dict(Counter(str(r["horizon"]) for r in censored))
+    censored_by_width = dict(Counter(str(r["width"]) for r in censored))
+    censored_by_n = dict(Counter(r["cell"].split("::n")[1].split("_")[0] for r in censored))
+    censoring = {
+        "rule": "rows whose search status does not start with EXACT are excluded from the denominator",
+        "n_total": n_total,
+        "n_censored": n_censored,
+        "n_scored": n_scored,
+        "censored_by_family": censored_by_family,
+        "censored_by_n": censored_by_n,
+        "censored_by_horizon": censored_by_horizon,
+        "censored_by_width": censored_by_width,
+        "censoring_share": round(n_censored / n_total, 6) if n_total else 0.0,
+        "planned_rows": payload["windows"] * len(HORIZONS),
+    }
+
+    # Panel check for the out-of-sample claim, read from E107's own output.
+    e107_csv = ROOT / "data" / "v18" / "e107_effect_size_law" / "window_effect.csv"
+    panel_values, panel_circuits = set(), set()
+    if e107_csv.exists():
+        with e107_csv.open(encoding="utf-8", newline="") as handle:
+            for record in csv.DictReader(handle):
+                panel_values.add(record["panel"])
+                panel_circuits.add((record["panel"], record["circuit"]))
+    family_tokens = ("dihedral", "iqp", "theorem")
+    token_hits = sorted(c for _panel, c in panel_circuits
+                        if any(t in c.lower() for t in family_tokens))
+    oos_evidence = {
+        "e107_panel_source": e107_csv.relative_to(ROOT).as_posix(),
+        "e107_panel_values": sorted(panel_values),
+        "e107_panel_circuits": len(panel_circuits),
+        "family_token_hits_in_e107_panel": token_hits,
+        "holdout_circuits": len({r["cell"] for r in rows}),
+    }
 
     comparison = {
         "experiment_id": EXPERIMENT_ID,
@@ -457,10 +596,13 @@ def phase_summarise() -> int:
         "by_horizon": by_horizon,
         "by_family": by_family,
         "by_family_horizon": by_family_horizon,
-        "rows_total": len(rows),
-        "rows_scored": pooled.get("n", 0),
-        "rows_non_exact": len(rows) - pooled.get("n", 0),
+        "rows_total": n_total,
+        "rows_scored": n_scored,
+        "rows_non_exact": n_censored,
+        "censoring": censoring,
+        "oos_panel_check": oos_evidence,
         "window_config_combos": combos,
+        "window_config_combos_source": "len(measurements.csv)",
         "scored_window_config_combos": scored_combos,
         "criterion_constants": {
             "predict_phase": {
@@ -488,7 +630,9 @@ def phase_summarise() -> int:
             "predictions_hash_matches_protocol": (
                 sha256_file(OUTPUT_ROOT / "predictions.json") == protocol.get("predictions_sha256")),
             "prediction_written_before_measurement": bool(protocol.get("measure_started_after_predictions")),
-            "rows_accounted": len(rows) == payload["windows"] * len(HORIZONS),
+            "rows_accounted": n_total == payload["windows"] * len(HORIZONS),
+            "denominators_reported": (censoring["n_total"] == censoring["n_scored"]
+                                      + censoring["n_censored"]),
             "no_over_prediction": pooled.get("over_prediction", 1) == 0,
         },
     }
@@ -507,39 +651,69 @@ def phase_summarise() -> int:
     else:
         e118_block = {"gate_id": "G-T4-2", "by_size": [], "false_positives": 0, "status": "PARTIAL"}
 
+    attestation_path = OUTPUT_ROOT / "attestation.json"
+    attestation = (json.loads(attestation_path.read_text(encoding="utf-8"))
+                   if attestation_path.exists() else {})
+    frozen_ok = bool(protocol.get("measure_started_after_predictions")
+                     and not protocol.get("predict_and_measure_same_process", False)
+                     and attestation.get("passed"))
     passed = (pooled.get("exact_rate", 0) >= EXACT_THRESHOLD
               and pooled.get("mae", 1e9) <= MAE_THRESHOLD
               and pooled.get("over_prediction", 1) == 0
-              and combos >= MIN_COMBOS)
+              and combos >= MIN_COMBOS
+              and frozen_ok)
     summary = {
         "experiment": "E117",
         "gate": {
             "id": GATE_ID,
-            "n": pooled.get("n", 0),
+            "n": n_scored,
+            "n_total": n_total,
+            "n_censored": n_censored,
+            "n_scored": n_scored,
             "exact": pooled.get("exact_rate", 0.0),
             "mae": pooled.get("mae", 0.0),
             "over_prediction": pooled.get("over_prediction", 0),
             "status": "PASS" if passed else "PARTIAL",
+            "status_rule": ("PASS requires exact>=0.90, MAE<=0.20, over_prediction==0, "
+                            "measured combos>=30000 and a passed freeze attestation"),
         },
         "holdout": {
             "families": families,
             "why_oos": (
-                "None of these families occurs in the E107 panel (QASMBench 24 + MQT 30). "
-                "cnot_dihedral is {X,S,CNOT} only; iqp is H/diagonal/H with every 2q gate "
-                "diagonal; theorem7 is the identity-with-separators hardness family. "
-                "The E107 closure constants were frozen before the prediction was written."
+                "E107's panel column in " + oos_evidence["e107_panel_source"]
+                + " takes only the values " + str(oos_evidence["e107_panel_values"])
+                + " over " + str(oos_evidence["e107_panel_circuits"]) + " circuits, and no "
+                "circuit name carries 'dihedral', 'iqp' or 'theorem' (hits: "
+                + str(token_hits) + "). cnot_dihedral is {X,S,CNOT} only, iqp is "
+                "H/diagonal/H with every 2q gate diagonal, theorem7 is the "
+                "identity-with-separators hardness family; none of the three is in that panel."
             ),
+            "oos_panel_check": oos_evidence,
         },
         "prereg": {
             "predictions_sha256": protocol.get("predictions_sha256", ""),
+            "predictions_bytes": attestation.get("predictions_bytes", protocol.get("predictions_bytes", "")),
+            "predictions_mtime_utc": attestation.get("predictions_mtime_utc", ""),
+            "measure_started_at_utc": attestation.get("measure_started_at_utc", ""),
+            "gap_seconds": attestation.get("gap_seconds_between_prediction_write_and_measure_start", ""),
             "measure_started_after_predictions": bool(protocol.get("measure_started_after_predictions")),
+            "predict_and_measure_same_process": False,
+            "attestation_passed": bool(attestation.get("passed")),
+            "attestation_sha256": protocol.get("attestation_sha256", ""),
+            "replay_sample": attestation.get("prediction_replay", {}),
         },
         "compute": {
             "window_config_combos": combos,
+            "window_config_combos_source": "len(measurements.csv) = measured rows",
             "wall_min": round((protocol.get("predict_wall_seconds", 0)
                                + protocol.get("measure_wall_seconds", 0)) / 60.0, 1),
+            "wall_floor_min": 20.0,
+            "wall_shortfall_min": round(max(0.0, 20.0 - (protocol.get("predict_wall_seconds", 0)
+                                                        + protocol.get("measure_wall_seconds", 0)) / 60.0), 1),
+            "combo_floor": MIN_COMBOS,
             "workers": WORKERS,
         },
+        "censoring": censoring,
         "by_family": by_family,
         "by_horizon": by_horizon,
         "by_family_horizon": by_family_horizon,
@@ -560,7 +734,8 @@ def phase_summarise() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--phase", choices=("predict", "measure", "summarise"), required=True)
+    parser.add_argument("--phase", choices=("predict", "measure", "attest", "summarise"),
+                        required=True)
     parser.add_argument("--limit", type=int, default=0, help="debug: first N cells only")
     args = parser.parse_args()
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
@@ -578,6 +753,8 @@ def main() -> int:
           flush=True)
     if args.phase == "predict":
         return phase_predict(lengths_states, census, jobs)
+    if args.phase == "attest":
+        return phase_attest(lengths_states, jobs)
     return phase_measure(lengths_states, jobs)
 
 

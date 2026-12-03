@@ -31,7 +31,7 @@
 | 26（基线评定） | 2026-11-13 | — | T3 | 见下表 | `2026-11-13_span_law_exact/`、`2026-11-13_literature_scan/` | 基线 |
 | 27 | 2026-11-30 | T3 | T3 | T4 的「≥3 独立基准」与「0 例外」两条翻转；「预测效应量」未翻转 | `2026-11-30_qasmbench_third_panel/`（24 电路 / 2,406 窗，FP=0，深度 100%）、`data/v17/`、`docs/theory/pattern_span_theorem_2026-11-30.md` | **半步** |
 | 28 | 2026-12-01 | T3 | **T4** | G-T4-3「预测效应量」、G-T4-5「artifact 一条命令」、G-T4-6「独立复现（等效论证）」三条翻转；G-T4-1/2/4 守住 | `2026-12-01_w2_main/`（17,893 窗 / 35,745 scored，exact 0.99267，MAE 0.00772）、`data/v18/`、`2026-12-01_w4_repro/`（5/5 字节一致 + 第三方复算 MATCH）、`qreach verify` exit 0 | **升** |
-| 29 | 2026-12-03 | T4 | T4 | **G-T4-3-OOS**（ABSENT→PASS）、**G-T5-L1**（ABSENT→PASS，哈希级）、**G-T5-L2**（ABSENT→PASS，降级）；另 `T-10'` 由"等式定律"收窄为"上界+条件等式"（C27 取代 C25） | `data/v19/e117_oos_effect_prediction/`（37,352 行，exact **0.97992**，MAE 0.02238，0 过预测，预测先冻结）、`2026-12-03_w4_repro/`（wheel + `qreach verify` exit 0）、`2026-12-03_innovation_scan.md` | **半步** |
+| 29 | 2026-12-03 | T4 | T4 | **G-T4-3-OOS**（ABSENT→PASS）、**G-T5-L1**（ABSENT→PASS，哈希级）、**G-T5-L2**（ABSENT→PASS，降级）；**`T-10'` 被降级**：depth 不是 `(L,gaps)` 的函数（同一 `L=4,gaps=1;2;1` 取 `{4,5,6,7}`），等式撤回、只留上界（C27 取代 C25）；G-T4-4 仍 PARTIAL（n=416 ✓、`depth_equality` 0.833 ✗、neg 0.933 ✗）；G-T4-2 扩到 n=11..13（FP=0，加固不计翻转） | `data/v19/e117_oos_effect_prediction/`（37,352 行，exact **0.97992**，MAE 0.02238，0 过预测，预测先冻结）、`2026-12-03_w4_repro/`（wheel + `qreach verify` exit 0）、`2026-12-03_w1_theory/`（416 条 + 反例族）、`2026-12-03_innovation_scan.md` | **半步** |
 
 ---
 

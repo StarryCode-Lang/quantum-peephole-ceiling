@@ -143,16 +143,121 @@
       "under_prediction": 415
     }
   },
+  "censoring": {
+    "censored_by_family": {},
+    "censored_by_horizon": {},
+    "censored_by_n": {},
+    "censored_by_width": {},
+    "censoring_share": 0.0,
+    "n_censored": 0,
+    "n_scored": 37352,
+    "n_total": 37352,
+    "planned_rows": 37352,
+    "rule": "rows whose search status does not start with EXACT are excluded from the denominator"
+  },
   "compute": {
+    "combo_floor": 30000,
+    "wall_floor_min": 20.0,
     "wall_min": 16.5,
+    "wall_shortfall_min": 3.5,
     "window_config_combos": 37352,
+    "window_config_combos_source": "len(measurements.csv) = measured rows",
     "workers": 2
   },
   "e118": {
-    "by_size": [],
+    "by_size": [
+      {
+        "FN": 4,
+        "FP": 0,
+        "TN": 377,
+        "TP": 1539,
+        "depth_exact": 1539,
+        "depth_exact_rate": 1.0,
+        "expanded": 65985,
+        "expanded_per_window": 68.73,
+        "expansion_vs_n10_per_window": 1.0,
+        "expansion_vs_n10_total": 1.0,
+        "matched_expanded_per_window": 34.37,
+        "matched_windows": 1920,
+        "n": 10,
+        "planned_windows": 960,
+        "planned_windows_per_circuit": 120.0,
+        "projected_expanded_per_circuit": 4124.1,
+        "projected_vs_n10_per_circuit": 1.0,
+        "rows": 1920,
+        "rows_truncated": 0,
+        "windows": 960
+      },
+      {
+        "FN": 8,
+        "FP": 0,
+        "TN": 2505,
+        "TP": 7847,
+        "depth_exact": 7847,
+        "depth_exact_rate": 1.0,
+        "expanded": 262624,
+        "expanded_per_window": 50.7,
+        "expansion_vs_n10_per_window": 0.799,
+        "expansion_vs_n10_total": 3.98,
+        "matched_expanded_per_window": 27.46,
+        "matched_windows": 1920,
+        "n": 11,
+        "planned_windows": 5180,
+        "planned_windows_per_circuit": 647.5,
+        "projected_expanded_per_circuit": 17782.3,
+        "projected_vs_n10_per_circuit": 4.312,
+        "rows": 10360,
+        "rows_truncated": 0,
+        "windows": 5180
+      },
+      {
+        "FN": 6,
+        "FP": 0,
+        "TN": 2894,
+        "TP": 8324,
+        "depth_exact": 8324,
+        "depth_exact_rate": 1.0,
+        "expanded": 278368,
+        "expanded_per_window": 49.6,
+        "expansion_vs_n10_per_window": 1.044,
+        "expansion_vs_n10_total": 4.219,
+        "matched_expanded_per_window": 35.88,
+        "matched_windows": 1920,
+        "n": 12,
+        "planned_windows": 5612,
+        "planned_windows_per_circuit": 701.5,
+        "projected_expanded_per_circuit": 25169.6,
+        "projected_vs_n10_per_circuit": 6.103,
+        "rows": 11224,
+        "rows_truncated": 0,
+        "windows": 5612
+      },
+      {
+        "FN": 0,
+        "FP": 0,
+        "TN": 2875,
+        "TP": 8943,
+        "depth_exact": 8943,
+        "depth_exact_rate": 1.0,
+        "expanded": 314407,
+        "expanded_per_window": 53.21,
+        "expansion_vs_n10_per_window": 0.835,
+        "expansion_vs_n10_total": 4.765,
+        "matched_expanded_per_window": 28.69,
+        "matched_windows": 1880,
+        "n": 13,
+        "planned_windows": 5909,
+        "planned_windows_per_circuit": 738.6,
+        "projected_expanded_per_circuit": 21191.1,
+        "projected_vs_n10_per_circuit": 5.138,
+        "rows": 11818,
+        "rows_truncated": 0,
+        "windows": 5909
+      }
+    ],
     "false_positives": 0,
     "gate_id": "G-T4-2",
-    "status": "PARTIAL"
+    "status": "PASS"
   },
   "experiment": "E117",
   "gate": {
@@ -160,8 +265,12 @@
     "id": "G-T4-3-OOS",
     "mae": 0.022382,
     "n": 37352,
+    "n_censored": 0,
+    "n_scored": 37352,
+    "n_total": 37352,
     "over_prediction": 0,
-    "status": "PASS"
+    "status": "PASS",
+    "status_rule": "PASS requires exact>=0.90, MAE<=0.20, over_prediction==0, measured combos>=30000 and a passed freeze attestation"
   },
   "holdout": {
     "families": [
@@ -169,10 +278,34 @@
       "iqp",
       "theorem7"
     ],
-    "why_oos": "None of these families occurs in the E107 panel (QASMBench 24 + MQT 30). cnot_dihedral is {X,S,CNOT} only; iqp is H/diagonal/H with every 2q gate diagonal; theorem7 is the identity-with-separators hardness family. The E107 closure constants were frozen before the prediction was written."
+    "oos_panel_check": {
+      "e107_panel_circuits": 54,
+      "e107_panel_source": "data/v18/e107_effect_size_law/window_effect.csv",
+      "e107_panel_values": [
+        "mqt",
+        "qasmbench"
+      ],
+      "family_token_hits_in_e107_panel": [],
+      "holdout_circuits": 60
+    },
+    "why_oos": "E107's panel column in data/v18/e107_effect_size_law/window_effect.csv takes only the values ['mqt', 'qasmbench'] over 54 circuits, and no circuit name carries 'dihedral', 'iqp' or 'theorem' (hits: []). cnot_dihedral is {X,S,CNOT} only, iqp is H/diagonal/H with every 2q gate diagonal, theorem7 is the identity-with-separators hardness family; none of the three is in that panel."
   },
   "prereg": {
+    "attestation_passed": true,
+    "attestation_sha256": "b8d16890f10e7c84c64e072b3328b500cfbee620539af42252de37261c26ee4b",
+    "gap_seconds": 9.11,
     "measure_started_after_predictions": true,
-    "predictions_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd"
+    "measure_started_at_utc": "2026-12-03T01:29:57Z",
+    "predict_and_measure_same_process": false,
+    "predictions_bytes": 2320061,
+    "predictions_mtime_utc": "2026-12-03T01:29:48Z",
+    "predictions_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd",
+    "replay_sample": {
+      "examples": [],
+      "mismatches": 0,
+      "note": "verification only; the gate is scored against predictions.json as frozen",
+      "rows_compared": 400,
+      "sample": 400
+    }
   }
 }
