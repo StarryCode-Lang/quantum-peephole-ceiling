@@ -145,7 +145,7 @@ protocol_e117 / summary / attestation）+ `MANIFEST.json` + `receipt.json`；
   `docs/review/2026-12-03_defects_d22.md`、`..._d23.md`。
 - 账本：`TIER_LEDGER` 第 29 轮、`THEOREM_REGISTRY` 作用域修正、`claim_evidence_live.csv` C27。
 - commit：`5b8b08c66`（主体：v19 + 五流证据 + 账本）+ `a38ce150d`（`T-10'` 非函数性修正 +
-  W6b/E116/E118 整合）+ `852bdfaec`（报告数字与用例数）。未 push。
+  W6b/E116/E118 整合）+ `852bdfaec`（报告数字与用例数）+ `dcaba8245`（主控独立复核 10 项）+ `3ce17ef32` / `185d62641`（终态 pytest 与墙钟）。未 push。
 - **carry-over 合规：0/3 done（1 partial、2 blocked）= 0%，未达 80%**。第 28 轮把
   `next_actions` 写进报告正文而没写进 `CARRY_OVER.json`（登记 D24），本轮按报告重建三条：
   n≥200 卡在算力（E116 跑到 36 min 只交出 PARTIAL）、第二台机器卡在外部门、A3 扩动作域未开。
