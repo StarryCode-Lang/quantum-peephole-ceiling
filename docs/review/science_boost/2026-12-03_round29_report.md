@@ -35,8 +35,8 @@ exact 0.9799、0 过预测）；但**模式跨度定律不是 gap 向量的函�
 - 冻结字节：**37/37 MATCH**（`release_manifest_2026-11-28.json`，严格；加入 `data/v19` 后复跑仍 37/37）。
 - 发布链：**35,042 MATCH + 1 KNOWN_DRIFT_ACCEPTED**（`pyproject.toml`，D21）→ **PASS_WITH_ACCEPTED_DRIFT**。
 - pytest：`tests/ -q -n 3 --dist loadfile` → **exit 0**（653 个 `def test_`，第 28 轮为 649；
-  首跑 `-n 8` 与六流争 CPU，日志被截断，两次均无 failure）。本轮新增用例
-  `tests/test_qreach_reproduce.py` 单独复跑 13/13 通过。
+  首跑 `-n 8` 与六流争 CPU，日志被截断；**终态（v19 + src 改动落地后）再跑一次仍 exit 0**）。
+  本轮新增用例 `tests/test_qreach_reproduce.py` 单独复跑 13/13 通过。
 - `release/v16_readiness_verdict.json` 未改：`NOT_READY_FOR_PAPER`。T4 是档位判定，不是 readiness 翻转。
 - `qreach verify --root .`（新包内路径）独立复跑：audit PASS + chain PASS。
 
