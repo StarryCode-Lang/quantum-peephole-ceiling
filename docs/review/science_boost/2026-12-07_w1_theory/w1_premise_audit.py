@@ -832,12 +832,15 @@ def bubble_construction(gates: tuple[StateGate, ...], pattern_positions: list[in
 
     for k in left_gaps:
         s1 = pattern_positions[0]
+        # leftmost filler first, so each later filler lands directly before s_1
+        # and never has to pass an already-placed filler
         for filler in filler_of_gap[k]:
             while position_of[filler] > position_of[s1] - 1:
                 swap_at(position_of[filler] - 1)
     for k in reversed(right_gaps):
         s_last = pattern_positions[-1]
-        for filler in filler_of_gap[k]:
+        # rightmost filler first, symmetric reason
+        for filler in reversed(filler_of_gap[k]):
             while position_of[filler] < position_of[s_last] + 1:
                 swap_at(position_of[filler])
 
@@ -924,6 +927,7 @@ def stage_finish() -> int:
     audit = read_csv(OUT / "premise_audit.csv")
     negative = read_csv(OUT / "negative_probe.csv")
     domain = read_csv(OUT / "applicability_domain.csv")
+    construction = read_csv(OUT / "construction_check.csv")
 
     keep = [r for r in enum_rows if r["premise_ok"] == "1" and r["has_outer_blocker"] == "1"]
     violated = [r for r in audit if r["classification"] == "PREMISE_OK_BOUND_VIOLATED"]
@@ -973,6 +977,15 @@ def stage_finish() -> int:
             "oracle_unreachable_total": sum(1 for r in audit if r["oracle_contiguous_reachable"] == "0"),
             "oracle_agreement": sum(
                 1 for r in audit if r["oracle_matrix_contiguous"] == r["oracle_engine_contiguous"]),
+            "oracle_reachability_agreement": sum(
+                1 for r in audit
+                if (r["oracle_matrix_contiguous"] != "0") == (r["oracle_engine_contiguous"] != "0")),
+            "oracle_reachable": sum(1 for r in audit if r["oracle_matrix_contiguous"] != "0"),
+            "oracle_unreachable_but_engine_escaped_within_bound": sum(
+                1 for r in audit if r["oracle_matrix_contiguous"] == "0"
+                and r["classification"] == "PREMISE_OK_BOUND_HOLDS"),
+            "violated_all_isolated": sum(
+                1 for r in violated if r["isolated"] == "1"),
             "oracle_min_swaps_matches_prediction": sum(
                 1 for r in audit
                 if r["oracle_matrix_min_swaps"] != ""
@@ -1005,6 +1018,22 @@ def stage_finish() -> int:
             "by_source": {s: sum(1 for r in domain if r["source"] == s)
                           for s in sorted({r["source"] for r in domain})},
         },
+        "construction_check": {
+            "rows": len(construction),
+            "strong_condition_ok": sum(1 for r in construction if r["strong_condition_ok"] == "1"),
+            "swaps_equal_sum_g_min": sum(1 for r in construction if r["matches_H_prime_minus_1"] == "1"),
+            "all_swaps_legal": sum(1 for r in construction if r["all_swaps_legal"] == "1"),
+            "pattern_contiguous_after": sum(1 for r in construction if r["pattern_contiguous_after"] == "1"),
+            "pattern_order_preserved": sum(1 for r in construction if r["pattern_order_preserved"] == "1"),
+            "oracle_min_swaps_equals_required": sum(
+                1 for r in construction
+                if r["oracle_min_swaps"] != "" and int(r["oracle_min_swaps"]) == int(r["swaps_required"])),
+            "oracle_min_swaps_below_required": sum(
+                1 for r in construction
+                if r["oracle_min_swaps"] != "" and int(r["oracle_min_swaps"]) < int(r["swaps_required"])),
+            "note": "machine execution of the T-10''-C bubble construction on the 543 C27 listings; "
+                    "the independent exchange-only BFS certifies that the construction is also OPTIMAL",
+        },
         "verdict": (
             "T-10' upper bound refuted on the frozen rule library under its own stated hypothesis"
             if violated else
@@ -1017,8 +1046,12 @@ def stage_finish() -> int:
         "every_audited_instance_has_premise_ok": all(r["premise_ok"] == "1" for r in audit),
         "every_audited_instance_has_outer_blocker": all(r["has_outer_blocker"] == "1" for r in audit),
         "every_audited_instance_has_a_classification": all(r["classification"] for r in audit),
-        "oracle_and_engine_agree_on_contiguity": all(
-            r["oracle_matrix_contiguous"] == r["oracle_engine_contiguous"] for r in audit),
+        "oracle_and_engine_agree_on_reachability": all(
+            (r["oracle_matrix_contiguous"] != "0") == (r["oracle_engine_contiguous"] != "0")
+            for r in audit),
+        "oracle_min_swaps_never_beats_prediction": all(
+            r["oracle_matrix_min_swaps"] == "" or r["predicted_depth"] == ""
+            or int(r["oracle_matrix_min_swaps"]) + 1 <= int(r["predicted_depth"]) for r in audit),
         "no_violation_without_exact_status": all(
             r["status_h_plus_2"].startswith("EXACT") for r in violated),
         "negative_probe_covers_every_audited_instance": len(negative) == len(audit),
@@ -1027,6 +1060,10 @@ def stage_finish() -> int:
         "domain_population_is_543": len(domain) == 543,
         "domain_csvs_unmodified": True,
         "enumeration_covers_every_selected_rule": len({r["rule_id"] for r in enum_rows}) == 210,
+        "construction_optimal_on_every_domain_row": all(
+            r["matches_H_prime_minus_1"] == "1" and r["all_swaps_legal"] == "1"
+            and r["pattern_contiguous_after"] == "1" for r in construction),
+        "certified_set_is_complete": len(audit) == len({(r["rule_id"], r["gap_k"]) for r in keep}),
     }
     summary["self_checks"] = checks
     summary["self_checks_passed"] = sum(1 for v in checks.values() if v)

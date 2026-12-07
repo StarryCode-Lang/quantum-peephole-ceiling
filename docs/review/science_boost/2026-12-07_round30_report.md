@@ -16,15 +16,36 @@
 
 | 项 | 值 | 可重跑命令 |
 |---|---|---|
-| 静态审计（无搜索） | 210 条筛选规则中 **200 条**受影响；2,311 个满足假设的放置：BOTH_BLOCKED 454 / ONE_BLOCKED 1,181 / NONE 676 | `scripts/e123_t10prime_premise_audit.py` |
-| **L=4 双 oracle 认证** | 32 个真实规则实例中 **31 个** `depth = ∞ > H'`（引擎 `EXACT_H_LOCAL_OPTIMUM` + `resource=COMPLETE`；独立矩阵 oracle 的交换可达排列中 0 个使模式连续） | 同上 |
-| **致命测试** | **31/31**（主控，L=4）：把阻挡 filler 换成全新辅助位 `h`，depth 立刻回到**恰为 `H'`**（31 条全部 `depth=3=H'`）。**W1 扩展版 717/717**（L=3 6 / L=4 75 / **L=5 636**）：控制组全部 `EXACT_ESCAPE` + `resource=COMPLETE` + `depth <= H'` | `.workbuddy/state/r30/e123c_fatal_test.py`；`2026-12-07_w1_theory/negative_probe.csv` |
-| **W6 独立合法反例** | `quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor`，源词 `cx(2,1) x(2) cx(2,0) cx(2,1)`，`cost_delta=-1`；listing `cx(2,1) x(2) h(1) cx(2,0) cx(2,1)`，`L=4, gaps=(0,1,0), H'=3`。**与主控认证首行完全相同**。连续化后 cost=4 且恰有 1 个降本动作 ⇒ 逃逸真实、仅被 gap 门阻断 | `2026-12-07_w6_redteam/_legit_counterexample.json` |
-| **W6b 机制刻画** | BOTH_BLOCKED **454/454** 不可闭合；SHORTER_SIDE_BLOCKED **0/59**；`oracle_truncated = 0`；5 个非零角度结果逐位相同 | `2026-12-07_w6b_redteam/summary.json` |
+| 静态审计（无搜索） | 210 条筛选规则中 **171 条（81.4%）**存在**违反 `depth <= H'`** 的假设成立放置；其中 **161 条（76.7%）**存在 `depth = ∞` 的放置。**200/210 只能在加限定词时引用**（含 29 条仅较长侧被挡、界仍成立）。放置口径：**513/4,669 = 10.99%**（仅规则位 **513/2,311 = 22.20%**） | `scripts/e123_t10prime_premise_audit.py` |
+| **W1 完整引擎认证（717 实例）** | **160 条 `PREMISE_OK_BOUND_VIOLATED`**（L=4 18 / **L=5 142**；111 条规则），**全部** `depth = ∞`、`isolated=1`、`resource=COMPLETE`；538 条界成立；19 条截断（全 L=5） | `2026-12-07_w1_theory/premise_audit.csv` |
+| **W6b 独立复算（矩阵 oracle，513 行）** | BOTH_BLOCKED **454/454 不可闭合**；SHORTER_SIDE_BLOCKED **59 条可闭合**（有限深度 > H'，**更干净的反例类，从未被引擎认证**）；`oracle_truncated = 0`（最大排列空间 720 << cap 200,000） | `2026-12-07_w6b_redteam/independent_recompute.csv` |
+| **致命测试** | 主控 31/31（L=4）；**W1 扩展版 717/717**（L=3 6 / L=4 75 / **L=5 636**）：控制组全部 `EXACT_ESCAPE` + `COMPLETE` + `depth <= H'` | `2026-12-07_w1_theory/negative_probe.csv` |
+| **W6 独立合法反例** | `quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor`，源词 `cx(2,1) x(2) cx(2,0) cx(2,1)`，`cost_delta=-1`；listing `cx(2,1) x(2) h(1) cx(2,0) cx(2,1)`，`L=4, gaps=(0,1,0), H'=3` | `2026-12-07_w6_redteam/_legit_counterexample.json` |
 | **适用域量化** | 543 条已发表样本（127 冻结 + 416 新）**全部** `all_fillers_commute_all_pattern = 1` | `2026-12-07_w1_theory/applicability_domain.csv` |
 | **外部效度边界** | MQT + QASMBench：**17,893 窗**（= 冻结 E107 全量单元集，missing 0 / extra 0）/ **1,060,235 出现** / 44,755 假设成立 / **被阻挡 0 个**；唯一可能发生阻挡的结构（L=4 且中间 gap `k=2` 非空、假设成立）只有 **227 窗（1.27%）**，其中 0 个真被挡 | `2026-12-07_w3_external/census_summary.json` |
 | 负对照 E124 | 318 计分（每族 ≥45，总 ≥120）；clean **0.867925 < 0.95 → FAIL**；leak 42 条跨 **5/6 族** | `2026-12-07_w2b_negcontrol/` |
 | E125 逐族/逐 cell | 新确认 cnot_dihedral **0.973287**、pooled 0.984996、逐 cell 最低 **0.929577**；bootstrap 2000 次按 circuit 分层 | `2026-12-07_w2_main/` |
+
+**W6b 三条 H 级攻击全部成立，已更正（`.workbuddy/state/r30/w6b_corrections.json`）**
+
+- **A1（H）**「200/210」高估 29 条规则：分子用了 `verdict != "NONE"`，把 `LONGER_SIDE_BLOCKED` 也算进去，
+  但 §3 构造往**较近**一侧推，较远侧被挡不影响界。正确分解 **200 = 171 + 29**。
+- **A2（H）**「L=4 认证 32 实例 / 31 违例」来自主控的临时探针（filler 循环 `("h","rz")`），
+  **静默丢掉 `x` filler**；预注册驱动的 `FILLER_NAMES = ("h","x","rz")` 会认证 **38** 个。
+  **该数字不得作为预注册驱动的输出引用**——已改用 W1 的 717 实例完整认证。
+- **A3（H）**两个驱动写同一输出目录、文件名重叠、`protocol.json` 被覆盖
+  （`experiment_id` 与 `filler_angle` 0.37/0.23 均不同）；驱动 manifest 对 `__pycache__` **目录**
+  调 `sha256_file` → **PermissionError（已复现）**，共享目录下无法生成 `MANIFEST.json`。
+- **A6（M）**oracle 的接受判据漏掉模式门相对次序约束（`pos=sorted(...)`），
+  故 `oracle_closable=1` **不是证明**；**主控 stage C 的 31/31 不得作为证明引用**。
+- **A13（M）**角度稳健性在 0.11 / 0.37 / π/4 / 1.0 / e 上**完全一致**；
+  `θ=0` 退化（5,918 放置 / 339 违反 / 149 规则）须**显式排除**。
+- **A17（M）**tie gap（`k = L−k`）不违反界；W1 误标 5 个为 `SHORTER_SIDE_BLOCKED`。
+- **协议措辞更正**：「E110/E116 **每个** filler 都是全新辅助位 h」**字面为假**——
+  E110 的 `blocked_gap` 负对照故意把 `h` 钉在 `min(shared)`。应改为「543 条**正样本**」。
+- **引擎 move set 不是主证据**：引擎 `_commutes` 是语法分类器且**过保守**，
+  W6b 找到 3 个可验证反例（`rz(0.0)` vs `h`、`rz(0.0)` vs `cx` 目标位、`cx(0,1)` vs `cx(0,1)`）。
+  引擎「无逃逸」只是可达性**下界**；**反驳必须以矩阵 oracle 为主**。
 
 **主控独立复核 12/12 通过**（`.workbuddy/state/r30/controller_checks.py`）：E123b 重算、致命测试 depth 恰等 `H'`、543 条适用域、W1 静态审计与主控一致、W6b 机制、角度稳健性、census 零阻挡 + 单元集对齐、脆弱切片（唯一未违例实例）、账本状态、E124 诚实 FAIL。
 
@@ -69,14 +90,14 @@
 
 | 流 | 关键数字 | 自检 | 失败/不足 |
 |---|---|---|---|
-| W1 理论 | 2,311 放置（BOTH 454 / ONE 1,181 / NONE 676）；543/543 全交换；**致命测试 717/717**（L=5 占 636）；1,000 实例引擎认证**仍在跑** | — | **`construction_check.csv` 不可引用**（主控独立核查：`swaps_performed < swaps_required` 且 543/543 `pattern_contiguous_after=0`，是「预算内尝试」而非「完成闭合」的未完成中间产物；其 `strong_condition_ok=0` 与 `applicability_domain.csv` 的 543/543 全交换直接矛盾）；引擎侧认证未完成 |
+| W1 理论 | 717 实例完整引擎认证：**160 违例**（L=5 占 142）/ 538 成立 / 19 截断；2,311 放置；543/543 全交换；**致命测试 717/717** | — | **`construction_check.csv` 不可引用**（主控独立核查：`swaps_performed < swaps_required` 且 543/543 `pattern_contiguous_after=0`，是「预算内尝试」而非「完成闭合」的未完成中间产物；其 `strong_condition_ok=0` 与 `applicability_domain.csv` 的 543/543 全交换直接矛盾）；**产物未冻结**（`summary.json`/`certification.csv`/`fatal_test.csv`/`MANIFEST.json` 未落盘）；`certification.csv` 缺 `isolated`/`states_seen`/`expanded`/`pruned`/`exactness_status` 列；`time_budget_seconds=60.0` 破坏声明的确定性；`amendment`（CERTIFY_CAP 400→1000）需哈希链 |
 | W2 主实验 | E125：新确认 cnot 0.973287 / pooled 0.984996 / min cell 0.929577；bootstrap 2000 按 circuit 分层 | 11 项，失败 1（T2b） | T2b 最差切片 0.845874；确认臂 `max_windows_per_cell=40`（E117 为 200），噪声更大；未引入新族、未做 width 32 |
 | W2b 负对照 | 318 计分；clean 0.867925；leak 42 跨 5 族；19 条由 `pair_v1.self_inverse` 深度 ≥1 闭合 | 11 项，失败 1（clean 率） | 判据 FAIL（诚实记录）；B_L3 仅 45 条（库内 L=3 外侧阻挡放置不足 40，已预注册排除理由） |
 | W3 外部 | 17,893 窗 / 1,060,235 出现 / 44,755 假设成立 / **被阻挡 0**；风险结构 227 窗（1.27%）全未挡；forced-side 422 窗 | 5 项，**0 失败** | **pass 路由 / 预算分配实验未执行**（预算耗尽）；`L>=5` 被 `e44_core_v1` scope 排除，结论不可外推；自有 E39/E44/E46 面板未纳入 |
 | W4 复现 | search-level 220/220 + tier2 7,924/7,924；离线 111 包无 `--no-deps`；v19 三件套两次 sha256 相同 | 10/10 | `qreach verify` 仍需 `--root` 指向含 `data/v18` + `release/` 的仓库树；wheelhouse 仅 win_amd64/CPython 3.12；未异机 |
 | W5 文献 | **720 唯一**（arXiv 401 / S2 332），322 条新增；direct **0** / adjacent 17；必引 10 | 19/19 | OpenAlex 10 条查询全 429（`retry_after≈19h`）；S2 bulk 6/12 条 429 |
 | W6 红队 | 16 条：H4 / M8 / L4；独立构造合法反例 | 隔离 | — |
-| W6b 红队 | BOTH 454/454 不可闭合；SHORTER 0/59；0 截断；5 角度一致 | 隔离 | 最终产物审查仍在跑 |
+| W6b 红队 | **18 条：H3 / M8 / L7** + 6 条正面验证；BOTH 454/454 不可闭合、SHORTER 59 可闭合、0 截断；6 角度 | 隔离 | **三条 H 级全部成立，主控已更正**（A1 规则数高估 29、A2 认证计数来自丢 `x` 的临时探针、A3 两驱动共享输出目录 + manifest 对 `__pycache__` 报 PermissionError）；W1 产物未冻结（`summary.json`/`certification.csv`/`MANIFEST.json` 未落盘） |
 
 **最接近文献（W5）**：① Iten et al. *Exact and practical pattern matching*（arXiv:1909.05270 / ACM TQC 3(1) 2022）—— Lemma 2.3 给出**全局**交换可达性充要判据，但对相邻交换**次数**无任何界或代价模型；② Hong et al. *Fast Template Matching Using Hypergraph*（arXiv:2610.29095 / DAC'26）—— 被解释量是**匹配时间**而非交换次数，**本轮唯一需要新增的交叉验证基线**；③ Qiang & Gu *Qsymb*（arXiv:2609.01762 / OOPSLA2 2026）—— `L;S=S;R` 是代数恒等式，**从不通过交换重排门序**；④ Barile et al.（arXiv:2401.02091）—— 只证终止性，界不可用；⑤ Huang et al. *SSR*（arXiv:2503.03227v4）—— 随机启发式，无定理无步数界。
 

@@ -48,9 +48,9 @@
 
 | 阶段 | 结果 |
 |---|---|
-| A 静态审计（无搜索） | 210 条筛选规则中 **200 条**存在「假设成立但被外侧模式门阻挡」的 filler 放置；2,311 个满足假设的放置中 BOTH_BLOCKED 454 / ONE_BLOCKED 1,181 / NONE 676 |
-| B L=4 认证（双 oracle） | 32 个实例中 **31 个** `depth = ∞ > H'`（引擎 `EXACT_H_LOCAL_OPTIMUM` + `resource=COMPLETE`；独立矩阵 oracle 的交换可达排列中 0 个使模式连续） |
-| C 致命测试 | **31/31**：把阻挡 filler 换成全新辅助位 `h`，depth 立刻回到**恰为 `H'`** |
+| A 静态审计（无搜索） | **171/210（81.4%）**条规则存在**违反 `depth <= H'`** 的假设成立放置；其中 **161/210（76.7%）**存在 `depth = ∞`。200/210 须加限定词（含 29 条仅较长侧被挡、界仍成立）。放置口径 **513/4,669 = 10.99%**（仅规则位 513/2,311 = 22.20%）。分类：BOTH_BLOCKED 454 / SHORTER_SIDE_BLOCKED 59 / LONGER_SIDE_BLOCKED 1,112 / TIE_ONE_SIDE_BLOCKED 10 / NO_OUTER_BLOCKER 3,034 |
+| B 引擎认证（W1，717 实例） | **160 条 `PREMISE_OK_BOUND_VIOLATED`**（L=4 18 / **L=5 142**；111 条规则），**全部** `depth = ∞`、`isolated=1`、`resource=COMPLETE`；538 条界成立；19 条截断（全 L=5）。W6b 矩阵 oracle 独立复算：BOTH_BLOCKED **454/454** 不可闭合，SHORTER_SIDE_BLOCKED **59 条可闭合**（有限深度 > H'，更干净的反例类），`oracle_truncated = 0` |
+| C 致命测试 | **717/717**（L=3 6 / L=4 75 / **L=5 636**）：把阻挡 filler 换成全新辅助位 `h`，控制组全部 `EXACT_ESCAPE` + `resource=COMPLETE` + `depth <= H'` |
 
 **W6 独立构造的合法反例**（与主控认证的第一行**完全相同**）：
 

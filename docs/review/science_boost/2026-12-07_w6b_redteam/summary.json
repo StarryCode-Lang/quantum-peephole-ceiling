@@ -103,6 +103,41 @@
       "violating_placements": 513
     }
   },
+  "attacks": {
+    "by_severity": {
+      "H": 3,
+      "L": 7,
+      "M": 8
+    },
+    "ids_by_severity": {
+      "H": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "L": [
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+      ],
+      "M": [
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ]
+    },
+    "most_severe": "A1",
+    "total": 18
+  },
   "denominator_audit": {
     "any_blocked_including_ancilla": 1635,
     "any_blocked_rule_qubit_only": 1635,
@@ -295,5 +330,17 @@
     "truncation_possible": 0,
     "violating_placements_tested": 513,
     "weak_oracle_false_positives": 0
+  },
+  "positive_verifications": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6"
+  ],
+  "verdict": {
+    "core_claim_holds": 1,
+    "statement": "The T-10' upper bound does fail under its own stated hypothesis: 454 BOTH_BLOCKED placements on 161 distinct frozen-library rules are provably non-closable under an independent exhaustive exact-unitary exchange oracle. However the headline '200/210 rules affected' over-counts by 29 rules (LONGER_SIDE_BLOCKED preserves the bound); the correct figures are 171/210 for a bound-violating placement and 161/210 for depth = infinity. The published 32/31 L=4 certification is not reproducible from the pre-registered driver (which would certify 38), and the driver's MANIFEST step cannot run in the shared output directory."
   }
 }
