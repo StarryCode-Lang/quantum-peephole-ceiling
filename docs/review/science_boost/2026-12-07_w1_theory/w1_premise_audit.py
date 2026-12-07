@@ -833,12 +833,12 @@ def bubble_construction(gates: tuple[StateGate, ...], pattern_positions: list[in
     for k in left_gaps:
         s1 = pattern_positions[0]
         for filler in filler_of_gap[k]:
-            while position_of[filler] - 1 != position_of[s1]:
+            while position_of[filler] > position_of[s1] - 1:
                 swap_at(position_of[filler] - 1)
     for k in reversed(right_gaps):
         s_last = pattern_positions[-1]
         for filler in filler_of_gap[k]:
-            while position_of[filler] + 1 != position_of[s_last]:
+            while position_of[filler] < position_of[s_last] + 1:
                 swap_at(position_of[filler])
 
     final_positions = sorted(position_of[p] for p in pattern_positions)
@@ -874,14 +874,16 @@ def stage_construction() -> int:
             gates, num_qubits = e110.build_listing(rule, gaps)
             n = oracle_n(num_qubits)
             pattern_positions: list[int] = []
+            fillers: list[StateGate] = []
             cursor = 0
             for index, _op in enumerate(ops):
                 pattern_positions.append(cursor)
                 cursor += 1
-                cursor += gaps[index] if index < len(gaps) else 0
-            strong = all(matrix_commutes(f, s, n) for f in gates for s in pattern
-                         if f not in pattern or True) and all(
-                engine_commutes(f, s) for f in gates for s in pattern)
+                for _ in range(gaps[index] if index < len(gaps) else 0):
+                    fillers.append(gates[cursor])
+                    cursor += 1
+            strong = all(engine_commutes(f, s) for f in fillers for s in pattern) and all(
+                matrix_commutes(f, s, n) for f in fillers for s in pattern)
             result = bubble_construction(gates, pattern_positions, n)
             _, _, min_swaps = exchange_only_reachable_contiguous(gates, pattern_positions, n, use_matrix=True)
             required = corrected_exchanges(gaps)

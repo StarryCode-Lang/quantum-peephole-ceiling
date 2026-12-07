@@ -222,16 +222,16 @@ def audit(rules: list[dict[str, Any]], angle: float) -> list[dict[str, Any]]:
                     long_blocked = bool(rb) if short_left else bool(lb)
                     if bool(lb) and bool(rb):
                         cls = "BOTH_BLOCKED"
+                    elif not lb and not rb:
+                        cls = "NO_OUTER_BLOCKER"
                     elif tie:
                         # at a tie both sides cost the same, so a one-sided
                         # blocker does NOT break the bound
                         cls = "TIE_ONE_SIDE_BLOCKED"
                     elif short_blocked:
                         cls = "SHORTER_SIDE_BLOCKED"
-                    elif long_blocked:
-                        cls = "LONGER_SIDE_BLOCKED"
                     else:
-                        cls = "NO_OUTER_BLOCKER"
+                        cls = "LONGER_SIDE_BLOCKED"
                     rows.append({
                         "rule_id": rule["rule_id"], "L": L, "gap_k": gap,
                         "filler": f"{name}({qubit})", "filler_name": name,
