@@ -90,7 +90,7 @@
 
 | 流 | 关键数字 | 自检 | 失败/不足 |
 |---|---|---|---|
-| W1 理论 | 717 实例完整引擎认证：**160 违例**（L=5 占 142）/ 538 成立 / 19 截断；2,311 放置；543/543 全交换；**致命测试 717/717** | — | **`construction_check.csv` 不可引用**（主控独立核查：`swaps_performed < swaps_required` 且 543/543 `pattern_contiguous_after=0`，是「预算内尝试」而非「完成闭合」的未完成中间产物；其 `strong_condition_ok=0` 与 `applicability_domain.csv` 的 543/543 全交换直接矛盾）；**产物未冻结**（`summary.json`/`certification.csv`/`fatal_test.csv`/`MANIFEST.json` 未落盘）；`certification.csv` 缺 `isolated`/`states_seen`/`expanded`/`pruned`/`exactness_status` 列；`time_budget_seconds=60.0` 破坏声明的确定性；`amendment`（CERTIFY_CAP 400→1000）需哈希链 |
+| W1 理论 | 8,826 放置枚举 → 4,669 满足假设 → **1,635 被外侧阻挡**（200/210 规则）；**717 实例完备双认证：160 违例**（151 条 `depth=∞`、9 条 `depth=4 > H'=3`；全部 `isolated`、全部 `COMPLETE`；L=3 与 `k∈{1,L−1}` 处 **0 违例**）；**条件上界的机器验证 543/543**；**致命测试 717/717**；自检 **14/14** | 14/14 | **`construction_check.csv` 必须引用 HEAD `f861d8f75` 版本**——主控核查时看到的全 0 是 W1 的**实现缺陷**（`strong_condition_ok` 遍历范围含模式门自身；冒泡终止条件写错；同 gap 内 filler 处理次序错致 39/543 条多出 filler–filler 交换），已在 13:26 修正，修正后 543/543 通过且独立 BFS 最少交换数恰等于构造值（**构造最优**）；19 条 TRUNCATED 只**低估**违例数；交叉项是否紧**未决**（未构造出非零实例）；`negative_probe.csv` 是**实例内**对照，不构成对负对照泄漏率的独立估计 |
 | W2 主实验 | E125：新确认 cnot 0.973287 / pooled 0.984996 / min cell 0.929577；bootstrap 2000 按 circuit 分层 | 11 项，失败 1（T2b） | T2b 最差切片 0.845874；确认臂 `max_windows_per_cell=40`（E117 为 200），噪声更大；未引入新族、未做 width 32 |
 | W2b 负对照 | 318 计分；clean 0.867925；leak 42 跨 5 族；19 条由 `pair_v1.self_inverse` 深度 ≥1 闭合 | 11 项，失败 1（clean 率） | 判据 FAIL（诚实记录）；B_L3 仅 45 条（库内 L=3 外侧阻挡放置不足 40，已预注册排除理由） |
 | W3 外部 | 17,893 窗 / 1,060,235 出现 / 44,755 假设成立 / **被阻挡 0**；风险结构 227 窗（1.27%）全未挡；forced-side 422 窗 | 5 项，**0 失败** | **pass 路由 / 预算分配实验未执行**（预算耗尽）；`L>=5` 被 `e44_core_v1` scope 排除，结论不可外推；自有 E39/E44/E46 面板未纳入 |
