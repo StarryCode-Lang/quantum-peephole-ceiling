@@ -1,0 +1,155 @@
+{
+ "round": 30,
+ "agent": "w6-redteam",
+ "role": "hostile reviewer",
+ "target": "P1 (counterexample to T-10' upper bound) + planned conditional-bound repair",
+ "date": "2026-12-07",
+ "isolation_note": "Read only data/, release/, docs/manuscript/, src/, scripts/, tests/, STAGE_CONTRACT.md, TIER_LEDGER.md, THEOREM_REGISTRY.md, claim_evidence_live.csv, and 2026-12-01_w1_theory/proposed_theorem.md + the two frozen evidence CSVs. No other subagent conclusion directory was read.",
+ "attacks": [
+  {
+   "id": "A1",
+   "category": "experiment",
+   "severity": "H",
+   "charge": "The marked pattern of the P1 counterexample, H0 X1 X2 H0, is NOT a word of any rule in the frozen quartz_v1 library. The instance is therefore not a legal instance in the sense of the round-28/29 protocol, and the '+1' term of depth ('the rule application itself') is undefined for it.",
+   "independent_verification": "Exhaustive scan of data/v13/e43_quartz_rule_import/generation_a/rule_library.json (1488 rules, 1474 quartz_v1 + 14 pair_v1). (a) Number of rule sides (source or target) whose gate-name sequence is (h,x,x,h): 0. (b) Number of rule sides whose qubit-permutation-canonical template equals (h,0),(x,1),(x,2),(h,0): 0. (c) The library's gate alphabet over all 1474 quartz_v1 rules is exactly {h:2428, x:1576, rz:946, cx:8410} - there is no 'z' anywhere, so the listing's Z0 is not a library gate either (it IS a legal engine gate: _SELF_INVERSE at src/optimisation/certified_landscape.py:661 includes 'z').",
+   "verdict": "CHARGE UPHELD. The refutation is valid against the LITERAL text of T-10' (which never states that the pattern is a rule word), but it does not show the theorem fails for library rules. It is a refutation of an ill-posed statement, not of the substantive claim.",
+   "required_response": "Either (a) add 'the marked pattern is the source or target word of a quartz_v1 rule' as an explicit hypothesis and restate P1 as 'T-10' is ill-posed as written', or (b) replace the instance with a library-rule instance. Option (b) is supplied as A2."
+  },
+  {
+   "id": "A2",
+   "category": "experiment",
+   "severity": "H",
+   "charge": "Constructive replacement: a LEGITIMATE counterexample that satisfies the round-28/29 protocol (marked pattern is a real quartz_v1 rule source word with cost_delta < 0) and refutes the T-10' upper bound.",
+   "independent_verification": "rule_id quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor, source word cx(2,1) x(2) cx(2,0) cx(2,1), cost_delta = -1. Listing: cx(2,1) x(2) h(1) cx(2,0) cx(2,1). L=4, gaps=(0,1,0), H' = 1 + 1*min(2,2) = 3. Gap gate h(1): commutes with s_2 = x(2) (disjoint) and s_3 = cx(2,0) (disjoint) => T-10' hypothesis HOLDS. Does NOT commute with s_1 = cx(2,1) nor s_4 = cx(2,1) => it can never leave the span. Brute-force BFS over the engine's own exchange graph: 3 reachable arrangements, 0 with the pattern contiguous, h(1) confined to positions {1,2,3}. Frozen engine search_landscape_horizons_compact(rule_scope='full') on this listing: h=3,4,5,6 all status=EXACT_H_LOCAL_OPTIMUM, escape_depth=None, best_cost=baseline_cost=5, resource_status=COMPLETE, exactness_status=EXACT_FINITE_HORIZON. Sanity: the contiguous 4-gate state has cost 4 and exactly 1 cost-reducing legal action (the marked rule, cost_delta=-1), so the escape is real and is blocked only by the gap gate. This rule_id also appears in the frozen 2026-12-01_w1_theory/instances.csv, so the instance is protocol-compatible.",
+   "verdict": "P1's SUBSTANCE IS CONFIRMED on a valid instance. The controller's conclusion direction is right; their instance is not.",
+   "required_response": "Adopt this instance (or an equivalent one) as the P1 counterexample. Evidence: _legit_counterexample.json, _verify_legit.py, _verify2.py."
+  },
+  {
+   "id": "A3",
+   "category": "experiment",
+   "severity": "M",
+   "charge": "'depth = infinity' is not established by the engine. EXACT_H_LOCAL_OPTIMUM at h <= 6 with resource_status=COMPLETE proves only 'no cheaper state within horizon h'.",
+   "independent_verification": "src/optimisation/certified_landscape.py:1857-1890: status is STATUS_EXACT_LOCAL only when reached_cutoff is False, and resource_status/exactness_status are 'TRUNCATED'/'INCOMPLETE' otherwise; the docstring at :1718-1724 states 'A resource budget still produces an incomplete status and never an exact local-optimum claim.' So the semantics are read correctly, but a finite-horizon exhaustive search cannot bound depth from above at infinity. For the A2 instance the infinity claim is separately provable: to make the marked pattern contiguous, h(1) must exit [p_1,p_L], which requires crossing s_1 or s_4, and it commutes with neither.",
+   "verdict": "CHARGE UPHELD as a wording defect, not a computational error.",
+   "required_response": "State the engine result as 'no escape for h <= 6' and state depth = infinity only together with the crossing argument (gap gate commutes with neither s_1 nor s_L)."
+  },
+  {
+   "id": "A4",
+   "category": "experiment",
+   "severity": "M",
+   "charge": "'No escape' is inferred from 'the marked pattern cannot be closed'. But escape depth is defined by cost reduction over the whole listing, not by the marked pattern. A different rule may close the listing.",
+   "independent_verification": "This is a live failure mode in the frozen data, not a hypothetical: in docs/review/science_boost/2026-12-03_w1_theory/witness_completion.csv, 28/77 rows have closing_rule != rule_id, and 29/77 rows have isolated=0 and two_sided_valid=0 (the two sets coincide exactly). So a listing escaping via a non-marked rule occurs in 37.7% of the round-29 rows.",
+   "verdict": "CHARGE UPHELD.",
+   "required_response": "Reword P1 as 'the marked pattern cannot be closed; the listing's escape depth is bounded below by the pattern-closure obstruction', and report explicitly whether any other rule closes the adopted counterexample listing (for the A2 listing: no, for h <= 6, with 0 cost-reducing legal actions at the root and 4 cost-neutral exchanges)."
+  },
+  {
+   "id": "A5",
+   "category": "statistics",
+   "severity": "H",
+   "charge": "The 543-sample evidence base (127 frozen + 416 new) is structurally incapable of testing T-10''s hypothesis, because on every sample the hypothesis is vacuously true AND so is the strengthened hypothesis. '0/543 violations' therefore gives zero support for choosing the weaker (adjacent-only) hypothesis over the stronger (all-L) one.",
+   "independent_verification": "scripts/e110_gap_sum_probe.py:13-16 - 'the listing is the rule's own source word with g_k inert fillers spliced into gap k. Each filler is a single-qubit h on a brand-new ancilla, so it commutes with both neighbouring pattern gates (and with every other filler)'. Same file :759-761 - fillers: \"single-qubit 'h' on fresh ancillas numbered >= source num_qubits\"; filler_isolation: 'one distinct ancilla per filler, so no filler-filler or filler-pattern pair can form'. A single-qubit h on an ancilla untouched by the pattern is disjoint from every pattern gate, so it commutes with ALL L pattern gates and with every other filler. Hence the adjacent-only hypothesis and the all-L hypothesis are both trivially satisfied on all 543 instances and are indistinguishable there. The only stratum where they differ - gap gate commutes with s_k,s_{k+1} but with neither s_1 nor s_L - is exactly where the A2 counterexample lives, and it is unsampled.",
+   "verdict": "CHARGE UPHELD. This is the most damaging statistics finding: the entire E110/E116 evidence base has no discriminating power over the theorem's hypothesis.",
+   "required_response": "Scope every 543-sample claim to 'instances whose fillers commute with all pattern gates'. Before defending any hypothesis choice, pre-register and run a stratum with non-ancilla fillers (e.g. gap gate pinned to a qubit of s_1 or s_L only)."
+  },
+  {
+   "id": "A6",
+   "category": "theory",
+   "severity": "H",
+   "charge": "The planned repair restores the upper bound but not the equality, while T-10' asserts '恰为' (exactly). Under the strengthened condition the equality is still false.",
+   "independent_verification": "docs/review/science_boost/2026-12-01_w1_theory/instances.csv (204 rows) contains 6 CORRECTED_DEPTH_MISMATCH rows: 5 with L=4 gaps=1;2;1 and 1 with L=5 gaps=1;1;1;1, all with corrected_horizon=7 and corrected_depth=6. Those instances use fresh-ancilla h fillers, so they satisfy the strengthened all-L condition as well; yet depth 6 < H' = 7. Verdict counts over the 204 rows: CORRECTED_MATCH 121, CORRECTED_VACUOUS 77, CORRECTED_DEPTH_MISMATCH 6.",
+   "verdict": "CHARGE UPHELD.",
+   "required_response": "The repaired theorem must read depth <= 1 + sum_k g_k*min(k,L-k); the word '恰为' must be deleted. This is consistent with ledger C27, which already downgraded T-10' to an upper bound - the repair must not silently re-assert equality."
+  },
+  {
+   "id": "A7",
+   "category": "theory",
+   "severity": "M",
+   "charge": "Attempted refutation of the planned fix itself (gap gate must commute with all L pattern gates). RESULT: the fix is NOT broken. Reported so the controller does not have to re-derive it.",
+   "independent_verification": "Two constructions, both with two gap gates on a shared fresh ancilla (a = h(anc), b = x(anc)) so that both commute with ALL pattern gates but not with each other. (i) L=5, gaps (1,1,0,0), a in gap 1, b in gap 2: 400 admissible rules scanned, 0 violations, min swaps 3, depth 4 = H' = 4. (ii) L=5, gaps (0,0,1,1,0), A in gap 3, B in gap 4: 983 admissible rules scanned, 0 violations, min swaps 3, depth 4 = H' = 4. Mechanism found by tracing the shortest path: gates pushed to the same side preserve their relative order, so no gate-gate crossing is ever required (in construction (ii) the gap-3 gate crosses s_4, then the gap-4 gate crosses s_5, then the gap-3 gate crosses s_5 - it stays left of the gap-4 gate throughout).",
+   "verdict": "CHARGE NOT UPHELD - the all-L condition is sufficient for the upper bound. Recorded as a verified defence of the fix.",
+   "required_response": "None. Do not spend effort re-testing gate-gate blocking; it does not break the bound."
+  },
+  {
+   "id": "A8",
+   "category": "theory",
+   "severity": "M",
+   "charge": "The planned all-L condition is strictly stronger than necessary. A weaker, still sufficient, still pre-search-decidable condition exists and yields a sharper bound.",
+   "independent_verification": "The upper-bound proof pushes each gap-k gate to one side only, so it needs commutation only with the pattern gates on that side. Sufficient condition: for each gap gate g in gap k, there exists a side such that g commutes with s_1..s_k (left) or with s_{k+1}..s_L (right). The sharp bound is then depth <= 1 + sum_k sum_{g in gap k} min( k*[g commutes with s_1..s_k], (L-k)*[g commutes with s_{k+1}..s_L] ), with infinity when neither side is available. This reduces to H' exactly when every gap gate commutes with its nearer side, is decidable from the listing and _commutes alone, and is strictly weaker than all-L. Note the A2 counterexample fails even this weaker condition (h(1) commutes with neither side), so A2 refutes T-10' but not the repaired theorem - which is the correct outcome.",
+   "verdict": "CHARGE UPHELD (over-strength of the fix).",
+   "required_response": "Either state the theorem with the per-side condition and the sharp bound above, or justify why the weaker sufficient form is not adopted. Also state explicitly that the P1 counterexample is excluded by the repaired hypothesis, so P1 refutes T-10' only, not its repair."
+  },
+  {
+   "id": "A9",
+   "category": "theory",
+   "severity": "L",
+   "charge": "Is the planned condition decidable before search? (It must depend only on the listing and the gate set.)",
+   "independent_verification": "YES. _commutes at src/optimisation/certified_landscape.py:714-740 is a pure function of (name, qubits, angle) pairs (disjointness, same-single, same-axis-rotation, z-family, cx_control_z, cx_target_x, cz_z, same_swap, same_cz). It consults no cost, no horizon, no search state. So 'gap gate commutes with all L pattern gates' is decidable in O(sum_k g_k * L) predicate calls from the listing alone.",
+   "verdict": "CHARGE NOT UPHELD - recorded as a point in the fix's favour.",
+   "required_response": "State the decidability property explicitly in the theorem; it is a genuine strength and should be claimed."
+  },
+  {
+   "id": "A10",
+   "category": "statistics",
+   "severity": "M",
+   "charge": "proposed_theorem.md section 6 permits writing 'T-10' is proved (commutation domain) and exact instance-by-instance on the 204 L>=3 synthetic instances of E110'. The frozen CSV contradicts 'instance-by-instance exact'.",
+   "independent_verification": "docs/review/science_boost/2026-12-01_w1_theory/instances.csv, 204 rows: verdict CORRECTED_MATCH 121 (59.3%), CORRECTED_VACUOUS 77 (37.7%), CORRECTED_DEPTH_MISMATCH 6 (2.9%); certified=1 on 121 rows and 0 on 83. below_status: EXACT_H_LOCAL_OPTIMUM 197, EXACT_ESCAPE 6, RESOURCE_BOUNDED_NO_WITNESS 1.",
+   "verdict": "CHARGE UPHELD.",
+   "required_response": "Reword section 6 to '121/204 exact; 77 vacuous at the 20k state budget; 6 strictly-less-than-H' rows'. Do not write '逐条精确'."
+  },
+  {
+   "id": "A11",
+   "category": "statistics",
+   "severity": "M",
+   "charge": "The round-29 witness side is resource-truncated for 76/77 rows, and the two-sided certificates are valid on fewer than two thirds of the rows.",
+   "independent_verification": "docs/review/science_boost/2026-12-03_w1_theory/witness_completion.csv, 77 rows: status WITNESS_CERTIFIED_SEARCH_INCOMPLETE 75, RESOURCE_BOUNDED 1, EXACT_ESCAPE 1; witness_budget=200000 and witness_time_s=75 on all 77; two_sided_valid=1 on 48 rows and 0 on 29; isolated=1 on 48 and 0 on 29. lb_status EXACT_H_LOCAL_OPTIMUM 76, RESOURCE_BOUNDED_NO_WITNESS 1.",
+   "verdict": "CHARGE UPHELD.",
+   "required_response": "Report n=48 (not 77) for any two-sided claim; state that the 77 round-2 VACUOUS rows re-run at 200k still did not close and are excluded from the denominator explicitly."
+  },
+  {
+   "id": "A12",
+   "category": "statistics",
+   "severity": "M",
+   "charge": "The negative control does not measure what it claims: 7 of its 8 leaks are closed by a rule other than the marked one, and the CSV has no isolation filter, so it cannot separate 'the mutation broke the pattern' from 'this listing admits an unrelated escape'.",
+   "independent_verification": "docs/review/science_boost/2026-12-03_w1_theory/negative_control.csv, 120 rows, verdict CONTROL_CLEAN 112 / CONTROL_LEAK 8; exact=1 on all 120; pair_rejected=0 and redraws=0 on all 120. Of the 8 leaks, closing_rule is quartz_v1:6_2 (x2), 8_2, 599_4, 508_3, 518_3, 519_3 and pair_v1.self_inverse - i.e. 7/8 close via a rule that is not the mutated pattern's rule. The CSV has no 'isolated' column. Compare the base rate of non-isolation in the same round: isolated=0 on 29/77 = 37.7% of witness_completion rows, versus the control's 8/120 = 6.7% leak rate - a ~6x discrepancy that is unexplained.",
+   "verdict": "CHARGE UPHELD.",
+   "required_response": "Add isolated / closing_rule == rule_id filtering to the negative control and report the leak rate on the isolated stratum; report the 37.7% non-isolation base rate alongside the 6.7% control leak rate and explain the gap."
+  },
+  {
+   "id": "A13",
+   "category": "statistics",
+   "severity": "L",
+   "charge": "Ledger C27's sentence 'all 8 negative-control leaks land in the failing family' is not supported by the frozen CSV as written.",
+   "independent_verification": "The 8 leaks in 2026-12-03_w1_theory/negative_control.csv have gaps 0;2;0 (x4), 1;1;0 (x2), 0;1;0 (x1), 0;1;1 (x1), all with family=F2_L4. None has gaps 1;2;1, which is the R_L4_121 refutation family. The failing family in summary.json's depth_equality block is F2_L4 (equality_rate 0.785714).",
+   "verdict": "CHARGE UPHELD as an ambiguity.",
+   "required_response": "Disambiguate 'failing family' as F2_L4 or correct the sentence. Also note that the leak gap distribution is concentrated on middle-gap vectors, so the control's leak risk is correlated with the gap shape under test - this is the C7 non-independence concern, restated precisely."
+  },
+  {
+   "id": "A14",
+   "category": "repro",
+   "severity": "L",
+   "charge": "The 543 instances are not reproducible through the public Qiskit path; they are hand-built LandscapeState listings whose gap structure the standard route destroys.",
+   "independent_verification": "scripts/e110_gap_sum_probe.py:26-35 and :766-770: the Qiskit route (normalize_circuit -> state_from_circuit) is executed as a cross-check and destroys the construction, because transpile at optimization_level=0 emits a wire-consecutive listing that sweeps every cross-wire filler to the tail and collapses the gaps to zero; measured per instance in the 'qiskit_gaps_collapsed' column.",
+   "verdict": "CHARGE UPHELD as a scope limitation (disclosed in the script, so not misconduct).",
+   "required_response": "Any manuscript claim must say 'listing-level, not circuit-level', and the qiskit_gaps_collapsed rate must be reported alongside n."
+  },
+  {
+   "id": "A15",
+   "category": "related-work",
+   "severity": "M",
+   "charge": "T-10' is an instantiation of classical Mazurkiewicz trace theory, and the 'adjacent-only commutation check is insufficient' observation is the classical fact that a letter must commute with every letter it crosses. The novelty framing must be corrected.",
+   "independent_verification": "WebSearch (2026-12-07). The reachable set under adjacent commutation is exactly the set of linear extensions of the trace poset: Cartier & Foata, 'Problemes combinatoires de commutation et rearrangements' (1969); Mazurkiewicz, 'Concurrent program schemes and their interpretations' (1977) and 'Trace theory' (1987); Diekert & Rozenberg, 'The Book of Traces' (1995). The weight min(k, L-k) is the number of pattern-gate crossings, i.e. the adjacent-transposition distance between two linear extensions of that poset. No work was found that states this specific numeric bound for Quartz rule words. Closest quantitative neighbours, both different problems: arXiv 2507.12199 (Token Meeting Problem, Omega(n^2)/O(n^2) swap bounds for commuting-gate qubit routing) and arXiv 2503.03227 (SSR, SWAP/CNOT generalized commutation, heuristic with no step bound).",
+   "verdict": "CHARGE UPHELD as a framing defect, not a novelty collision.",
+   "required_response": "Cite Cartier-Foata / Mazurkiewicz / Diekert-Rozenberg and state the contribution as an instantiation with a search-level certificate, not as a new step bound. Do not claim the adjacent-only flaw as a new observation."
+  },
+  {
+   "id": "A16",
+   "category": "experiment",
+   "severity": "L",
+   "charge": "Self-retracted attacks, recorded so the controller does not re-derive them. (i) The '20 reachable arrangements' figure. (ii) The engine semantics. (iii) Oracle independence.",
+   "independent_verification": "(i) The 20 is CORRECT: brute-force BFS over the exchange graph of H0 X1 Z0 X2 H0 with disjointness commutation gives exactly 20 reachable arrangements and 0 with the pattern contiguous. My initial 60 (=5!/2!) was wrong because z0 and h0 share qubit 0 and therefore do not commute, which traps Z0 at positions {1,2,3}. (ii) The engine semantics are read CORRECTLY: resource_status=COMPLETE plus exactness_status=EXACT_FINITE_HORIZON plus EXACT_H_LOCAL_OPTIMUM does mean exhaustive no-escape at that horizon (certified_landscape.py:1857-1890; docstring :1718-1724). (iii) The 'independent matrix oracle' is NOT fully independent: it necessarily shares the gate-set definition and the _commutes predicate with the engine (certified_landscape.py:661-740), so agreement between the two is not an independent check of the commutation predicate itself.",
+   "verdict": "(i) and (ii) NOT UPHELD - the controller is right. (iii) UPHELD as a minor framing point.",
+   "required_response": "State that the oracle shares _commutes with the engine, so their agreement does not independently validate the commutation predicate. Keep the 20/0 figures as they are."
+  }
+ ],
+ "counts": {"H": 4, "M": 8, "L": 4, "total": 16}
+}

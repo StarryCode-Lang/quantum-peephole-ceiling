@@ -1,0 +1,107 @@
+{
+ "round": 30,
+ "agent": "w6-redteam",
+ "date": "2026-12-07",
+ "target": "P1 counterexample to T-10' upper bound + planned conditional-bound repair",
+ "attack_counts": {"total": 16, "H": 4, "M": 8, "L": 4},
+ "high_severity_ids": ["A1", "A2", "A5", "A6"],
+ "headline_verdict": "P1's substance holds, but the controller's specific counterexample does not. A legitimate counterexample is supplied and verified on the frozen engine. Separately, the 543-instance evidence base is structurally incapable of discriminating T-10''s hypothesis from the strengthened one.",
+ "counterexample_status": {
+  "controller_instance_H0_X1_Z0_X2_H0": "INVALID as a rule-library instance: 0 of 1488 rules contain the gate-name sequence (h,x,x,h); 0 match the qubit-canonical template; the library alphabet is {h,x,rz,cx} with no z. It still refutes the LITERAL text of T-10' (which never states the pattern is a rule word), but it does not refute the theorem for library rules.",
+  "controller_numbers_20_and_0": "CORRECT. Independently recomputed: 20 reachable arrangements, 0 with the pattern contiguous. Z0 is trapped at positions {1,2,3} because z0 and h0 share qubit 0 and do not commute.",
+  "engine_semantics": "CORRECTLY read. resource_status=COMPLETE + exactness_status=EXACT_FINITE_HORIZON + EXACT_H_LOCAL_OPTIMUM means exhaustive no-escape at that horizon (certified_landscape.py:1857-1890, docstring :1718-1724). It does not bound depth at infinity.",
+  "oracle_independence": "PARTIAL. The oracle necessarily shares the gate-set definition and _commutes with the engine (certified_landscape.py:661-740), so agreement is not an independent check of the commutation predicate.",
+  "supplied_legitimate_counterexample": {
+   "rule_id": "quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor",
+   "pattern_source_word": "cx(2,1) x(2) cx(2,0) cx(2,1)",
+   "cost_delta": -1,
+   "listing": "cx(2,1) x(2) h(1) cx(2,0) cx(2,1)",
+   "L": 4,
+   "gaps": [0, 1, 0],
+   "H_prime": 3,
+   "hypothesis_adjacent_only_holds": true,
+   "strengthened_all_L_holds": false,
+   "reachable_arrangements": 3,
+   "arrangements_with_pattern_contiguous": 0,
+   "gap_gate_reachable_positions": [1, 2, 3],
+   "engine_h3_h4_h5_h6": "all EXACT_H_LOCAL_OPTIMUM, escape_depth=None, best_cost=baseline_cost=5, resource_status=COMPLETE, exactness_status=EXACT_FINITE_HORIZON",
+   "contiguous_state_cost": 4,
+   "contiguous_state_cost_reducing_actions": 1,
+   "listing_root_cost_reducing_actions": 0,
+   "listing_root_cost_neutral_exchanges": 4,
+   "protocol_compatible": "this rule_id appears in the frozen 2026-12-01_w1_theory/instances.csv"
+  }
+ },
+ "most_damaging_attack": {
+  "id": "A5",
+  "statement": "Every filler in the 543-instance evidence base is a single-qubit h on a fresh ancilla untouched by the pattern (scripts/e110_gap_sum_probe.py:13-16 and :759-761, 'one distinct ancilla per filler, so no filler-filler or filler-pattern pair can form'). Such a filler commutes with ALL L pattern gates, so both the adjacent-only hypothesis and the strengthened all-L hypothesis are vacuously true on every sample. The two hypotheses are indistinguishable on the entire evidence base, and the stratum where they differ - gap gate commuting with s_k,s_{k+1} but with neither s_1 nor s_L - is exactly where the legitimate counterexample lives and is unsampled.",
+  "consequence": "'0/543 violations' provides zero support for choosing the weaker hypothesis over the stronger one. Any defence of the hypothesis choice must pre-register and run a non-ancilla-filler stratum."
+ },
+ "conditional_bound_repair_assessment": {
+  "decidable_before_search": true,
+  "decidability_evidence": "_commutes at src/optimisation/certified_landscape.py:714-740 is a pure function of (name, qubits, angle); it consults no cost, horizon or search state.",
+  "too_strong": true,
+  "sharper_sufficient_condition": "for each gap gate g in gap k, there exists a side such that g commutes with s_1..s_k (left) or with s_{k+1}..s_L (right)",
+  "sharp_bound": "depth <= 1 + sum_k sum_{g in gap k} min( k*[g commutes with s_1..s_k], (L-k)*[g commutes with s_{k+1}..s_L] )",
+  "equality_restored": false,
+  "equality_evidence": "instances.csv has 6 CORRECTED_DEPTH_MISMATCH rows (5x L=4 gaps=1;2;1, 1x L=5 gaps=1;1;1;1) with corrected_horizon=7 and corrected_depth=6; those instances use fresh-ancilla h fillers and therefore satisfy the strengthened condition too. The word '恰为' must be deleted.",
+  "fix_is_sufficient": true,
+  "fix_sufficiency_evidence": "Two attempted refutations, 1383 rule instances scanned, 0 violations: (i) L=5 gaps (1,1,0,0) with a=h(anc) in gap 1 and b=x(anc) in gap 2, 400 rules, min swaps 3, depth 4 = H' 4; (ii) L=5 gaps (0,0,1,1,0) with A in gap 3 and B in gap 4, 983 rules, min swaps 3, depth 4 = H' 4. Mechanism: gates pushed to the same side preserve their relative order, so no gate-gate crossing is ever required. Recorded so the controller does not re-derive it.",
+  "min_k_L_minus_k_weight_derivation": "No derivation is given in proposed_theorem.md. It equals the number of pattern-gate crossings, i.e. the adjacent-transposition distance between two linear extensions of the trace poset; it is not a fitted constant but it is also not new."
+ },
+ "statistics_findings": {
+  "instances_csv_204_rows": {"CORRECTED_MATCH": 121, "CORRECTED_VACUOUS": 77, "CORRECTED_DEPTH_MISMATCH": 6, "certified_1": 121, "certified_0": 83},
+  "instances_round1_csv_210_rows": {"COUNTEREXAMPLE_NO_ESCAPE": 194, "NON_ISOLATING_INSTANCE": 6, "PASS_T10": 10},
+  "witness_completion_csv_77_rows": {
+   "closing_rule_differs_from_marked": 28,
+   "isolated_0": 29,
+   "two_sided_valid_0": 29,
+   "status": {"WITNESS_CERTIFIED_SEARCH_INCOMPLETE": 75, "RESOURCE_BOUNDED": 1, "EXACT_ESCAPE": 1},
+   "witness_budget": 200000,
+   "witness_time_s": 75,
+   "lb_status": {"EXACT_H_LOCAL_OPTIMUM": 76, "RESOURCE_BOUNDED_NO_WITNESS": 1}
+  },
+  "negative_control_csv_120_rows": {
+   "CONTROL_CLEAN": 112,
+   "CONTROL_LEAK": 8,
+   "leaks_closed_by_non_marked_rule": 7,
+   "leak_gaps": {"0;2;0": 4, "1;1;0": 2, "0;1;0": 1, "0;1;1": 1},
+   "leak_family": "all F2_L4; none has gaps 1;2;1 (R_L4_121)",
+   "has_isolated_column": false,
+   "non_isolation_base_rate_same_round": 0.377,
+   "control_leak_rate": 0.0667,
+   "unexplained_discrepancy_factor": 5.6
+  }
+ },
+ "related_work": {
+  "framework": "Mazurkiewicz trace theory: Cartier & Foata (1969), Mazurkiewicz (1977, 1987), Diekert & Rozenberg 'The Book of Traces' (1995). The reachable set under adjacent commutation is the set of linear extensions of the trace poset; min(k,L-k) is the adjacent-transposition distance between two linear extensions.",
+  "specific_bound_collision_found": false,
+  "closest_neighbours": [
+   "arXiv 2507.12199 - Token Meeting Problem, Omega(n^2)/O(n^2) swap bounds for commuting-gate qubit routing; different problem",
+   "arXiv 2503.03227 - SSR, SWAP/CNOT generalized commutation; heuristic, no step bound"
+  ],
+  "required_action": "cite the trace-theory framework and state the contribution as an instantiation with a search-level certificate; do not claim the adjacent-only flaw as a new observation"
+ },
+ "self_retracted_attacks": [
+  "The '20 reachable arrangements' figure is CORRECT; my initial 60 (=5!/2!) was wrong because z0 and h0 share qubit 0.",
+  "The engine semantics are CORRECTLY read; COMPLETE + EXACT_FINITE_HORIZON + EXACT_H_LOCAL_OPTIMUM does mean exhaustive no-escape at that horizon.",
+  "The planned all-L fix is SUFFICIENT; two refutation attempts over 1383 rule instances produced 0 violations."
+ ],
+ "artefacts": [
+  "attacks.json",
+  "independent_recompute.csv",
+  "verdict.md",
+  "summary.json",
+  "MANIFEST.json",
+  "_hunt.py",
+  "_trap_candidates.json",
+  "_verify_legit.py",
+  "_verify2.py",
+  "_legit_counterexample.json",
+  "_fix_test.py",
+  "_fix_insufficient.json",
+  "_fix_viol.py",
+  "_fix_violation.json",
+  "_trace.py"
+ ]
+}

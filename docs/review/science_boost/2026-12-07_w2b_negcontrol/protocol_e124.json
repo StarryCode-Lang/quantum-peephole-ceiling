@@ -1,0 +1,281 @@
+{
+  "budgets": {
+    "max_attempts_per_row": 24,
+    "negative_control_state_budget": 60000,
+    "negative_control_time_seconds": 20.0,
+    "workers": 6
+  },
+  "defect_addressed": {
+    "id": "red-team C7",
+    "remedy": "stratify by rule-length class AND by filler regime; report per-family clean rates and the leak family distribution; fail the gate if leaks concentrate in a single family.",
+    "statement": "round-29 negative control scored 112/120 = 0.933 with all 8 leaks on L=4 rules, i.e. the rule set of the falsified family R_L4_121; the control group was not independent of the failure."
+  },
+  "determinism": {
+    "csv": "lineterminator='\\n', utf-8, newline=''",
+    "json": "newline='', sort_keys=True, indent=2, no wall-clock timestamp",
+    "manifest": "sha256 of every artefact except MANIFEST.json itself"
+  },
+  "driver": {
+    "path": "docs/review/science_boost/2026-12-07_w2b_negcontrol/e124_stratified_negative_control.py",
+    "sha256": "b94f9cca1b15496af022ead3a417eaeaec53ed78b375178b3608799c4f5af4a3"
+  },
+  "expectation": "no escape at H' for every scored row",
+  "experiment_id": "E124_STRATIFIED_NEGATIVE_CONTROL_2026_12_07",
+  "families": {
+    "A_L3_commuting": {
+      "filler_type": "all_commuting",
+      "gap_vectors": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "gate_exclusion_reason": "",
+      "gate_family": true,
+      "length": 3,
+      "planned_rows": 56,
+      "rule_selection": "all"
+    },
+    "A_L4_commuting": {
+      "filler_type": "all_commuting",
+      "gap_vectors": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "gate_exclusion_reason": "",
+      "gate_family": true,
+      "length": 4,
+      "planned_rows": 56,
+      "rule_selection": "all"
+    },
+    "A_L5_commuting": {
+      "filler_type": "all_commuting",
+      "gap_vectors": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "gate_exclusion_reason": "",
+      "gate_family": true,
+      "length": 5,
+      "planned_rows": 56,
+      "rule_selection": "first_n"
+    },
+    "B_L3_blocked": {
+      "filler_type": "outer_blocked",
+      "gap_vectors": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "gate_exclusion_reason": "the frozen library contains only 6 outer-blocked filler placements at L=3 (6 of the 13 L=3 rules), so this family cannot reach 40 distinct listings without reusing a listing; it is reported but excluded from the per-family minimum",
+      "gate_family": false,
+      "length": 3,
+      "planned_rows": 48,
+      "rule_selection": "blocked"
+    },
+    "B_L4_blocked": {
+      "filler_type": "outer_blocked",
+      "gap_vectors": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "gate_exclusion_reason": "",
+      "gate_family": true,
+      "length": 4,
+      "planned_rows": 56,
+      "rule_selection": "blocked"
+    },
+    "B_L5_blocked": {
+      "filler_type": "outer_blocked",
+      "gap_vectors": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "gate_exclusion_reason": "",
+      "gate_family": true,
+      "length": 5,
+      "planned_rows": 56,
+      "rule_selection": "blocked"
+    }
+  },
+  "filler_regimes": {
+    "all_commuting": "every filler is a fresh-ancilla h (commutes with every gate); identical to the round-29 regime, kept as a regression",
+    "outer_blocked": "the first filler of one gap is a single-qubit gate on a rule qubit that commutes with s_k and s_{k+1} (T-10' hypothesis holds) but fails to commute with some outer pattern gate s_j (j<k or j>k+1); all other fillers are fresh-ancilla h"
+  },
+  "gate": {
+    "clean_definition": "CONTROL_CLEAN / scored; a leak is an EXACT escape at H'",
+    "clean_rate_min": 0.95,
+    "leak_concentration_rule": "n_leaks == 0 or leaks span >= 2 families",
+    "per_family_scored_min": 40,
+    "scored_definition": "rows with verdict in {CONTROL_CLEAN, CONTROL_LEAK}; TRUNCATED and NO_VALID_MUTATION rows are excluded and reported",
+    "total_scored_min": 120
+  },
+  "horizon": "H' = 1 + corrected_exchanges(gaps) (same convention as E110/E116)",
+  "inputs": {
+    "e123b_certification": {
+      "path": ".workbuddy/state/r30/e123b_certification.json",
+      "sha256": "4a2c7c996554502cbf2b9d3ac7d0faec0db59762031cf7f11019b13ecee42ad6"
+    },
+    "round29_negative_control": {
+      "path": "docs/review/science_boost/2026-12-03_w1_theory/negative_control.csv",
+      "sha256": "4435bfcebd3e5d92384e91e0a8452d16c767467f33e5dee568f29d72be6b2852"
+    },
+    "rule_library": {
+      "path": "data\\v13\\e43_quartz_rule_import\\generation_a\\rule_library.json",
+      "sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+    }
+  },
+  "mutation": {
+    "construction": "replace exactly one pattern op by a different gate on the same qubits (cx -> single-qubit gate on its control qubit)",
+    "mutation_index": "(ordinal + attempt) % L",
+    "redraw": "a void candidate is redrawn from the next (index, replacement); if all candidates are void the row is NO_VALID_MUTATION and is not scored",
+    "replacement_order": [
+      "h",
+      "x",
+      "rz"
+    ],
+    "void_rules": {
+      "V1_pair_rule": "any root legal action with rule_id prefix 'pair_v1'",
+      "V2_root_reducing": "any root legal action with cost_delta < 0",
+      "V3_new_library_template": "the mutated gate lies inside the matched span of a root quartz library rule action (stricter than round 29, which only checked pair rules)",
+      "V4_pattern_still_occurs": "the original pattern word is still a subsequence of the mutated listing"
+    }
+  },
+  "new_context": {
+    "consequence": "the negative control must also cover the outer-blocked filler regime, otherwise it only tests 'the mutated pattern cannot close' and never tests the outer-blocking mechanism.",
+    "source": ".workbuddy/state/r30/e123_premise_scan.py, e123b_certify.py, e123b_certification.json",
+    "statement": "the T-10' upper bound itself is falsified: its construction pushes a gap-k filler past OUTER pattern gates, which the hypothesis does not license.  1635 hypothesis-satisfying filler placements in 200/210 frozen rules are blocked by an outer pattern gate; 31/32 certified L=4 instances measure depth = infinity > H'."
+  },
+  "round": 30,
+  "task": "CO-2 / E124: stratified negative control, independent of the falsified family",
+  "written_before_first_search": true
+}

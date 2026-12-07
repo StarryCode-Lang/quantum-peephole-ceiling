@@ -1,0 +1,158 @@
+{
+ "scan_date": "2026-12-07",
+ "transport_failures": [
+  {
+   "source": "s2",
+   "query": "s2_rule_rewrite",
+   "reason": "S2 bulk HTTP 429"
+  },
+  {
+   "source": "s2",
+   "query": "s2_commutation",
+   "reason": "S2 bulk HTTP 429"
+  },
+  {
+   "source": "s2",
+   "query": "s2_commutation_closure",
+   "reason": "S2 bulk HTTP 429"
+  },
+  {
+   "source": "s2",
+   "query": "s2_hypergraph",
+   "reason": "S2 bulk HTTP 429"
+  },
+  {
+   "source": "s2",
+   "query": "s2_quartz",
+   "reason": "S2 bulk HTTP 429"
+  },
+  {
+   "source": "s2",
+   "query": "s2_equivalence",
+   "reason": "S2 bulk HTTP 429"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_peephole",
+   "reason": "OpenAlex HTTP 429 retry_after=68244s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_template",
+   "reason": "OpenAlex HTTP 429 retry_after=68230s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_reachability",
+   "reason": "OpenAlex HTTP 429 retry_after=68214s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_commutation",
+   "reason": "OpenAlex HTTP 429 retry_after=68196s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_commutation_closure",
+   "reason": "OpenAlex HTTP 429 retry_after=68179s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_ancilla_reorder",
+   "reason": "OpenAlex HTTP 429 retry_after=68157s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_exact_pattern",
+   "reason": "OpenAlex HTTP 429 retry_after=68141s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_hypergraph",
+   "reason": "OpenAlex HTTP 429 retry_after=68124s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_equivalence",
+   "reason": "OpenAlex HTTP 429 retry_after=68105s"
+  },
+  {
+   "source": "openalex",
+   "query": "oa_rewrite",
+   "reason": "OpenAlex HTTP 429 retry_after=68084s"
+  }
+ ],
+ "future_dates": [],
+ "multi_source_date_conflicts": [
+  {
+   "id": "arxiv:2612.03441",
+   "title": "A categorical harness for simultaneous end-to-end compilation of variational quantum programs",
+   "date": "2026-12-02"
+  },
+  {
+   "id": "arxiv:2611.21270",
+   "title": "SCOPE: A Physical Execution Latency-Guided Quantum Circuit Compilation Framework",
+   "date": "2026-11-16"
+  },
+  {
+   "id": "arxiv:2610.40988",
+   "title": "Variational Programs with Open Clocks",
+   "date": "2026-10-29"
+  },
+  {
+   "id": "arxiv:2609.37101",
+   "title": "Minimal building blocks for molecular quantum circuits with exact spin symmetry",
+   "date": "2026-09-29"
+  },
+  {
+   "id": "arxiv:2609.31312",
+   "title": "Causal Query Compression for Lindblad Dynamics: Optimal Queries and Nearly Linear Local Simulation",
+   "date": "2026-09-25"
+  },
+  {
+   "id": "arxiv:2609.11153",
+   "title": "Optimal T-Count for Block Encodings of Fermionic and Spin Hamiltonians",
+   "date": "2026-09-10"
+  },
+  {
+   "id": "doi:10.1145/3770743.3804087",
+   "title": "Fast Template Matching for Quantum Circuits Using Hypergraph",
+   "date": "2026-07-26"
+  },
+  {
+   "id": "arxiv:2606.28866",
+   "title": "Quantum Variational Approaches to the Maximum Independent Set Problem at Utility Scale",
+   "date": "2026-06-27"
+  },
+  {
+   "id": "arxiv:2606.17589",
+   "title": "Asymptotically Optimal Circuit Depth for Diagonal Unitary Synthesis and Compilation on Two-Dimensional Grids",
+   "date": "2026-06-16"
+  },
+  {
+   "id": "arxiv:2604.09956",
+   "title": "Logical Compilation for Multi-Qubit Iceberg Patches",
+   "date": "2026-04-10"
+  },
+  {
+   "id": "arxiv:2602.05425",
+   "title": "Matchgate synthesis via Clifford matchgates and $T$ gates",
+   "date": "2026-02-05"
+  },
+  {
+   "id": "arxiv:2506.15116",
+   "title": "Optimal Compilation Strategies for QFT Circuits in Neutral-Atom Quantum Computing",
+   "date": "2025-06-18"
+  },
+  {
+   "id": "doi:10.22331/q-2024-03-14-1281",
+   "title": "Compiling Quantum Circuits for Dynamically Field-Programmable Neutral Atoms Array Processors",
+   "date": "2023-06-06"
+  }
+ ],
+ "notes": [
+  "D18: venv certifi bundle used for all TLS.",
+  "S2 per-paper endpoints are 429 from this host; bulk endpoint only.",
+  "arXiv id lookups outside the 2023+ window are recorded, never padded."
+ ]
+}

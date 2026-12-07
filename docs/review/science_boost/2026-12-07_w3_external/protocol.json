@@ -1,0 +1,69 @@
+{
+  "experiment_id": "W3_BLOCKED_GAP_CENSUS_2026_12_07",
+  "round": 30,
+  "worker": "w3-external",
+  "preregistered_before_full_run": true,
+  "purpose": "External validity of the round-30 controller finding that the hypothesis of T-10' (every gate inside gap k commutes with s_k and s_{k+1}) is not sufficient: the upper-bound construction must also cross OUTER pattern gates. Measure how often a real-corpus window contains an occurrence that satisfies the hypothesis yet has no open route out of the span.",
+  "panel": {
+    "definition": "the exact (panel, circuit, window_width, window_start) cells of data/v18/e107_effect_size_law/window_effect.csv",
+    "panels": ["qasmbench (E105, 24 hash-pinned instances)", "mqt (E97, 30 cached instances)"],
+    "widths": [4, 6, 8, 16, 32],
+    "max_windows_per_width": 240,
+    "stride": "ceil(available / 240), identical to scripts/e107_effect_size_law.py::plan_jobs",
+    "window_state": "experiments.e46_window_landscape.run.window_state over the normalized circuit state (same as E107)",
+    "regeneration_contract": "the regenerated cell set must equal the frozen CSV cell set; mismatch is a self-check failure, never a silent filter"
+  },
+  "rule_library": {
+    "path": "data/v13/e43_quartz_rule_import/generation_a/rule_library.json",
+    "scope": "e44_core_v1",
+    "patterns_used": "distinct serialized source patterns with source length L >= 3 (127 patterns: 32 with L=3, 95 with L=4)",
+    "note": "inside e44_core_v1 the maximal source length is 4, so L >= 5 cannot occur"
+  },
+  "definitions": {
+    "occurrence": "injective template->actual qubit map plus strictly increasing positions p_1<...<p_L such that every source operation matches the listing gate at that position (ordered qubits, consistent parameter labels). Occurrences need NOT be contiguous.",
+    "gap": "g_k = p_{k+1} - p_k - 1 for k = 1..L-1",
+    "commutes": "src.optimisation.certified_landscape._commutes is not None (the engine's own exchange relation)",
+    "hypothesis_holds": "for every gap k with g_k > 0, every gate inside the gap commutes with s_k and s_{k+1}",
+    "left_open": "every gate inside gap k commutes with every s_j, j <= k",
+    "right_open": "every gate inside gap k commutes with every s_j, j >= k+1",
+    "gap_blocked": "g_k > 0 and not left_open and not right_open",
+    "occurrence_blocked": "hypothesis_holds and some gap is blocked",
+    "H_prime": "1 + sum_k g_k * min(k, L-k), the T-10' upper bound"
+  },
+  "reported_quantities": [
+    "windows",
+    "windows_with_l3plus_occurrence",
+    "windows_with_hypothesis_holds",
+    "windows_with_blocked_occurrence",
+    "share_blocked_of_all_windows",
+    "share_blocked_of_l3plus_windows",
+    "occurrences_total / occurrences_hypothesis_holds / occurrences_blocked / occurrences_contiguous",
+    "by_panel / by_width / by_circuit breakdowns"
+  ],
+  "no_silent_exclusion": {
+    "engine_errors": "not applicable (no engine run in this census)",
+    "non_equivalence": "circuits that fail normalize/equivalence are kept as REFUSED rows in panel_rows",
+    "truncation": "occurrence enumeration is capped at 200000 occurrences per window; a capped window is flagged in occurrence_cap_truncated and counted in windows_cap_truncated",
+    "timeouts": "none; the census is pure enumeration"
+  },
+  "self_checks": [
+    "pattern_count > 0",
+    "in_scope_counterexample_detected: pattern cx(0,1) cx(1,0) h(0) cx(0,1) with filler z(1) -> hypothesis holds, occurrence blocked, H' = 3",
+    "all_commuting_filler_not_blocked: same pattern with filler h(2) on a fresh auxiliary qubit -> not blocked (this is the special case all 543 existing samples fall into)",
+    "l3_never_blocked: exhaustive over 32 L=3 patterns x 2 gap positions x 96 candidate gates -> 0 blocked occurrences",
+    "frozen_e107_cell_set_match: regenerated cell set equals the frozen CSV cell set"
+  ],
+  "claim_boundaries": {
+    "cannot_claim": [
+      "no second rule library: everything is measured on the single frozen library under e44_core_v1",
+      "no Docker / no containerised reproduction of this census",
+      "no QPU / hardware execution",
+      "no claim that a blocked occurrence is unreachable in the full (non-exchange) action space: the census only shows the exchange-only route of T-10' is closed",
+      "no claim about depth: this census does not run any search"
+    ]
+  },
+  "second_task_status": {
+    "pass_routing_or_budget_allocation": "NOT EXECUTED",
+    "reason": "time budget of the round; a preregistered joint criterion (semantic correctness + output quality + end-to-end wall time) needs a full certified-engine rerun at >=2 budget policies on the same panel, which does not fit the remaining budget. Design notes are recorded in notes.md; no numbers are reported."
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "amendment": {
+    "pilot": "13 instances, one every 33rd of the first 400 selected rows, run before this amendment purely to measure per-instance cost; the pilot rows are NOT written to premise_audit.csv and are not part of any scored denominator",
+    "status": "this amendment was written before the certification stage was executed",
+    "what": "CERTIFY_CAP raised from 400 to 1000 (i.e. no cap) after a 13-instance timing pilot",
+    "why": "the 400 cap truncated the (rule_id, gap) pairs alphabetically, which would have biased the certified set toward low rule_id values"
+  },
+  "analytic_prediction": {
+    "bound_violated_predicted": "predicted_depth empty, or predicted_depth > H'",
+    "left_exit_cost": "k if every s_1..s_{k-1} commutes with the filler, else blocked",
+    "note": "exchange-only prediction; the engine may still escape earlier through a rival rewrite",
+    "predicted_depth": "1 + min(free exit costs); empty string when both sides are blocked",
+    "right_exit_cost": "L-k if every s_{k+2}..s_L commutes with the filler, else blocked"
+  },
+  "applicability_domain": {
+    "population": "the 543 samples behind C27: 127 frozen round-2 rows of 2026-12-01_w1_theory/instances.csv with a measured corrected_depth, plus 416 rows of 2026-12-03_w1_theory/instances.csv with verdict ISOLATED_MATCH",
+    "read_only": "neither CSV is modified",
+    "reconstruction": "scripts/e110_gap_sum_probe.py build_listing, the construction both runs used",
+    "test": "every filler of the reconstructed listing commutes with all L pattern gates"
+  },
+  "certification": {
+    "oracle_A": "own exhaustive BFS over orderings under adjacent commuting swaps; adjacency from exact unitaries (matrix) and, separately, from the engine predicate; does NOT reuse iter_legal_actions / _exchange_actions",
+    "oracle_B": {
+      "function": "search_landscape_horizons_compact",
+      "horizons": "H'-1, H', H'+1, H'+2 (single BFS to H'+2)",
+      "rule_scope": "full",
+      "state_budget": 200000,
+      "time_budget_seconds": 60.0
+    }
+  },
+  "classification": {
+    "PREMISE_OK_BOUND_HOLDS": "premise_ok == 1 and engine escape_depth is not None and <= H'",
+    "PREMISE_OK_BOUND_VIOLATED": "premise_ok == 1 and (engine escape_depth is empty at H'+2 with an EXACT status, or escape_depth > H')",
+    "PREMISE_VIOLATED": "premise_ok == 0; excluded from every denominator",
+    "TRUNCATED": "premise_ok == 1 but the engine status is not EXACT*; reported, not scored"
+  },
+  "controller_probe": {
+    "H_prime": 3,
+    "L": 4,
+    "gaps": [
+      0,
+      1,
+      0
+    ],
+    "listing": "H0 X1 Z0 X2 H0",
+    "pattern": "H0 X1 X2 H0",
+    "result": "matrix oracle: 0 of 20 exchange-reachable orderings make the pattern contiguous; engine EXACT_H_LOCAL_OPTIMUM at h = 3,4,5,6"
+  },
+  "determinism": {
+    "csv": "lineterminator='\\n', utf-8, newline=''",
+    "json": "newline='', sort_keys=True, indent=2, no wall clock",
+    "manifest": "sha256 of every artefact in this directory except MANIFEST.json itself"
+  },
+  "experiment_id": "E120_PREMISE_AUDIT_2026_12_07",
+  "instance_construction": {
+    "filler_angle": 0.23,
+    "filler_gate_set": [
+      "h",
+      "x",
+      "rz"
+    ],
+    "filler_gate_set_source": "single-qubit gates actually occurring in the selected rules' source words",
+    "filler_qubits": "every qubit used by the rule, plus one fresh ancilla numbered source.num_qubits",
+    "listing": "the rule's own source word (pattern) in order, with exactly ONE filler spliced into exactly ONE gap (all other gaps empty)",
+    "state_path": "LandscapeState listing built directly (same convention as E110/E116)",
+    "why_single_filler": "one filler isolates the premise; H' = 1 + min(k, L-k) is then the smallest non-trivial value and the whole ladder is enumerable"
+  },
+  "negative_probe": {
+    "construction": "same rule, same gap, filler replaced by 'h' on a fresh ancilla (commutes with every pattern gate)",
+    "expectation": "engine escape_depth <= H' (the bound must come back)"
+  },
+  "premise": {
+    "T10prime_as_stated": "filler in gap k commutes with s_k and with s_{k+1}",
+    "commutation_cross_check": "exact unitary matrices (qiskit Operator), atol 1e-10",
+    "commutation_primary": "engine predicate src.optimisation.certified_landscape._commutes",
+    "has_outer_blocker": "at least one outer gate does not commute with the filler (matrix oracle)",
+    "outer_gate": "s_j with j <= k-1 or j >= k+2 (the gates the sec.3 upper-bound construction must cross but the sec.2 hypothesis says nothing about)",
+    "premise_ok": "both agree"
+  },
+  "question": "Is the T-10' UPPER BOUND depth <= H' = 1 + sum_k g_k*min(k,L-k) valid under its own stated hypothesis (every filler in gap k commutes with s_k and s_{k+1})?  If not, is the loophole non-empty on the frozen rule library?",
+  "round": 30,
+  "rule_selection": {
+    "by_length": {
+      "3": 13,
+      "4": 28,
+      "5": 169
+    },
+    "filters": {
+      "cost_delta": "< 0",
+      "rule_family": "quartz_v1",
+      "source_gate_count": ">= 3",
+      "symbolic_status": "PASS"
+    },
+    "ordering": "rule_id ascending",
+    "path": "data\\v13\\e43_quartz_rule_import\\generation_a\\rule_library.json",
+    "selected": 210
+  },
+  "scope_note": "rule_scope='full' for the same reason as E110 round 2 (e44_core_v1 caps L<=4 and 2 qubits, which would drop every L=5 rule).",
+  "selection_for_certification": {
+    "cap": 1000,
+    "cap_note": "CERTIFY_CAP is set above the total number of (rule_id, gap) pairs carrying a premise-ok + outer-blocked filler, so the certified set is the COMPLETE set of such pairs, not a sample",
+    "determinism": "no randomness, no wall-clock dependence",
+    "rule": "per (rule_id, gap) keep at most one filler per analytic class, class priority BOTH_BLOCKED > SHORTER_SIDE_BLOCKED > LONGER_SIDE_BLOCKED; within a class take the first filler in the deterministic candidate order (name asc, qubit asc)",
+    "unit": "(rule_id, gap k)"
+  },
+  "worker": "w1-theory"
+}

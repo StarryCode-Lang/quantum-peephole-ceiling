@@ -1,0 +1,265 @@
+{
+  "compute": {
+    "expanded_states": 20780,
+    "wall_min": 1.672,
+    "workers": 6
+  },
+  "driver": {
+    "path": "docs/review/science_boost/2026-12-07_w2b_negcontrol/e124_stratified_negative_control.py",
+    "sha256": "b94f9cca1b15496af022ead3a417eaeaec53ed78b375178b3608799c4f5af4a3"
+  },
+  "experiment": "E124",
+  "gate": {
+    "clean_rate": 0.867925,
+    "clean_rate_min": 0.95,
+    "leak_concentration_rule": "n_leaks == 0 or leaks span >= 2 families",
+    "leak_families": [
+      "A_L4_commuting",
+      "A_L5_commuting",
+      "B_L3_blocked",
+      "B_L4_blocked",
+      "B_L5_blocked"
+    ],
+    "leaks": 42,
+    "min_family_scored_including_auxiliary": 45,
+    "min_gate_family_scored": 51,
+    "per_family_scored_min": 40,
+    "status": "FAIL",
+    "total_scored": 318,
+    "total_scored_min": 120
+  },
+  "inputs": {
+    "e123b_certification": {
+      "path": ".workbuddy/state/r30/e123b_certification.json",
+      "sha256": "4a2c7c996554502cbf2b9d3ac7d0faec0db59762031cf7f11019b13ecee42ad6"
+    },
+    "round29_negative_control": {
+      "path": "docs/review/science_boost/2026-12-03_w1_theory/negative_control.csv",
+      "sha256": "4435bfcebd3e5d92384e91e0a8452d16c767467f33e5dee568f29d72be6b2852"
+    },
+    "rule_library": {
+      "path": "data\\v13\\e43_quartz_rule_import\\generation_a\\rule_library.json",
+      "sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+    }
+  },
+  "negative_control": {
+    "attempted": 328,
+    "by_family": [
+      {
+        "attempted": 56,
+        "clean": 56,
+        "clean_rate": 1.0,
+        "family": "A_L3_commuting",
+        "filler_type": "all_commuting",
+        "gate_family": true,
+        "leak_rules": [],
+        "leaks": 0,
+        "no_valid_mutation": 0,
+        "scored": 56,
+        "truncated": 0,
+        "void_total": 0
+      },
+      {
+        "attempted": 56,
+        "clean": 48,
+        "clean_rate": 0.857143,
+        "family": "A_L4_commuting",
+        "filler_type": "all_commuting",
+        "gate_family": true,
+        "leak_rules": [
+          "quartz_v1:157_2:1cdce9e37779->e80ebbca60e1:to_anchor",
+          "quartz_v1:158_2:a96a3128a872->f58c27047bcf:to_anchor",
+          "quartz_v1:159_2:b7fb7ce09ea5->bafc8a98999c:to_anchor",
+          "quartz_v1:162_2:e02232bde21e->483b341ef00c:to_anchor",
+          "quartz_v1:163_2:fac27c2dd9df->648afbf993d2:to_anchor",
+          "quartz_v1:166_2:4b28f5c4ff1e->9a9b8391cc0f:to_anchor",
+          "quartz_v1:167_2:2b3548d7a022->c098b1044846:to_anchor",
+          "quartz_v1:169_2:6326a018b747->bda16b3aa943:to_anchor"
+        ],
+        "leaks": 8,
+        "no_valid_mutation": 0,
+        "scored": 56,
+        "truncated": 0,
+        "void_total": 0
+      },
+      {
+        "attempted": 56,
+        "clean": 49,
+        "clean_rate": 0.875,
+        "family": "A_L5_commuting",
+        "filler_type": "all_commuting",
+        "gate_family": true,
+        "leak_rules": [
+          "quartz_v1:183_2:d5d28b53b8ed->6c1f9370564b:to_anchor",
+          "quartz_v1:185_2:d330e2844658->8855f60092a0:to_anchor",
+          "quartz_v1:187_2:acefa13bf01c->92fda964db7e:to_anchor",
+          "quartz_v1:191_2:17d6253897fd->0efe3f2bb51b:to_anchor",
+          "quartz_v1:195_2:c058427e85d3->cd6df132bdfa:to_anchor",
+          "quartz_v1:204_2:6d99a4bc4662->b02f45e7dace:to_anchor",
+          "quartz_v1:206_2:257234a2b11c->8e8d2314248f:to_anchor"
+        ],
+        "leaks": 7,
+        "no_valid_mutation": 0,
+        "scored": 56,
+        "truncated": 0,
+        "void_total": 30
+      },
+      {
+        "attempted": 48,
+        "clean": 40,
+        "clean_rate": 0.888889,
+        "family": "B_L3_blocked",
+        "filler_type": "outer_blocked",
+        "gate_family": false,
+        "leak_rules": [
+          "quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor",
+          "quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor",
+          "quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor",
+          "quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor",
+          "quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor"
+        ],
+        "leaks": 5,
+        "no_valid_mutation": 3,
+        "scored": 45,
+        "truncated": 0,
+        "void_total": 170
+      },
+      {
+        "attempted": 56,
+        "clean": 45,
+        "clean_rate": 0.833333,
+        "family": "B_L4_blocked",
+        "filler_type": "outer_blocked",
+        "gate_family": true,
+        "leak_rules": [
+          "quartz_v1:157_2:1cdce9e37779->e80ebbca60e1:to_anchor",
+          "quartz_v1:157_2:1cdce9e37779->e80ebbca60e1:to_anchor",
+          "quartz_v1:157_2:1cdce9e37779->e80ebbca60e1:to_anchor",
+          "quartz_v1:157_2:1cdce9e37779->e80ebbca60e1:to_anchor",
+          "quartz_v1:157_2:1cdce9e37779->e80ebbca60e1:to_anchor",
+          "quartz_v1:158_2:a96a3128a872->f58c27047bcf:to_anchor",
+          "quartz_v1:158_2:a96a3128a872->f58c27047bcf:to_anchor",
+          "quartz_v1:159_2:b7fb7ce09ea5->bafc8a98999c:to_anchor",
+          "quartz_v1:159_2:b7fb7ce09ea5->bafc8a98999c:to_anchor"
+        ],
+        "leaks": 9,
+        "no_valid_mutation": 2,
+        "scored": 54,
+        "truncated": 0,
+        "void_total": 130
+      },
+      {
+        "attempted": 56,
+        "clean": 38,
+        "clean_rate": 0.745098,
+        "family": "B_L5_blocked",
+        "filler_type": "outer_blocked",
+        "gate_family": true,
+        "leak_rules": [
+          "quartz_v1:160_2:1641528f46b6->6e92cd520c26:to_anchor",
+          "quartz_v1:160_2:1641528f46b6->6e92cd520c26:to_anchor",
+          "quartz_v1:165_2:298288fcb477->aeaef532d35e:to_anchor",
+          "quartz_v1:165_2:298288fcb477->aeaef532d35e:to_anchor",
+          "quartz_v1:165_2:298288fcb477->aeaef532d35e:to_anchor",
+          "quartz_v1:165_2:298288fcb477->aeaef532d35e:to_anchor",
+          "quartz_v1:168_2:af497a1bb165->175dfce81a9a:to_anchor",
+          "quartz_v1:168_2:af497a1bb165->175dfce81a9a:to_anchor",
+          "quartz_v1:168_2:af497a1bb165->175dfce81a9a:to_anchor",
+          "quartz_v1:168_2:af497a1bb165->175dfce81a9a:to_anchor",
+          "quartz_v1:170_2:511a43b03072->4c45635c2fe8:to_anchor",
+          "quartz_v1:171_2:4dafa8545cfd->b826a93ed508:to_anchor",
+          "quartz_v1:172_2:f5c9f8e6c4cc->5195956e2765:to_anchor"
+        ],
+        "leaks": 13,
+        "no_valid_mutation": 5,
+        "scored": 51,
+        "truncated": 0,
+        "void_total": 338
+      }
+    ],
+    "by_filler_type": {
+      "all_commuting": {
+        "attempted": 168,
+        "clean": 153,
+        "clean_rate": 0.910714,
+        "leaks": 15,
+        "scored": 168
+      },
+      "outer_blocked": {
+        "attempted": 160,
+        "clean": 123,
+        "clean_rate": 0.82,
+        "leaks": 27,
+        "scored": 150
+      }
+    },
+    "clean": 276,
+    "clean_rate": 0.867925,
+    "leak_families": [
+      "A_L4_commuting",
+      "A_L5_commuting",
+      "B_L3_blocked",
+      "B_L4_blocked",
+      "B_L5_blocked"
+    ],
+    "leaks": 42,
+    "scored": 318
+  },
+  "round29_reference": {
+    "clean": 112,
+    "clean_rate": 0.933333,
+    "note": "all 8 leaks on L=4 rules (R_L4_121 rule set)",
+    "scored": 120
+  },
+  "self_check": {
+    "checks": [
+      {
+        "name": "protocol_written_before_search",
+        "passed": true
+      },
+      {
+        "name": "every_gate_family_scored_ge_40",
+        "passed": true
+      },
+      {
+        "name": "total_scored_ge_120",
+        "passed": true
+      },
+      {
+        "name": "clean_rate_ge_0_95",
+        "passed": false
+      },
+      {
+        "name": "leaks_not_concentrated_in_one_family",
+        "passed": true
+      },
+      {
+        "name": "both_filler_regimes_scored",
+        "passed": true
+      },
+      {
+        "name": "no_scored_row_is_truncated",
+        "passed": true
+      },
+      {
+        "name": "every_leak_row_is_exact",
+        "passed": true
+      },
+      {
+        "name": "every_clean_row_is_exact",
+        "passed": true
+      },
+      {
+        "name": "no_valid_mutation_rows_reported",
+        "passed": true
+      },
+      {
+        "name": "void_rules_all_exercised_or_zero",
+        "passed": true
+      }
+    ],
+    "passed": 10,
+    "total": 11
+  },
+  "task": "CO-2 stratified negative control (round 30, W2b)"
+}

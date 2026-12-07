@@ -1,0 +1,175 @@
+{
+ "rule_id": "quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor",
+ "pattern": [
+  [
+   "cx",
+   [
+    2,
+    1
+   ]
+  ],
+  [
+   "x",
+   [
+    2
+   ]
+  ],
+  [
+   "cx",
+   [
+    2,
+    0
+   ]
+  ],
+  [
+   "cx",
+   [
+    2,
+    1
+   ]
+  ]
+ ],
+ "gap_gate": [
+  "h",
+  [
+   1
+  ]
+ ],
+ "cost_delta": -1,
+ "listing": [
+  [
+   "cx",
+   [
+    2,
+    1
+   ]
+  ],
+  [
+   "x",
+   [
+    2
+   ]
+  ],
+  [
+   "h",
+   [
+    1
+   ]
+  ],
+  [
+   "cx",
+   [
+    2,
+    0
+   ]
+  ],
+  [
+   "cx",
+   [
+    2,
+    1
+   ]
+  ]
+ ],
+ "num_qubits": 3,
+ "reachable_arrangements": 3,
+ "H_prime": 3,
+ "engine": {
+  "3": {
+   "status": "EXACT_H_LOCAL_OPTIMUM",
+   "initial_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "horizon": 3,
+   "state_budget": null,
+   "rule_scope": "full",
+   "baseline_cost": 5,
+   "best_cost": 5,
+   "best_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "escape_depth": null,
+   "barrier_height": null,
+   "states_seen": 152,
+   "expanded": 31,
+   "pruned": 175,
+   "state_set_sha256": "f979c92b6e70d4a7beb6aadc916ec00854bc11efda78b2b029b30d303999cea9",
+   "semantic_status": "NOT_REPLAYED",
+   "resource_status": "COMPLETE",
+   "resource_reason": "",
+   "exactness_status": "EXACT_FINITE_HORIZON",
+   "no_improvement_explanations": [
+    "H_INSUFFICIENT"
+   ],
+   "certificate_sha256": "333e0e4e8a589ab3796581e852d0586a1eae0719f115a52b18a182af3b185127"
+  },
+  "4": {
+   "status": "EXACT_H_LOCAL_OPTIMUM",
+   "initial_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "horizon": 4,
+   "state_budget": null,
+   "rule_scope": "full",
+   "baseline_cost": 5,
+   "best_cost": 5,
+   "best_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "escape_depth": null,
+   "barrier_height": null,
+   "states_seen": 808,
+   "expanded": 152,
+   "pruned": 1317,
+   "state_set_sha256": "0d8fa76910f33561cedac2bfd3bffcaeaf48bb0dc948c6f7e1c5ac80bf97e451",
+   "semantic_status": "NOT_REPLAYED",
+   "resource_status": "COMPLETE",
+   "resource_reason": "",
+   "exactness_status": "EXACT_FINITE_HORIZON",
+   "no_improvement_explanations": [
+    "H_INSUFFICIENT"
+   ],
+   "certificate_sha256": "add9eea478e8b76610795966098205260747d75be92a13289c90ec0119c82745"
+  },
+  "5": {
+   "status": "EXACT_H_LOCAL_OPTIMUM",
+   "initial_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "horizon": 5,
+   "state_budget": null,
+   "rule_scope": "full",
+   "baseline_cost": 5,
+   "best_cost": 5,
+   "best_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "escape_depth": null,
+   "barrier_height": null,
+   "states_seen": 4524,
+   "expanded": 808,
+   "pruned": 9625,
+   "state_set_sha256": "cd17f492fc36043acab83a5e369add8a7e3b9a9cc7c4a9f7139f481baaa25d86",
+   "semantic_status": "NOT_REPLAYED",
+   "resource_status": "COMPLETE",
+   "resource_reason": "",
+   "exactness_status": "EXACT_FINITE_HORIZON",
+   "no_improvement_explanations": [
+    "H_INSUFFICIENT"
+   ],
+   "certificate_sha256": "9fa15688cbc62f467d36d4d7100b4e88dce0f57e0dcf61d914760cb12619b6c0"
+  },
+  "6": {
+   "status": "EXACT_H_LOCAL_OPTIMUM",
+   "initial_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "horizon": 6,
+   "state_budget": null,
+   "rule_scope": "full",
+   "baseline_cost": 5,
+   "best_cost": 5,
+   "best_state_sha256": "d3f5c61044a8b6c90250b79c95c6def5f713b312bfb1d54b92fff57f576b8b69",
+   "escape_depth": null,
+   "barrier_height": null,
+   "states_seen": 26641,
+   "expanded": 4524,
+   "pruned": 68153,
+   "state_set_sha256": "4f259e7d90edcf6bc497b4b0031a1701b7dce3af8b096389633d405ca763505f",
+   "semantic_status": "NOT_REPLAYED",
+   "resource_status": "COMPLETE",
+   "resource_reason": "",
+   "exactness_status": "EXACT_FINITE_HORIZON",
+   "no_improvement_explanations": [
+    "H_INSUFFICIENT"
+   ],
+   "certificate_sha256": "26cd3ab66b8d422ab70f7f68df2c6c63fc110f8318b973c57a66c621286d0846"
+  }
+ }
+}

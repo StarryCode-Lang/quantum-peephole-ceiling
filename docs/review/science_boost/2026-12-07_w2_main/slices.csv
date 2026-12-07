@@ -1,0 +1,16 @@
+arm,slice,baseline,n_circuits,rows_scored,exact,exact_rate,mae,over_prediction,under_prediction,gates_missed_total,min_cell_exact_rate
+confirmatory,S3_width_4,pred_closure,26,1748,1738,0.994279,0.008009,0,10,14,0.954545
+confirmatory,S3_width_6,pred_closure,26,1770,1747,0.987006,0.015819,0,23,28,0.9375
+confirmatory,S3_width_8,pred_closure,26,1802,1768,0.981132,0.023862,0,34,43,0.884615
+confirmatory,S3_width_16,pred_closure,26,1678,1640,0.977354,0.023838,0,38,40,0.871429
+confirmatory,S4_horizon_2,pred_closure,26,3499,3459,0.988568,0.012289,0,40,43,0.92
+confirmatory,S4_horizon_3,pred_closure,26,3499,3434,0.981423,0.023435,0,65,82,0.901408
+confirmatory,S5_nonzero_saving,pred_closure,26,4697,4592,0.977645,0.026613,0,105,125,0.915966
+confirmatory,S5b_zero_saving,pred_closure,26,2301,2301,1.0,0.0,0,0,0,1.0
+confirmatory,S6_alternative_template_escape>=1,pred_closure,26,4697,4592,0.977645,0.026613,0,105,125,0.915966
+confirmatory,S6b_no_escape,pred_closure,26,2301,2301,1.0,0.0,0,0,0,1.0
+confirmatory,S6c_escape>=1_cnot_dihedral,pred_closure,12,2528,2436,0.963608,0.042722,0,92,108,0.915966
+confirmatory,S6c_escape>=1_iqp,pred_closure,12,1875,1862,0.993067,0.009067,0,13,17,0.947674
+confirmatory,S6c_escape>=1_theorem7,pred_closure,2,294,294,1.0,0.0,0,0,0,1.0
+confirmatory,S7_rule_library_migration_e44_core_v1,pred_closure,12,1692,1661,0.981678,0.02305,0,31,39,0.958904
+confirmatory,S7_rule_library_migration_full,pred_closure_full,12,1692,1661,0.981678,0.02305,0,31,39,0.958904

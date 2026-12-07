@@ -1,0 +1,58 @@
+{
+  "all_three_identical": true,
+  "command": "E117_OUTPUT_ROOT=\"docs/review/science_boost/2026-12-07_w4_repro/v19_rerun\" .venv/Scripts/python.exe scripts/e117_oos_effect_prediction.py --phase {predict|measure|attest|summarise}",
+  "determinism_rules_applied": {
+    "csv_lineterminator": "\\n (csv.DictWriter lineterminator in the driver)",
+    "json_newline": "newline=\"\" on every text write",
+    "manifest_self_hash": "MANIFEST.json is excluded from its own file map",
+    "no_wall_clock_in_three_piece": "predictions.json / measurements.csv / comparison.json carry no wall-clock field; wall seconds live only in protocol_e117.json, which is NOT part of the three-piece comparison"
+  },
+  "log": "docs/review/science_boost/2026-12-07_w4_repro/v19_rerun.log",
+  "not_compared": {
+    "MANIFEST.json": "hashes the above, therefore expected to differ",
+    "attestation.json": "contains predictions.json mtime and gap seconds; expected to differ between runs",
+    "protocol_e117.json": "contains predict/measure wall seconds and epochs; expected to differ between runs",
+    "summary.json": "contains wall_min derived from protocol; expected to differ"
+  },
+  "phase_exit_codes": {
+    "attest": 0,
+    "measure": 0,
+    "predict": 0,
+    "summarise": 0
+  },
+  "round": 30,
+  "task": "CO-5 (v19 second byte-level run)",
+  "three_piece": {
+    "comparison.json": {
+      "identical": true,
+      "present_in_rerun": true,
+      "run1_bytes": 5703,
+      "run1_path": "data/v19/e117_oos_effect_prediction/comparison.json",
+      "run1_sha256": "279176c79c4bd04d5395b416a4d28489d87b71ca113a8d2dbf56e19c3718f38d",
+      "run2_bytes": 5703,
+      "run2_path": "docs/review/science_boost/2026-12-07_w4_repro/v19_rerun/comparison.json",
+      "run2_sha256": "279176c79c4bd04d5395b416a4d28489d87b71ca113a8d2dbf56e19c3718f38d"
+    },
+    "measurements.csv": {
+      "identical": true,
+      "present_in_rerun": true,
+      "run1_bytes": 2399706,
+      "run1_path": "data/v19/e117_oos_effect_prediction/measurements.csv",
+      "run1_sha256": "5ed3a6086376e212e06dfee3f3345440ab943d66b9eb9a93f14b83ac9c20b862",
+      "run2_bytes": 2399706,
+      "run2_path": "docs/review/science_boost/2026-12-07_w4_repro/v19_rerun/measurements.csv",
+      "run2_sha256": "5ed3a6086376e212e06dfee3f3345440ab943d66b9eb9a93f14b83ac9c20b862"
+    },
+    "predictions.json": {
+      "identical": true,
+      "present_in_rerun": true,
+      "run1_bytes": 2320061,
+      "run1_path": "data/v19/e117_oos_effect_prediction/predictions.json",
+      "run1_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd",
+      "run2_bytes": 2320061,
+      "run2_path": "docs/review/science_boost/2026-12-07_w4_repro/v19_rerun/predictions.json",
+      "run2_sha256": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd"
+    }
+  },
+  "workstream": "W4"
+}

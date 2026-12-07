@@ -1,0 +1,43 @@
+﻿item,controller_claim,my_independent_value,agree,method,evidence
+P1 listing reachable arrangements (H0 X1 Z0 X2 H0),20,20,YES,brute-force BFS over adjacent-swap graph with disjointness commutation,_hunt.py-adjacent logic; note z0/h0 share qubit 0 so 5!/2!=60 is WRONG
+P1 listing arrangements with marked pattern contiguous,0,0,YES,same BFS + substring scan,my initial 'should be 2' was wrong: Z0 trapped at positions {1,2,3}
+P1 listing Z0 reachable positions,{1,2,3} (0-indexed),{1,2,3},YES,BFS position census,Z0 can never cross an h0
+marked pattern H0 X1 X2 H0 present in quartz_v1 rule library,assumed present,0 of 1488 rules,NO,exhaustive name-sequence and qubit-canonical template scan of rule_library.json,A1
+gate alphabet of quartz_v1 rule library,not stated,{h:2428,x:1576,rz:946,cx:8410} (no z),n/a,gate-name census over all 1474 quartz_v1 rules,A1
+P1 listing Z0 is a legal engine gate,assumed yes,yes,YES,src/optimisation/certified_landscape.py:661 _SELF_INVERSE includes z,A1
+H' for P1 listing (L=4 gaps=(0,1,0)),3,3,YES,1 + sum_k g_k*min(k,L-k),agrees
+LEGIT counterexample rule_id,none supplied,quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor,n/a,trap-criterion search over 1488 rules,A2
+LEGIT counterexample listing,none supplied,"cx(2,1) x(2) h(1) cx(2,0) cx(2,1)",n/a,same,A2
+LEGIT counterexample cost_delta of marked rule,none supplied,-1,n/a,rule_library.json,A2
+LEGIT counterexample H' (L=4 gaps=(0,1,0)),n/a,3,n/a,formula,A2
+LEGIT counterexample reachable arrangements,n/a,3,n/a,BFS with engine _commutes,A2
+LEGIT counterexample arrangements with pattern contiguous,n/a,0,n/a,BFS + substring scan,A2
+LEGIT counterexample engine h=3 status,n/a,EXACT_H_LOCAL_OPTIMUM depth=None best=base=5 COMPLETE EXACT_FINITE_HORIZON,n/a,search_landscape_horizons_compact rule_scope=full,A2
+LEGIT counterexample engine h=4 status,n/a,EXACT_H_LOCAL_OPTIMUM depth=None best=base=5 COMPLETE EXACT_FINITE_HORIZON,n/a,same,A2
+LEGIT counterexample engine h=5 status,n/a,EXACT_H_LOCAL_OPTIMUM depth=None best=base=5 COMPLETE EXACT_FINITE_HORIZON,n/a,same,A2
+LEGIT counterexample engine h=6 status,n/a,EXACT_H_LOCAL_OPTIMUM depth=None best=base=5 COMPLETE EXACT_FINITE_HORIZON,n/a,same,A2
+LEGIT counterexample contiguous-state cost,n/a,4 with exactly 1 cost-reducing action (marked rule delta -1),n/a,legal_actions on the 4-gate state,A2
+LEGIT counterexample listing root cost-reducing actions,n/a,0 (4 cost-neutral exchanges),n/a,legal_actions,A2/A4
+trapped-gate counterexample candidates on real rules,none supplied,13518,n/a,trap criterion: commutes with s_k s_{k+1} but with neither s_1 nor s_L,_trap_candidates.json
+planned fix sufficiency test (i) L=5 gaps (1,1,0,0),untested,400 rules scanned 0 violations min swaps 3 depth 4 = H' 4,n/a,two ancilla gates a=h b=x non-commuting,_fix_insufficient.json
+planned fix sufficiency test (ii) L=5 gaps (0,0,1,1,0),untested,983 rules scanned 0 violations min swaps 3 depth 4 = H' 4,n/a,same,_fix_violation.json
+planned fix is sufficient,assumed,CONFIRMED (0 violations in 1383 rule instances),YES,two independent constructions + shortest-path trace,A7
+instances.csv (204 rows) verdict split,204 scored,121 CORRECTED_MATCH / 77 CORRECTED_VACUOUS / 6 CORRECTED_DEPTH_MISMATCH,NO,csv census,A10
+instances.csv certified flag,not stated,121 certified=1 / 83 certified=0,n/a,csv census,A10
+instances.csv CORRECTED_DEPTH_MISMATCH depths,6 rows depth<H',6 rows corrected_horizon=7 corrected_depth=6,n/a,csv census,A6
+instances_round1.csv verdict split,not stated,194 COUNTEREXAMPLE_NO_ESCAPE / 6 NON_ISOLATING_INSTANCE / 10 PASS_T10,n/a,csv census,A10
+witness_completion.csv closing_rule != rule_id,not stated,28 of 77,n/a,csv census,A4
+witness_completion.csv isolated=0,not stated,29 of 77 (37.7%),n/a,csv census,A4/A12
+witness_completion.csv two_sided_valid=0,not stated,29 of 77 (coincides exactly with isolated=0),n/a,csv census,A11
+witness_completion.csv witness status split,not stated,75 WITNESS_CERTIFIED_SEARCH_INCOMPLETE / 1 RESOURCE_BOUNDED / 1 EXACT_ESCAPE,n/a,csv census,A11
+witness_completion.csv witness budget,not stated,200000 states and 75 s on all 77 rows,n/a,csv census,A11
+negative_control.csv (round29) verdict split,112/120 clean,112 CONTROL_CLEAN / 8 CONTROL_LEAK,YES,csv census,A12
+negative_control.csv leaks closed by a non-marked rule,not stated,7 of 8,n/a,closing_rule vs rule_id,A12
+negative_control.csv leak gap distribution,all in failing family,0;2;0 x4 / 1;1;0 x2 / 0;1;0 x1 / 0;1;1 x1 all family=F2_L4 none with gaps 1;2;1,NO,csv census,A13
+negative_control.csv exact flag,not stated,exact=1 on all 120; pair_rejected=0 redraws=0 on all 120,n/a,csv census,A12
+filler type across the 543-instance evidence base,all h on fresh ancillas,"single-qubit h on fresh ancillas >= source num_qubits, one distinct ancilla per filler",YES,scripts/e110_gap_sum_probe.py:13-16 and :759-761,A5
+T-10' hypothesis satisfied on all 543 instances,vacuously true,"vacuously true AND the strengthened all-L hypothesis is also vacuously true => the two are indistinguishable on the whole evidence base",n/a,derived from the filler protocol,A5
+H' weighting min(k,L-k) derivation,not stated in proposed_theorem.md,no derivation given; equals the number of pattern-gate crossings = adjacent-transposition distance between two linear extensions of the trace poset,n/a,Mazurkiewicz trace theory (Cartier-Foata 1969 / Mazurkiewicz 1977 / Diekert-Rozenberg 1995),A15
+Qiskit route collapses the gap construction,disclosed in script,disclosed: transpile optimization_level=0 sweeps cross-wire fillers to the tail and collapses gaps to zero,YES,scripts/e110_gap_sum_probe.py:26-35 and :766-770,A14
+engine resource_status=COMPLETE + EXACT_H_LOCAL_OPTIMUM means exhaustive no-escape at that horizon,claimed,CONFIRMED for the horizon only; it does not bound depth at infinity,YES,src/optimisation/certified_landscape.py:1857-1890 and docstring :1718-1724,A3/A16
+independent matrix oracle independence,claimed independent,shares the gate-set definition and _commutes with the engine,NO,src/optimisation/certified_landscape.py:661-740,A16

@@ -1,0 +1,28 @@
+{
+  "experiment": "E124",
+  "files": {
+    "_manifest.py": "86ee43dec5a2656804b0449e64030a03c697576dd6ca6613bbd58cc16ba2271a",
+    "_recon.py": "6cce967a0adc067aac188b414df8b819b7a44e09709162725f6c681e973ef1ca",
+    "e124_stratified_negative_control.py": "b94f9cca1b15496af022ead3a417eaeaec53ed78b375178b3608799c4f5af4a3",
+    "family_distribution.csv": "e34c9f4fa8e49fb4becc1c10b8c3ebb3690f0a417c820aec14ff40ad18eba38d",
+    "negative_control.csv": "2bd33e6158eb1c1db296f21f50bda4ab8ade45741cb2c5b18cbb2e3296e174c3",
+    "notes.md": "1ca5b314bbf9edecde31170476480bd883d8844d182db0348dc5c3c6ae9ea5c9",
+    "protocol_e124.json": "c42fb63e7610e3175730f18237162524711480bd3d1a53ac1a607489f0889eee",
+    "protocol_e124.sha256.txt": "01cc58f50606fd4953099ae4c29d5e8eae0d9bb0a3136b73e31a9349e5241e74",
+    "summary.json": "95d57321c716b7172b118ed397ff7e3634e9dcbd53d0d57e2208aa137ddb9f07"
+  },
+  "inputs": {
+    "e123b_certification": {
+      "path": ".workbuddy/state/r30/e123b_certification.json",
+      "sha256": "4a2c7c996554502cbf2b9d3ac7d0faec0db59762031cf7f11019b13ecee42ad6"
+    },
+    "round29_negative_control": {
+      "path": "docs/review/science_boost/2026-12-03_w1_theory/negative_control.csv",
+      "sha256": "4435bfcebd3e5d92384e91e0a8452d16c767467f33e5dee568f29d72be6b2852"
+    },
+    "rule_library": {
+      "path": "data\\v13\\e43_quartz_rule_import\\generation_a\\rule_library.json",
+      "sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+    }
+  }
+}
