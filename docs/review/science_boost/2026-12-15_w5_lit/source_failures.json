@@ -124,6 +124,7 @@
   "arXiv id lookups outside the 2023+ window are recorded, never padded.",
   "Curated must-cite records are appended to records.jsonl/records.csv with sources=manual; their collision level is the human adjudication and overrides the regex adjudication.",
   "Every curated record carries a 'read' field stating how deeply the source was actually read; nothing is claimed beyond what was read.",
-  "The Felsner-Reuter DOI was NOT verified against a publisher page and is recorded as empty in records.csv; only venue/volume/pages from citing reference lists are asserted."
+  "The Felsner-Reuter DOI was NOT verified against a publisher page and is recorded as empty in records.csv; only venue/volume/pages from citing reference lists are asserted.",
+  "2026-12-15 follow-up (W2 request): the Section 5.5.2 / Table 5 caliber of arXiv:2608.11579 was re-fetched successfully with a narrower anchor URL (#S5.SS5.SSS2); the earlier WebFetch timeout on this paper is now RESOLVED for the Table 5 caliber question. Remaining unread: the rest of the body of arXiv:2608.11579."
  ]
 }

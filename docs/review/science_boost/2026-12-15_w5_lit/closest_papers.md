@@ -117,6 +117,22 @@ Felsner & Reuter（1999）在线性扩展图上已给出闭式：**两个线性�
   > HamLib... Layering our exact algebraic commutation relations on top (ASAP w/ Commute) further relaxes
   > conservative dependencies, widening the average depth reduction to 63.5%... they feature mutually
   > commuting low-weight terms that purely structural models needlessly serialize."
+- **口径定义（应 W2 回请补入，逐字）**：Symphony 这 3.2 个百分点是**深度**口径，不是门数节省。
+  > "**Table 5. Ablation study on ASAP and commutativity-optimized scheduling across the HamLib benchmark
+  > suite. Trivially ordered circuit results are used as the reference. Only improvements in two-qubit
+  > circuit depth are shown.**"
+  > "[Table 5] isolates the rescheduling pass, reporting two-qubit depth relative to a trivially ordered
+  > emission stream."
+  即：指标 = **two-qubit circuit depth**，基线 = **trivially ordered emission stream**（未经重调度的平凡顺序电路），
+  且图注明确「Only improvements in two-qubit circuit depth are shown」——
+  **该调度消融完全不报告 gate-count savings**。
+  门数指标只出现在 §5.5.1 的自适应两比特发射阈值消融里，且那里报告的是**退化**（`ρ=0` 深度退化 112.5%、
+  门数退化 6.8%；`ρ=1` 门数牺牲 8.8%；化学类 `ρ=0.5` 门数 +9.7%），不是交换谓词带来的节省。
+  摘要的 59%/91% 是**全流程**口径：
+  > "Across the generic Hamiltonian simulation benchmarks in HamLib, Symphony achieves average reductions
+  > of 59% in two-qubit gate count and 91% in circuit depth."
+  **因此与 W2 的门数节省（best_cost 4→3、6→5）不可直接换算**；只能按「方向一致、口径不同」表述，
+  且 Symphony 侧**没有**任何「保守交换判定损失了多少门数」的可比数字。
 - **我们的可检验差异**：这是**「保守交换判定会损失优化效果」的第一份量化证据**（60.3% → 63.5%）。
   它用局部酉矩阵检查判定交换，没有可达性谓词、没有步数界、没有首逃逸深度这类量。
   它损失的是**深度**，我们预测的是 **saving**（E107 exact 0.99267 / E117 离样本 0.97992）。
