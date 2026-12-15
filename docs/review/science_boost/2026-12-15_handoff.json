@@ -28,7 +28,7 @@
   "gate_flipped": 0,
   "gates": {
     "G-T4-2": "PASS -> PASS (hardened: W1 three-way 45/45, Iten Lemma 2.3 pairwise 546/546; DF-7 false-positive-zero NOT refuted)",
-    "G-T4-3": "PASS -> PASS (qualifier added: engine-relative under the syntactic exchange relation); C29 registered, C26 caveat amended",
+    "G-T4-3": "PASS -> PASS (qualifier added: engine-relative under the syntactic exchange relation); C29 registered, C26 caveat amended. W6 additionally measures that C26's out-of-sample exact rate falls 0.964348 -> 0.717391 when the ground truth uses the semantic move set, on a sample that is an UPPER BOUND on the damage rate. G-T4-3 must not be quoted without the move-set qualifier.",
     "G-T4-3-OOS-CELL": "PASS -> PASS (backup experiment not started)",
     "G-T4-4": "FAIL -> FAIL (NA-1 P0->P1 passed for the enumeration + L<=4 certification + 543-construction layers; the L=5 certification layer was not re-certified in v20; NA-4 complete at 59/59 and 19/19; W3's L>=5 census now FALSIFIES the round-30 external-validity boundary)",
     "G-T4-4-NEG": "FAIL -> FAIL (clean 0.996933 >= 0.95 PASS and C7 repaired, but the pre-registered criterion 'n_leaks==0 or leaks span >=2 families' is logically unsatisfiable at n=1; criterion not rewritten)"
@@ -89,11 +89,10 @@
     "w2b-negcontrol",
     "w3-external",
     "w4-repro",
-    "w5-lit"
+    "w5-lit",
+    "w6-redteam"
   ],
-  "subagents_not_completed": [
-    "w6-redteam (only produced semantic_oracle.py within budget; red-team role performed by the controller, flagged as 'independent review not completed')"
-  ],
+  "subagents_not_completed": [],
   "tier_end": "T4",
   "tier_start": "T4",
   "w3_external_validity": {
@@ -134,5 +133,64 @@
     "single_rule": "quartz_v1:136_2:18363beb3fa8->2d13569313c6:from_anchor",
     "truncated": 0,
     "verdict": "round-30 external validity FALSIFIED for L>=5"
+  },
+  "w6_redteam": {
+    "c26_degradation": {
+      "exact_rate_frozen_ground_truth": 0.964348,
+      "exact_rate_semantic_ground_truth": 0.717391,
+      "over_predictions_under_semantic": 0,
+      "sample_rows": 1150,
+      "w6_caveat": "the sample is restricted to windows whose root listing carries a semantic-only adjacent exchange, so it is an UPPER BOUND on the damage rate, not a panel-wide rate"
+    },
+    "census": {
+      "adjacent_pair_occurrences": 19706,
+      "engine_only_occurrences": 0,
+      "panels": {
+        "v18_circuits": 54,
+        "v19_circuits": 60
+      },
+      "rz_angle_zero_gates": 415,
+      "semantic_only_exact_occurrences": 539,
+      "semantic_only_exact_signatures": 86,
+      "semantic_only_phase_occurrences": 772,
+      "semantic_only_phase_signatures": 110,
+      "v18_classes": {
+        "cx_cx_identical": 6,
+        "cx_cx_same_control": 122,
+        "cx_cx_same_target": 34,
+        "rz0_identity": 77
+      },
+      "v18_refused_fraction": 0.016317
+    },
+    "fredkin_recheck": "controller certificate independently confirmed (w4 h3 4->3 depth 3, w6 h3 6->5)",
+    "frozen_baseline_reproduction": "1600/1600 rows (BFS validation, 0 mismatches)",
+    "panel_effects": {
+      "v18": {
+        "cost_semantic_lower": 14,
+        "depth_semantic_only_escape": 14,
+        "families": [
+          "qasmbench"
+        ],
+        "rows": 566,
+        "rows_semantic_worse": 0,
+        "sum_frozen_measured_saving": 840,
+        "sum_semantic_saving": 868
+      },
+      "v19": {
+        "cost_semantic_lower": 287,
+        "depth_semantic_only_escape": 170,
+        "depth_semantic_shallower": 5,
+        "families": [
+          "cnot_dihedral"
+        ],
+        "rows": 1150,
+        "rows_semantic_worse": 0,
+        "sum_frozen_measured_saving": 2022,
+        "sum_semantic_saving": 2433
+      }
+    },
+    "reaggregation": "v18 exact 0.99267 / MAE 0.007721 / 0 over-prediction / 35,745 scored / 17,893 distinct windows / 41 censored; v19 exact 0.979921 -- all match the published values exactly",
+    "soundness_of_extra_edges": "110 signatures checked against the engine's own semantically_equivalent: 110 accepted, 0 rejected",
+    "status": "independent review COMPLETED; agrees with the controller and is stronger"
   }
 }
