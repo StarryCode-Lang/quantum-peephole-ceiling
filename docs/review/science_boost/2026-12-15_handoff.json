@@ -30,7 +30,7 @@
     "G-T4-2": "PASS -> PASS (hardened: W1 three-way 45/45, Iten Lemma 2.3 pairwise 546/546; DF-7 false-positive-zero NOT refuted)",
     "G-T4-3": "PASS -> PASS (qualifier added: engine-relative under the syntactic exchange relation); C29 registered, C26 caveat amended",
     "G-T4-3-OOS-CELL": "PASS -> PASS (backup experiment not started)",
-    "G-T4-4": "FAIL -> FAIL (NA-1 P0->P1 passed for the enumeration + L<=4 certification + 543-construction layers; the L=5 certification layer was not re-certified in v20; NA-4 now complete at 59/59 and 19/19)",
+    "G-T4-4": "FAIL -> FAIL (NA-1 P0->P1 passed for the enumeration + L<=4 certification + 543-construction layers; the L=5 certification layer was not re-certified in v20; NA-4 complete at 59/59 and 19/19; W3's L>=5 census now FALSIFIES the round-30 external-validity boundary)",
     "G-T4-4-NEG": "FAIL -> FAIL (clean 0.996933 >= 0.95 PASS and C7 repaired, but the pre-registered criterion 'n_leaks==0 or leaks span >=2 families' is logically unsatisfiable at n=1; criterion not rewritten)"
   },
   "main_attack": {
@@ -95,5 +95,44 @@
     "w6-redteam (only produced semantic_oracle.py within budget; red-team role performed by the controller, flagged as 'independent review not completed')"
   ],
   "tier_end": "T4",
-  "tier_start": "T4"
+  "tier_start": "T4",
+  "w3_external_validity": {
+    "at_risk": {
+      "occurrences": 80,
+      "share_of_panel": 0.004471,
+      "windows": 80
+    },
+    "blocked_occurrences_l5": 9,
+    "blocked_share_of_at_risk_windows": 0.1125,
+    "blocked_windows": 9,
+    "controller_independent_check": "9/9 on both the syntactic and the semantic taxonomy (.workbuddy/state/r31/verify_w3_blocked.py)",
+    "deviations": [
+      "D1 taxonomy labels",
+      "D2 rule_scope widened to full for L>=5 (same library file, same sha256)",
+      "D3 gate-driven occurrence enumeration (guarded by fast_matcher_equals_round30_reference, 0 mismatches)",
+      "D4 matrix-semantics oracle as the authoritative blocked verdict",
+      "D5 extra census CSV columns"
+    ],
+    "hypothesis_holds": {
+      "engine": 677,
+      "semantic": 694
+    },
+    "l5_occurrences_total": 495043,
+    "l5_patterns": 938,
+    "minimal_witness": "width 16 / start 442 / positions [5,9,12,13,14] / gaps [3,2,0,0] / H'=8, gap k=2 BOTH_BLOCKED",
+    "must_not_claim": [
+      "this is a SINGLE-CIRCUIT finding (1 of 54 instances), not a corpus-level phenomenon",
+      "the census runs no search: a blocked occurrence only shows the exchange-only route of T-10' is closed; it says nothing about depth or about reachability in the full action space",
+      "the project's own E39/E44/E46 panel is NOT covered",
+      "the library's source-length cap is 5, so L>=6 structures were not tested",
+      "no second rule library, no different implementation, no Docker, no QPU"
+    ],
+    "panel": "17,893 windows (frozen E107 cell set, missing 0 / extra 0, 54/54 PASS)",
+    "round30_l4_regression": "all 13 quantities match exactly",
+    "semantic_vs_engine_agreement": "9 = 9",
+    "single_circuit": "qasmbench::basis_trotter_n4 (9 of 9; mqt 0)",
+    "single_rule": "quartz_v1:136_2:18363beb3fa8->2d13569313c6:from_anchor",
+    "truncated": 0,
+    "verdict": "round-30 external validity FALSIFIED for L>=5"
+  }
 }

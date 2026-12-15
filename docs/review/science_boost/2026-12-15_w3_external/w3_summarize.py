@@ -288,7 +288,8 @@ def main() -> int:
               ["stratum"] + [k for k in summary["stratified"]["l5_by_width"][0] if k != "stratum"])
     write_csv(OUT / "stratified_l5_by_circuit.csv", summary["stratified"]["l5_by_circuit"],
               ["stratum"] + [k for k in summary["stratified"]["l5_by_circuit"][0] if k != "stratum"])
-    gap_cols = ["L", "gap_k", "occurrences_with_nonempty_gap", "occurrences_blocked_semantic"]
+    gap_cols = ["L", "gap_k", "occurrences_with_nonempty_gap", "occurrences_blocked_semantic",
+                "taxonomy_engine", "taxonomy_semantic"]
     write_csv(OUT / "stratified_l5_by_L_and_gap.csv", summary["stratified"]["l5_by_L_and_gap_position"], gap_cols)
     write_csv(OUT / "stratified_l5_taxonomy_semantic.csv",
               summary["stratified"]["l5_gap_taxonomy_semantic"], ["gap_k", "label", "occurrences"])
