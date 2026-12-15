@@ -1,0 +1,125 @@
+{
+  "experiment_id": "W3_BLOCKED_GAP_CENSUS_L5_2026_12_15",
+  "round": 31,
+  "worker": "w3-external",
+  "preregistered_before_confirmatory_run": true,
+  "purpose": "Round 30 falsified the sufficiency of the T-10' hypothesis (every gate inside gap k commutes with s_k and s_{k+1}) and measured, on the frozen e107 window panel, 0 occurrences blocked by OUTER pattern gates. Round 30 itself registered a scope limitation: the declared scope e44_core_v1 caps the source length at 4, so the census could not see L>=5, which is where outer blocking is structurally most likely. Q-R31-3 asks whether a blocked occurrence appears on the same real corpus once L>=5 source patterns are used.",
+  "question": "On the MQT Bench + QASMBench window panel, using source-length >=5 rule patterns of the SAME frozen rule library, does an occurrence that satisfies the T-10' hypothesis yet has no open exchange route out of the span (blocked by outer pattern gates) occur?",
+  "panel": {
+    "definition": "the exact (panel, circuit, window_width, window_start) cells of data/v18/e107_effect_size_law/window_effect.csv",
+    "panels": ["qasmbench (E105, 24 hash-pinned instances)", "mqt (E97, 30 cached instances)"],
+    "widths": [4, 6, 8, 16, 32],
+    "max_windows_per_width": 240,
+    "stride": "ceil(available / 240), identical to scripts/e107_effect_size_law.py::plan_jobs",
+    "window_state": "experiments.e46_window_landscape.run.window_state over the normalized circuit state (same as E107 and round 30)",
+    "regeneration_contract": "the regenerated cell set must equal the frozen CSV cell set; mismatch is a self-check failure, never a silent filter",
+    "cells": 17893
+  },
+  "rule_library": {
+    "path": "data/v13/e43_quartz_rule_import/generation_a/rule_library.json",
+    "note": "the SAME frozen library file as round 30. Only the scope filter changes.",
+    "regression_mode": {"rule_scope": "e44_core_v1", "source_length": ">=3", "patterns": 127},
+    "l5_mode": {"rule_scope": "full", "source_length": ">=5", "patterns": 938}
+  },
+  "definitions": {
+    "occurrence": "injective template->actual qubit map plus strictly increasing positions p_1<...<p_L such that every source operation matches the listing gate at that position (ordered qubits, consistent parameter labels). Occurrences need NOT be contiguous. Identical to round 30.",
+    "gap": "g_k = p_{k+1} - p_k - 1 for k = 1..L-1",
+    "hypothesis_holds": "for every gap k with g_k > 0, every gate inside the gap commutes with s_k and s_{k+1}",
+    "left_open": "every gate inside gap k commutes with every s_j, j <= k",
+    "right_open": "every gate inside gap k commutes with every s_j, j >= k+1",
+    "gap_blocked": "g_k > 0 and some gate inside the gap has neither route open (round-30 per-gate test)",
+    "occurrence_blocked": "hypothesis_holds and some gap is blocked",
+    "H_prime": "1 + sum_k g_k * min(k, L-k), the T-10' upper bound",
+    "at_risk_gap_positions": "1-based gap indices k with 2 <= k <= L-2; exactly these can be blocked, because the hypothesis already guarantees the nearer-side route for k=1 and k=L-1. For L=3 this set is empty, for L=4 it is {2} (the round-30 result), for L=5 it is {2,3}.",
+    "taxonomy": "per gap: BOTH_BLOCKED (some gate has no route), SHORTER_SIDE_BLOCKED (only the longer side is fully open), LONGER_SIDE_BLOCKED (only the shorter side is fully open), TIE_ONE_SIDE_BLOCKED (L even, k = L/2, exactly one side fully open), MIXED_ROUTES_BLOCK_MOVE_BLOCKED (no single gate is stuck but the gap cannot be moved as one block), NO_OUTER_BLOCKER (both sides fully open), EMPTY_GAP (g_k = 0)"
+  },
+  "deviations_from_round_30": [
+    {"id": "D1", "what": "added the 5-class outer-blocker taxonomy label per gap", "why": "required by the round-31 brief", "changes_blocked_definition": false, "old_results_kept": true},
+    {"id": "D2", "what": "rule_scope widened from e44_core_v1 to full for the L>=5 run", "why": "e44_core_v1 caps source length at 4 by construction, so L>=5 is unreachable inside it", "changes_blocked_definition": false, "old_results_kept": true, "note": "same library file, same sha256; this is NOT a change of rule library and NOT a change of implementation"},
+    {"id": "D3", "what": "occurrence enumeration re-implemented as a gate-driven join instead of the round-30 permutation scan", "why": "938 patterns x O(n!/(n-k)!) scans is infeasible inside the round-31 CPU budget", "changes_blocked_definition": false, "old_results_kept": true, "guard": "self-check fast_matcher_equals_round30_reference compares the two enumerators occurrence-by-occurrence on real windows and must report 0 mismatches"},
+    {"id": "D4", "what": "a matrix-semantics commute oracle is evaluated alongside the engine relation _commutes", "why": "_commutes is a syntactic classifier and is known to be over-conservative (rz(0.0) vs h, rz(0.0) vs a cx target bit, cx vs cx on the same control/target are all semantically commuting but rejected)", "changes_blocked_definition": false, "old_results_kept": true, "authority": "the semantic verdict is the AUTHORITATIVE one for the blocked count; the engine verdict is reported for round-30 comparability"},
+    {"id": "D5", "what": "the per-window census CSV gains window_listing, at_risk_* and taxonomy_* columns", "why": "needed for the stratified tables and for reproducing any blocked witness", "changes_blocked_definition": false, "old_results_kept": true}
+  ],
+  "hypotheses": {
+    "H0": "no window of the panel contains an L>=5 occurrence with hypothesis_holds and some gap blocked (occurrences_blocked = 0)",
+    "H1": "at least one such occurrence exists (occurrences_blocked >= 1), i.e. real compilation decisions are affected by the T-10' hypothesis defect"
+  },
+  "competing_explanations_and_discriminability": [
+    {"explanation": "A: outer blocking is a genuine theoretical artefact that real circuits never realise, because gap fillers in real listings almost always act on auxiliary qubits or commute with the whole span", "predicted": "occurrences_blocked = 0 while occurrences_at_risk > 0"},
+    {"explanation": "B: outer blocking does occur in real circuits but was invisible in round 30 purely because e44_core_v1 caps L at 4", "predicted": "occurrences_blocked >= 1, concentrated in L>=5"},
+    {"can_this_experiment_discriminate_A_from_B": true, "how": "the panel is held fixed and only the source-length band changes, so a non-zero blocked count under L>=5 with a zero count under L<=4 isolates the length band as the cause; the at-risk stratum (hypothesis holds AND an at-risk gap is non-empty) is reported explicitly, so a zero blocked count on a non-empty at-risk stratum supports A and a zero blocked count on an EMPTY at-risk stratum would support neither and must be reported as non-informative"},
+    {"what_this_experiment_cannot_discriminate": "whether a blocked occurrence changes the DEPTH actually reached by the certified engine: this census runs no search. It also cannot discriminate between 'never occurs' and 'occurs only on a corpus outside this panel'."}
+  ],
+  "target_quantities": [
+    "occurrences_blocked (engine relation, round-30 comparable)",
+    "occurrences_sem_blocked (matrix-semantics oracle, AUTHORITATIVE)",
+    "windows_with_blocked_occurrence / windows_with_sem_blocked_occurrence",
+    "occurrences_total / occurrences_hypothesis_holds / occurrences_sem_hypothesis_holds",
+    "occurrences_at_risk / occurrences_at_risk_semantic and the windows containing them (the only structure that can be blocked)",
+    "gap taxonomy counts by gap index k",
+    "by_L and by_gap_position stratified tables",
+    "by_panel / by_width / by_circuit breakdowns"
+  ],
+  "denominators": {
+    "window_denominator": "all 17893 frozen e107 cells (every cell is a row, nothing is filtered)",
+    "occurrence_denominator": "all occurrences of the declared pattern set inside those windows (round-30 cap 200000 per window, truncation reported)"
+  },
+  "success_and_failure_thresholds": {
+    "success": "the census completes on all 17893 cells with 0 self-check failures, 0 cap truncations, and the regression mode reproduces every round-30 headline number exactly",
+    "falsification_of_round30_external_validity": "occurrences_sem_blocked >= 1",
+    "confirmation_of_round30_external_validity_at_L5": "occurrences_sem_blocked = 0 AND occurrences_at_risk_semantic > 0 (a non-empty at-risk stratum was actually exposed)",
+    "non_informative": "occurrences_sem_blocked = 0 AND occurrences_at_risk_semantic = 0 -- the experiment did not expose the structure at all and must not be read as evidence",
+    "failure": "any self-check failure, any cap truncation, or any deviation from the round-30 window/occurrence definitions not registered above"
+  },
+  "sample_limits": {
+    "occurrence_cap_per_window": 200000,
+    "at_risk_csv_row_cap": 400000,
+    "panel_stride": 1,
+    "note": "truncation is reported in windows_cap_truncated / at_risk_rows_capped, never silently dropped"
+  },
+  "independent_sampling_unit": "the circuit instance (54 hash-pinned instances: 24 QASMBench + 30 MQT Bench). Windows of one circuit are NOT independent; the by_circuit breakdown is reported so that no conclusion rests on a single circuit.",
+  "known_counterexample_families": [
+    "round-30 in-scope minimal counterexample: pattern cx(0,1) cx(1,0) h(0) cx(0,1) (L=4) with filler z(1) in the middle gap -> hypothesis holds, occurrence blocked, H' = 3",
+    "the L>=5 analogue family: any L>=5 pattern with a filler in an at-risk gap k in {2..L-2} that commutes with s_k and s_{k+1} but not with s_1..s_{k-1} nor with s_{k+2}..s_L. The self-check l5_detector_can_see_a_blocked_occurrence searches this family over real library patterns and must find at least one witness, otherwise the detector itself is not trusted."
+  ],
+  "self_checks": [
+    "regression_pattern_count == 127",
+    "l5_pattern_count > 0 and every L>=5 pattern has source length >= 5",
+    "semantic_oracle_table: 10 hand-checked pairs must all match the matrix semantics",
+    "semantic_oracle_strictly_more_permissive_than_engine: at least the 3 known conservative rejections must flip to commuting",
+    "in_scope_counterexample_detected: the round-30 L=4 counterexample is still detected (hypothesis holds, blocked, H'=3)",
+    "l5_detector_can_see_a_blocked_occurrence: a blocked L>=5 occurrence is constructible from real library patterns",
+    "at_risk_gap_positions_match_round30_at_L4: empty for L=3, {2} for L=4, {2,3} for L=5",
+    "frozen_e107_cell_set_match: regenerated cell set equals the frozen CSV cell set (missing 0 / extra 0)",
+    "fast_matcher_equals_round30_reference: 0 mismatches between the fast and the round-30 enumerator on real windows"
+  ],
+  "data_and_code_hashes": {
+    "rule_library": "data/v13/e43_quartz_rule_import/generation_a/rule_library.json",
+    "frozen_e107": "data/v18/e107_effect_size_law/window_effect.csv",
+    "qasmbench_manifest": "docs/review/science_boost/2026-11-30_qasmbench_third_panel/MANIFEST.json",
+    "mqt_manifest": "docs/review/science_boost/2026-11-06_mqt_second_panel/MANIFEST.json",
+    "note": "the actual sha256 values are recorded in census_summary.json under inputs, computed at run time from the files on disk"
+  },
+  "budget_and_stopping_rule": {
+    "cpu": "at most 1 worker process",
+    "wall_clock_budget_minutes": 40,
+    "stopping_rule": "stop when all 17893 cells are censused in both modes, or when the wall-clock budget is exhausted, whichever comes first; if the budget forces a stop, the partial run is DISCARDED and only a preregistered deterministic stride subsample is reported, with the stride recorded in census_summary.json",
+    "no_peeking_rule": "no intermediate blocked count is used to stop early or to change the pattern set"
+  },
+  "extrap_location": {
+    "changed": "the source-length band of the rule patterns (L<=4 -> L>=5), inside the SAME frozen rule library",
+    "not_changed": ["the circuit corpus (same 54 hash-pinned instances)", "the rule library file", "the implementation (same engine relation, same _commutes, same window_state, same normalize_circuit)"],
+    "must_not_be_claimed": ["that a second rule library was tested", "that a different implementation was tested", "that the action space was changed"]
+  },
+  "claim_boundaries": {
+    "cannot_claim": [
+      "no second rule library: everything is measured on the single frozen library",
+      "no Docker / no containerised reproduction",
+      "no QPU / hardware execution",
+      "no claim that a blocked occurrence is unreachable in the full (non-exchange) action space: the census only shows the exchange-only route of T-10' is closed",
+      "no claim about depth: this census runs no search",
+      "the panel covers only the e107 external corpora (QASMBench 24 + MQT 30); the project's own E39/E44/E46 panel is NOT covered",
+      "a zero blocked count on this panel does not bound the rate on any other corpus"
+    ]
+  }
+}

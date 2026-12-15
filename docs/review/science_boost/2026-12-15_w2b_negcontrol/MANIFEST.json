@@ -1,0 +1,27 @@
+{
+  "experiment": "E131",
+  "files": {
+    "e131_deep_void_negative_control.py": "7c03692cb6ec8344681ba0e1181543ed9a80628aa1a5f32670dd5abe9f7571fe",
+    "family_distribution.csv": "914479837835967363f481979550546d9c859a775637c46a259dc992bd046d88",
+    "negative_control.csv": "bb5e2e5c54ba13ca6e24b56f06ab14b10f8cd8d7f04d5c4b59804a0cbac637c0",
+    "notes.md": "c79a040daf0cc17ef082b999d818ebb144f78b4bbe8be213b4bb9b92fae9bfa3",
+    "protocol.json": "19e2b8354de216d53b1832371d021432b7ff25d0851661d51d2b79c883b90ebb",
+    "protocol.sha256.txt": "46d73bdc8ed7e466a12ed397f9ed6bf86d6f53ed0d1e7d8b83efb467819c5335",
+    "robustness_seeds.jsonl": "9092a6876bc476480a91b7d73dbd1c02af043b466b4fc4547436a8d4687acb5b",
+    "summary.json": "afe55e15b97e84d9e2a25d709bbe8f7abc2547cea3e38b27e61a1e015b24721d"
+  },
+  "inputs": {
+    "round30_negative_control": {
+      "path": "docs/review/science_boost/2026-12-07_w2b_negcontrol/negative_control.csv",
+      "sha256": "2bd33e6158eb1c1db296f21f50bda4ab8ade45741cb2c5b18cbb2e3296e174c3"
+    },
+    "round30_protocol": {
+      "path": "docs/review/science_boost/2026-12-07_w2b_negcontrol/protocol_e124.json",
+      "sha256": "c42fb63e7610e3175730f18237162524711480bd3d1a53ac1a607489f0889eee"
+    },
+    "rule_library": {
+      "path": "data\\v13\\e43_quartz_rule_import\\generation_a\\rule_library.json",
+      "sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+    }
+  }
+}

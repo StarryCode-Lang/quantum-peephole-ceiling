@@ -1,0 +1,302 @@
+{
+  "compute": {
+    "expanded_states": 10305,
+    "wall_min": 1.473,
+    "workers": 1
+  },
+  "denominators": {
+    "attempted_rows": 717,
+    "censored_rows": 391,
+    "no_valid_mutation_rows": 391,
+    "scored_rows": 326,
+    "truncated_rows": 0
+  },
+  "driver": {
+    "path": "docs/review/science_boost/2026-12-15_w2b_negcontrol/e131_deep_void_negative_control.py",
+    "sha256": "7c03692cb6ec8344681ba0e1181543ed9a80628aa1a5f32670dd5abe9f7571fe"
+  },
+  "experiment": "E131",
+  "gate": {
+    "clean_rate": 0.996933,
+    "clean_rate_min": 0.95,
+    "leak_concentration_rule": "n_leaks == 0 or leaks span >= 2 families",
+    "leak_families": [
+      "A_L4_commuting"
+    ],
+    "leaks": 1,
+    "min_family_scored_including_auxiliary": 36,
+    "min_gate_family_scored": 50,
+    "per_family_scored_min": 40,
+    "status": "FAIL",
+    "total_scored": 326,
+    "total_scored_min": 120
+  },
+  "inference": {
+    "commuting_minus_blocked_ci95": [
+      -0.017647,
+      0.0
+    ],
+    "commuting_minus_blocked_point": 0.994118,
+    "overall_clean_rate_ci95": [
+      0.990798,
+      1.0
+    ],
+    "resamples": 2000,
+    "scheme": "stratified by family"
+  },
+  "inputs": {
+    "round30_negative_control": {
+      "path": "docs/review/science_boost/2026-12-07_w2b_negcontrol/negative_control.csv",
+      "sha256": "2bd33e6158eb1c1db296f21f50bda4ab8ade45741cb2c5b18cbb2e3296e174c3"
+    },
+    "round30_protocol": {
+      "path": "docs/review/science_boost/2026-12-07_w2b_negcontrol/protocol_e124.json",
+      "sha256": "c42fb63e7610e3175730f18237162524711480bd3d1a53ac1a607489f0889eee"
+    },
+    "rule_library": {
+      "path": "data\\v13\\e43_quartz_rule_import\\generation_a\\rule_library.json",
+      "sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+    }
+  },
+  "mechanism_ordering": {
+    "difference_ci95": [
+      -0.017647,
+      0.0
+    ],
+    "difference_excludes_zero": false,
+    "note": "the round-30 point ordering REVERSES after the deep VOID fix; whether the reversal is statistically distinguishable is given by difference_ci95 / difference_excludes_zero (exploratory: only 1 leak(s) survive the fix, so the contrast has almost no power)",
+    "ordering_still_holds": false,
+    "round30_blocked_clean_rate": 0.82,
+    "round30_commuting_clean_rate": 0.910714,
+    "round30_ordering": "outer_blocked dirtier (lower clean rate) than all_commuting",
+    "round31_blocked_clean_rate": 1.0,
+    "round31_commuting_clean_rate": 0.994118,
+    "verdict": "REFUTED"
+  },
+  "negative_control": {
+    "attempted": 717,
+    "by_family": [
+      {
+        "attempted": 62,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "family": "A_L3_commuting",
+        "filler_type": "all_commuting",
+        "gate_family": true,
+        "leak_rules": [],
+        "leaks": 0,
+        "no_valid_mutation": 2,
+        "scored": 60,
+        "truncated": 0,
+        "void_total": 254
+      },
+      {
+        "attempted": 112,
+        "clean": 49,
+        "clean_rate": 0.98,
+        "family": "A_L4_commuting",
+        "filler_type": "all_commuting",
+        "gate_family": true,
+        "leak_rules": [
+          "quartz_v1:523_3:41c3b35f3d78->cb10e0116b9a:to_anchor"
+        ],
+        "leaks": 1,
+        "no_valid_mutation": 62,
+        "scored": 50,
+        "truncated": 0,
+        "void_total": 4261
+      },
+      {
+        "attempted": 165,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "family": "A_L5_commuting",
+        "filler_type": "all_commuting",
+        "gate_family": true,
+        "leak_rules": [],
+        "leaks": 0,
+        "no_valid_mutation": 105,
+        "scored": 60,
+        "truncated": 0,
+        "void_total": 7063
+      },
+      {
+        "attempted": 48,
+        "clean": 36,
+        "clean_rate": 1.0,
+        "family": "B_L3_blocked",
+        "filler_type": "outer_blocked",
+        "gate_family": false,
+        "leak_rules": [],
+        "leaks": 0,
+        "no_valid_mutation": 12,
+        "scored": 36,
+        "truncated": 0,
+        "void_total": 787
+      },
+      {
+        "attempted": 211,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "family": "B_L4_blocked",
+        "filler_type": "outer_blocked",
+        "gate_family": true,
+        "leak_rules": [],
+        "leaks": 0,
+        "no_valid_mutation": 151,
+        "scored": 60,
+        "truncated": 0,
+        "void_total": 10100
+      },
+      {
+        "attempted": 119,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "family": "B_L5_blocked",
+        "filler_type": "outer_blocked",
+        "gate_family": true,
+        "leak_rules": [],
+        "leaks": 0,
+        "no_valid_mutation": 59,
+        "scored": 60,
+        "truncated": 0,
+        "void_total": 4034
+      }
+    ],
+    "by_filler_type": {
+      "all_commuting": {
+        "attempted": 339,
+        "clean": 169,
+        "clean_rate": 0.994118,
+        "leaks": 1,
+        "scored": 170
+      },
+      "outer_blocked": {
+        "attempted": 378,
+        "clean": 156,
+        "clean_rate": 1.0,
+        "leaks": 0,
+        "scored": 156
+      }
+    },
+    "by_filler_type_and_length": [
+      {
+        "L": 3,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "filler_type": "all_commuting",
+        "leaks": 0,
+        "scored": 60
+      },
+      {
+        "L": 4,
+        "clean": 49,
+        "clean_rate": 0.98,
+        "filler_type": "all_commuting",
+        "leaks": 1,
+        "scored": 50
+      },
+      {
+        "L": 5,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "filler_type": "all_commuting",
+        "leaks": 0,
+        "scored": 60
+      },
+      {
+        "L": 3,
+        "clean": 36,
+        "clean_rate": 1.0,
+        "filler_type": "outer_blocked",
+        "leaks": 0,
+        "scored": 36
+      },
+      {
+        "L": 4,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "filler_type": "outer_blocked",
+        "leaks": 0,
+        "scored": 60
+      },
+      {
+        "L": 5,
+        "clean": 60,
+        "clean_rate": 1.0,
+        "filler_type": "outer_blocked",
+        "leaks": 0,
+        "scored": 60
+      }
+    ],
+    "clean": 325,
+    "clean_rate": 0.996933,
+    "leak_closing_rules": {
+      "pair_v1.self_inverse": 1
+    },
+    "leak_depth_closed_hist": {
+      "5": 1
+    },
+    "leak_families": [
+      "A_L4_commuting"
+    ],
+    "leaks": 1,
+    "scored": 326,
+    "unique_circuits": 124,
+    "unique_listings": 717
+  },
+  "round30_reference": {
+    "clean": 276,
+    "clean_rate": 0.867925,
+    "leaks": 42,
+    "note": "19 of 42 leaks closed through pair_v1.self_inverse at depth >= 1 (V1 was root-only)",
+    "scored": 318
+  },
+  "self_check": {
+    "checks": [
+      {
+        "name": "protocol_written_before_search",
+        "passed": true
+      },
+      {
+        "name": "every_gate_family_scored_ge_40",
+        "passed": true
+      },
+      {
+        "name": "total_scored_ge_120",
+        "passed": true
+      },
+      {
+        "name": "clean_rate_ge_0_95",
+        "passed": true
+      },
+      {
+        "name": "leaks_not_concentrated_in_one_family",
+        "passed": false
+      },
+      {
+        "name": "both_filler_regimes_scored",
+        "passed": true
+      },
+      {
+        "name": "every_leak_row_is_exact",
+        "passed": true
+      },
+      {
+        "name": "every_clean_row_is_exact",
+        "passed": true
+      },
+      {
+        "name": "listings_unique",
+        "passed": true
+      },
+      {
+        "name": "void_rules_v1_and_v2_exercised",
+        "passed": true
+      }
+    ],
+    "passed": 9,
+    "total": 10
+  },
+  "task": "NA-2 deep-VOID stratified negative control (round 31, W2b)"
+}

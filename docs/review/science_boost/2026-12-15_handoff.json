@@ -1,0 +1,98 @@
+{
+  "baseline": {
+    "frozen_bytes": "37/37 MATCH (release_manifest_2026-11-28.json, strict), exit 0",
+    "pytest": "exit 0 (tests/ -q -n 2 --dist loadfile)",
+    "release_chain": "35,042 MATCH + 1 KNOWN_DRIFT_ACCEPTED (pyproject.toml, D21, fc327e7f3) -> PASS_WITH_ACCEPTED_DRIFT, exit 0"
+  },
+  "carry_over": {
+    "cleared": 1,
+    "cleared_ratio": 0.2,
+    "denominator_local_executable": 5,
+    "detail": "NA-2 done; NA-1 / NA-3 / NA-4 partial (counted zero); NA-5 claimed but not started",
+    "threshold_met": false
+  },
+  "cascade": {
+    "S1": "EXTEND",
+    "S2": "EXTEND",
+    "S3": "EXTEND",
+    "S4": "YELLOW",
+    "S5": "GREEN",
+    "S6": "EXTEND",
+    "S7": "YELLOW",
+    "S8": "YELLOW",
+    "stale_dependencies": []
+  },
+  "claim_qualifiers_added": 1,
+  "date": "2026-12-15",
+  "gate_downgraded": 0,
+  "gate_flipped": 0,
+  "gates": {
+    "G-T4-2": "PASS -> PASS (hardened: W1 three-way 45/45, Iten Lemma 2.3 pairwise 546/546; DF-7 false-positive-zero NOT refuted)",
+    "G-T4-3": "PASS -> PASS (qualifier added: engine-relative under the syntactic exchange relation); C29 registered, C26 caveat amended",
+    "G-T4-3-OOS-CELL": "PASS -> PASS (backup experiment not started)",
+    "G-T4-4": "FAIL -> FAIL (NA-1 sealing incomplete, NA-4 certified 2/59)",
+    "G-T4-4-NEG": "FAIL -> FAIL (clean 0.996933 >= 0.95 PASS and C7 repaired, but the pre-registered criterion 'n_leaks==0 or leaks span >=2 families' is logically unsatisfiable at n=1; criterion not rewritten)"
+  },
+  "main_attack": {
+    "answer": "Depth exactness: NO (must be scoped to the syntactic relation). False positives: YES, still 0 (W1 three-way cross-validation 45/45, Iten Lemma 2.3 pairwise 546/546).",
+    "decisive_counterexample": "qasmbench::fredkin_n3 window start=0, horizon 3, rule_scope=e44_core_v1, full budget (state_budget 20000 / 30 s, both arms resource COMPLETE): width 4 best 4->3, width 6 6->5, width 8 8->7, width 16 16->15, all at depth 3; syntactic arm reports EXACT_H_LOCAL_OPTIMUM with escape_depth None. The single extra move is cx(2,1) <-> cx(0,1) (same target, different controls), unitarily verified equivalent (max_abs_diff 0.0).",
+    "question": "Q-R31-1: after replacing the engine's syntactic `_commutes` with matrix-semantic commutation, do DF-7's 'first-escape depth is exact on every instance' and 'false positives are identically 0' still hold?",
+    "second_circuit": "error_correctiond3_n5 width 4 start 30 and 31: 4 -> 2 at depth 2; the syntactic engine has ZERO legal actions at the root while the semantic engine has 2."
+  },
+  "measured_change": {
+    "controller_sample": "140 affected windows / 280 rows / 15 circuits at state_budget 8000 / 8 s: 8 rows change (2.86%), all syntactic->semantic improvement, 0 in the opposite direction",
+    "frozen_row_agreement": "all 8 changed rows have frozen E107 status EXACT_H_LOCAL_OPTIMUM and measured_saving 0",
+    "w2_sample": "48 affected windows / 96 rows / 16 circuits: 0 strict depth decreases, 1 syntactic false negative (fredkin w4), 0 semantic false positives",
+    "w2_targeted": "fredkin w4/w6 h3 confirmed identical to the controller certificate"
+  },
+  "must_not": [
+    "do NOT quote 'first-escape depth is exact on every instance' without the syntactic-move-set qualifier",
+    "do NOT quote C26's exact 0.99267 / MAE 0.007721 without the engine-relative qualifier",
+    "do NOT claim the round-30 blocked-gap census extends to L>=5 (W3 covered only 45 windows / 965 occurrences / 5 hypothesis-holding)",
+    "do NOT cite the W1 Hong hypergraph matcher as Hong et al.'s implementation (it is a self-implemented stand-in)",
+    "do NOT modify data/, release/ or docs/manuscript/ existing files"
+  ],
+  "new_claims": [
+    "C29"
+  ],
+  "outcome": "A (scientific correction) -- the engine's syntactic exchange relation is a strict subset of semantic commutation, and the gap changes the answer on real frozen-panel windows",
+  "population": {
+    "adjacent_pairs": 14647,
+    "affected_circuits": 16,
+    "affected_rate": 0.12653,
+    "affected_windows": 2264,
+    "engine_allows_but_semantically_not": 0,
+    "engine_refuses_but_semantically_commutes": 239,
+    "frozen_circuits": 54,
+    "frozen_unique_windows": 17893,
+    "subclasses": {
+      "cx_diff_control_same_target": "1388 pairs / 730 windows",
+      "cx_identical_or_cz_identical": "0 pairs (excluded by the state_hash criterion)",
+      "cx_same_control_diff_target": "878 pairs / 793 windows",
+      "rotation_identity_degenerate": "780 pairs / 753 windows"
+    },
+    "zero_angle_gates": 163
+  },
+  "resume_commands": {
+    "affected_census": ".venv/Scripts/python.exe .workbuddy/state/r31/affected_census.py count",
+    "affected_search": ".venv/Scripts/python.exe .workbuddy/state/r31/affected_census.py search",
+    "decisive_verification": ".venv/Scripts/python.exe .workbuddy/state/r31/verify_fredkin.py",
+    "pair_census": ".venv/Scripts/python.exe .workbuddy/state/r31/controller_probe_semantic.py",
+    "stratified_probe": ".venv/Scripts/python.exe .workbuddy/state/r31/controller_probe_depth_v2.py"
+  },
+  "round": 31,
+  "start_commit": "36e701fca",
+  "subagents": [
+    "w1-theory",
+    "w2-main",
+    "w2b-negcontrol",
+    "w3-external",
+    "w4-repro",
+    "w5-lit"
+  ],
+  "subagents_not_completed": [
+    "w6-redteam (only produced semantic_oracle.py within budget; red-team role performed by the controller, flagged as 'independent review not completed')"
+  ],
+  "tier_end": "T4",
+  "tier_start": "T4"
+}

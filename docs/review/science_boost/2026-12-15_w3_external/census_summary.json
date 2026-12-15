@@ -1,0 +1,1201 @@
+{
+  "at_risk_row_cap": 400000,
+  "experiment_id": "W3_BLOCKED_GAP_CENSUS_L5_2026_12_15",
+  "inputs": {
+    "frozen_e107_window_effect_sha256": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+    "mqt_manifest_sha256": "498012d00eae43f62d68fb202b14f45fa839dbe39e57dd179c29eadb51966213",
+    "qasmbench_manifest_sha256": "df8ecfcb24b01fc6069e666e231e9ccd41fb42db085d4f0b6e201d31d6ca0908",
+    "rule_library": "data/v13/e43_quartz_rule_import/generation_a/rule_library.json",
+    "rule_library_sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+  },
+  "modes": {
+    "l5": {
+      "at_risk_rows_capped": 0,
+      "at_risk_rows_written": 0,
+      "blocked_rows_written": 0,
+      "by_circuit": {
+        "basis_change_n3": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 3,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "basis_trotter_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 41,
+          "windows": 3,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        },
+        "bell_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "bv_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "dnn_n2": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 3,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "error_correctiond3_n5": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 1,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        },
+        "fredkin_n3": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "graphstate_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "grover_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 1,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        },
+        "grover_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 13,
+          "windows": 3,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 2,
+          "windows_with_sem_blocked": 0
+        },
+        "hhl_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "pea_n5": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qaoa_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qft_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qft_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qftentangled_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qftentangled_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qnn_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qpeexact_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qpeexact_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "qwalk_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 711,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        },
+        "randomcircuit_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 3,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 3,
+          "occurrences_total": 184,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        },
+        "randomcircuit_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 2,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 2,
+          "occurrences_total": 14,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        },
+        "teleportation_n3": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "vqe_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 2,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "vqe_real_amp_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "vqe_su2_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "wstate_n4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "wstate_n8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 1,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        }
+      },
+      "by_panel": {
+        "mqt": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 5,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 5,
+          "occurrences_total": 923,
+          "windows": 28,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 6,
+          "windows_with_sem_blocked": 0
+        },
+        "qasmbench": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 42,
+          "windows": 17,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 2,
+          "windows_with_sem_blocked": 0
+        }
+      },
+      "by_width": {
+        "16": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 2,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 2,
+          "occurrences_total": 26,
+          "windows": 5,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 2,
+          "windows_with_sem_blocked": 0
+        },
+        "32": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 3,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 3,
+          "occurrences_total": 936,
+          "windows": 6,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 3,
+          "windows_with_sem_blocked": 0
+        },
+        "4": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 0,
+          "windows": 13,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 0,
+          "windows_with_sem_blocked": 0
+        },
+        "6": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 2,
+          "windows": 11,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 2,
+          "windows_with_sem_blocked": 0
+        },
+        "8": {
+          "occurrences_blocked": 0,
+          "occurrences_hypothesis_holds": 0,
+          "occurrences_sem_blocked": 0,
+          "occurrences_sem_hypothesis_holds": 0,
+          "occurrences_total": 1,
+          "windows": 10,
+          "windows_with_at_risk": 0,
+          "windows_with_at_risk_semantic": 0,
+          "windows_with_blocked": 0,
+          "windows_with_occurrence": 1,
+          "windows_with_sem_blocked": 0
+        }
+      },
+      "gap_taxonomy_engine": {
+        "k=1:BOTH_BLOCKED": 691,
+        "k=1:LONGER_SIDE_BLOCKED": 91,
+        "k=1:MIXED_ROUTES_BLOCK_MOVE_BLOCKED": 10,
+        "k=2:BOTH_BLOCKED": 683,
+        "k=2:LONGER_SIDE_BLOCKED": 16,
+        "k=2:SHORTER_SIDE_BLOCKED": 16,
+        "k=3:BOTH_BLOCKED": 619,
+        "k=3:LONGER_SIDE_BLOCKED": 21,
+        "k=3:NO_OUTER_BLOCKER": 2,
+        "k=4:BOTH_BLOCKED": 773,
+        "k=4:LONGER_SIDE_BLOCKED": 38,
+        "k=4:NO_OUTER_BLOCKER": 30
+      },
+      "gap_taxonomy_semantic": {
+        "k=1:BOTH_BLOCKED": 418,
+        "k=1:LONGER_SIDE_BLOCKED": 128,
+        "k=1:MIXED_ROUTES_BLOCK_MOVE_BLOCKED": 246,
+        "k=2:BOTH_BLOCKED": 647,
+        "k=2:LONGER_SIDE_BLOCKED": 16,
+        "k=2:MIXED_ROUTES_BLOCK_MOVE_BLOCKED": 36,
+        "k=2:SHORTER_SIDE_BLOCKED": 16,
+        "k=3:BOTH_BLOCKED": 609,
+        "k=3:LONGER_SIDE_BLOCKED": 21,
+        "k=3:MIXED_ROUTES_BLOCK_MOVE_BLOCKED": 10,
+        "k=3:NO_OUTER_BLOCKER": 2,
+        "k=4:BOTH_BLOCKED": 749,
+        "k=4:LONGER_SIDE_BLOCKED": 38,
+        "k=4:MIXED_ROUTES_BLOCK_MOVE_BLOCKED": 24,
+        "k=4:NO_OUTER_BLOCKER": 30
+      },
+      "max_pattern_L_observed": 5,
+      "mode": "l5",
+      "occurrences_at_risk": 0,
+      "occurrences_at_risk_semantic": 0,
+      "occurrences_block_move_blocked": 0,
+      "occurrences_blocked": 0,
+      "occurrences_contiguous": 5,
+      "occurrences_forced_side": 0,
+      "occurrences_hypothesis_holds": 5,
+      "occurrences_hypothesis_holds_with_gap": 0,
+      "occurrences_near_side_blocked": 0,
+      "occurrences_sem_block_move_blocked": 0,
+      "occurrences_sem_blocked": 0,
+      "occurrences_sem_forced_side": 0,
+      "occurrences_sem_hypothesis_holds": 5,
+      "occurrences_sem_near_side_blocked": 0,
+      "occurrences_total": 965,
+      "panel_cells_available": 17893,
+      "panel_stride": 400,
+      "patterns": 938,
+      "patterns_by_L": {
+        "5": 938
+      },
+      "rule_scope": "full",
+      "share_at_risk_of_all_windows": 0.0,
+      "share_at_risk_semantic_of_all_windows": 0.0,
+      "share_blocked_of_all_windows": 0.0,
+      "share_sem_blocked_of_all_windows": 0.0,
+      "source_length_band": [
+        5,
+        99
+      ],
+      "windows": 45,
+      "windows_cap_truncated": 0,
+      "windows_with_at_risk": 0,
+      "windows_with_at_risk_semantic": 0,
+      "windows_with_blocked_occurrence": 0,
+      "windows_with_forced_side": 0,
+      "windows_with_hypothesis_holds": 2,
+      "windows_with_hypothesis_holds_with_gap": 0,
+      "windows_with_occurrence": 8,
+      "windows_with_sem_blocked_occurrence": 0,
+      "windows_with_sem_forced_side": 0
+    }
+  },
+  "occurrence_cap": 200000,
+  "panel_rows": [
+    {
+      "circuit": "adder_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "basis_change_n3",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "basis_trotter_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "bell_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "cat_state_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "deutsch_n2",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "dnn_n2",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "error_correctiond3_n5",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "fredkin_n3",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "grover_n2",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "hs4_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "iswap_n2",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "linearsolver_n3",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "lpn_n5",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "pea_n5",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qec_en_n5",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qft_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qrng_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "quantumwalks_n2",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "teleportation_n3",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "toffoli_n3",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "variational_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "vqe_n4",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "wstate_n3",
+      "panel": "qasmbench",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "bv_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "bv_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "dj_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "dj_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "draper_qft_adder_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "ghz_n10",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "ghz_n5",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "graphstate_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "graphstate_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "grover_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "grover_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "hhl_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qaoa_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qaoa_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qft_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qft_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qftentangled_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qftentangled_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qnn_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qnn_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qpeexact_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qpeexact_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qpeinexact_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "qwalk_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "randomcircuit_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "randomcircuit_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "vqe_real_amp_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "vqe_su2_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "wstate_n4",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    },
+    {
+      "circuit": "wstate_n8",
+      "panel": "mqt",
+      "reason": "",
+      "status": "PASS"
+    }
+  ],
+  "panel_stride": 400,
+  "round": 31,
+  "self_check_failures": [],
+  "self_checks": [
+    {
+      "expected": 127,
+      "name": "regression_pattern_count",
+      "observed": 127,
+      "ok": true
+    },
+    {
+      "expected": ">0",
+      "name": "l5_pattern_count",
+      "observed": 938,
+      "ok": true
+    },
+    {
+      "expected": true,
+      "name": "l5_all_len_ge_5",
+      "observed": [
+        5
+      ],
+      "ok": true
+    },
+    {
+      "expected": "all match",
+      "name": "semantic_oracle_table",
+      "observed": [
+        {
+          "a": {
+            "name": "h",
+            "qubits": [
+              0
+            ]
+          },
+          "b": {
+            "name": "h",
+            "qubits": [
+              1
+            ]
+          },
+          "engine": true,
+          "semantic": true,
+          "want": true
+        },
+        {
+          "a": {
+            "name": "h",
+            "qubits": [
+              0
+            ]
+          },
+          "b": {
+            "name": "z",
+            "qubits": [
+              0
+            ]
+          },
+          "engine": false,
+          "semantic": false,
+          "want": false
+        },
+        {
+          "a": {
+            "angle": "0",
+            "name": "rz",
+            "qubits": [
+              0
+            ]
+          },
+          "b": {
+            "name": "h",
+            "qubits": [
+              0
+            ]
+          },
+          "engine": false,
+          "semantic": true,
+          "want": true
+        },
+        {
+          "a": {
+            "angle": "0",
+            "name": "rz",
+            "qubits": [
+              1
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "engine": false,
+          "semantic": true,
+          "want": true
+        },
+        {
+          "a": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "engine": false,
+          "semantic": true,
+          "want": true
+        },
+        {
+          "a": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              1,
+              0
+            ]
+          },
+          "engine": false,
+          "semantic": false,
+          "want": false
+        },
+        {
+          "a": {
+            "name": "z",
+            "qubits": [
+              1
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              1,
+              0
+            ]
+          },
+          "engine": true,
+          "semantic": true,
+          "want": true
+        },
+        {
+          "a": {
+            "name": "z",
+            "qubits": [
+              1
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "engine": false,
+          "semantic": false,
+          "want": false
+        },
+        {
+          "a": {
+            "name": "x",
+            "qubits": [
+              1
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "engine": true,
+          "semantic": true,
+          "want": true
+        },
+        {
+          "a": {
+            "name": "x",
+            "qubits": [
+              0
+            ]
+          },
+          "b": {
+            "name": "cx",
+            "qubits": [
+              0,
+              1
+            ]
+          },
+          "engine": false,
+          "semantic": false,
+          "want": false
+        }
+      ],
+      "ok": true
+    },
+    {
+      "expected": "at least the 3 known conservative rejections flip to True",
+      "name": "semantic_oracle_strictly_more_permissive_than_engine",
+      "observed": 3,
+      "ok": true
+    },
+    {
+      "expected": {
+        "H_prime": 3,
+        "hypothesis_holds": true,
+        "occurrence_blocked": true
+      },
+      "name": "in_scope_counterexample_detected",
+      "observed": {
+        "H_prime": 3,
+        "engine_blocked": true,
+        "engine_hypothesis": true,
+        "semantic_blocked": true,
+        "semantic_hypothesis": true
+      },
+      "ok": true
+    },
+    {
+      "expected": "at least one blocked occurrence found among library L>=5 patterns",
+      "name": "l5_detector_can_see_a_blocked_occurrence",
+      "observed": {
+        "configurations_tested": 15,
+        "witness": {
+          "H_prime": 3,
+          "engine_hypothesis": true,
+          "filler": {
+            "name": "z",
+            "qubits": [
+              1
+            ]
+          },
+          "gap_k": 2,
+          "pattern": "[{\"name\":\"cx\",\"params\":[],\"qubits\":[0,1]},{\"name\":\"cx\",\"params\":[],\"qubits\":[0,2]},{\"name\":\"cx\",\"params\":[],\"qubits\":[1,0]},{\"name\":\"cx\",\"params\":[],\"qubits\":[0,1]},{\"name\":\"cx\",\"params\":[],\"qubits\":[2,0]}]",
+          "positions": [
+            0,
+            1,
+            3,
+            4,
+            5
+          ],
+          "rule_id": "quartz_v1:535_3:ab11d536e345->48a6123f7e25:to_anchor",
+          "semantic_blocked": true,
+          "semantic_hypothesis": true
+        }
+      },
+      "ok": true
+    },
+    {
+      "expected": {
+        "L3": [],
+        "L4": [
+          2
+        ],
+        "L5": [
+          2,
+          3
+        ]
+      },
+      "name": "at_risk_gap_positions_match_round30_at_L4",
+      "observed": {
+        "L3": [],
+        "L4": [
+          2
+        ],
+        "L5": [
+          2,
+          3
+        ]
+      },
+      "ok": true
+    },
+    {
+      "expected": 17893,
+      "extra": 0,
+      "missing": 0,
+      "name": "frozen_e107_cell_set_match",
+      "observed": 17893,
+      "ok": true
+    },
+    {
+      "cells_compared": 10,
+      "mismatches": 0,
+      "name": "fast_matcher_equals_round30_reference",
+      "ok": true,
+      "pattern_cells_compared": 1270
+    }
+  ],
+  "semantic_oracle_enabled": true,
+  "semantic_tolerance": 1e-09,
+  "semantic_unknown_gate_pairs": {},
+  "worker": "w3-external"
+}

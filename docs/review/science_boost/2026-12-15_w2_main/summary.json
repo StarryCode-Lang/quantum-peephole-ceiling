@@ -1,0 +1,506 @@
+{
+  "action_count_selfcheck": {
+    "all_sem_gt_syn": true,
+    "all_syn_matches_engine": true,
+    "detail_csv": "action_count_selfcheck.csv",
+    "max_delta": 1,
+    "min_delta": 1,
+    "rows": 6
+  },
+  "adjacent_pair_census_on_panel": {
+    "note": "syn_only_pairs must be 0 (syntactic is a subset of semantic)",
+    "sem_only_pairs": 466,
+    "syn_only_pairs": 0
+  },
+  "affected_stratified_measurement": {
+    "D2_rows": 96,
+    "by_circuit": {
+      "mqt::grover_n4": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "mqt::grover_n8": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "mqt::qaoa_n8": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "mqt::randomcircuit_n4": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "mqt::randomcircuit_n8": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::basis_change_n3": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::basis_trotter_n4": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::dnn_n2": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::error_correctiond3_n5": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::fredkin_n3": {
+        "n_changed": 1,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::linearsolver_n3": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::lpn_n5": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::qec_en_n5": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::teleportation_n3": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::toffoli_n3": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      },
+      "qasmbench::wstate_n3": {
+        "n_changed": 0,
+        "rows": 6,
+        "windows": 3
+      }
+    },
+    "changed_rows_csv": "affected_changed_rows.csv",
+    "depth_distribution": {
+      "sem": {
+        "1": 30,
+        "2": 6,
+        "3": 1,
+        "NONE": 59
+      },
+      "syn": {
+        "1": 30,
+        "2": 6,
+        "NONE": 60
+      }
+    },
+    "detail_csv": "affected_instances.csv",
+    "measured_circuits": 16,
+    "measured_windows": 48,
+    "n_semantic_false_positive": 0,
+    "n_strict_depth_sem_lt_depth_syn": 0,
+    "n_syntactic_false_negative": 1,
+    "sampling": "per-circuit cap on affected windows (result-blind, evenly spaced over the sorted affected list of that circuit)",
+    "sem_witness_replay_failures": 0,
+    "syn_only_pairs": 0
+  },
+  "affected_window_census": {
+    "affected_circuits": 16,
+    "affected_circuits_list": [
+      "mqt::grover_n4",
+      "mqt::grover_n8",
+      "mqt::qaoa_n8",
+      "mqt::randomcircuit_n4",
+      "mqt::randomcircuit_n8",
+      "qasmbench::basis_change_n3",
+      "qasmbench::basis_trotter_n4",
+      "qasmbench::dnn_n2",
+      "qasmbench::error_correctiond3_n5",
+      "qasmbench::fredkin_n3",
+      "qasmbench::linearsolver_n3",
+      "qasmbench::lpn_n5",
+      "qasmbench::qec_en_n5",
+      "qasmbench::teleportation_n3",
+      "qasmbench::toffoli_n3",
+      "qasmbench::wstate_n3"
+    ],
+    "affected_fraction": 0.12653,
+    "affected_windows": 2264,
+    "by_width": {
+      "16": 610,
+      "32": 868,
+      "4": 165,
+      "6": 264,
+      "8": 357
+    },
+    "max_sem_only_pairs_root": 7,
+    "source": "data/v18/e107_effect_size_law/window_effect.csv (all unique frozen windows)",
+    "total_frozen_windows": 17893
+  },
+  "alphabet_pair_census": {
+    "alphabet_size": 78,
+    "both_commute": 3876,
+    "neither": 1314,
+    "ordered_pairs": 6084,
+    "sem_only_missing": 894,
+    "syn_only_UNSOUND": 0
+  },
+  "answer": "DF-7's 'first-escape depth is exact instance-by-instance' does NOT survive the replacement of the syntactic _commutes relation by a matrix semantic oracle, and the failure is not confined to hand-built listings: on the frozen panel the cell qasmbench::fredkin_n3 (width 4 and 6, start 0, horizon 3) is certified EXACT_H_LOCAL_OPTIMUM by the frozen engine while the semantic arm escapes at depth 3 with best_cost = baseline_cost - 1. The published measured_saving of those windows is therefore an under-estimate of the semantically reachable saving. The claim must be narrowed to 'exact with respect to the syntactic exchange relation of the frozen engine'. 'False positives are identically 0' still holds in both arms.",
+  "by_circuit": {
+    "mqt::bv_n4": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 10,
+      "windows": 5
+    },
+    "mqt::graphstate_n4": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 14,
+      "windows": 7
+    },
+    "mqt::qft_n8": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 24,
+      "windows": 12
+    },
+    "mqt::qpeinexact_n4": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 22,
+      "windows": 11
+    },
+    "qasmbench::adder_n4": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 20,
+      "windows": 10
+    },
+    "qasmbench::dnn_n2": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 24,
+      "windows": 12
+    },
+    "qasmbench::linearsolver_n3": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 22,
+      "windows": 11
+    },
+    "qasmbench::quantumwalks_n2": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 24,
+      "windows": 12
+    }
+  },
+  "by_horizon": {
+    "2": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 80,
+      "windows": 80
+    },
+    "3": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 80,
+      "windows": 80
+    }
+  },
+  "by_width": {
+    "16": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 66,
+      "windows": 33
+    },
+    "6": {
+      "n_strict": 0,
+      "n_syn_false_negative": 0,
+      "rows": 94,
+      "windows": 47
+    }
+  },
+  "denominators": {
+    "D1_instances": 80,
+    "D2_rows": 160,
+    "sampled_rows": 160,
+    "sampled_windows": 80
+  },
+  "depth_distribution": {
+    "sem": {
+      "1": 88,
+      "2": 12,
+      "NONE": 60
+    },
+    "syn": {
+      "1": 88,
+      "2": 12,
+      "NONE": 60
+    }
+  },
+  "experiment_id": "E131_SEMANTIC_EXCHANGE_CLOSURE_2026_12_15",
+  "fredkin_panel": {
+    "cell": "qasmbench::fredkin_n3",
+    "detail": [
+      {
+        "delta_sem_minus_syn": 1,
+        "engine_best_cost": 4,
+        "engine_escape_depth": null,
+        "engine_legal_actions": 5,
+        "engine_status": "EXACT_H_LOCAL_OPTIMUM",
+        "horizon": 2,
+        "listing": "x(0) x(1) cx(2,1) cx(0,1)",
+        "own_sem_actions": 6,
+        "own_syn_actions": 5,
+        "sem_best_cost": 4,
+        "sem_depth": null,
+        "sem_path": "",
+        "sem_status": "EXACT_H_LOCAL_OPTIMUM",
+        "sem_witness_sound": "",
+        "start": 0,
+        "syn_best_cost": 4,
+        "syn_depth": null,
+        "syn_status": "EXACT_H_LOCAL_OPTIMUM",
+        "width": 4
+      },
+      {
+        "delta_sem_minus_syn": 1,
+        "engine_best_cost": 4,
+        "engine_escape_depth": null,
+        "engine_legal_actions": 5,
+        "engine_status": "EXACT_H_LOCAL_OPTIMUM",
+        "horizon": 3,
+        "listing": "x(0) x(1) cx(2,1) cx(0,1)",
+        "own_sem_actions": 6,
+        "own_syn_actions": 5,
+        "sem_best_cost": 3,
+        "sem_depth": 3,
+        "sem_path": "exchange.semantic|exchange.semantic|quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor",
+        "sem_status": "EXACT_ESCAPE",
+        "sem_witness_sound": "1",
+        "start": 0,
+        "syn_best_cost": 4,
+        "syn_depth": null,
+        "syn_status": "EXACT_H_LOCAL_OPTIMUM",
+        "width": 4
+      },
+      {
+        "delta_sem_minus_syn": 1,
+        "engine_best_cost": 6,
+        "engine_escape_depth": null,
+        "engine_legal_actions": 8,
+        "engine_status": "EXACT_H_LOCAL_OPTIMUM",
+        "horizon": 2,
+        "listing": "x(0) x(1) cx(2,1) cx(0,1) rz(0)[0.785398] rz(1)[-0.785398]",
+        "own_sem_actions": 9,
+        "own_syn_actions": 8,
+        "sem_best_cost": 6,
+        "sem_depth": null,
+        "sem_path": "",
+        "sem_status": "EXACT_H_LOCAL_OPTIMUM",
+        "sem_witness_sound": "",
+        "start": 0,
+        "syn_best_cost": 6,
+        "syn_depth": null,
+        "syn_status": "EXACT_H_LOCAL_OPTIMUM",
+        "width": 6
+      },
+      {
+        "delta_sem_minus_syn": 1,
+        "engine_best_cost": 6,
+        "engine_escape_depth": null,
+        "engine_legal_actions": 8,
+        "engine_status": "EXACT_H_LOCAL_OPTIMUM",
+        "horizon": 3,
+        "listing": "x(0) x(1) cx(2,1) cx(0,1) rz(0)[0.785398] rz(1)[-0.785398]",
+        "own_sem_actions": 9,
+        "own_syn_actions": 8,
+        "sem_best_cost": 5,
+        "sem_depth": 3,
+        "sem_path": "exchange.semantic|exchange.semantic|quartz_v1:8_2:0bcc7685557f->d3e3bfbc4d7f:to_anchor",
+        "sem_status": "EXACT_ESCAPE",
+        "sem_witness_sound": "1",
+        "start": 0,
+        "syn_best_cost": 6,
+        "syn_depth": null,
+        "syn_status": "EXACT_H_LOCAL_OPTIMUM",
+        "width": 6
+      }
+    ],
+    "n_syntactic_false_negative": 2,
+    "note": "independent re-run confirming the team-lead certificate: at horizon 3 the frozen engine reports EXACT_H_LOCAL_OPTIMUM with best_cost == baseline_cost while the semantic arm escapes at depth 3 with best_cost = baseline_cost - 1",
+    "rows": 4
+  },
+  "minimal_family": {
+    "cases": [
+      "B1_rz0_filler_155_2"
+    ],
+    "n_syntactic_false_negative": 1,
+    "rows": 10
+  },
+  "n_semantic_false_positive": 0,
+  "n_strict_depth_sem_lt_depth_syn": 0,
+  "n_syntactic_false_negative": 0,
+  "n_syntactic_false_negative_real_panel": 3,
+  "nonzero_gain_subset": {
+    "n_strict": 0,
+    "n_syn_false_negative": 0,
+    "rows": 72,
+    "windows": 36
+  },
+  "not_covered": [
+    "E117 hardness families (cnot_dihedral / iqp / theorem7) were not sampled: the 45-minute budget was spent on the real panel and the minimal family",
+    "rule_scope 'full' was not run (only e44_core_v1)",
+    "horizon 4 and above were not run",
+    "the barrier_height and greedy-trace certificates of the frozen engine were not recomputed in either arm"
+  ],
+  "panel_subtest": {
+    "n_changed": 0,
+    "power_note": "D2_rows is below the preregistered 200-row threshold for a H0_NOT_REJECTED verdict, so the panel sub-test alone could not have licensed H0.",
+    "verdict": "no effect detected on this sample"
+  },
+  "question": "Q-R31-1",
+  "soundness_checks": {
+    "S1_syntactic_subset_of_semantic_alphabet": true,
+    "S1_syntactic_subset_of_semantic_panel": true,
+    "S2_semantic_witness_replay_failures": 0,
+    "S3_harness_vs_frozen_engine_mismatches": 0,
+    "S4_depth1_shortcut_rows": 88
+  },
+  "status_counts": {
+    "resource_sem": {
+      "COMPLETE": 160
+    },
+    "resource_syn": {
+      "COMPLETE": 160
+    },
+    "sem": {
+      "EXACT_ESCAPE": 100,
+      "EXACT_H_LOCAL_OPTIMUM": 60
+    },
+    "syn": {
+      "EXACT_ESCAPE": 100,
+      "EXACT_H_LOCAL_OPTIMUM": 60
+    }
+  },
+  "structurally_possible_subset": {
+    "max_sem_only_pairs_in_one_row": 154,
+    "rows_containing_a_sem_only_adjacent_pair": 29,
+    "rows_depth_syn_eq_1_provably_unchanged": 88,
+    "rows_depth_syn_ge_2": 12,
+    "rows_syntactic_local_optimum": 60,
+    "rows_where_a_change_is_possible": 72
+  },
+  "subclass_census": {
+    "affected_windows_scanned": 2264,
+    "note": "cx_identical / cz_identical must be 0 in the with-change column: swapping two identical adjacent gates yields a byte-identical listing.",
+    "sem_only_pairs_removed_by_state_hash_criterion": {},
+    "sem_only_pairs_with_state_hash_change": {
+      "cx_diff_control_same_target": 1388,
+      "cx_same_control_diff_target": 878,
+      "rotation_identity_degenerate": 780
+    },
+    "windows_containing_subclass": {
+      "cx_diff_control_same_target": 730,
+      "cx_same_control_diff_target": 793,
+      "rotation_identity_degenerate": 753
+    }
+  },
+  "verdict": "H1_CONFIRMED",
+  "weakest_slices": [
+    {
+      "cell": "qasmbench::fredkin_n3",
+      "horizon": 3,
+      "n_changed": 1,
+      "note": "only measured cell with a non-zero change rate",
+      "rate": 1.0,
+      "rows": 1,
+      "width": 4
+    },
+    {
+      "cell": "qasmbench::fredkin_n3",
+      "horizon": 3,
+      "n_changed": 1,
+      "rate": 1.0,
+      "rows": 1,
+      "width": 6
+    },
+    {
+      "cell": "qasmbench::fredkin_n3",
+      "horizon": 3,
+      "n_changed": 1,
+      "note": "only measured cell with a non-zero change rate",
+      "rate": 1.0,
+      "rows": 1,
+      "width": 4
+    },
+    {
+      "cell": "qasmbench::fredkin_n3",
+      "horizon": 3,
+      "n_changed": 1,
+      "rate": 1.0,
+      "rows": 1,
+      "width": 6
+    },
+    {
+      "cell": "mqt::bv_n4",
+      "horizon": "2",
+      "n_changed": 0,
+      "rate": 0.0,
+      "rows": 5,
+      "width": "6"
+    },
+    {
+      "cell": "mqt::bv_n4",
+      "horizon": "3",
+      "n_changed": 0,
+      "rate": 0.0,
+      "rows": 5,
+      "width": "6"
+    },
+    {
+      "cell": "mqt::graphstate_n4",
+      "horizon": "2",
+      "n_changed": 0,
+      "rate": 0.0,
+      "rows": 1,
+      "width": "16"
+    },
+    {
+      "cell": "mqt::graphstate_n4",
+      "horizon": "3",
+      "n_changed": 0,
+      "rate": 0.0,
+      "rows": 1,
+      "width": "16"
+    },
+    {
+      "cell": "mqt::graphstate_n4",
+      "horizon": "2",
+      "n_changed": 0,
+      "rate": 0.0,
+      "rows": 6,
+      "width": "6"
+    }
+  ]
+}

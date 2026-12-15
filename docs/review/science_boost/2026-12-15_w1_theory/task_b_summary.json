@@ -1,0 +1,27 @@
+{
+  "determinism": "time_budget_seconds=None; state_budget only",
+  "experiment_id": "W1_THEORY_ENGINE_CERTIFICATION_2026_12_15",
+  "inputs": {
+    "r30_audit_sha256": "fecca95d050255e82b9aca2ec8ff4db793aee959cc4e5046ca21a5b5904a90e4",
+    "rule_library_sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295",
+    "w6b_recompute_sha256": "5d9d4b13ff83d178f75da2f18c1d23064cd323787b637f9b2edc786d5217aa0c"
+  },
+  "protocol_sha256": "6d13dde1a988887e6bfa26576b4182a2c9baaf59b1a83c36ea7d0d3bd137b0e1",
+  "shorter_side_blocked": {
+    "bound_violated": 3,
+    "certified": 3,
+    "depth_gt_H_prime": 3,
+    "escape_found_at_or_below_H_prime": 0,
+    "of_total": 59,
+    "resource_complete": 3,
+    "state_budget": 200000
+  },
+  "truncated_recertification": {
+    "bound_violated": 1,
+    "certified": 3,
+    "escape_at_or_below_H_prime": 2,
+    "of_total": 19,
+    "resource_complete": 3,
+    "state_budget": 1000000
+  }
+}

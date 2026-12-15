@@ -1,0 +1,77 @@
+{
+  "applicability_domain": {
+    "population": "127 frozen round-2 rows with a measured depth + 416 E116 ISOLATED_MATCH rows",
+    "test": "every filler of the reconstructed listing commutes with all L pattern gates"
+  },
+  "certification": {
+    "oracle_A": "own exhaustive BFS over orderings under adjacent commuting swaps; adjacency from exact unitaries and, separately, from the engine predicate; does NOT reuse iter_legal_actions / _exchange_actions",
+    "oracle_B": {
+      "function": "search_landscape_horizons_compact",
+      "horizons": "H'-1, H', H'+1, H'+2 (single BFS to H'+2)",
+      "rule_scope": "full",
+      "state_budget": 200000,
+      "time_budget_note": "None on purpose: a wall-clock limit makes the run non-deterministic (r30 defect)",
+      "time_budget_seconds": null
+    },
+    "scope": "complete (rule_id, gap k) stratum with L in [3, 4]",
+    "scope_note": "the L=5 stratum (the bulk of the round-30 violations) is NOT re-certified in v20: this round has a one-worker CPU budget"
+  },
+  "classification": {
+    "PREMISE_OK_BOUND_HOLDS": "premise_ok == 1 and engine escape_depth <= H'",
+    "PREMISE_OK_BOUND_VIOLATED": "premise_ok == 1 and (engine escape_depth empty at H'+2 with an EXACT status, or escape_depth > H')",
+    "PREMISE_VIOLATED": "premise_ok == 0; excluded from every denominator",
+    "TRUNCATED": "premise_ok == 1 but the engine status is not EXACT*; reported, not scored"
+  },
+  "determinism": {
+    "csv": "lineterminator='\\n', utf-8, newline=''",
+    "json": "newline='', sort_keys=True, indent=2, no wall clock",
+    "manifest": "sha256 of every FILE in the output directory except MANIFEST.json"
+  },
+  "experiment_id": "E123_T10PRIME_PREMISE_AUDIT_V20_2026_12_15",
+  "instance_construction": {
+    "filler_angle": 0.23,
+    "filler_gate_set": [
+      "h",
+      "x",
+      "rz"
+    ],
+    "filler_qubits": "every qubit used by the rule, plus one fresh ancilla",
+    "listing": "the rule's own source word (pattern) in order, with exactly ONE filler spliced into exactly ONE gap (all other gaps empty)"
+  },
+  "negative_probe": {
+    "construction": "same rule, same gap, filler replaced by 'h' on a fresh ancilla (commutes with every pattern gate)",
+    "expectation": "engine escape_depth <= H' (the bound must come back)"
+  },
+  "premise": {
+    "T10prime_as_stated": "filler in gap k commutes with s_k and with s_{k+1}",
+    "commutation_cross_check": "exact unitary matrices (qiskit Operator), atol 1e-10",
+    "commutation_primary": "engine predicate src.optimisation.certified_landscape._commutes",
+    "has_outer_blocker": "at least one outer gate does not commute (matrix oracle)",
+    "outer_gate": "s_j with j <= k-1 or j >= k+2",
+    "premise_ok": "both agree"
+  },
+  "question": "Is the T-10' UPPER BOUND depth <= H' = 1 + sum_k g_k*min(k,L-k) valid under its own stated hypothesis (every filler in gap k commutes with s_k and s_{k+1})?  If not, is the loophole non-empty on the frozen rule library?",
+  "round": 31,
+  "rule_selection": {
+    "by_length": {
+      "3": 13,
+      "4": 28,
+      "5": 169
+    },
+    "filters": {
+      "cost_delta": "< 0",
+      "rule_family": "quartz_v1",
+      "source_gate_count": ">= 3",
+      "symbolic_status": "PASS"
+    },
+    "ordering": "rule_id ascending",
+    "path": "data/v13/e43_quartz_rule_import/generation_a/rule_library.json",
+    "selected": 210
+  },
+  "supersedes": {
+    "note": "round 30 wrote into a shared output root (W6b A3) and used time_budget_seconds=60.0, which broke the declared determinism; v20 uses one output directory per run and a state-budget-only limit",
+    "round30_driver": "docs/review/science_boost/2026-12-07_w1_theory/w1_premise_audit.py",
+    "round30_formal_driver": "scripts/e123_t10prime_premise_audit.py"
+  },
+  "worker": "w4-repro"
+}

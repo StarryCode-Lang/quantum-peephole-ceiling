@@ -1,0 +1,79 @@
+{
+  "agreement": {
+    "df7_vs_hg_agree": 45,
+    "df7_vs_iten_agree": 45,
+    "disagreeing_instances": [],
+    "three_way_agree": 45,
+    "three_way_agreement_rate": 1.0
+  },
+  "df7_false_positive_claim": {
+    "refuted": 0,
+    "statement": "DF-7's 'false positives are identically 0' would be REFUTED if ITEN-2.3 reported reachable on an instance where DF-7 reports unreachable. The `refuted` flag above is 1 iff that happened on the minimal counterexample family."
+  },
+  "experiment_id": "W1_THEORY_THREEWAY_CROSSVALIDATION_2026_12_15",
+  "honesty": {
+    "hg": "SELF-IMPLEMENTED minimal hypernode-collapse stand-in; the Hong et al. reference implementation was NOT obtained.  Must not be cited as their implementation.",
+    "iten": "independent re-implementation of Lemma 2.3, not the authors' code"
+  },
+  "inputs": {
+    "rule_library_sha256": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295",
+    "w6b_recompute_sha256": "5d9d4b13ff83d178f75da2f18c1d23064cd323787b637f9b2edc786d5217aa0c"
+  },
+  "iten_lemma23_validation": {
+    "note": "Lemma 2.3 pairwise predicate [i,j]_C = 0 <=> G_j not in Succ(G_i,G) is checked against the DF-7 reachable-ordering set, pair by pair.",
+    "pairs_agree": 546,
+    "pairs_disagree": 0,
+    "pairs_tested": 546
+  },
+  "minimal_counterexample_family": {
+    "all_min_instances_df7_unreachable": [
+      "MIN01",
+      "MIN02",
+      "MIN03",
+      "MIN09",
+      "MIN10",
+      "MIN11",
+      "MIN12",
+      "MIN13",
+      "MIN14",
+      "MIN16"
+    ],
+    "all_min_instances_hg_unreachable": [
+      "MIN01",
+      "MIN02",
+      "MIN03",
+      "MIN09",
+      "MIN10",
+      "MIN11",
+      "MIN12",
+      "MIN13",
+      "MIN14",
+      "MIN16"
+    ],
+    "all_min_instances_iten_unreachable": [
+      "MIN01",
+      "MIN02",
+      "MIN03",
+      "MIN09",
+      "MIN10",
+      "MIN11",
+      "MIN12",
+      "MIN13",
+      "MIN14",
+      "MIN16"
+    ],
+    "canonical_instance": "MIN01",
+    "definition": "listing H(0) X(1) Z(0) X(2) H(0), marked pattern H(0) X(1) X(2) H(0)",
+    "df7_reachable": 0,
+    "hg_reachable": 0,
+    "iten_reachable": 0
+  },
+  "n_instances": 45,
+  "n_min_family": 16,
+  "n_real_family": 29,
+  "protocol_sha256": "6d13dde1a988887e6bfa26576b4182a2c9baaf59b1a83c36ea7d0d3bd137b0e1",
+  "strict_vs_weak": {
+    "instances_where_strict_differs_from_weak": [],
+    "note": "strict = pattern must also keep its relative order; weak = only contiguity.  Both are reported for DF-7 and ITEN-2.3."
+  }
+}

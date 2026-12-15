@@ -1,0 +1,11 @@
+{
+  "prediction_id": "E131_PREDICTION_2026_12_15",
+  "locked_before_measurement": true,
+  "predicted_H1": true,
+  "predicted_n_strict_min": 1,
+  "predicted_mechanism": "A zero-cost adjacent exchange that the syntactic classifier rejects (common-control cx pair, common-target cx pair, cz sharing a qubit with cx, swap vs cz) moves a reducing rule into range one action earlier, so the semantic arm escapes at a strictly smaller depth.",
+  "predicted_most_likely_slice": "horizon 3 on real panel windows of width 16, where depth_syn >= 2 leaves room for a one-step gain",
+  "predicted_rz0_contribution": "zero on the real panels (rz with an exactly zero angle does not occur in the normalized listings); the rz(0) family is expected to matter only on the hand-built minimal counterexample family.",
+  "predicted_cx_cx_identical_contribution": "zero by construction -- swapping two identical adjacent gates yields the identical listing, which the engine already discards.",
+  "falsifier": "If n_strict == 0 while the adjacent-pair census is non-zero and D2_rows >= 200, the prediction is falsified and the correct verdict is 'no effect detected on this sample', not 'H0 proven'."
+}

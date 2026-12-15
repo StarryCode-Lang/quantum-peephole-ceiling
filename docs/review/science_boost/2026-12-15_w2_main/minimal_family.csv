@@ -1,0 +1,11 @@
+case,listing,horizon,status_syn,status_sem,depth_syn,depth_sem,depth_engine,states_syn,states_sem,sem_only_pairs,syn_only_pairs,path_rules_sem,sem_witness_sound,engine_match
+A1_rz0_filler,h(0) x(1) rz(0)[0.0] x(2) h(0),2,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,14,18,4,0,,,1
+A1_rz0_filler,h(0) x(1) rz(0)[0.0] x(2) h(0),3,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,35,53,18,0,,,1
+A2_z_filler_control,h(0) x(1) z(0) x(2) h(0),2,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,14,14,0,0,,,1
+A2_z_filler_control,h(0) x(1) z(0) x(2) h(0),3,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,35,35,0,0,,,1
+B1_rz0_filler_155_2,"cx(2,1) x(2) rz(1)[0.0] cx(2,0) cx(2,1)",2,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,14,22,8,0,,,1
+B1_rz0_filler_155_2,"cx(2,1) x(2) rz(1)[0.0] cx(2,0) cx(2,1)",3,EXACT_H_LOCAL_OPTIMUM,EXACT_ESCAPE,,3,,49,97,43,0,exchange.semantic|exchange.semantic|quartz_v1:507_3:d1ffe64c8175->43516be5babc:to_anchor,1,1
+B2_h_filler_155_2_certified,"cx(2,1) x(2) h(1) cx(2,0) cx(2,1)",2,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,11,14,4,0,,,1
+B2_h_filler_155_2_certified,"cx(2,1) x(2) h(1) cx(2,0) cx(2,1)",3,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,33,42,11,0,,,1
+B3_rz_generic_filler_155_2,"cx(2,1) x(2) rz(1)[0.37] cx(2,0) cx(2,1)",2,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,14,18,4,0,,,1
+B3_rz_generic_filler_155_2,"cx(2,1) x(2) rz(1)[0.37] cx(2,0) cx(2,1)",3,EXACT_H_LOCAL_OPTIMUM,EXACT_H_LOCAL_OPTIMUM,,,,49,69,16,0,,,1

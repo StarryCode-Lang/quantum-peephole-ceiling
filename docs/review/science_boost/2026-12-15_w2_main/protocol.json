@@ -1,0 +1,75 @@
+{
+  "arms": {
+    "sem": "own BFS; identical action generator, but the adjacent-exchange relation is the matrix semantic oracle (U1*U2 == U2*U1 on the joint qubit subspace, atol 1e-9)",
+    "syn": "own BFS; identical action generator, adjacent-exchange relation = engine `_commutes` (the DF-7 baseline)"
+  },
+  "baseline": "arm `syn` = DF-7 as published. Cross-validated per instance against the frozen engine `search_landscape_horizons_compact` escape_depth; any mismatch invalidates the harness.",
+  "budget": {
+    "cpu_workers": 2,
+    "per_bfs_state_budget": 20000,
+    "per_bfs_time_budget_seconds": 15.0,
+    "stop_rule": "hard wall-clock stop at 40 minutes from driver start; whatever rows are complete are written and the truncation is reported as INCOMPLETE, never as a negative result",
+    "wall_clock_minutes": 45
+  },
+  "confirmation_gate": {
+    "rule": "No confirmatory output (per-instance depth comparison, summary.json, notes.md) may be produced before protocol.json and protocol.sha256.txt exist on disk and prediction.sha256.txt is written.",
+    "enforced_by": "driver refuses to run unless protocol.sha256.txt verifies"
+  },
+  "data_hashes_sha256": {
+    "data/v18/e107_effect_size_law/window_effect.csv": "9b8e0404dd70aa8054cc5958a5b9124250b72ca8190d843c018a3675da3b5535",
+    "data/v19/e117_oos_effect_prediction/measurements.csv": "5ed3a6086376e212e06dfee3f3345440ab943d66b9eb9a93f14b83ac9c20b862",
+    "rule_library.json": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295",
+    "src/optimisation/certified_landscape.py": "ae6443551d4a3ff565752a1cb6c97763f91734e98c506344a1c3491a19040309"
+  },
+  "denominators": {
+    "D1_instances": "number of sampled windows for which BOTH arms return an EXACT_* status at the given horizon",
+    "D2_rows": "number of (window, horizon) rows for which BOTH arms return an EXACT_* status",
+    "note": "D1 and D2 are both reported; rows that are EXACT in one arm only, or resource-truncated, are counted in separate buckets and are in NEITHER denominator"
+  },
+  "discriminability": {
+    "argument": "H0 and H1 are NOT simultaneously true on a fixed sample: because the semantic relation is a superset of the syntactic one (checked, not assumed -- see soundness checks), depth_sem <= depth_syn holds instance-wise, so H0 and H1 are mutually exclusive on any instance and therefore on any sample. The experiment is therefore a genuine test, not a tautology.",
+    "necessary_condition": "the adjacent-pair census must be non-zero (there must exist sampled adjacent pairs that the matrix oracle calls commuting and `_commutes` calls non-commuting). If the census is zero over the whole sample, the sample has NO discriminating power and the verdict must be INCONCLUSIVE, not 'H0 confirmed'.",
+    "power_statement": "The census is a census over every adjacent pair of every BFS-expanded state, so its zero/non-zero status is not a sampling question. The depth comparison is a sample of windows; a zero count of depth changes with a non-zero census is reported as 'no effect detected on this sample', never as proof of equality."
+  },
+  "experiment_id": "E131_SEMANTIC_EXCHANGE_CLOSURE_2026_12_15",
+  "failure_handling": "If the harness cross-validation against the frozen engine fails, or the syntactic-subset soundness check fails, the run is void and reported as such; no threshold, sample or oracle is changed after the measurement starts.",
+  "hypotheses": {
+    "H0": "For every sampled instance, depth_sem == depth_syn (the syntactic under-permissiveness of `_commutes` has zero effect on the certified first-escape depth).",
+    "H1": "There exists at least one sampled instance with depth_sem < depth_syn (the certified first-escape depth is systematically biased upward by the syntactic classifier)."
+  },
+  "independent_sampling_unit": "the circuit (panel cell). Windows drawn from the same circuit share the same listing and are NOT independent; all rates are reported per circuit as well as pooled.",
+  "known_counterexample_families": [
+    "rz(theta=0.0) vs h on the same qubit (rz(0) is the identity)",
+    "rz(theta=0.0) vs the TARGET qubit of a cx",
+    "cx(a,b) vs cx(a,b) -- identical operators (note: swapping two identical adjacent gates yields the identical listing, so this class is a provable no-op and is expected to contribute 0 new states)",
+    "cx(a,b) vs cx(a,c) -- common control, distinct targets",
+    "cx(a,c) vs cx(b,c) -- distinct controls, common target",
+    "cz(a,b) vs cz(a,c) -- common qubit, distinct partners",
+    "cz(a,b) vs cx(a,c)",
+    "swap(a,b) vs cz(a,b)"
+  ],
+  "outcome_thresholds": {
+    "H1_confirmed": "n_strict >= 1, where n_strict = #{(window,horizon) : depth_sem < depth_syn, both arms EXACT_*}",
+    "H0_not_rejected": "n_strict == 0 AND census_pairs_sem_only > 0 AND D2_rows >= 200",
+    "INCONCLUSIVE": "census_pairs_sem_only == 0, or D2_rows < 200, or the harness cross-validation failed"
+  },
+  "predicted_outcome": "H1 confirmed: n_strict >= 1. Rationale recorded before measurement: the matrix oracle admits adjacent pairs that `_commutes` rejects and that occur in ordinary listings (common-control cx pairs, common-target cx pairs, cz with a shared qubit, swap vs cz), so a zero-cost exchange that the syntactic arm cannot take can bring a reducing rule into range one step earlier. See prediction.json (hashed before the measurement started).",
+  "preregistered": true,
+  "question": "Q-R31-1: after replacing the syntactic `_commutes` relation by a matrix semantic commutation oracle, do DF-7's 'first-escape depth is exact instance-by-instance' and 'false positives are identically 0' still hold?",
+  "rule_scope": "e44_core_v1",
+  "sample": {
+    "cap_windows": 160,
+    "circuits": "4 QASMBench (E105 PASS) + 4 MQT (E97) circuits, chosen deterministically as evenly spaced entries of the sorted PASS list; plus the three E117 hardness families (cnot_dihedral, iqp, theorem7) as the structurally-trivial arm",
+    "horizons": [2, 3],
+    "sampling": "deterministic, result-blind: stride = ceil(available_windows / windows_per_cell) over the window start index",
+    "widths": [6, 16],
+    "windows_per_cell": 6
+  },
+  "soundness_checks": {
+    "S1_syntactic_subset_of_semantic": "every adjacent pair that `_commutes` accepts must be accepted by the matrix oracle; a violation means the semantic arm is not a superset and the one-sided inequality depth_sem <= depth_syn is not justified",
+    "S2_exchange_preserves_unitary": "every semantic exchange action used must satisfy the engine's own `semantically_equivalent(pre, post)`; a violation means the oracle is wrong",
+    "S3_harness_reproduces_engine": "arm `syn` escape_depth must equal the frozen engine's escape_depth on every cross-validated instance",
+    "S4_depth1_shortcut_control": "instances with depth_syn == 1 are provably unchanged (a root-level reducing action survives in the superset arm); a deterministic subsample is nevertheless re-measured with the semantic arm to confirm depth_sem == 1"
+  },
+  "target_quantity": "n_strict = #{ (window, horizon) : depth_sem < depth_syn, both arms EXACT_* }, reported with D1 and D2 and per circuit; plus the adjacent-pair census (syn_only / sem_only / both / neither)."
+}
