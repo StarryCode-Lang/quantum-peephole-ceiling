@@ -5,10 +5,10 @@
     "release_chain": "35,042 MATCH + 1 KNOWN_DRIFT_ACCEPTED (pyproject.toml, D21, fc327e7f3) -> PASS_WITH_ACCEPTED_DRIFT, exit 0"
   },
   "carry_over": {
-    "cleared": 1,
-    "cleared_ratio": 0.2,
+    "cleared": 3,
+    "cleared_ratio": 0.6,
     "denominator_local_executable": 5,
-    "detail": "NA-2 done; NA-1 / NA-3 / NA-4 partial (counted zero); NA-5 claimed but not started",
+    "detail": "NA-1 (scoped to L<=4 certification + enumeration + 543-construction layers), NA-2, NA-3, NA-4 done; NA-5 claimed but not started",
     "threshold_met": false
   },
   "cascade": {
@@ -30,7 +30,7 @@
     "G-T4-2": "PASS -> PASS (hardened: W1 three-way 45/45, Iten Lemma 2.3 pairwise 546/546; DF-7 false-positive-zero NOT refuted)",
     "G-T4-3": "PASS -> PASS (qualifier added: engine-relative under the syntactic exchange relation); C29 registered, C26 caveat amended",
     "G-T4-3-OOS-CELL": "PASS -> PASS (backup experiment not started)",
-    "G-T4-4": "FAIL -> FAIL (NA-1 sealing incomplete, NA-4 certified 2/59)",
+    "G-T4-4": "FAIL -> FAIL (NA-1 P0->P1 passed for the enumeration + L<=4 certification + 543-construction layers; the L=5 certification layer was not re-certified in v20; NA-4 now complete at 59/59 and 19/19)",
     "G-T4-4-NEG": "FAIL -> FAIL (clean 0.996933 >= 0.95 PASS and C7 repaired, but the pre-registered criterion 'n_leaks==0 or leaks span >=2 families' is logically unsatisfiable at n=1; criterion not rewritten)"
   },
   "main_attack": {
@@ -52,6 +52,7 @@
     "do NOT cite the W1 Hong hypergraph matcher as Hong et al.'s implementation (it is a self-implemented stand-in)",
     "do NOT modify data/, release/ or docs/manuscript/ existing files"
   ],
+  "na4_correction": "Round-30 corrections from W1 engine certification: (1) '59 SHORTER_SIDE_BLOCKED placements have finite depth > H prime' is actually 30/59 -- the matrix oracle 'closable' only shows the theorem construction route is blocked, it does not exclude a cheaper alternative route; (2) '19 TRUNCATED only underestimate the violation count' is quantified as an underestimate of 13 (13 violations all BOTH_BLOCKED depth=inf, 6 bound holds at escape_depth=3 <= H prime). 59/59 and 19/19 are resource COMPLETE with time_budget_seconds=None.",
   "new_claims": [
     "C29"
   ],
