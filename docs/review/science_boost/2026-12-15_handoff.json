@@ -162,8 +162,60 @@
       },
       "v18_refused_fraction": 0.016317
     },
+    "census_v19": {
+      "adjacent_pairs": 5059,
+      "engine_accepts_but_not_commuting": 0,
+      "engine_refused_but_semantically_commuting": 533,
+      "note": "about ten times the v18 rate of 1.6317%; C29 as registered covers v18 only",
+      "refused_fraction": 0.105357
+    },
     "fredkin_recheck": "controller certificate independently confirmed (w4 h3 4->3 depth 3, w6 h3 6->5)",
     "frozen_baseline_reproduction": "1600/1600 rows (BFS validation, 0 mismatches)",
+    "grading": {
+      "H": 3,
+      "L": 5,
+      "M": 4
+    },
+    "h1_projection": {
+      "c26_oos_projected": "0.97992 -> about 0.888",
+      "caveat": "projection from a stride sample, not a census",
+      "v18_rows_changing": 0.00235,
+      "v19_rows_changing": 0.0921
+    },
+    "h2_no_discrimination_clause": "the E107/E117 preregistration contains no discrimination clause: the predictor and the ground-truth engine share iter_legal_actions, so the design structurally cannot distinguish 'the closure predicts the search' from 'the closure predicts the syntactically-restricted search'",
+    "l1_empty_class": "round 30's 'cx(a,b) vs cx(a,b) same control same target' is an EMPTY class: the state hash is unchanged after the swap, the engine already continues, and it contributes 0 new edges",
+    "l2_round30_underestimated": "rz(0.0) does occur (415 gates across both panels, 163 in v18), so the 'it never occurs' defence fails; but v18's dominant missing class is cx|cx (156 of 239), which the round-30 note underestimated",
+    "m2_over_prediction_is_an_identity": "0 over-prediction is an identity by protocol construction (a closure path is a legal path of length <= h, so pred <= measured always holds); it is NOT evidence of predictive power",
+    "m3_censoring_not_mcar": "all 41 censored rows fall in the single cell qasmbench/pea_n5/w32/h3",
+    "m4_root_listing_is_a_lower_bound": "counting affected windows by root listing is a lower bound; the v19 control group still shows 1 of 1200 rows changing",
+    "minimal_counterexamples": [
+      {
+        "engine": "root has 0 legal actions; h=1/2/3 all EXACT_H_LOCAL_OPTIMUM, best=base=3",
+        "gates": 3,
+        "listing": "cx(0,2) cx(3,2) cx(0,2)",
+        "qubits": 4,
+        "semantic": "EXACT_ESCAPE depth 2, best_cost 1",
+        "swap_max_abs_diff": 0.0
+      },
+      {
+        "engine": "no exchange; no escape at h<=3",
+        "gates": 3,
+        "listing": "cx(0,1) rz(0.0)(1) cx(0,1)",
+        "qubits": 2,
+        "semantic": "depth 2, best_cost 1"
+      }
+    ],
+    "not_refuted": [
+      "DF-7 claim B (false positives identically 0; widening the move set preserves it monotonically)",
+      "C26's 0 over-prediction count (still 0 under a semantic ground truth)",
+      "C28",
+      "the T-10'' upper bound (a more conservative _commutes gives a stronger condition, so the bound still holds)"
+    ],
+    "only_within_declared_scope": [
+      "DF-7 claim A (depth exactness)",
+      "C26's exact rates",
+      "T-10'' 's '543 optimal' construction (must be written as 'optimal under the syntactic relation')"
+    ],
     "panel_effects": {
       "v18": {
         "cost_semantic_lower": 14,
@@ -189,8 +241,47 @@
         "sum_semantic_saving": 2433
       }
     },
+    "panel_impact": {
+      "v18": {
+        "by_circuit": {
+          "basis_trotter_n4": 4,
+          "error_correctiond3_n5": 36,
+          "fredkin_n3": 2
+        },
+        "opposite_direction_rows": 0,
+        "rows_changed": 42,
+        "sampled_rows": 2264,
+        "sampled_windows": 1132,
+        "windows_affected": 2264,
+        "windows_total": 17893
+      },
+      "v19": {
+        "families": [
+          "cnot_dihedral"
+        ],
+        "opposite_direction_rows": 0,
+        "rows_best_cost_changed": 287,
+        "rows_depth_changed": 175,
+        "sampled_rows": 1150,
+        "sampled_windows": 575,
+        "windows_affected": 6894,
+        "windows_total": 18676
+      }
+    },
     "reaggregation": "v18 exact 0.99267 / MAE 0.007721 / 0 over-prediction / 35,745 scored / 17,893 distinct windows / 41 censored; v19 exact 0.979921 -- all match the published values exactly",
+    "reproduction_levels": {
+      "algorithm_rerun": "baseline arm 1600/1600 rows identical to the frozen rows",
+      "bootstrap_note": "cluster bootstrap (54 clusters, seed 20261215) exact CI [0.984065, 0.999419], MAE CI [0.000643, 0.016377] -- a SELF-BUILT estimator, not a byte-level reproduction of E114",
+      "hash_check": "v18 5/5, v19 6/6 (both receipt.json files are not listed in the MANIFEST)",
+      "heterogeneous_machine": "MISSING",
+      "independent_team": "MISSING",
+      "result_table_reaggregation": "reproduces every C26 number (exact 0.992670 / MAE 0.007721 / 0 over / saving>0 0.985725 n=18354 / worst cell 0.969219) and OOS 0.979921 / MAE 0.022382"
+    },
     "soundness_of_extra_edges": "110 signatures checked against the engine's own semantically_equivalent: 110 accepted, 0 rejected",
-    "status": "independent review COMPLETED; agrees with the controller and is stronger"
+    "status": "independent review COMPLETED; agrees with the controller and is stronger",
+    "undecided": [
+      "whether DF-7's criterion itself is still exact under the semantic relation (the ladder was not re-run this round)",
+      "the panel-level impact is a stride-sampled projection, not a census"
+    ]
   }
 }

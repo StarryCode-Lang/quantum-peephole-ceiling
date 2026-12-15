@@ -1,0 +1,130 @@
+{
+  "attacks_by_grade": {
+    "H": 3,
+    "L": 5,
+    "M": 4
+  },
+  "c26_reaggregation": {
+    "censored_cells": {
+      "qasmbench/pea_n5/w32/h3": 41
+    },
+    "censored_rows": 41,
+    "exact_rate_pooled": 0.99267,
+    "exact_rate_saving_gt0": 0.985725,
+    "mae_pooled": 0.007721,
+    "matches_ledger": true,
+    "n_saving_gt0": 18354,
+    "over_predictions": 0,
+    "scored_rows": 35745,
+    "total_rows": 35786,
+    "under_predictions": 262,
+    "worst_cell_mqt_h3_saving_gt0": 0.969219
+  },
+  "c26_oos_reaggregation": {
+    "exact_rate_pooled": 0.979921,
+    "mae_pooled": 0.022382,
+    "matches_ledger": true,
+    "over_predictions": 0,
+    "scored_rows": 37352
+  },
+  "cluster_bootstrap_by_circuit": {
+    "clusters": 54,
+    "exact_rate_ci95": [
+      0.984065,
+      0.999419
+    ],
+    "mae_ci95": [
+      0.000643,
+      0.016377
+    ],
+    "note": "own estimator, seed 20261215, row-level resample; not a byte reproduction of E114",
+    "seed": 20261215
+  },
+  "hash_check": {
+    "v18": {
+      "listed": 5,
+      "mismatched": 0,
+      "unlisted_files": [
+        "receipt.json"
+      ]
+    },
+    "v19": {
+      "listed": 6,
+      "mismatched": 0,
+      "unlisted_files": [
+        "receipt.json"
+      ]
+    }
+  },
+  "minimal_counterexamples": [
+    {
+      "engine_actions_at_root": 0,
+      "engine_result": "EXACT_H_LOCAL_OPTIMUM at h=1,2,3, best_cost = baseline_cost = 3",
+      "listing": "cx(0,2) cx(3,2) cx(0,2) on 4 qubits",
+      "oracle_max_abs_diff": 0.0,
+      "semantic_result": "EXACT_ESCAPE at depth 2, best_cost 1"
+    },
+    {
+      "engine_result": "no escape at h<=3; only quartz_v1 actions, no exchange",
+      "listing": "cx(0,1) rz(0.0)(1) cx(0,1) on 2 qubits",
+      "oracle_max_abs_diff": 0.0,
+      "semantic_result": "EXACT_ESCAPE at depth 2, best_cost 1"
+    }
+  ],
+  "panel_impact": {
+    "v18": {
+      "adjacent_pairs": 14647,
+      "changed_rows_in_affected_sample": 42,
+      "circuits_affected": [
+        "qasmbench::error_correctiond3_n5",
+        "qasmbench::basis_trotter_n4",
+        "qasmbench::fredkin_n3"
+      ],
+      "control_rows_changed": 0,
+      "control_rows_checked": 1200,
+      "engine_accepted_but_not_commuting": 0,
+      "engine_refused_but_commuting": 239,
+      "refused_fraction": 0.016317,
+      "rows_evaluated": 2264,
+      "windows_affected_at_root": 2264,
+      "windows_total": 17893
+    },
+    "v19": {
+      "adjacent_pairs": 5059,
+      "changed_cost_rows": 287,
+      "changed_depth_rows": 175,
+      "control_rows_changed": 1,
+      "control_rows_checked": 1200,
+      "engine_accepted_but_not_commuting": 0,
+      "engine_refused_but_commuting": 533,
+      "families_affected": [
+        "cnot_dihedral"
+      ],
+      "refused_fraction": 0.105357,
+      "rows_evaluated": 1150,
+      "windows_affected_at_root": 6894,
+      "windows_total": 18676
+    }
+  },
+  "projection_not_census": {
+    "v18_changed_row_rate": 0.00235,
+    "v19_changed_row_rate": 0.0921,
+    "v19_projected_exact_rate": 0.8878,
+    "warning": "stride sample of affected windows; root-edge census is a lower bound on affected windows"
+  },
+  "reproduction_tiers": {
+    "hash_check": "done",
+    "independent_team": "absent",
+    "other_machine": "absent",
+    "rerun_algorithm_from_raw_inputs": "done (baseline arm 1600/1600 frozen rows reproduced)",
+    "reaggregation_from_result_tables": "done"
+  },
+  "round": 31,
+  "semantic_edge_soundness": {
+    "engine_semantically_equivalent_accepts": 110,
+    "engine_semantically_equivalent_rejects": 0,
+    "signatures_checked": 110
+  },
+  "verdict_semantic_vs_syntactic": "attack holds (partially): syntactic _commutes is a strict, sound subset of semantic commutation, and the gap changes first-escape depth and measured saving on real frozen-panel windows; DF-7 claim A and C26 exact rates need the qualifier 'under the engine syntactic exchange relation'; claim B (zero false positives) and C26's zero-over-prediction survive",
+  "workstream": "w6_redteam"
+}
