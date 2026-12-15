@@ -42,6 +42,7 @@ from w2_semantic_exchange import (  # noqa: E402
 MAX_QUBITS = 6
 MAX_DEPTH = 2
 MAX_WINDOWS = 24
+PER_CIRCUIT = 4
 
 
 def semantic_only_bfs(root, max_depth: int = MAX_DEPTH):
@@ -110,8 +111,6 @@ def main() -> int:
         cell = row["cell"]
         state = states.get(cell)
         if state is None or state.num_qubits > MAX_QUBITS:
-            continue
-        if cell in used_cells and len(rows) >= MAX_WINDOWS:
             continue
         window = window_state(state, int(row["start"]), int(row["width"]))
         reachable, dist, parent = semantic_only_bfs(window)

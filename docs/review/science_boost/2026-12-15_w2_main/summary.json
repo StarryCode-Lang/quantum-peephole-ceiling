@@ -380,12 +380,26 @@
     "verdict": "no effect detected on this sample"
   },
   "question": "Q-R31-1",
+  "retromorphic_check": {
+    "circuits_checked": 6,
+    "max_exchange_depth": 2,
+    "max_qubits": 6,
+    "note": "R2 uses the frozen engine's own full-state unitary while the oracle is built on qiskit Operator, so agreement is a two-implementation cross-check.",
+    "round_trip_attempted": 93,
+    "round_trip_ok": 93,
+    "semantic_oracle_false_positives": 0,
+    "unitary_checked": 93,
+    "unitary_violations": 0,
+    "windows_checked": 24
+  },
   "soundness_checks": {
     "S1_syntactic_subset_of_semantic_alphabet": true,
     "S1_syntactic_subset_of_semantic_panel": true,
     "S2_semantic_witness_replay_failures": 0,
     "S3_harness_vs_frozen_engine_mismatches": 0,
-    "S4_depth1_shortcut_rows": 88
+    "S4_depth1_shortcut_rows": 88,
+    "S5_retromorphic_round_trip_failures": 0,
+    "S5_retromorphic_unitary_violations": 0
   },
   "status_counts": {
     "resource_sem": {

@@ -73,6 +73,26 @@
 - S3 自建 BFS 与冻结引擎 `search_landscape_horizons_compact` 的 escape_depth **160/160 全匹配**（首轮面板），
   fredkin 4 行 `syn_matches_engine_depth = 1`。
 - S4 depth-1 捷径行单列（首轮 88 行）。
+- **S5 retromorphic 检查（W5-lit 建议，RetroQ arXiv:2610.11195 动机）**：`retromorphic_check.csv` /
+  `retromorphic_summary.json`。24 个受影响窗口 / 6 条电路（`num_qubits ≤ 6`），语义交换深度 ≤ 2：
+  **R1 往返 93/93 成功**（沿语义交换路径前进后重放逆动作，listing 精确回到记录的祖先 hash）；
+  **R2 全局酉 93/93 通过，0 违例**（用冻结引擎自己的 `state_unitary` 复核，而 oracle 建在 qiskit `Operator` 上，
+  属两套独立实现的交叉验证）⇒ **语义 oracle 自身假阳性 = 0**。
+  这与 RetroQ 报告的失效模式相反：交换逻辑写错会静默产出错电路，过保守只会少发现机会；
+  我们的 oracle 属后者，且已被 R1/R2 排除前者。
+
+## 与先前工作的方向区分（W5-lit）
+
+- Iten et al. arXiv:1909.05270 把「成对交换 vs 精确酉交换」明确列为未解决问题（"multiplying gates to check
+  commutation relations is computationally expensive and we leave it for future work"）——本实验正是该缺口的量化。
+- **方向相反**：先前工作讲的是「谓词太弱」（漏掉可交换对会损失优化），我们测的是「谓词过保守」
+  （`_commutes` 拒绝语义可交换对，使**已认证的首逃逸深度系统性偏高**）。related work 必须分开写。
+- Wang & Cong arXiv:2612.06602 的 PCDC 是**块级**判据（ρ=0 才是成对），**我们的结论不得外推到块级交换**；
+  该文对相邻块交换次数既无计数也无界。
+- Yang et al. arXiv:2608.11579（Symphony）报告保守交换判定使两比特深度平均损失 3.2 个百分点
+  （−60.3% vs −63.5%）。本实验在**首逃逸深度**上给出同向但更尖锐的证据：fredkin_n3 w4/w6 h3 上
+  保守判定把一个 depth=3 的逃逸整个抹掉（`measured_saving` 0 vs 1）。二者口径不同（深度 vs 节省），
+  但方向一致；本实验的 saving 曲线在 affected 窗口上确有移动（4→3、6→5），不构成与 Symphony 的矛盾。
 
 ## 复现命令
 
