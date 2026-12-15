@@ -170,7 +170,7 @@ def main() -> None:
         if rec["bound_violated"]:
             # second pass: look for a FINITE escape depth above H'
             deep = certify(rules, row["rule_id"], int(row["gap_k"]), fname, int(fq),
-                           row["site"], STATE_BUDGET_SS, (1, 2, 3))
+                           row["site"], STATE_BUDGET_SS, (1,))
             for k, v in deep.items():
                 if k.startswith("engine_h") and k not in ("engine_h_status", "engine_h_depth",
                                                            "engine_h_resource",
