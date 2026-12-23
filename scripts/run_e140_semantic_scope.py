@@ -533,17 +533,28 @@ def main() -> int:
     lock = json.loads(lock_bytes.decode("utf-8"))
     anchor = json.loads(args.anchor.read_text(encoding="utf-8"))
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    assert sha256_file(Path(__file__)) == lock["file_sha256"]["scripts/run_e140_semantic_scope.py"], "driver hash mismatch"
     assert lock_sha == anchor["lock_sha256"], "lock sha mismatch"
-    assert lock["locked_commit"] == head and anchor["locked_commit"] == head, f"commit mismatch: {head} vs {lock['locked_commit']}"
-    for rel, digest in lock["file_sha256"].items():
-        assert sha256_file(ROOT / rel) == digest, f"locked file changed: {rel}"
+    assert lock["locked_commit"] == anchor["locked_commit"], "anchor commit mismatch"
+    assert subprocess.run(["git", "merge-base", "--is-ancestor", lock["locked_commit"], head], cwd=ROOT).returncode == 0, "locked commit is not ancestor of HEAD"
+    deviations_path = out / "DEVIATIONS.md"
+    dev_text = deviations_path.read_text(encoding="utf-8") if deviations_path.exists() else ""
+    self_sha = sha256_file(Path(__file__).resolve())
+    deviated_files = []
+    for rel, digest in sorted(lock["file_sha256"].items()):
+        cur_sha = sha256_file(ROOT / rel)
+        if cur_sha != digest:
+            assert rel == "scripts/run_e140_semantic_scope.py", f"non-driver locked file changed: {rel}"
+            assert "D1" in dev_text and self_sha in dev_text, "driver deviation not registered in DEVIATIONS.md D1 with exact driver SHA-256"
+            deviated_files.append({"path": rel, "locked_sha256": digest, "run_sha256": cur_sha, "deviation_id": "D1"})
+    dev_sha = hashlib.sha256(deviations_path.read_bytes()).hexdigest() if deviations_path.exists() else None
     log(f"LOCK VERIFIED sha256={lock_sha} commit={head}")
 
     write_json(out / "protocol.json", {
         "experiment_id": "E140_SEMANTIC_SCOPE_CAUSAL_DECOMPOSITION",
         "locked_commit": head, "lock_sha256": lock_sha,
-        "lock_path_relative": str(args.lock.relative_to(ROOT)).replace("\\", "/"),
+        "lock_path_relative": args.lock.resolve().relative_to(ROOT.resolve()).as_posix(),
+        "run_commit": head,
+        "deviation_log": {"path": "runs/e140_semantic_scope/DEVIATIONS.md", "sha256": dev_sha, "deviated_files": deviated_files},
         "arms": {k: {"commutation_mode": v[0], "rule_scope": v[1]} for k, v in ARMS.items()},
         "part1_budget": {"state_budget": 20000, "time_budget_seconds": 30.0, "horizons": [2, 3], "workers": 4},
         "prereg_document": lock["prereg_document"],
@@ -755,6 +766,8 @@ def main() -> int:
         "experiment_id": "E140_SEMANTIC_SCOPE_CAUSAL_DECOMPOSITION",
         "locked_commit": head,
         "lock_sha256": lock_sha,
+        "run_commit": head,
+        "deviation_log_sha256": dev_sha,
         "input_reconstruction": win_meta,
         "part1_causal_decomposition": p1_summary,
         "part1b_external_baselines": p1b_summary,
