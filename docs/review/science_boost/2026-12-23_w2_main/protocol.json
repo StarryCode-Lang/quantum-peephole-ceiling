@@ -1,0 +1,105 @@
+{
+  "experiment_id": "E132_SEMANTIC_OOS_LAW_2026_12_23",
+  "round": 32,
+  "date": "2026-12-23",
+  "preregistered": true,
+  "gate_items": ["G-T4-3", "G-T4-3-OOS-CELL"],
+  "question": "Q-R32-1: when the adjacent-exchange relation is matrix-semantic commutation instead of the frozen engine's syntactic _commutes, does the E117 out-of-sample effect-size law (C26-OOS: exact 0.97992 on 37,352 scored rows) survive, and what is its panel-level exact rate under the semantic move set?",
+  "prior_belief": "C26-OOS claims the neutral-prefix closure predicts the horizon-search saving exactly on 97.992% of 37,352 out-of-sample rows (exact >= 0.90 gate passed). Round 31 showed the engine's syntactic _commutes is a strict, sound subset of semantic commutation and that on the v18 panel the gap changes real answers (8/280 sampled affected rows). W6 round 31 measured, on a stride sample of 575 root-affected v19 windows (1,150 rows), frozen-prediction vs semantic-ground-truth exact 0.717391 and projected a panel-level exact rate of about 0.888 -- a projection, not a panel-level estimate, and the semantic closure prediction was never recomputed.",
+  "hypotheses": {
+    "H0_survives_semantic": "Under the semantic move set the out-of-sample effect-size law still meets the E117 gate: panel-level exact rate (semantic prediction vs semantic measurement) >= 0.90, and measured savings are unchanged on most rows.",
+    "H1_fails_semantic": "Under the semantic move set the E117 gate fails: panel-level exact rate (semantic prediction vs semantic measurement) < 0.90, or the frozen prediction against semantic ground truth falls below 0.90."
+  },
+  "population": {
+    "panel": "v19 E117 out-of-sample panel (cnot_dihedral, iqp, theorem7; 60 circuits; widths 4,6,8,16)",
+    "source_measurement_table": "data/v19/e117_oos_effect_prediction/measurements.csv",
+    "source_prediction_table": "data/v19/e117_oos_effect_prediction/predictions.json",
+    "windows": 18676,
+    "rows": 37352,
+    "horizons": [2, 3],
+    "all_frozen_status_exact": true
+  },
+  "sampling": {
+    "unit": "window (cell, width, start); each sampled window yields 2 rows (horizons 2 and 3)",
+    "strata": "12 strata = family x width",
+    "allocation_windows": {
+      "cnot_dihedral": {"4": 120, "6": 120, "8": 120, "16": 120},
+      "iqp": {"4": 80, "6": 80, "8": 80, "16": 80},
+      "theorem7": {"4": 40, "6": 40, "8": 40, "16": 40}
+    },
+    "total_windows": 960,
+    "total_rows": 1920,
+    "seed": 20261223,
+    "rng_recipe": "members of each stratum sorted by (cell, width, start); random.Random(20261223).sample(members, n_h) called in fixed stratum order (family order cnot_dihedral, iqp, theorem7; width order 4, 6, 8, 16); membership recorded in sample_windows.csv",
+    "design_weights": "N_h / n_h for every row of stratum h (Hajek ratio estimator over 12 strata)",
+    "sampling_is_result_blind": true
+  },
+  "predictors": {
+    "P_frozen": "data/v19/e117_oos_effect_prediction/predictions.json pred_h2 / pred_h3 (frozen syntactic closure, untouched)",
+    "P_semantic": "scripts/e107_effect_size_law.py closure(state, horizon, cap=64) with src.optimisation.certified_landscape._commutes replaced by the matrix-semantic wrapper of .workbuddy/state/r31/controller_probe_depth.py (_semantic_commutes_rule); identical greedy tie-break and neutral cap",
+    "prediction_lock": "P_semantic is computed in a separate phase before any semantic measurement; its sha256 is stored in prediction_lock.json and re-checked by the measurement phase"
+  },
+  "ground_truth": {
+    "M_frozen": "data/v19/e117_oos_effect_prediction/measurements.csv measured_saving (frozen E117 engine run, state_budget 20000, 30 s cap)",
+    "M_semantic": "independent breadth-first horizon search docs/review/science_boost/2026-12-15_w6_redteam/semantic_move_probe.py bfs(state, horizon, semantic=True, state_budget=20000, deadline=None); semantic-only adjacent exchanges come from the separate matrix oracle semantic_oracle.semantic_commutes (no shared _commutes)",
+    "why_independent": "the semantic ground truth does not call search_landscape_horizons_compact; it reuses only iter_legal_actions for the syntactic action set and adds oracle-certified exchanges; the baseline arm of this BFS was validated against 1,600 frozen rows by W6 round 31 (0 mismatches) and is re-validated here on 24 control windows",
+    "saving_definition": "baseline_cost - best_cost, identical to E117"
+  },
+  "control_checks": {
+    "frozen_reproduction": "24 control windows = first two sampled windows of each of the 12 strata, run with bfs(..., semantic=False); must equal frozen measurements.csv measured_saving exactly on all 48 rows, otherwise the run is void",
+    "cross_implementation_semantic": "8 crosscheck windows = first sampled window of each stratum; compare bfs(semantic=True) best_cost/status against the monkeypatched engine search_landscape_horizons_compact at state_budget 20000 / 30 s; report agreement, no pass requirement beyond reporting"
+  },
+  "primary_endpoints": [
+    "exact_sem_law: panel-weighted fraction of rows with P_semantic == M_semantic",
+    "exact_frozen_pred_sem_truth: panel-weighted fraction of rows with P_frozen == M_semantic",
+    "measured_change_rate: panel-weighted fraction of rows with M_semantic != M_frozen",
+    "mae_sem_law: panel-weighted mean |P_semantic - M_semantic|",
+    "over_prediction_sem_law: panel-weighted count of rows with P_semantic > M_semantic"
+  ],
+  "secondary_endpoints": [
+    "unweighted paired sample rates for all primary endpoints",
+    "per-family, per-width, per-horizon rates",
+    "worst (family, width, horizon) slice for exact_sem_law and exact_frozen_pred_sem_truth",
+    "depth change and root-semantic-edge distribution",
+    "savings table damage: fraction of rows whose measured saving increases/decreases under semantics"
+  ],
+  "decision_rule": {
+    "threshold_primary": "exact_sem_law (panel-weighted) vs E117 gate 0.90",
+    "fail_if": "panel-weighted exact_sem_law < 0.90 AND cluster-bootstrap 95% CI upper bound < 0.90",
+    "survive_if": "panel-weighted exact_sem_law >= 0.90",
+    "inconclusive_if": "95% CI straddles 0.90",
+    "secondary_reading": "exact_frozen_pred_sem_truth below 0.90 with CI upper bound < 0.90 means the published C26-OOS exact rate holds only against the syntactic ground truth",
+    "no_threshold_moves": "thresholds and allocation fixed before any confirmatory output is read"
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 20261223,
+    "unit": "circuit (cluster); within each family the 20 circuits are resampled with replacement; rows keep the stratum design weights",
+    "ci": "percentile 2.5 / 97.5"
+  },
+  "excluded_from_denominator": "rows whose M_semantic status does not start with EXACT (reported, never silently dropped)",
+  "budget": {
+    "windows": 960,
+    "rows": 1920,
+    "state_budget": 20000,
+    "deadline_seconds": null,
+    "workers": 4,
+    "max_wall_minutes": 45
+  },
+  "failure_handling": "if the sample cannot be completed in budget, report the completed subset with its denominator and mark the endpoint partial; never enlarge or shrink the pre-registered sample after seeing results",
+  "deviation_policy": "any change of denominator, budget, or slice after this freeze is recorded as a D-number and the old numbers are kept",
+  "non_confirmatory_pilot": "one timing-only pilot ran 6 unsampled v19 windows for wall-clock estimation before this protocol was written; no selection or threshold was based on it",
+  "code_sha256": {
+    "driver": "see MANIFEST.json",
+    "e132_driver": "computed at freeze time in protocol.sha256.txt",
+    "semantic_move_probe": "2637a5ea7b5109db030b72ce84b92ea34ba8cd02e6c34f5e67c82fb720bbe363",
+    "semantic_oracle": "799435880b54b60b69c9ea6fbac50c1c266f339bef3ae290a328902e29f168ed",
+    "controller_probe_depth": "5da330121365b0fe9ec46875a945053784888e0b6bdd5af9435033ab20e82202",
+    "e107_effect_size_law": "072a1e525cf82a2fc986905d53f13b7f88199ddfc57076b8c375fb4a0006bf62"
+  },
+  "inputs_sha256": {
+    "measurements_csv": "5ed3a6086376e212e06dfee3f3345440ab943d66b9eb9a93f14b83ac9c20b862",
+    "predictions_json": "118990d01f2f6bf52502d18ead5ec17e704db0a01800c55657783f97f9771bcd",
+    "rule_library": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295"
+  }
+}

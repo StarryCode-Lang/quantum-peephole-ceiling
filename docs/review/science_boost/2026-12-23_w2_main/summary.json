@@ -1,0 +1,364 @@
+{
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 20261223,
+    "unit": "circuit within family"
+  },
+  "by_family": {
+    "cnot_dihedral": {
+      "exact_frozen_law": 0.964386,
+      "exact_frozen_pred_sem_truth": 0.811107,
+      "exact_sem_law": 0.964085,
+      "exact_sem_law_exactonly": 0.894139,
+      "mae_frozen_law": 0.036596,
+      "mae_frozen_pred_sem_truth": 0.259822,
+      "mae_sem_law": 0.037879,
+      "measured_change_rate": 0.156226,
+      "over_pred_sem_law": 0.0,
+      "rows": 960,
+      "unweighted_exact_frozen_truth_swap": 0.15625,
+      "unweighted_exact_sem_law": 0.963542
+    },
+    "iqp": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 640,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "theorem7": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 320,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    }
+  },
+  "by_family_width": {
+    "cnot_dihedral/w16": {
+      "exact_frozen_law": 0.929167,
+      "exact_frozen_pred_sem_truth": 0.804167,
+      "exact_sem_law": 0.945833,
+      "exact_sem_law_exactonly": 0.891667,
+      "mae_frozen_law": 0.075,
+      "mae_frozen_pred_sem_truth": 0.254167,
+      "mae_sem_law": 0.0625,
+      "measured_change_rate": 0.1375,
+      "over_pred_sem_law": 0.0,
+      "rows": 240,
+      "unweighted_exact_frozen_truth_swap": 0.1375,
+      "unweighted_exact_sem_law": 0.945833
+    },
+    "cnot_dihedral/w4": {
+      "exact_frozen_law": 0.995833,
+      "exact_frozen_pred_sem_truth": 0.9125,
+      "exact_sem_law": 0.995833,
+      "exact_sem_law_exactonly": 0.954167,
+      "mae_frozen_law": 0.004167,
+      "mae_frozen_pred_sem_truth": 0.1125,
+      "mae_sem_law": 0.004167,
+      "measured_change_rate": 0.083333,
+      "over_pred_sem_law": 0.0,
+      "rows": 240,
+      "unweighted_exact_frozen_truth_swap": 0.083333,
+      "unweighted_exact_sem_law": 0.995833
+    },
+    "cnot_dihedral/w6": {
+      "exact_frozen_law": 0.983333,
+      "exact_frozen_pred_sem_truth": 0.7625,
+      "exact_sem_law": 0.970833,
+      "exact_sem_law_exactonly": 0.866667,
+      "mae_frozen_law": 0.016667,
+      "mae_frozen_pred_sem_truth": 0.375,
+      "mae_sem_law": 0.029167,
+      "measured_change_rate": 0.220833,
+      "over_pred_sem_law": 0.0,
+      "rows": 240,
+      "unweighted_exact_frozen_truth_swap": 0.220833,
+      "unweighted_exact_sem_law": 0.970833
+    },
+    "cnot_dihedral/w8": {
+      "exact_frozen_law": 0.945833,
+      "exact_frozen_pred_sem_truth": 0.7625,
+      "exact_sem_law": 0.941667,
+      "exact_sem_law_exactonly": 0.8625,
+      "mae_frozen_law": 0.054167,
+      "mae_frozen_pred_sem_truth": 0.3,
+      "mae_sem_law": 0.058333,
+      "measured_change_rate": 0.183333,
+      "over_pred_sem_law": 0.0,
+      "rows": 240,
+      "unweighted_exact_frozen_truth_swap": 0.183333,
+      "unweighted_exact_sem_law": 0.941667
+    },
+    "iqp/w16": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 160,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "iqp/w4": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 160,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "iqp/w6": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 160,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "iqp/w8": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 160,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "theorem7/w16": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 80,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "theorem7/w4": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 80,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "theorem7/w6": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 80,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    },
+    "theorem7/w8": {
+      "exact_frozen_law": 1.0,
+      "exact_frozen_pred_sem_truth": 1.0,
+      "exact_sem_law": 1.0,
+      "exact_sem_law_exactonly": 1.0,
+      "mae_frozen_law": 0.0,
+      "mae_frozen_pred_sem_truth": 0.0,
+      "mae_sem_law": 0.0,
+      "measured_change_rate": 0.0,
+      "over_pred_sem_law": 0.0,
+      "rows": 80,
+      "unweighted_exact_frozen_truth_swap": 0.0,
+      "unweighted_exact_sem_law": 1.0
+    }
+  },
+  "by_horizon": {
+    "2": {
+      "exact_frozen_law": 0.982618,
+      "exact_frozen_pred_sem_truth": 0.914444,
+      "exact_sem_law": 0.9849,
+      "exact_sem_law_exactonly": 0.951847,
+      "mae_frozen_law": 0.017382,
+      "mae_frozen_pred_sem_truth": 0.108037,
+      "mae_sem_law": 0.0151,
+      "measured_change_rate": 0.068174,
+      "over_pred_sem_law": 0.0,
+      "rows": 960,
+      "unweighted_exact_frozen_truth_swap": 0.060417,
+      "unweighted_exact_sem_law": 0.986458
+    },
+    "3": {
+      "exact_frozen_law": 0.977306,
+      "exact_frozen_pred_sem_truth": 0.872995,
+      "exact_sem_law": 0.974685,
+      "exact_sem_law_exactonly": 0.929028,
+      "mae_frozen_law": 0.023799,
+      "mae_frozen_pred_sem_truth": 0.184339,
+      "mae_sem_law": 0.027526,
+      "measured_change_rate": 0.107627,
+      "over_pred_sem_law": 0.0,
+      "rows": 960,
+      "unweighted_exact_frozen_truth_swap": 0.095833,
+      "unweighted_exact_sem_law": 0.977083
+    }
+  },
+  "by_width": {
+    "16": {
+      "exact_frozen_law": 0.958413,
+      "exact_frozen_pred_sem_truth": 0.885025,
+      "exact_sem_law": 0.968198,
+      "exact_sem_law_exactonly": 0.936397,
+      "mae_frozen_law": 0.044033,
+      "mae_frozen_pred_sem_truth": 0.149223,
+      "mae_sem_law": 0.036694,
+      "measured_change_rate": 0.080727,
+      "over_pred_sem_law": 0.0,
+      "rows": 480,
+      "unweighted_exact_frozen_truth_swap": 0.06875,
+      "unweighted_exact_sem_law": 0.972917
+    },
+    "4": {
+      "exact_frozen_law": 0.997708,
+      "exact_frozen_pred_sem_truth": 0.951865,
+      "exact_sem_law": 0.997708,
+      "exact_sem_law_exactonly": 0.974787,
+      "mae_frozen_law": 0.002292,
+      "mae_frozen_pred_sem_truth": 0.061888,
+      "mae_sem_law": 0.002292,
+      "measured_change_rate": 0.045843,
+      "over_pred_sem_law": 0.0,
+      "rows": 480,
+      "unweighted_exact_frozen_truth_swap": 0.041667,
+      "unweighted_exact_sem_law": 0.997917
+    },
+    "6": {
+      "exact_frozen_law": 0.990742,
+      "exact_frozen_pred_sem_truth": 0.868067,
+      "exact_sem_law": 0.983798,
+      "exact_sem_law_exactonly": 0.925932,
+      "mae_frozen_law": 0.009258,
+      "mae_frozen_pred_sem_truth": 0.208316,
+      "mae_sem_law": 0.016202,
+      "measured_change_rate": 0.122675,
+      "over_pred_sem_law": 0.0,
+      "rows": 480,
+      "unweighted_exact_frozen_truth_swap": 0.110417,
+      "unweighted_exact_sem_law": 0.985417
+    },
+    "8": {
+      "exact_frozen_law": 0.969603,
+      "exact_frozen_pred_sem_truth": 0.866719,
+      "exact_sem_law": 0.967264,
+      "exact_sem_law_exactonly": 0.922837,
+      "mae_frozen_law": 0.030397,
+      "mae_frozen_pred_sem_truth": 0.168355,
+      "mae_sem_law": 0.032736,
+      "measured_change_rate": 0.102884,
+      "over_pred_sem_law": 0.0,
+      "rows": 480,
+      "unweighted_exact_frozen_truth_swap": 0.091667,
+      "unweighted_exact_sem_law": 0.970833
+    }
+  },
+  "cluster_bootstrap_ci95": {
+    "exact_frozen_law": [
+      0.97121,
+      0.987836
+    ],
+    "exact_frozen_pred_sem_truth": [
+      0.873645,
+      0.911751
+    ],
+    "exact_sem_law": [
+      0.972033,
+      0.987102
+    ],
+    "mae_sem_law": [
+      0.013565,
+      0.029553
+    ],
+    "measured_change_rate": [
+      0.070057,
+      0.107068
+    ]
+  },
+  "experiment_id": "E132_SEMANTIC_OOS_LAW_2026_12_23",
+  "overall_unweighted": {
+    "exact_frozen_law": 0.981771,
+    "exact_frozen_pred_sem_truth": 0.905208,
+    "exact_sem_law": 0.981771,
+    "mae_sem_law": 0.019271,
+    "mean_meas_frozen": 1.537,
+    "mean_meas_sem": 1.6484,
+    "mean_pred_sem": 1.6292,
+    "measured_change_rate": 0.078125
+  },
+  "overall_weighted": {
+    "exact_frozen_law": 0.979962,
+    "exact_frozen_pred_sem_truth": 0.89372,
+    "exact_sem_law": 0.979792,
+    "exact_sem_law_exactonly": 0.940437,
+    "mae_frozen_law": 0.020591,
+    "mae_frozen_pred_sem_truth": 0.146188,
+    "mae_sem_law": 0.021313,
+    "measured_change_rate": 0.0879,
+    "over_pred_sem_law": 0.0,
+    "rows": 1920,
+    "unweighted_exact_frozen_truth_swap": 0.078125,
+    "unweighted_exact_sem_law": 0.981771
+  },
+  "rows": 1920,
+  "rows_excluded_non_exact": 0,
+  "rows_scored": 1920,
+  "windows_sampled": 960,
+  "worst_family_width_exact_sem_law": {
+    "slice": "cnot_dihedral/w8",
+    "value": 0.941667
+  }
+}

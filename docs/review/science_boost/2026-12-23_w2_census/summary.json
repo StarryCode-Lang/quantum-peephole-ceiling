@@ -1,0 +1,253 @@
+{
+  "affected_windows": 2264,
+  "best_higher_sem_rows": 0,
+  "best_lower_rate": 0.018551,
+  "best_lower_rate_ci95": [
+    0.000297,
+    0.047848
+  ],
+  "best_lower_rows": 84,
+  "best_lower_sem_rows": 84,
+  "both_exact_rows": 4528,
+  "by_circuit": {
+    "mqt::grover_n4": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 588
+    },
+    "mqt::grover_n8": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 438
+    },
+    "mqt::qaoa_n8": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 404
+    },
+    "mqt::randomcircuit_n4": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 214
+    },
+    "mqt::randomcircuit_n8": {
+      "best_lower_sem": 1,
+      "depth_lower_sem": 0,
+      "rows": 522
+    },
+    "qasmbench::basis_change_n3": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 656
+    },
+    "qasmbench::basis_trotter_n4": {
+      "best_lower_sem": 8,
+      "depth_lower_sem": 8,
+      "rows": 372
+    },
+    "qasmbench::dnn_n2": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 300
+    },
+    "qasmbench::error_correctiond3_n5": {
+      "best_lower_sem": 71,
+      "depth_lower_sem": 71,
+      "rows": 672
+    },
+    "qasmbench::fredkin_n3": {
+      "best_lower_sem": 4,
+      "depth_lower_sem": 4,
+      "rows": 24
+    },
+    "qasmbench::linearsolver_n3": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 108
+    },
+    "qasmbench::lpn_n5": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 24
+    },
+    "qasmbench::qec_en_n5": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 98
+    },
+    "qasmbench::teleportation_n3": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 10
+    },
+    "qasmbench::toffoli_n3": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 36
+    },
+    "qasmbench::wstate_n3": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 62
+    }
+  },
+  "by_width": {
+    "16": {
+      "best_lower_sem": 1,
+      "depth_lower_sem": 1,
+      "rows": 1220
+    },
+    "32": {
+      "best_lower_sem": 0,
+      "depth_lower_sem": 0,
+      "rows": 1736
+    },
+    "4": {
+      "best_lower_sem": 18,
+      "depth_lower_sem": 18,
+      "rows": 330
+    },
+    "6": {
+      "best_lower_sem": 41,
+      "depth_lower_sem": 40,
+      "rows": 528
+    },
+    "8": {
+      "best_lower_sem": 24,
+      "depth_lower_sem": 24,
+      "rows": 714
+    }
+  },
+  "circuits": 16,
+  "depth_changed_rows": 83,
+  "depth_lower_sem_rows": 83,
+  "examples_best_lower": [
+    {
+      "cell": "mqt::randomcircuit_n8",
+      "horizon": 3,
+      "sem_best": 4,
+      "sem_depth": 1,
+      "start": 57,
+      "syn_best": 5,
+      "syn_depth": 1,
+      "width": 6
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 2,
+      "sem_best": 5,
+      "sem_depth": 2,
+      "start": 1598,
+      "syn_best": 6,
+      "syn_depth": null,
+      "width": 6
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 3,
+      "sem_best": 5,
+      "sem_depth": 2,
+      "start": 1598,
+      "syn_best": 6,
+      "syn_depth": null,
+      "width": 6
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 2,
+      "sem_best": 5,
+      "sem_depth": 2,
+      "start": 1666,
+      "syn_best": 6,
+      "syn_depth": null,
+      "width": 6
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 3,
+      "sem_best": 5,
+      "sem_depth": 2,
+      "start": 1666,
+      "syn_best": 6,
+      "syn_depth": null,
+      "width": 6
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 2,
+      "sem_best": 7,
+      "sem_depth": 2,
+      "start": 527,
+      "syn_best": 8,
+      "syn_depth": null,
+      "width": 8
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 3,
+      "sem_best": 7,
+      "sem_depth": 2,
+      "start": 527,
+      "syn_best": 8,
+      "syn_depth": null,
+      "width": 8
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 2,
+      "sem_best": 7,
+      "sem_depth": 2,
+      "start": 3111,
+      "syn_best": 8,
+      "syn_depth": null,
+      "width": 8
+    },
+    {
+      "cell": "qasmbench::basis_trotter_n4",
+      "horizon": 3,
+      "sem_best": 7,
+      "sem_depth": 2,
+      "start": 3111,
+      "syn_best": 8,
+      "syn_depth": null,
+      "width": 8
+    },
+    {
+      "cell": "qasmbench::error_correctiond3_n5",
+      "horizon": 2,
+      "sem_best": 2,
+      "sem_depth": 2,
+      "start": 30,
+      "syn_best": 4,
+      "syn_depth": null,
+      "width": 4
+    },
+    {
+      "cell": "qasmbench::error_correctiond3_n5",
+      "horizon": 3,
+      "sem_best": 2,
+      "sem_depth": 2,
+      "start": 30,
+      "syn_best": 4,
+      "syn_depth": null,
+      "width": 4
+    },
+    {
+      "cell": "qasmbench::error_correctiond3_n5",
+      "horizon": 2,
+      "sem_best": 2,
+      "sem_depth": 2,
+      "start": 31,
+      "syn_best": 4,
+      "syn_depth": null,
+      "width": 4
+    }
+  ],
+  "note": "affected population = root-level oracle-only adjacent exchange (exact or up to phase); dynamic affected windows beyond root are not covered; frozen syntactic arm same engine/budget",
+  "rows": 4528,
+  "saving_gain_rows_n1": 13,
+  "saving_gain_rows_n2": 71,
+  "saving_gain_total": 155,
+  "sem_nonexact_rows": 0,
+  "syn_nonexact_rows": 0
+}

@@ -1,0 +1,49 @@
+{
+  "all_pass": true,
+  "failures": {
+    "corrupt_not_detected": false,
+    "two_run_not_byte_identical": false,
+    "verifier_a_nonzero": false,
+    "verifier_b_nonzero": false
+  },
+  "hashes": {
+    "applicability_domain.csv": {
+      "A": "41089389cd4a0b2fa1e4fc78cfc4f494bcb6013d6895f0378345669b83240ed7",
+      "B": "41089389cd4a0b2fa1e4fc78cfc4f494bcb6013d6895f0378345669b83240ed7"
+    },
+    "certify_selection.json": {
+      "A": "387e1f3d729e967d73054caae6c2a7da31fa32c26cf32bc1d507c685a707ca7c",
+      "B": "387e1f3d729e967d73054caae6c2a7da31fa32c26cf32bc1d507c685a707ca7c"
+    },
+    "construction_check.csv": {
+      "A": "8a26de9410313360e949b3197ec2ed92b167debe592fef40f465e4efc37e176c",
+      "B": "8a26de9410313360e949b3197ec2ed92b167debe592fef40f465e4efc37e176c"
+    },
+    "negative_probe.csv": {
+      "A": "9eb6b71ffeb39498de7e2da857ab88e5f521ede72219e878d516663dba08defe",
+      "B": "9eb6b71ffeb39498de7e2da857ab88e5f521ede72219e878d516663dba08defe"
+    },
+    "premise_audit.csv": {
+      "A": "c093f1c52375baab36ea94a1af89098fa5f14ab8bcc4e3850d1ea24e0de502f5",
+      "B": "c093f1c52375baab36ea94a1af89098fa5f14ab8bcc4e3850d1ea24e0de502f5"
+    },
+    "premise_enumeration.csv": {
+      "A": "fd2d6cb4dbfd34a799987dba9a1e0a6399599688f65021b2ffef4caa2cfd25d5",
+      "B": "fd2d6cb4dbfd34a799987dba9a1e0a6399599688f65021b2ffef4caa2cfd25d5"
+    },
+    "protocol.json": {
+      "A": "920176e59b43195ef36ad34f5610de1527d8bbb31be75118d5756c2b48bae598",
+      "B": "920176e59b43195ef36ad34f5610de1527d8bbb31be75118d5756c2b48bae598"
+    },
+    "summary.json": {
+      "A": "cf6079573adb4ad36c8aa42679bce272135bf050128c7ed3fb1ea0dcdfd9a6eb",
+      "B": "cf6079573adb4ad36c8aa42679bce272135bf050128c7ed3fb1ea0dcdfd9a6eb"
+    }
+  },
+  "three_piece_equal": true,
+  "two_run_common_files": 8,
+  "two_run_mismatches": [],
+  "verifier_a_exit": 0,
+  "verifier_b_exit": 0,
+  "verifier_corrupt_exit": 1
+}
