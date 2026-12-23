@@ -6,7 +6,7 @@
 >
 > **Reproduction verified**: 2026-07-21, pytket 2.18.0, pytket-qiskit 0.77.0,
 > qiskit 2.4.1, Python 3.12, Windows 11. Script:
-> `experiments/reproduce_tket_clifford_unitarity.py` (3/3 recorded failures
+> `archive:pre-cleanup-2026-12-23/experiments/reproduce_tket_clifford_unitarity.py` (3/3 recorded failures
 > reproduced, 3/3 controls pass).
 
 ---
@@ -188,7 +188,7 @@ reproduction confirmation with additional root-cause detail.
 In our SOTA compiler benchmark, 14/30 `RandomClifford` trials at n = 3–5
 produced `F_avg < 0.34` via the default `qiskit_to_tk → FullPeepholeOptimise() →
 tk_to_qiskit` path. All benchmark results in the manuscript use
-`allow_swaps=False` (documented in `experiments/listing_sensitivity_check.py`
+`allow_swaps=False` (documented in `archive:pre-cleanup-2026-12-23/experiments/listing_sensitivity_check.py`
 and `docs/results/sota_compiler_benchmark.md` §12), so **no published result is
 affected**. The hazard is documented as a known limitation and dispositioned in
 `docs/results/sota_compiler_benchmark.md` §12.2–12.4.

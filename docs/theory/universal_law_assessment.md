@@ -5,7 +5,7 @@ Date: 2026-07-20.
 Scope: `docs/theory/` (framework.md, formal_results.md, nontrivial_upgrades.md,
 phase2_lower_bound_strengthening.md, QMA_hardness_draft.md),
 `docs/manuscript/manuscript.md` (read-only), `docs/references/`,
-`data/v6/ceiling_repair/`.
+`data/canonical/lofo_cv_results.csv`.
 
 This document answers four questions posed to the Theory domain:
 
@@ -19,7 +19,7 @@ This document answers four questions posed to the Theory domain:
 4. How far is the work, quantitatively and honestly, from Nature/Science tier?
 
 All quoted numbers were re-derived from canonical artifacts (manuscript tables,
-`data/v6/ceiling_repair/repair_summary.json`, E12/E15/E20 comparison tables)
+`archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/repair_summary.json`, E12/E15/E20 comparison tables)
 on 2026-07-20; nothing is cited from memory.
 
 > **Superseded theory verdict (2026-08-09).** The classification of Thm 2d as
@@ -150,7 +150,7 @@ Why this is the most surprising result in the corpus:
 - **Ceiling-proxy tightness.** A purely structural quantity (computed from the
   circuit, no optimizer run, no leakage) predicts the actually achieved
   reduction at pooled Pearson $r = 0.988$, Spearman $\rho = 0.928$,
-  MAE = 0.009 (`data/v6/ceiling_repair/repair_summary.json`,
+  MAE = 0.009 (`archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/repair_summary.json`,
   `ceiling_proxy_tightness`). The project's "predictive advantage" thesis
   survives a leak-free rebuild (§3 of the wave-1 report).
 
@@ -195,7 +195,7 @@ Why this is the most surprising result in the corpus:
 
 Independent verification of the manuscript's reference list: scholar plugin
 (four passes; scripts and raw CSV/JSON evidence under
-`data/v6/ceiling_repair/scholar/`), the arXiv API, direct arXiv abstract-page
+`archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/scholar`), the arXiv API, direct arXiv abstract-page
 fetches, and web search (all on 2026-07-20). Criteria: (a) the work exists;
 (b) author list, title, venue, year, and identifiers match as cited.
 
@@ -226,7 +226,7 @@ fetches, and web search (all on 2026-07-20). Criteria: (a) the work exists;
 [21] Duncan ZX Quantum 4:279, [32] Downey–Fellows, [39] Farhi QAOA,
 [46]/[47] Qiskit/Cirq, [50] Fowler, [56] Yamashita IEICE, [64] Quarl) assessed
 as real from corroborating citations. Full evidence:
-`data/v6/ceiling_repair/scholar/`.
+`archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/scholar`.
 
 ### 3.3 Missing citations (manuscript must add)
 
@@ -281,14 +281,14 @@ experiment series plus one theory campaign — months, not weeks.
 
 ## 5. Pointers to artifacts produced by this domain
 
-- Ceiling-model repair: `experiments/ceiling_model_repair.py` (rewritten;
+- Ceiling-model repair: `archive:pre-cleanup-2026-12-23/experiments/ceiling_model_repair.py` (rewritten;
   previous version backed up as `.bak-20260720-230053`), outputs in
-  `data/v6/ceiling_repair/` (`diagnosis.json`, `repair_summary.json`,
+  `data/canonical/lofo_cv_results.csv` (`diagnosis.json`, `repair_summary.json`,
   `repair_lofo_results.csv`, `mechanism_features.csv`).
   Reproduction: `/d/Downloads/miniforge3/python experiments/ceiling_model_repair.py`
   (~1 min with cached features).
-- Citation-audit raw evidence: `data/v6/ceiling_repair/scholar/`.
-- Wave-1 completion report: `docs/review/wave1/universal_law.md`.
+- Citation-audit raw evidence: `archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/scholar`.
+- Wave-1 completion report: `archive:pre-cleanup-2026-12-23/docs/review/wave1/universal_law.md`.
 
 ---
 
@@ -302,7 +302,7 @@ underestimation of the one fully saturated family). Wave 4 attempted to close
 that residual. All numbers below are produced by
 `experiments/ceiling_model_repair.py --regime` (seed 42, LOFO protocol
 identical to Part 3); raw outputs:
-`data/v6/ceiling_repair/regime_intervention_summary.json` and
+`archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/regime_intervention_summary.json` and
 `regime_intervention_results.csv`. The V0 reproduction matches the published
 Table 18 row exactly, including bootstrap CIs.
 
@@ -370,7 +370,7 @@ classifier F1 = 0.075 — are unaffected by this intervention and still stand).
 
 **Scope.** Wave 5 generated five new circuit families (QPE,
 TrotterHamiltonian, QuantumVolume, WState, RepetitionCode;
-`data/v8/e27_new_families/`) to lift the family-mean regression from n = 15
+`data/canonical/e27_new_families_v8.csv`) to lift the family-mean regression from n = 15
 to n = 20. `experiments/ceiling_model_repair.py --part5` now evaluates the
 wave-4 V4 hybrid model (mechanism saturation gate + RF) under LOFO on all 20
 families. Because E27 ran its three optimizers independently and never ran
@@ -459,7 +459,7 @@ canonical number set:
 | §7.6 limitations | Undefined-Pearson folds | 11/15 | 14/20 |
 | §6.6/§7.6 | Dataset scope | 15 families / 570 rows | 20 families / 692 rows (122 unique E27 circuits, hash-deduplicated) |
 
-Canonical sources: `data/v6/ceiling_repair/part5_summary.json`,
+Canonical sources: `archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/part5_summary.json`,
 `part5_lofo_results.csv`, `part5_e27_features.csv`; report
-`docs/review/wave6/e27_part5.md`. Reproduce with
+`archive:pre-cleanup-2026-12-23/docs/review/wave6/e27_part5.md`. Reproduce with
 `/d/Downloads/miniforge3/python experiments/ceiling_model_repair.py --part5`.

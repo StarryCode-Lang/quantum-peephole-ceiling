@@ -47,7 +47,7 @@ per-optimizer docstrings reference it.
 For `n ≤ 12` every `_fitness` call costs one exact fidelity evaluation
 `O(m·4^n + 8^n)`, so RLS/SA/GA runtimes are dominated by matrix products, not
 by circuit scans. Measured on E04 (n=5, m≈75, canonical 400-row file
-`data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv`):
+`data/canonical/e04_algorithm_comparison_v2.csv`):
 
 | Optimizer | Mean runtime/trial | Fidelity calls per trial (approx.) |
 |---|---|---|
@@ -109,10 +109,10 @@ proxy's.
 Claim locations: `docs/manuscript/manuscript.md:71` (Contribution 3),
 `docs/manuscript/manuscript.md:538-552` (Section, per-family table),
 `docs/manuscript/manuscript.md:616`, `docs/manuscript/manuscript.md:670`.
-Primary source data: `data/v6/e21/ceiling_aware_comparison.csv`
+Primary source data: `data/canonical/ceiling_aware_comparison.csv`
 (**1,140 rows**, full mode, run_id `e21_full_20260709_085523`;
-`data/v6/e21/metadata.json`), paired statistics
-`data/v6/e21/e21_paired_summary.json` (moved to `data/v6/e21/derived/` by the
+`archive:pre-cleanup-2026-12-23/data/v6/e21/metadata.json`), paired statistics
+`archive:pre-cleanup-2026-12-23/data/v6/e21/e21_paired_summary.json` (moved to `archive:pre-cleanup-2026-12-23/data/v6/e21/derived` by the
 E21 owner worker during this wave; content unchanged).
 
 ### 3.1 Verification from canonical data (recomputed from raw rows)
@@ -205,7 +205,7 @@ bit-identical in both protocols.*
 
 ### 4.1 E04 — Phase-1 algorithm comparison (canonical, 400 rows)
 
-Source: `data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv`
+Source: `data/canonical/e04_algorithm_comparison_v2.csv`
 (single base seed 42, 100 paired trials, UNIVERSAL n=5 depth=15;
 `data/DATA_CANONICAL.md:20`).
 
@@ -225,7 +225,7 @@ E29's success column directly.
 
 ### 4.2 E10 — Phase-1 vs Phase-2 vs hybrid (canonical expanded, 1,905 rows)
 
-Source: `data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv`
+Source: `data/canonical/e10_expanded_phase1_vs_phase2.csv`
 (`data/DATA_CANONICAL.md:22`). Mean gate reduction:
 
 | Family | greedy_phase1 | commutation_phase2 | hybrid_phase1_2 | Phase-2 marginal gain |
@@ -243,9 +243,9 @@ measured synergy beyond the union (0.1607 ≈ 0.0010 + 0.1585). n per cell: 200
 
 ### 4.3 E22 — gate-order shuffle ablation (canonical v7, 2,240 rows)
 
-Source: `data/v7/e22/e22_gate_shuffle_ablation.csv` (16 families × {original,
+Source: `data/canonical/e22_gate_shuffle_ablation.csv` (16 families × {original,
 5 shuffles, wcl} × {greedy_phase1_lbl, commutation_phase2a};
-`data/v7/e22/metadata.json`, seed 48). Overall mean reduction by listing model:
+`archive:pre-cleanup-2026-12-23/data/v7/e22/metadata.json`, seed 48). Overall mean reduction by listing model:
 
 | Listing | greedy_phase1_lbl | commutation_phase2a |
 |---|---|---|
@@ -266,9 +266,9 @@ rejected by the spread between original/shuffle/wcl on BV and CNOT_chain.
 
 ### 4.4 E29 — multi-seed E04 (canonical v7, 800 rows)
 
-Source: `data/v7/e29/e29_multi_seed_e04_full.csv` + `e29_multi_seed_statistics.csv`
+Source: `data/canonical/e29_multi_seed_e04_full.csv` + `e29_multi_seed_statistics.csv`
 (10 base seeds × 100 paired trials × 4 optimizers, UNIVERSAL n=5 depth=15;
-`data/v7/e29/metadata.json`).
+`archive:pre-cleanup-2026-12-23/data/v7/e29/metadata.json`).
 
 | Optimizer | n | Mean reduction (all rows) | Std | Seed-to-seed std of per-seed means | Mean fidelity |
 |---|---|---|---|---|---|
@@ -348,12 +348,12 @@ Recommend a dedicated sweep if the manuscript wants a full-pipeline exponent.
 | Ablation summarizer | `docs/analysis/_alg_complexity_data_probe.py` | recomputes Sections 3.1, 4 tables from canonical CSVs |
 | Runtime measurement | `docs/analysis/_alg_complexity_runtime_measure.py` | Parts A/B/C measurements |
 | Raw measurement CSVs | `docs/analysis/_alg_complexity_runtime_part{A,B,C}.csv` | measured data behind Sections 2, 3.3, 5 |
-| E21 canonical | `data/v6/e21/ceiling_aware_comparison.csv` (1,140 rows) | Section 3.1 |
-| E04 canonical | `data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv` (400 rows) | Sections 1.1, 4.1 |
-| E10 canonical | `data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv` (1,905 rows) | Section 4.2 |
-| E22 canonical | `data/v7/e22/e22_gate_shuffle_ablation.csv` (2,240 rows) | Section 4.3 |
-| E29 canonical | `data/v7/e29/e29_multi_seed_e04_full.csv` (800 rows) | Section 4.4 |
+| E21 canonical | `data/canonical/ceiling_aware_comparison.csv` (1,140 rows) | Section 3.1 |
+| E04 canonical | `data/canonical/e04_algorithm_comparison_v2.csv` (400 rows) | Sections 1.1, 4.1 |
+| E10 canonical | `data/canonical/e10_expanded_phase1_vs_phase2.csv` (1,905 rows) | Section 4.2 |
+| E22 canonical | `data/canonical/e22_gate_shuffle_ablation.csv` (2,240 rows) | Section 4.3 |
+| E29 canonical | `data/canonical/e29_multi_seed_e04_full.csv` (800 rows) | Section 4.4 |
 
 Validation: `pytest tests/test_optimizers.py tests/test_ceiling_aware.py -q`
 (62 tests) passes before and after the docstring changes (see completion
-report `docs/review/wave1/algorithmic_complexity.md`).
+report `archive:pre-cleanup-2026-12-23/docs/review/wave1/algorithmic_complexity.md`).

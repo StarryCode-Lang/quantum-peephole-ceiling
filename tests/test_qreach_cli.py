@@ -1,96 +1,82 @@
-"""Contract tests for the ``qreach`` console entry point.
-
-The verifiers themselves are covered elsewhere and take ~20 s on the real tree,
-so these tests never launch them: they pin the *wrapper* contract instead --
-missing roots fail closed, subprocess results are classified correctly, and the
-module exposes ``main`` for the ``[project.scripts]`` hook in ``pyproject.toml``.
-"""
+"""Behavioral tests for the clean ``qreach`` CLI (verify + reproduce + entry point)."""
 
 from __future__ import annotations
 
-import subprocess
+import hashlib
+import json
 from pathlib import Path
 
 import pytest
 
-import src.cli as cli
+from src.cli import main, verify
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def _completed(returncode: int, stdout: str, stderr: str = "") -> subprocess.CompletedProcess[str]:
-    return subprocess.CompletedProcess(args=["fake"], returncode=returncode, stdout=stdout, stderr=stderr)
+def _make_tiny_manifest_root(root: Path, content: bytes = b"a,b\n1,2\n") -> Path:
+    data_file = root / "data" / "canonical" / "tiny.csv"
+    data_file.parent.mkdir(parents=True, exist_ok=True)
+    data_file.write_bytes(content)
+    manifest = {
+        "schema_version": "test-manifest-v1",
+        "datasets": [
+            {
+                "experiment_id": "TINY",
+                "file": "data/canonical/tiny.csv",
+                "rows": 1,
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+        ],
+        "files": [],
+    }
+    mpath = root / "release" / "release_manifest.json"
+    mpath.parent.mkdir(parents=True, exist_ok=True)
+    mpath.write_text(json.dumps(manifest), encoding="utf-8")
+    return data_file
 
 
-def _fake_root(tmp_path: Path) -> Path:
-    root = tmp_path / "repo"
-    (root / "scripts").mkdir(parents=True)
-    (root / "release").mkdir(parents=True)
-    (root / "scripts" / "audit_frozen_bytes.py").write_text("", encoding="utf-8")
-    (root / "scripts" / "verify_release_chain_with_dispositions.py").write_text("", encoding="utf-8")
-    (root / "release" / "release_manifest_2026-11-28.json").write_text("{}", encoding="utf-8")
-    return root
+def test_verify_real_repository_passes() -> None:
+    assert verify(ROOT) == 0
 
 
-def test_module_exposes_main_for_project_scripts() -> None:
-    assert callable(cli.main)
-    parser = cli._build_parser()
-    assert parser.prog == "qreach"
+def test_verify_detects_tampering_and_missing_files(tmp_path: Path) -> None:
+    data_file = _make_tiny_manifest_root(tmp_path)
+    assert verify(tmp_path) == 0
+    assert main(["verify", "--root", str(tmp_path)]) == 0
+
+    data_file.write_bytes(b"a,b\n9,9\n")
+    assert verify(tmp_path) == 1
+    assert main(["verify", "--root", str(tmp_path)]) == 1
+
+    _make_tiny_manifest_root(tmp_path)
+    data_file.unlink()
+    assert verify(tmp_path) == 1
 
 
-def test_verify_fails_closed_on_missing_root(tmp_path: Path) -> None:
-    absent = tmp_path / "does-not-exist"
-    assert not absent.exists()
-    assert cli.verify(absent) == 1
+def test_verify_crlf_policy_is_explicit(tmp_path: Path) -> None:
+    crlf_bytes = b"a,b\r\n1,2\r\n"
+    data_file = _make_tiny_manifest_root(tmp_path, crlf_bytes)
+    assert verify(tmp_path) == 0
+    data_file.write_bytes(b"a,b\n1,2\n")
+    assert verify(tmp_path) == 1
+    assert verify(tmp_path, allow_crlf=True) == 0
 
 
-def test_verify_fails_closed_on_incomplete_tree(tmp_path: Path) -> None:
-    empty = tmp_path / "empty"
-    empty.mkdir()
-    assert cli.verify(empty) == 1
+def test_verify_missing_root_or_manifest_fails(tmp_path: Path) -> None:
+    assert verify(tmp_path / "does_not_exist") == 1
+    assert verify(tmp_path) == 1
 
 
-def test_verify_returns_zero_when_both_verifiers_pass(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    root = _fake_root(tmp_path)
-    outputs = iter(
-        [
-            _completed(0, '{\n  "counts": {"MATCH": 37},\n  "ok": true\n}'),
-            _completed(0, "[verify] {'MATCH': 35043}\n[verify] verdict=PASS report=x\n"),
-        ]
-    )
-    monkeypatch.setattr(cli, "_run_script", lambda *args, **kwargs: next(outputs))
-    assert cli.verify(root) == 0
+@pytest.mark.parametrize("bad_cmd", [["unknown-subcommand"]])
+def test_main_rejects_unknown_command(bad_cmd: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(bad_cmd)
 
 
-def test_verify_returns_one_on_unregistered_drift(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    root = _fake_root(tmp_path)
-    outputs = iter(
-        [
-            _completed(0, '{"counts": {"MATCH": 37}, "ok": true}'),
-            _completed(1, "[verify] FAIL DRIFT_UNREGISTERED: pyproject.toml\n[verify] verdict=FAIL\n"),
-        ]
-    )
-    monkeypatch.setattr(cli, "_run_script", lambda *args, **kwargs: next(outputs))
-    assert cli.verify(root) == 1
-
-
-def test_verify_returns_one_when_audit_reports_drift(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    root = _fake_root(tmp_path)
-    outputs = iter(
-        [
-            _completed(1, '{"counts": {"REAL_DRIFT": 1}, "ok": false}'),
-            _completed(0, "[verify] verdict=PASS\n"),
-        ]
-    )
-    monkeypatch.setattr(cli, "_run_script", lambda *args, **kwargs: next(outputs))
-    assert cli.verify(root) == 1
-
-
-def test_cli_main_dispatches_verify(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    root = _fake_root(tmp_path)
-    outputs = iter(
-        [
-            _completed(0, '{"counts": {"MATCH": 1}, "ok": true}'),
-            _completed(0, "[verify] verdict=PASS\n"),
-        ]
-    )
-    monkeypatch.setattr(cli, "_run_script", lambda *args, **kwargs: next(outputs))
-    assert cli.main(["verify", "--root", str(root)]) == 0
+def test_cli_reproduce_argument_parsing_and_output(tmp_path: Path) -> None:
+    out = tmp_path / "repro_out"
+    rc = main(["reproduce", "--root", str(ROOT), "--out", str(out)])
+    assert rc == 0
+    manifest_out = json.loads((out / "repro_manifest.json").read_text(encoding="utf-8"))
+    assert manifest_out["all_match"] is True
+    assert manifest_out.get("search_rerun") is False

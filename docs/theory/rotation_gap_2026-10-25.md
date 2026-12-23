@@ -2,8 +2,8 @@
 
 **日期**：2026-10-25
 **状态**：新结果（E62 支撑），未投稿
-**证据包**：`docs/review/science_boost/2026-10-25_rotation_gap/`
-**实验脚本**：`scripts/e62_rotation_gap.py`
+**证据包**：`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-25_rotation_gap`
+**实验脚本**：`archive:pre-cleanup-2026-12-23/scripts/e62_rotation_gap.py`
 
 ---
 

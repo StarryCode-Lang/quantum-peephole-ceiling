@@ -2,8 +2,8 @@
 
 > **Author:** E18 Data-Quality Repair Agent
 > **Date:** 2026-07-17
-> **Source data:** `data/v5/e18/e18_clifford_t_e18_full_20260610_052140.csv` (270 rows, 31 columns)
-> **Run metadata:** `data/v5/e18/metadata.json` (run_id `e18_full_20260610_052140`, Qiskit 2.4.1, schema 2.0.0)
+> **Source data:** `data/canonical/e18_clifford_t_e18_full.csv` (270 rows, 31 columns)
+> **Run metadata:** `archive:pre-cleanup-2026-12-23/data/v5/e18/metadata.json` (run_id `e18_full_20260610_052140`, Qiskit 2.4.1, schema 2.0.0)
 > **Review item:** H7 — E18 survivorship bias (severity: high; 44.4% failure)
 
 ---

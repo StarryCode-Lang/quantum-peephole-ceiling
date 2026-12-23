@@ -34,7 +34,7 @@ Notation specific to this document:
 > pairs per endpoint wire. The corrected statement —
 > $\mathbb{E}[|\mathcal{A}_{\text{adj}}|] = n(d-1)\left[(1-\rho)^2 k_1/g_1^2 + \rho^2/(2 g_2 (n-1))\right]$
 > for even $n$, with odd-$n$ finite-size corrections — appears in manuscript
-> §3.2 and is **directly validated by experiment E30** (`data/v10/e30/`,
+> §3.2 and is **directly validated by experiment E30** (`data/canonical/e30_thm1a_wcl_results.csv`,
 > 13,500 trials, 27 cells, max $|z| = 2.86$, median relative error 1.4%).
 > See `docs/theory/proof_audit_2026-08-06.md` for the full audit.
 
@@ -649,7 +649,7 @@ Based on this analysis, the manuscript should:
 > implemented only the single $H$-CNOT-$H$ conjugation template plus adjacent
 > $H$-$H$ cleanup. That description is obsolete. The current implementation is
 > `Phase2bTemplateMatcher` **v2.0.0**, validated at full scale by experiment
-> E26 (`data/v8/phase2b_full/`, 2,427 rows).
+> E26 (`data/canonical/phase2b_full_validation_v8.csv`, 2,427 rows).
 
 ### Implemented scope (v2.0.0)
 
@@ -1256,7 +1256,7 @@ reduction for $BV_n$ is an open question.** Concretely:
 
 Therefore, under Phase-2a alone, the *provable* reduction for $BV_n$ is currently $0$ (matching Phase-1). Whether a clever Phase-2a commutation sequence can achieve non-zero reduction on $BV_n$ is left as an open question.
 
-**Experimental status.** The corrected v10 E26 rerun directly evaluates the implemented Phase-2b pipeline on 80 BV instances ($n=3,\ldots,10$, 10 secrets per size), with exact equivalence for all three optimizer arms. For `template_phase2b`, every instance exceeds the theorem's conservative bound; size-specific mean reductions range from 0.5915 to 0.7455 and minima from 0.5455 to 0.6250 (`data/v10/prepaper/e26/bv_theory_v8.csv`). This validates the implementation on the tested BV grid, not completeness of the template universe. The older E11 Phase-2a result uses a different mechanism and remains indirect evidence only.
+**Experimental status.** The corrected v10 E26 rerun directly evaluates the implemented Phase-2b pipeline on 80 BV instances ($n=3,\ldots,10$, 10 secrets per size), with exact equivalence for all three optimizer arms. For `template_phase2b`, every instance exceeds the theorem's conservative bound; size-specific mean reductions range from 0.5915 to 0.7455 and minima from 0.5455 to 0.6250 (`archive:pre-cleanup-2026-12-23/data/v10/prepaper/e26/bv_theory_v8.csv`). This validates the implementation on the tested BV grid, not completeness of the template universe. The older E11 Phase-2a result uses a different mechanism and remains indirect evidence only.
 
 ### Listing-model dependency
 

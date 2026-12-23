@@ -269,7 +269,7 @@ All pairwise comparisons report both parametric and non-parametric effect sizes:
   - 0.33 ≤ |delta| < 0.474: medium
   - |delta| ≥ 0.474: large
 
-Effect sizes are computed by `analysis/phase1_statistics/effect_size.py` and integrated into `analysis/generate_figures.py`.  Per-comparison values are saved in `analysis/figures/fdr_correction_results.csv` and a curated summary is available at `analysis/figures/effect_sizes_summary.csv`.
+Effect sizes are computed by `analysis/phase1_statistics/effect_size.py` and integrated into `archive:pre-cleanup-2026-12-23/analysis/generate_figures.py`.  Per-comparison values are saved in `analysis/figures/fdr_correction_results.csv` and a curated summary is available at `analysis/figures/effect_sizes_summary.csv`.
 
 ### 8.3 Bootstrap Confidence Intervals
 
@@ -639,7 +639,7 @@ configuration but cannot be used as confirmatory efficacy evidence. E40 uses no
 substitution when its frozen eligibility filters yield an empty population.
 E41 does not backfill the missing E40 population and does not use sampled
 fidelity as an equivalence claim. The current machine-readable ledger and
-readiness verdict are under `data/v12/` and `release/prepaper_v12_*`.
+readiness verdict are under `archive:pre-cleanup-2026-12-23/data/v12` and `release/prepaper_v12_*`.
 
 The v12 package verifier must pass before these records are treated as
 available evidence. A passing verifier does not change the current

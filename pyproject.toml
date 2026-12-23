@@ -1,7 +1,7 @@
 [project]
 name = "q-research"
-version = "10.1.0"
-description = "Representation-conditioned peephole ceilings in quantum circuit optimization (listing-model sensitivity, search-space stratification, Phase-2b template validation)"
+version = "1.0.0"
+description = "Representation-conditioned peephole ceilings, listing-model sensitivity, and certified window search in quantum circuit optimization"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12,<3.13"
@@ -10,8 +10,7 @@ authors = [
 ]
 
 # Single source of truth for dependency pins is requirements.txt
-# (transitive lock with hashes: requirements-lock.txt). Dependencies are
-# read dynamically from requirements.txt to avoid duplicated pin lists.
+# (transitive lock with hashes: requirements-lock.txt).
 dynamic = ["dependencies"]
 
 [project.scripts]
@@ -22,6 +21,7 @@ test = [
     "pytest==8.2.2",
     "pytest-cov==5.0.0",
     "pytest-timeout==2.3.1",
+    "pytest-xdist==3.8.0",
 ]
 
 [tool.setuptools.dynamic]

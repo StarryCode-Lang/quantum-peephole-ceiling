@@ -1,96 +1,66 @@
-# Python bytecode
+# Python bytecode & caches
 __pycache__/
-*.pyc
-*.pyo
-
-# Hermes agent data
-.hermes/
-
-# Node
-node_modules/
-
-# Jupyter
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
-# Testing
-.pytest_cache/
+# Build & packaging
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# Virtual environments & local secrets
+.venv/
+venv/
+conda_envs/
+.env
+
+# Test / coverage artifacts
+.coverage
+coverage.xml
+htmlcov/
 pytest_collect.txt
 pytest_junit.xml
 
-# Build artifacts
-dist/
-build/
-*.egg-info/
-*.egg
+# Local experiment runs and logs
+/runs/
+/repro_out/
+logs/
+*.log
+*.tmp
+*.bak
+*.bak-*
+*.orig
+*.rej
 
-# Environment
-.env
-venv/
-conda_envs/
-# OS files
-
-.DS_Store
-
-# Session exports
-
-kimi-export-*.md
-Thumbs.db
-nul
-
-# AI assistant config
-.serena/
+# Agent / IDE local state (not project sources)
+.workbuddy/
+.workbuddy-ai/
+.hermes/
 .claude/
 .opencode/
 .qoder/
-AGENTS.md
-
-# IDE-specific rules (non-Claude Code)
+.serena/
 .cursor/
 .windsurf/
 .clinerules/
 .github/copilot-instructions.md
-
-# Logs and local runtime output
-logs/
-*.log
-*.bak-*
-.omo/
-
-# Coverage reports
-.coverage
-htmlcov/
-
-# Local IDE
-.vscode/
-.idea/
-
-# Graphify / agent caches
+.graphify/
 graphify-out/
-
-# WorkBuddy workspace data
-# canonical dir: .workbuddy/ (memory, quarantine). Legacy .workbuddy-ai/ was
-# merged into it on 2026-11-24; the ignore entry stays as a safety net.
-.workbuddy/
-.workbuddy-ai/
+.slim/
+.omo/
 .mimosa/
 .review_tmp/
 
-# Out-of-scope manuscript-only v14 figure exports
-analysis/figures/v14_extension/
+# OS / editor files
+.DS_Store
+Thumbs.db
+nul
+*.swp
 
-# Reproducible v14 copies of source QASM inputs
-data/v14/*/qasm/
-
-# Local planning input superseded by the scoped execution status
-docs/review/v14_upgrade_plan_2026-09-07.md
-
-# Deepwork session state
-.slim/
-
-# External baseline source checkouts and generated build trees
-data/v10/prepaper/external_baselines/*/repo/
-data/v10/prepaper/external_baselines/*/build*/
-
-# 373 MB regenerable evidence artifact (scripts/e87_panel_price_recheck.py): kept
-# local-only because it exceeds GitHub's 100 MB file limit (pre-receive GH001).
-docs/review/science_boost/2026-11-02_panel_price_recheck/price_curve.csv
+# Node (unused by core project)
+node_modules/

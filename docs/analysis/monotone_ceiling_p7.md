@@ -2,7 +2,7 @@
 
 ## Scope
 
-P7 asks whether RepetitionCode's held-out failure can be replaced by a mechanism-derived monotone feature. `analysis/monotone_ceiling_p7.py` combines 570 E21 naive-pipeline rows with 122 deduplicated E27 rows. It does not change canonical data or claim that a fitted predictor is universal.
+P7 asks whether RepetitionCode's held-out failure can be replaced by a mechanism-derived monotone feature. `archive:pre-cleanup-2026-12-23/analysis/monotone_ceiling_p7.py` combines 570 E21 naive-pipeline rows with 122 deduplicated E27 rows. It does not change canonical data or claim that a fitted predictor is universal.
 
 ## Protocol
 
@@ -24,5 +24,5 @@ The proposed mechanism feature closes the RepetitionCode failure as a determinis
 
 Generated artifacts:
 
-- `data/v6/ceiling_repair/p7_monotone_lofo.csv`
-- `data/v6/ceiling_repair/p7_monotone_summary.json`
+- `archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/p7_monotone_lofo.csv`
+- `archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/p7_monotone_summary.json`

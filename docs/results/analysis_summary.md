@@ -13,7 +13,7 @@
 >
 > **Active-status note**: This is a consolidated historical analysis. For
 > current Phase-2b, listing-sensitivity, row-count, and source-drift status use
-> `docs/review/publication_readiness_2026-08.md` and the active evidence files.
+> `archive:pre-cleanup-2026-12-23/docs/review/publication_readiness_2026-08.md` and the active evidence files.
 
 ## 0. Current frozen pre-paper results (2026-08-10)
 
@@ -59,9 +59,9 @@ record, not manuscript prose.
   correlation model is exploratory only; the new sealed classifier is a
   different, prospectively frozen test.
 
-Machine-readable sources are under `data/v10/prepaper/analysis/`,
-`data/v10/prepaper/heldout/analysis/`, and
-`data/v10/prepaper/external_baselines/`. The final claim boundary and complete
+Machine-readable sources are under `archive:pre-cleanup-2026-12-23/data/v10/prepaper/analysis`,
+`archive:pre-cleanup-2026-12-23/data/v10/prepaper/heldout/analysis`, and
+`archive:pre-cleanup-2026-12-23/data/v10/prepaper/external_baselines`. The final claim boundary and complete
 limitations are maintained in the dated pre-paper final audit.
 
 ## 0.1 Current v12 rewrite-exposure evidence package (2026-09-01)
@@ -178,8 +178,8 @@ _Source: `qiskit_pass_mechanism_analysis.md`_
 
 **Section 5.3 of the expanded manuscript**
 
-Generated from: `analysis/qiskit_pass_analysis.py`
-Data sources: `data/v5/qiskit_pass_isolation.csv`, `data/v5/e15/`
+Generated from: `archive:pre-cleanup-2026-12-23/analysis/qiskit_pass_analysis.py`
+Data sources: `data/canonical/qiskit_pass_isolation.csv`, `data/canonical/e15_multi_compiler_e15_full.csv`
 Figures: `fig15_qiskit_pass_waterfall.pdf`, `fig16_qiskit_pass_family_heatmap.pdf`, `fig17_qiskit_pass_interaction.pdf`
 
 ---
@@ -406,7 +406,7 @@ _Source: `theory_experiment_crossvalidation.md`_
 | **Former Obs 1** | `E[R_stoch(C)] <= R_greedy(C) + O(1/|C|)` for any stochastic Phase-1 optimizer. | E4 + counterexample audit | A specified constant/distribution and repaired stochastic implementation would be required. | The finite-size big-O statement is non-falsifiable as written; the general ordering is defeated by the three-gate example. | **WITHDRAWN** | Historical E4 means remain descriptive only. |
 | **Candidate Thm 5** | McDiarmid concentration bound for the random-matching generator. | E1/E3 are LBL and cannot test the derivation | Requires a valid dependent-exposure martingale/bounded-difference proof. | LBL zeros satisfy the inequality vacuously but provide no evidence for its proof assumptions. | **PROOF INCOMPLETE / UNTESTED** | Must not be reported as a theorem or empirical match. |
 | **Prop 6 (formerly Thm 6)** | The corrected non-empty-stage AG generator has an empty Greedy action set. | v10 E23, 160 rows, `n=3..10` | Restricted generator and Greedy only. | 160/160 exact-fidelity rows have zero Greedy reduction; the pre-fix generator has an `n=2, seed=35` counterexample. | **MATCH, RESTRICTED** | Does not establish a claim about general AG canonical forms or all stochastic optimizers. |
-| **Thm 7** | Explicit circuit family {C_n} with R_1(C_n) = 0 and R_{1+2}(C_n) >= 1/6 ~= 16.7% for all n >= 2. (Proves C2 constructively.) | E10 (random Universal: Phase 2 advantage), E11 (Oracle/BV: ~20% Phase 2), E14 (Oracle/BV ~27.6%, RandomClifford ~22.1%), E24 (data/v7/e24/, 75 rows, direct instantiation of the Thm 7 construction, n=4-12). | R_1 = 0% and R_{1+2} >= 16.7% for the explicit construction. More broadly: existence of circuit families with Omega(1) Phase-2 advantage. | E10 random Universal: R_1 = 0%, R_{1+2} = 3.26%. E11 Oracle/BV: R_1 = 0%, R_{1+2} ~= 20%. E14 Oracle/BV: ~27.6%, RandomClifford: ~22.1%. E24 (direct Thm 7 construction): R_1 = 0.0%, Phase-2a mean reduction = 79.8% (>> 1/6 bound, all sizes meet bound), Phase-2b mean reduction = 2.5% (fixture-scale, does not meet 1/6 bound). | **MATCH** (Phase-2a) | E24 directly instantiates the Thm 7 construction (interleaved CNOT-H-CNOT-S-H-CNOT with S-gate separators) and confirms R_1 = 0% and Phase-2a reduction >= 1/6 for all tested n=4-12. The Phase-2a mean (79.8%) far exceeds the 1/6 = 16.7% theoretical lower bound. Phase-2b template matching achieves only 2.5% (fixture-scale limitation, not a theorem violation - Thm 7 concerns Phase-2a commutation, not Phase-2b templates). Closed by E24 (2026-07-11). |
+| **Thm 7** | Explicit circuit family {C_n} with R_1(C_n) = 0 and R_{1+2}(C_n) >= 1/6 ~= 16.7% for all n >= 2. (Proves C2 constructively.) | E10 (random Universal: Phase 2 advantage), E11 (Oracle/BV: ~20% Phase 2), E14 (Oracle/BV ~27.6%, RandomClifford ~22.1%), E24 (`data/canonical/e24_theorem7_results.csv`, 75 rows, direct instantiation of the Thm 7 construction, n=4-12). | R_1 = 0% and R_{1+2} >= 16.7% for the explicit construction. More broadly: existence of circuit families with Omega(1) Phase-2 advantage. | E10 random Universal: R_1 = 0%, R_{1+2} = 3.26%. E11 Oracle/BV: R_1 = 0%, R_{1+2} ~= 20%. E14 Oracle/BV: ~27.6%, RandomClifford: ~22.1%. E24 (direct Thm 7 construction): R_1 = 0.0%, Phase-2a mean reduction = 79.8% (>> 1/6 bound, all sizes meet bound), Phase-2b mean reduction = 2.5% (fixture-scale, does not meet 1/6 bound). | **MATCH** (Phase-2a) | E24 directly instantiates the Thm 7 construction (interleaved CNOT-H-CNOT-S-H-CNOT with S-gate separators) and confirms R_1 = 0% and Phase-2a reduction >= 1/6 for all tested n=4-12. The Phase-2a mean (79.8%) far exceeds the 1/6 = 16.7% theoretical lower bound. Phase-2b template matching achieves only 2.5% (fixture-scale limitation, not a theorem violation - Thm 7 concerns Phase-2a commutation, not Phase-2b templates). Closed by E24 (2026-07-11). |
 | **Former Thm 8a** | Haar-random covering/counting intuition. | No experiment in this corpus samples Haar-random unitaries at the required circuit-complexity regime. | A rigorous approximate-synthesis model and consistent input-size premise would be required. | E1--E5 are finite-depth random gate sequences under LBL. | **WITHDRAWN / UNTESTED** | The old statement cannot explain the observed zero reduction. |
 | **Former Thm 8b** | Claimed bounded-window reduction ceiling derived from Haar incompressibility. | None | The input circuit cannot be assumed smaller than a lower bound on the exact size of the same unitary. | Premises are incompatible on the advertised high-probability event. | **WITHDRAWN** | Clamping a negative bound to zero does not repair the contradiction. |
 | **Former Thm 8c** | `kw/(nd)` counting bound combined with former Thm 8b. | E16 window sweep | The elementary removed-gates counting statement is tautological under a fixed number of rewrites; the Haar term is invalid. | Larger windows correlate with larger reductions but do not validate an upper bound. | **WITHDRAWN AS THEOREM; DESCRIPTIVE WINDOW RESULT ONLY** | No Haar-based inference is admissible. |
@@ -508,9 +508,9 @@ rather than direct experimental validations.
 
 | Gap | Priority | Recommended Action |
 |-----|----------|-------------------|
-| **Thm 1a distribution validation** (WCL model) | Closed at aggregate level | E30 (`data/v10/e30/`, 13,500 trials, 27 cells) directly validates the corrected expectation formula; `docs/analysis/e30_distribution_p10.md` records 27 aggregate Poisson diagnostics with wire-level independence explicitly untested. |
-| **Thm 6 untested** (AG canonical form) | CLOSED | **Closed by E23** (data/v7/e23/, 160 rows, 2026-07-09). AG canonical form generator implemented (`src/circuits/ag_canonical.py`); R_1 = 0.0% confirmed across n=3-10. |
-| **Thm 7 construction not instantiated** | CLOSED | **Closed by E24** (data/v7/e24/, 75 rows, 2026-07-11). Direct instantiation gives R_1 = 0.0% and Phase-2a mean reduction = 79.8% (>> 1/6 bound). Phase-2b v1 remains a separate engineered-family template-coverage gap. |
+| **Thm 1a distribution validation** (WCL model) | Closed at aggregate level | E30 (`data/canonical/e30_thm1a_wcl_results.csv`, 13,500 trials, 27 cells) directly validates the corrected expectation formula; `docs/analysis/e30_distribution_p10.md` records 27 aggregate Poisson diagnostics with wire-level independence explicitly untested. |
+| **Thm 6 untested** (AG canonical form) | CLOSED | **Closed by E23** (`data/canonical/e23_ag_canonical_results.csv`, 160 rows, 2026-07-09). AG canonical form generator implemented (`src/circuits/ag_canonical.py`); R_1 = 0.0% confirmed across n=3-10. |
+| **Thm 7 construction not instantiated** | CLOSED | **Closed by E24** (`data/canonical/e24_theorem7_results.csv`, 75 rows, 2026-07-11). Direct instantiation gives R_1 = 0.0% and Phase-2a mean reduction = 79.8% (>> 1/6 bound). Phase-2b v1 remains a separate engineered-family template-coverage gap. |
 | **Former Thm 8** | CLOSED BY WITHDRAWAL | Premises are incompatible; no experiment can validate the stated theorem. Retain only as an audit trail. |
 | **Prop 1 not directly tested** | Medium | Construct circuits with known conflicting adjacent inverse pairs and compare Greedy matching vs. Edmonds' blossom algorithm output. |
 
@@ -521,7 +521,7 @@ rather than direct experimental validations.
 *Author: Q-research Cross-Validation Analysis*
 *Source files: `docs/theory/formal_results.md`, `docs/theory/framework.md`, `docs/results/experimental_design.md`, `docs/manuscript/manuscript.md`*
 
-*Changelog: v1.1 (2026-06-17) — Added E18 survivorship-bias caveat. Updated C2 row to reflect Phase-2a vs Phase-2b distinction (theoretical proofs use Phase-2b; experiments use Phase-2a). Current limitations are maintained in `docs/manuscript/manuscript.md` and the dated residual disposition under `docs/review/`.*
+*Changelog: v1.1 (2026-06-17) — Added E18 survivorship-bias caveat. Updated C2 row to reflect Phase-2a vs Phase-2b distinction (theoretical proofs use Phase-2b; experiments use Phase-2a). Current limitations are maintained in `docs/manuscript/manuscript.md` and the dated residual disposition under `archive:pre-cleanup-2026-12-23/docs/review`.*
 
 ---
 

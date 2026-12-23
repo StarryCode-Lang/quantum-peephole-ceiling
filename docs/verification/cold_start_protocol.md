@@ -1,157 +1,122 @@
-# Independent cold-start reproduction protocol
+# Cold-Start Verification Protocol
 
-Status: **protocol prepared; independent execution pending** (`external_cold_start: OPEN`
-in `release/v16_readiness_verdict.json`; the v15 verdict is the frozen pre-fix record).
+This protocol verifies a clean machine or fresh checkout of the **2026-12-23 clean
+snapshot** without relying on any pre-existing local caches, `.workbuddy` state, or
+archived `data/v*` directories. Estimated time: **3–8 minutes** (plus dependency download).
 
-This procedure is for a fresh user account and a clean environment. The executor
-must start from a pinned Git revision of this repository and must not mix files
-from the author's working tree into the extracted directory.
+## 0. Preconditions
 
-## 0. What this is NOT (read first)
+- Python **3.12** (`3.12.16` is the reference version).
+- `uv` recommended (`uv pip`), or standard `python -m pip` (all dependencies pinned).
+- Git for Windows / Git on Linux or macOS (optional Docker for container checks).
+- Working directory: repository root containing `pyproject.toml`, `src/`, `data/`, `release/`.
 
-**Two independent implementations agreeing bit-exactly is not a cold start.** E84 and
-E88 reproduce the same Cayley distance histograms with a Z4-phase tableau and with
-qiskit's `Clifford`, and E87 reproduces E78's price curve bit-exactly on the subgroup.
-All of that runs in the author's environment, on the author's machine, against the
-author's frozen inputs. It rules out *implementation* error; it cannot rule out
-*mis-specified input* or *environment-dependent output*.
+## 1. Environment setup
 
-The distinction matters because it is the only thing the external gate still buys:
+```bash
+# Preferred: uv with the full lock file (keeps NumPy 1.26.4 and PennyLane 0.44.0 pins)
+uv venv --python 3.12 .venv
+uv pip sync requirements-lock.txt --python .venv
 
-| Layer | What it proves | Who has done it |
-|---|---|---|
-| 0 — two implementations, one machine | no coding error in the metric | done (E84, E87, E88) |
-| 1 — same machine, clean checkout, pinned SHA | no undeclared local state | done (`reproduce_all.py --audit-frozen`) |
-| 2 — different machine, different account | no environment dependence | **not done** (`external_cold_start: OPEN`) |
+# Linux/macOS activation for subsequent commands:
+# source .venv/bin/activate
+# Windows PowerShell:
+# .venv\Scripts\Activate.ps1
 
-Do not describe layer 0 or 1 as a cold start in the manuscript.
-
-> **Revision note (2026-10-18).** Steps 1–2 previously instructed the reader to
-> download `release/prepaper_v12_restore_capsule.zip`. That archive was **retired
-> on 2026-10-11** (`docs/review/v15_cleanup_2026-10-11.md`): it was tracked but
-> unpinned by any manifest and is fully recoverable from Git history. The protocol
-> below therefore uses Git as the transport. It also adds the v13–v15 verifier
-> chain, which the v12-era capsule never contained, and a list of known traps.
-
-## 1. Obtain the pinned tree
-
-```text
-git clone <repository-url> q-research-cold-start
-cd q-research-cold-start
-git checkout <PINNED_COMMIT_SHA>
-git rev-parse HEAD          # must equal the pinned SHA; record it in the receipt
-git status --porcelain      # must be empty
+# Optional editable install (enables the `qreach` command on PATH)
+uv pip install -e . --no-deps --python .venv
 ```
 
-`<PINNED_COMMIT_SHA>` is the commit named in the release record you are
-reproducing. For the v15 wave that is `5b08f60fc` (`docs: reconcile manuscript
-v14 counts to frozen receipts and record v15 landscape`). Do not substitute a
-branch name: a branch head is not a reproducible input.
+If `pytest-xdist` is not present in a custom minimal install, run pytest **without**
+`-n 2 --dist loadfile` (serial execution takes ~2–3 minutes because several test
+modules run exact matrix/landscape checks).
 
-## 2. Create the environment
+## 2. Layer 1 — Frozen byte and manifest integrity (read-only, ~2 s)
 
-Python 3.12 is required. Install the hash-pinned lock file; do not resolve
-versions freely.
+```bash
+# Pure standard library; works on any fresh checkout (including `git archive` or
+# Docker COPY) and detects CRLF/LF tampering:
+.venv/Scripts/python.exe -m src.cli verify --root .
+# Expected: exit 0, `qreach verify: PASS | 285/285 MATCH`
 
-```text
-python -m venv .venv
-.venv/bin/python -m pip install --upgrade pip        # Windows: .venv\Scripts\python
-.venv/bin/python -m pip install -r requirements-lock.txt --require-hashes
-.venv/bin/python -c "import qiskit; print(qiskit.__version__)"   # must print 2.4.1
+# Deterministic manifest regeneration check:
+.venv/Scripts/python.exe scripts/generate_release_manifest.py --check
+# Expected: exit 0
+
+# Direct-dependency declaration and workspace hygiene checks:
+.venv/Scripts/python.exe scripts/audit_direct_dependencies.py
+.venv/Scripts/python.exe scripts/audit_workspace_hygiene.py
 ```
 
-**Trap 1 — the Qiskit pin is load-bearing.** The frozen E45/E46 evidence was
-produced under `qiskit==2.4.1`. Qiskit 2.6.0 was released on 2026-10-16, so a
-free resolve now installs a different minor version, and root-listing
-reconstruction (`normalize_circuit` → `Greedy` → `state_from_circuit`) is not
-guaranteed to be byte-stable across that jump. Reproduce under 2.4.1; if you
-deliberately test a newer version, record it as a **divergence experiment**, not
-as a reproduction.
+## 3. Layer 2 — Unit, theorem-property, and CLI tests (~30 s with 2 workers)
 
-## 3. Verify the frozen evidence chain
-
-Run in this order and retain every stdout/stderr and every exit code.
-
-```text
-python scripts/reproduce_all.py --verify
-python scripts/verify_e45_development_grid.py --output-root data/v14/e45_development_grid
-python scripts/verify_e45_exact_development.py --output-root data/v14/e45_full_development
-python scripts/verify_v14_idastar_escape.py --output-root data/v14/e45_idastar_escape
-python scripts/verify_v14_readiness_verdict.py
-python scripts/verify_v15_landscape_integration.py
-python scripts/verify_e46_window_landscape.py
-python scripts/verify_v15_readiness_verdict.py
-python scripts/verify_certificate_qrcert_v1.py        # independent qrcert/v1 verifier
-python scripts/verify_sbom.py
+```bash
+.venv/Scripts/python.exe -m pytest tests/ -q -n 2 --dist loadfile
+# Expected: exit 0, all test files pass (document link audit included).
 ```
 
-`scripts/verify_certificate_qrcert_v1.py` is the only verifier that re-derives
-the published v15 quantities **without importing any producer verifier**; it
-emits `CERTIFIED_CONSISTENT` on 20/20 checks. Treat it as the primary
-third-party entry point.
+What this verifies without historical certificates:
+- `src/` optimizers (including exact matrix equivalence on `n <= 12`, basis translation, topology checks).
+- Window search and commutation-exposure logic against an **independent O(n³) brute-force
+  oracle** written inside the tests (not against deleted certificate JSONL streams).
+- Rule-library import integrity (Quartz source JSON SHA-256, imported library structure).
+- E46 window-landscape summary CSV recomputation (`data/certified_landscape/window_landscape/window_results.csv`).
+- E107 effect-size summary byte reproduction and from-circuit replay on a sample.
 
-**Trap 2 — the 80-gate baseline branch.** `experiments/e45_development_grid/run.py`
-takes the certified root as `state_from_circuit(Greedy(normalize(source)))`, but
-every baseline arm is skipped when the normalized circuit exceeds
-`MAX_BASELINE_GATES = 80`, in which case the root is the *normalized* circuit
-itself. An independent re-implementation that misses this branch disagrees with
-the frozen `baseline_cost` on **49 of 128** sources. Confirmed 2026-10-17 by
-bit-exact reconstruction of 128/128 roots.
+## 4. Layer 3 — Offline evidence reproduction
 
-**Trap 3 — the manifest that is expected to fail.** `scripts/verify_prepaper_release_manifest.py`
-exits non-zero with a `byte/hash mismatch` on
-`docs/review/metric_audit_ledger_2026-08-24.csv`. This is a **pre-existing,
-recorded drift**, not a cold-start failure.
+### 4a. Re-aggregate the E107 effect-size CSV byte-for-byte (~10 s)
 
-As of 2026-10-22 the drift is fully enumerated and attributable, so you can
-*distinguish* it from tampering instead of just tolerating it:
-
-```text
-python scripts/verify_release_chain_with_dispositions.py
+```bash
+.venv/Scripts/python.exe -m src.cli reproduce --root . --out /tmp/qreach_repro
+# Windows PowerShell example: --out $env:TEMP/qreach_repro
 ```
 
-Expected output on a clean tree:
+Checks `data/effect_size/window_effect.csv` -> `effect_summary.csv` and `summary.json`
+against `data/effect_size/summary.json` (all outputs written outside `data/`).
 
-```text
-[verify] 35042 manifest entries, 15 registered drifts
-[verify] {'KNOWN_DRIFT_ACCEPTED': 15, 'MATCH': 35027}
-[verify] verdict=PASS_WITH_ACCEPTED_DRIFT
+### 4b. Re-run real window searches from QASM circuits (sampled or full)
+
+```bash
+# Sampled replay (8 deterministic E107 rows; writes search_replay.json)
+.venv/Scripts/python.exe -m src.cli reproduce --root . --from-circuits --sample 8 --seed 0 --out /tmp/qreach_repro_search
+
+# Full end-to-end window landscape on a QASM directory (writes runs/, never overwrites data/)
+.venv/Scripts/python.exe experiments/run_window_landscape.py \
+  --qasm-dir data/benchmarks/qasmbench_panel/instances \
+  --widths 4,8 --horizons 1,2 --max-windows 4 \
+  --rule-scope full --state-budget 20000 \
+  --out runs/smoke_window_landscape
+
+# Listing sensitivity driver (Phase-1 wire-traversal vs flat listing)
+.venv/Scripts/python.exe experiments/run_listing_sensitivity.py \
+  --qasm-dir data/benchmarks/qasmbench_panel/instances --limit 10 \
+  --out runs/smoke_listing_sensitivity
 ```
 
-If you see `DRIFT_UNREGISTERED` or `MISSING`, stop: that is a real integrity
-failure, not the known one. The 15 registered entries are recorded with the
-observed hash, the attributed commit and a recommended re-pin in
-`docs/review/release_drift_register.json`. Background:
-`docs/review/release_drift_disposition_2026-10-18.md`.
+## 5. Layer 4 — Container isolation (optional, Docker required)
 
-Note the original single-error report was misleading: that script aborts on the
-first mismatch, so it showed 1 drift where there are 15. All 15 are edits made
-after the manifest's 2026-08-31 snapshot; none is unattributed.
-
-## 4. Run the regression suite
-
-```text
-python -m pytest -q --junitxml=cold_start_pytest_junit.xml
+```bash
+docker build -t qresearch:clean-snapshot .
+docker run --rm qresearch:clean-snapshot
 ```
 
-## Acceptance
+Default container command runs `python -m src.cli verify --root /app` against the
+copied manifest and `data/` payload, proving byte integrity inside a fresh Linux image.
 
-A zero exit code from every verifier above, a final `status` of `verified` (or
-`CERTIFIED_CONSISTENT` for `qrcert/v1`) from each JSON verifier, zero pytest
-failures/errors, and a recorded machine, OS, Python, package, start time, end
-time, and commit SHA. Any missing file, unexpected hash mismatch, dependency
-installation failure, non-zero verifier exit, or test failure is an independent
-reproduction failure and must be retained with the logs. No result is promoted by
-editing a verdict JSON after a failure.
+## 6. Recovering historical pre-cleanup intermediates (not part of verification)
 
-## History
+Older reports in `docs/results/` or `docs/analysis/` mention historical paths
+(`data/v13/...`, `docs/review/...`) or `data/canonical` historical predecessor
+`data/DATA_CANONICAL.md` notes. Those historical blobs are **not needed** for Layers
+1–4; if you explicitly want to inspect an archived file, use the local archive tag:
 
-The 2026-09-08 local cold-start work verified the base capsule SHA and its
-historical release manifest in an isolated temporary directory, but that base
-capsule did not contain `scripts/verify_v12_readiness_package.py`. The v12
-capsule SHA was then verified and a 69-member sparse extraction independently
-passed the v12 package verifier, including E38–E41 and 27 ledger evidence
-entries. A full v12 capsule extraction reached Windows `WinError 1450`
-(`系统资源不足，无法完成请求的服务。`). All of that predates v13–v15: **no
-capsule ever contained the v14/v15 certified-landscape evidence**, which is why
-the Git-based transport above is now the only complete route.
+```bash
+git tag --list pre-cleanup-2026-12-23
+git show pre-cleanup-2026-12-23:<old_repo_relative_path>
+```
+
+Two 330 MB `certificates.jsonl` files were Git-LFS objects before cleanup; if their
+local `.git/lfs/objects` cache was pruned, recovering those specific LFS pointers
+requires an LFS-capable checkout with remote LFS objects available. All small
+canonical datasets and summary tables were ordinary Git blobs and are 100% local.

@@ -2,7 +2,7 @@
 
 **日期**：2026-10-23
 **状态**：定理 + 构造性算法，已由 E56/E57 数值验证；**未进入 `release/` 哈希链**
-**来源**：`scripts/e56_closure_criterion.py`、`docs/review/science_boost/2026-10-23_closure_criterion/`
+**来源**：`archive:pre-cleanup-2026-12-23/scripts/e56_closure_criterion.py`、`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-23_closure_criterion`
 **前置**：`docs/theory/thm10_horizon_vs_closure_2026-10-22.md`（把 Thm 10 从"业界缺口"修正为"有界视野 vs 闭包"）
 
 ---

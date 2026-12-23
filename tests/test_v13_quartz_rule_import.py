@@ -6,9 +6,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ECC = ROOT / "data" / "v13" / "quartz_source" / "Nam_5_3_complete_ECC_set.json"
-LIBRARY = ROOT / "data" / "v13" / "e43_quartz_rule_import" / "generation_a" / "rule_library.json"
-RECEIPT = ROOT / "docs" / "review" / "v13_stage2_quartz_import_receipt.json"
+ECC = ROOT / "data" / "rules" / "quartz_source" / "Nam_5_3_complete_ECC_set.json"
+LIBRARY = ROOT / "data" / "rules" / "quartz_rule_library.json"
+RECEIPT = ROOT / "data" / "rules" / "quartz_import_receipt.json"
 
 
 def test_clean_quartz_source_and_e43_receipt_are_pinned():

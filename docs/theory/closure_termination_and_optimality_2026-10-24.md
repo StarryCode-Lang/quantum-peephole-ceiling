@@ -3,7 +3,7 @@
 **日期**：2026-10-24
 **状态**：定理 + 证明；**未进入 `release/` 哈希链**
 **前置**：`docs/theory/exposability_criterion_2026-10-23.md`（定理 1：可曝光判据）
-**来源**：`scripts/e60_closure_selection_order.py`、`docs/review/science_boost/2026-10-24_closure_order/`
+**来源**：`archive:pre-cleanup-2026-12-23/scripts/e60_closure_selection_order.py`、`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-24_closure_order`
 
 ---
 

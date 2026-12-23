@@ -4,8 +4,8 @@
 上界平凡、下界由穷尽实例支撑；对任意 m 的构造尚未写出。不得在正文中当作已证定理引用。
 
 **上游**：`DF-6`（`decidability_frontier_2026-10-28.md`）与它的 §6 erratum。
-**证据**：`docs/review/science_boost/2026-10-29_width_threshold/`（E78）、
-`docs/review/science_boost/2026-10-29_rule_length_demand/`（E80/E81）。
+**证据**：`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-29_width_threshold`（E78）、
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-29_rule_length_demand`（E80/E81）。
 
 ---
 

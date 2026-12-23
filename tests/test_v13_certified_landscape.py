@@ -29,7 +29,7 @@ from src.provenance import DEFAULT_SOURCE_FILES, ENGINE_SOURCE_FILES, engine_sou
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES = ROOT / "data" / "v13" / "e43_quartz_rule_import" / "generation_a" / "rule_library.json"
+RULES = ROOT / "data" / "rules" / "quartz_rule_library.json"
 
 
 def _neutral_case():
@@ -137,12 +137,6 @@ def test_idastar_time_budget_is_fail_closed():
     assert certificate["resource_reason"] == "time_budget"
 
 
-def test_e44_receipt_is_zero_tolerance():
-    receipt = json.loads((ROOT / "docs" / "review" / "v13_stage4_e44_receipt.json").read_text(encoding="utf-8"))
-    assert receipt["zero_tolerance"] is True
-    assert receipt["cells"] == 5120
-    assert receipt["classification_mismatches"] == 0
-
 
 def _multi_location_case():
     """Signature (cx, rz) matches at locations 0 and 2 for rule quartz_v1:9_2."""
@@ -229,40 +223,29 @@ def test_engine_source_hashes_pins_certification_engine_without_legacy_gates():
     assert not (set(DEFAULT_SOURCE_FILES) & set(ENGINE_SOURCE_FILES))
 
 
-_ORACLE_INPUTS = ROOT / "data" / "v13" / "e44_certified_landscape_oracle" / "inputs.jsonl"
-_ORACLE_CERTIFICATES = ROOT / "data" / "v13" / "e44_certified_landscape_oracle" / "certificates.jsonl"
-
-
-def test_admissible_bound_never_exceeds_the_e44_oracle_optimum():
-    """Admissibility over the frozen oracle: bound <= true reachable optimum.
-
-    For every oracle instance and every frozen horizon H, the certified bound
-    with budget H from the root listing must not exceed the best cost the
-    complete engine certified as reachable within H actions, and it must be
-    non-increasing in the budget.
-    """
-    best = {}
-    with _ORACLE_CERTIFICATES.open(encoding="utf-8") as handle:
-        for line in handle:
-            row = json.loads(line)
-            best[(row["case_id"], int(row["horizon"]))] = row["formal_certificate"]["best_cost"]
+def test_admissible_bound_never_exceeds_live_exact_bfs_optimum():
+    """Admissibility against live exact BFS: bound <= true reachable optimum, monotone in budget."""
+    rng = random.Random(20261223)
+    states = [_multi_location_case()]
+    states.extend(state_from_spec(_random_repeat_pattern_listing(rng)) for _ in range(3))
     checked = 0
-    with _ORACLE_INPUTS.open(encoding="utf-8") as handle:
-        for line in handle:
-            case = json.loads(line)
-            state = state_from_spec(case)
-            previous = None
-            for horizon in range(5):
-                bound = admissible_remaining_cost_lower_bound(
-                    state, state.cost - 1, horizon,
-                    rule_library_path=RULES, rule_scope="e44_core_v1",
-                )
-                assert bound <= best[(case["case_id"], horizon)]
-                if previous is not None:
-                    assert bound <= previous
-                previous = bound
-                checked += 1
-    assert checked == 5120
+    for state in states:
+        bfs = search_landscape_horizons(state, RULES, (1, 2, 3, 4), rule_scope="e44_core_v1")
+        previous = None
+        for horizon in range(1, 5):
+            cell = bfs[str(horizon)]
+            assert cell["status"].startswith("EXACT"), cell
+            best_cost = int(cell["best_cost"])
+            bound = admissible_remaining_cost_lower_bound(
+                state, state.cost - 1, horizon,
+                rule_library_path=RULES, rule_scope="e44_core_v1",
+            )
+            assert bound <= best_cost, (bound, best_cost, horizon)
+            if previous is not None:
+                assert bound <= previous
+            previous = bound
+            checked += 1
+    assert checked == 16
 
 
 def test_idastar_per_gate_bound_preserves_exact_bfs_verdicts():

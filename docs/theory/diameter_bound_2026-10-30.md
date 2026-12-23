@@ -2,7 +2,7 @@
 
 **状态**：定理 `T-9`，**已证**（三行证明，无需搜索）。同时**否证** `T-7`（长度阶梯无界）。
 **上游**：`T-7`（`length_ladder_2026-10-29.md`）、`DF-6e`（`decidability_frontier_2026-10-28.md` §6）。
-**证据**：`docs/review/science_boost/2026-10-30_diameter_bound/`（E82）。
+**证据**：`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-30_diameter_bound`（E82）。
 **编号**：见 `docs/theory/THEOREM_REGISTRY.md`。
 
 ---
@@ -151,4 +151,4 @@ the 2-qubit Clifford group". The one-qubit claim (`Q1`: `D = 4`, `L* = 5`) stand
 and is reproduced bit-exactly.
 
 See `panel_diameter_and_length_floor_2026-10-31.md` (`PD-1`, `PD-2`, `LF-1`,
-`LF-C1`) and `docs/review/science_boost/2026-10-31_innovation_scan.md`.
+`LF-C1`) and `archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-31_innovation_scan.md`.

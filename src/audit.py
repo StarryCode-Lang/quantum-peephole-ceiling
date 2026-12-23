@@ -1,10 +1,9 @@
-"""Frozen-byte audit, shipped inside the ``qreach`` wheel (G-T5-L2).
+"""Frozen-byte manifest audit shipped inside the ``qreach`` package.
 
-This is a root-parameterised port of ``scripts/audit_frozen_bytes.py`` so that a
-wheel-only installation can run ``qreach verify --root <repo>`` without the
-repository's ``scripts/`` directory (which the wheel does not contain).  The
-algorithm and printed output match the script; ``scripts/audit_frozen_bytes.py``
-is kept unchanged for direct and test use.
+Pure standard library so ``qreach verify`` works in a minimal installation.
+By default every entry listed in the manifest must exist and match its SHA-256
+byte-for-byte.  Line-ending-only differences are classified as ``CRLF_DRIFT``
+and fail verification unless ``allow_crlf=True`` is explicitly requested.
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ import argparse
 import hashlib
 import json
 import subprocess
-import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Iterator
@@ -23,7 +21,7 @@ PATH_KEYS = ("file", "path", "relative_path")
 
 
 def iter_entries(node: Any) -> Iterator[tuple[str, str]]:
-    """Yield ``(path, digest)`` for every dict that carries both."""
+    """Yield ``(path, digest)`` for every dict carrying a path and a 64-char digest."""
 
     if isinstance(node, dict):
         path = next((node[key] for key in PATH_KEYS if isinstance(node.get(key), str)), None)
@@ -82,21 +80,11 @@ def run_audit(
     allow_missing: bool = False,
     limit: int = 0,
     report: Path | None = None,
-    dispositions: Path | None = None,
     quiet: bool = False,
 ) -> int:
+    root = Path(root).resolve()
     manifest_path = manifest if manifest.is_absolute() else root / manifest
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-
-    accepted: dict[str, str] = {}
-    if dispositions:
-        register_path = dispositions if dispositions.is_absolute() else root / dispositions
-        register = json.loads(register_path.read_text(encoding="utf-8"))
-        for entry in register.get("entries", []):
-            path = entry.get("file")
-            digest = entry.get("observed_sha256")
-            if isinstance(path, str) and isinstance(digest, str) and len(digest) == 64:
-                accepted[path] = digest
 
     entries = list(dict.fromkeys(iter_entries(payload)))
     if limit:
@@ -106,7 +94,7 @@ def run_audit(
     problems: list[dict[str, str]] = []
     for relative, expected in entries:
         path = root / relative
-        if not path.exists():
+        if not path.is_file():
             counts["MISSING"] += 1
             problems.append({"path": relative, "status": "MISSING", "expected": expected})
             continue
@@ -114,45 +102,46 @@ def run_audit(
         if actual == expected:
             counts["MATCH"] += 1
             continue
-        if accepted.get(relative) == actual:
-            counts["KNOWN_DRIFT_ACCEPTED"] += 1
-            problems.append({"path": relative, "status": "KNOWN_DRIFT_ACCEPTED",
-                             "expected": expected, "actual": actual})
-            continue
-        blob = git_blob_sha(root, relative)
-        if blob == expected:
+        if git_blob_sha(root, relative) == expected:
             counts["CRLF_DRIFT"] += 1
-            problems.append({"path": relative, "status": "CRLF_DRIFT", "expected": expected,
-                             "actual": actual, "bytes_delta": str(path.stat().st_size)})
+            problems.append({"path": relative, "status": "CRLF_DRIFT", "expected": expected, "actual": actual})
             continue
         variant, variant_digest = eol_variant_sha256(path)
         if variant_digest == expected:
             counts["CRLF_DRIFT"] += 1
-            problems.append({"path": relative, "status": "CRLF_DRIFT", "expected": expected,
-                             "actual": actual, "eol_variant": variant,
-                             "bytes_delta": str(path.stat().st_size)})
+            problems.append(
+                {
+                    "path": relative,
+                    "status": "CRLF_DRIFT",
+                    "expected": expected,
+                    "actual": actual,
+                    "eol_variant": variant or "",
+                }
+            )
             continue
         counts["REAL_DRIFT"] += 1
-        problems.append({"path": relative, "status": "REAL_DRIFT",
-                         "expected": expected, "actual": actual})
+        problems.append({"path": relative, "status": "REAL_DRIFT", "expected": expected, "actual": actual})
 
-    ok = counts["REAL_DRIFT"] == 0 and not counts["MISSING"]
-    if allow_crlf:
-        ok = counts["REAL_DRIFT"] == 0 and (allow_missing or not counts["MISSING"])
-    if allow_missing:
-        ok = counts["REAL_DRIFT"] == 0
+    ok = counts["REAL_DRIFT"] == 0
+    if not allow_missing:
+        ok = ok and counts["MISSING"] == 0
+    if not allow_crlf:
+        ok = ok and counts["CRLF_DRIFT"] == 0
 
     summary = {
-        "manifest": manifest_path.relative_to(root).as_posix()
-        if manifest_path.is_relative_to(root) else str(manifest_path),
-        "dispositions": (dispositions.as_posix() if dispositions and len(accepted) else None),
+        "manifest": (
+            manifest_path.relative_to(root).as_posix()
+            if manifest_path.is_relative_to(root)
+            else str(manifest_path)
+        ),
         "entries": len(entries),
         "counts": dict(sorted(counts.items())),
         "ok": ok,
         "problems": problems,
     }
-    if report:
-        report.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
+    if report is not None:
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if not quiet:
         print(json.dumps({k: summary[k] for k in ("manifest", "entries", "counts", "ok")}, indent=2))
         for problem in problems[:20]:
@@ -163,18 +152,21 @@ def run_audit(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="src.audit")
     parser.add_argument("--root", type=Path, default=Path("."))
-    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, default=Path("release") / "release_manifest.json")
     parser.add_argument("--allow-crlf", action="store_true")
     parser.add_argument("--allow-missing", action="store_true")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--report", type=Path, default=None)
-    parser.add_argument("--dispositions", type=Path, default=None)
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
     return run_audit(
-        args.root.resolve(), args.manifest,
-        allow_crlf=args.allow_crlf, allow_missing=args.allow_missing, limit=args.limit,
-        report=args.report, dispositions=args.dispositions, quiet=args.quiet,
+        args.root.resolve(),
+        args.manifest,
+        allow_crlf=args.allow_crlf,
+        allow_missing=args.allow_missing,
+        limit=args.limit,
+        report=args.report,
+        quiet=args.quiet,
     )
 
 

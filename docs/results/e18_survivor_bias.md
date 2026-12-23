@@ -1,9 +1,9 @@
 # E18 Clifford+T Decomposition: Survivorship Bias Analysis
 
 > **Date**: 2026-07-12  
-> **Data**: `data/v5/e18/e18_clifford_t_e18_full_20260610_052140.csv` (270 rows)  
-> **Script**: `scripts/e18_survivor_bias_report.py`  
-> **Summary CSV**: `data/v5/e18/e18_survivor_bias_report.csv`
+> **Data**: `data/canonical/e18_clifford_t_e18_full.csv` (270 rows)  
+> **Script**: `archive:pre-cleanup-2026-12-23/scripts/e18_survivor_bias_report.py`  
+> **Summary CSV**: `archive:pre-cleanup-2026-12-23/data/v5/e18/e18_survivor_bias_report.csv`
 
 ---
 

@@ -229,13 +229,13 @@ protocol.  It used:
 3. Primary-record web queries for DOI 10.1145/3808254, arXiv:2502.19526,
    arXiv:2411.04104, PCOAST, and the Quasar artifact.
 4. The existing local Scholar exports under
-   `data/v6/ceiling_repair/scholar/`.
+   `archive:pre-cleanup-2026-12-23/data/v6/ceiling_repair/scholar`.
 
 Newly promoted into the direct-comparator set: PCOAST (Pauli graph), GUOQ
 (rewrite/resynthesis unification), and cut-and-meld local optimization.  Quasar
 was reverified against the PLDI/QuICS record and Zenodo artifact.  The resulting
 claim constraints and evidence matrix are frozen in
-`docs/review/prepaper_novelty_matrix_2026-08-10.md`.
+`archive:pre-cleanup-2026-12-23/docs/review/prepaper_novelty_matrix_2026-08-10.md`.
 
 ### 8.1 Direct representation-dependence update
 
@@ -268,7 +268,7 @@ out-of-family prediction.
   official-record, author-page, GitHub, or Zenodo search performed 2026-08-10.
 
 Execution dispositions and interpretation limits are recorded in
-`docs/review/prepaper_external_artifact_disposition_2026-08-10.md`.
+`archive:pre-cleanup-2026-12-23/docs/review/prepaper_external_artifact_disposition_2026-08-10.md`.
 # Live novelty refresh: 2026-08-11 metric audit
 
 This pass used primary paper, publisher/conference, and official-artifact pages.
@@ -295,7 +295,7 @@ A primary-record refresh was executed for 2025--2026 representation, rewriting,
 parameterized verification, learned compilation, and multi-objective circuit
 optimization. The complete query list, inclusion logic, collision analysis, and
 claim consequences are recorded in
-`docs/review/prepaper_novelty_refresh_2026-08-24.md`.
+`archive:pre-cleanup-2026-12-23/docs/review/prepaper_novelty_refresh_2026-08-24.md`.
 
 Four records were added to the verified comparison corpus:
 
@@ -334,7 +334,7 @@ positioning and context only; none is used as absence or priority evidence.
 | Almagor et al., *Finding Effective Compilation Sequences* | ACM DOI 10.1145/997163.997196, https://doi.org/10.1145/997163.997196 | Add classical phase-ordering context |
 
 The inclusion file and claim boundaries are recorded in
-`docs/references/manuscript_reference_delta.md`. This is a targeted v14
+`archive:pre-cleanup-2026-12-23/docs/references/manuscript_reference_delta.md`. This is a targeted v14
 refresh, not a final systematic-review or novelty conclusion.
 
 

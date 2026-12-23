@@ -28,7 +28,7 @@
 - **Repository**: https://github.com/CQCL/tket
 - **pip package**: `pytket` (v2.18.0 installed), `pytket-qiskit` (v0.77.0 installed)
 - **Key pass**: `FullPeepholeOptimise` — applies Clifford simplification, gate cancellation, commutation-based reordering, single-qubit rotation merging, template matching, and phase polynomial synthesis
-- **Integration status**: Fully integrated in E20 (`experiments/e20_multi_compiler_full/run.py`). Conversion pipeline: Qiskit -> `qiskit_to_tk` -> `DecomposeBoxes` -> `FullPeepholeOptimise` -> `tk_to_qiskit`.
+- **Integration status**: Fully integrated in E20 (`archive:pre-cleanup-2026-12-23/experiments/e20_multi_compiler_full/run.py`). Conversion pipeline: Qiskit -> `qiskit_to_tk` -> `DecomposeBoxes` -> `FullPeepholeOptimise` -> `tk_to_qiskit`.
 - **Limitation**: t|ket> optimizer timeouts on circuits >6 qubits in E20 (1,070 rows, n <= 6 for t|ket>). For the SOTA benchmark, we constrain t|ket> to n <= 8 with per-circuit timeout.
 - **Verdict**: **Primary SOTA baseline.** No additional installation required.
 
@@ -37,7 +37,7 @@
 - **Repository**: https://github.com/Qiskit/qiskit
 - **pip package**: `qiskit` (v2.4.1 installed)
 - **Key passes**: 4 optimization levels (0-3); `TemplateOptimization`, `CommutativeCancellation`, `ConsolidateBlocks`, `UnitarySynthesis`
-- **Integration status**: Fully integrated in E12 (`experiments/e12_compiler_baseline/run.py`) with both coupling-map and no-coupling-map (fair comparison) modes.
+- **Integration status**: Fully integrated in E12 (`archive:pre-cleanup-2026-12-23/experiments/e12_compiler_baseline/run.py`) with both coupling-map and no-coupling-map (fair comparison) modes.
 - **Verdict**: **Primary SOTA baseline.** No additional installation required.
 
 ### 2.3 Cirq — ALREADY INTEGRATED

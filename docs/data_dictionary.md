@@ -61,7 +61,7 @@ row identifies which family it belongs to.
 | `results_v2` | E14–E18 | Extended suites, multi-compiler, window scaling, connectivity/topology, Clifford+T. Adds extended metrics and per-gate-class reduction columns. |
 | `results_v6` | E19–E21, E25, E10p2b, E10-variance, E29-smoke, SOTA, ceiling-repair | WCL listing, multi-compiler full, ceiling-aware, industry benchmarks, review-driven supplements. |
 | `results_v7` | E22–E24, E26, E29, E10p2b-full, E19-extended | Theory-validation experiments (AG canonical form, Theorem 7 hardness family, BV theory bounds) and full-mode re-runs superseding v6 smoke data. Minimal schema with core columns. |
-| `results_v8` | EHW (hardware validation), Phase-2b full v2 | Backend-based validation: logical vs transpiled gate counts, exact unitary fidelity, noisy-sampling metrics (Hellinger/TVD); Phase-2b full-scale v2 (see `data/v8/phase2b_full/metadata.json`). |
+| `results_v8` | EHW (hardware validation), Phase-2b full v2 | Backend-based validation: logical vs transpiled gate counts, exact unitary fidelity, noisy-sampling metrics (Hellinger/TVD); Phase-2b full-scale v2 (see `data/supporting/phase2b_full/metadata.json`). |
 
 > **Column-name aliasing**: `results_v1`/`results_v2` rows use
 > `gate_count_total` / `baseline_gate_count` / `optimized_gate_count` for
@@ -252,7 +252,7 @@ marked **(inferred)**. Where a column reuses a common concept
 ### E19: WCL Listing Benchmark (v6)
 
 - **Dataset ID**: `WCL-E19`
-- **Canonical path**: `data/v6/e19/e19_wcl_listing_full_e19_full_20260620_123825.csv`
+- **Canonical path**: `data/canonical/e19_wcl_listing_full_e19_full.csv`
 - **Rows**: 10,000
 - **Schema tag**: `schema_version = 1.1.0` (dataset-schema semver, not a
   family label; see [Known Quirks](#known-quirks-and-naming-inconsistencies))
@@ -284,7 +284,7 @@ WCL vs LBL listing-model comparison for the Phase-1 ceiling:
 ### E20: Multi-Compiler Full Comparison (v6)
 
 - **Dataset ID**: `MC-E20`
-- **Canonical path**: `data/v6/e20/multi_compiler_full.csv`
+- **Canonical path**: `data/canonical/multi_compiler_full.csv`
 - **Rows**: 1,070
 - **Schema tag**: `schema_version = 2.1.0` (dataset-schema semver)
 
@@ -337,14 +337,14 @@ Full multi-compiler comparison (Qiskit opt_level=3, Cirq
 ### E21: Ceiling-Aware Optimizer Comparison (v6)
 
 - **Dataset ID**: `E21`
-- **Canonical path**: `data/v6/e21/ceiling_aware_comparison.csv`
+- **Canonical path**: `data/canonical/ceiling_aware_comparison.csv`
 - **Rows**: 1,140
 - **Schema tag**: `schema_version = 1.0.0` (dataset-schema semver)
 
 Ceiling-aware optimizer vs naive pipeline across 15 families,
 `n_qubits` in {4, 6, 8, 10}, 10 trials per config. **This file has no
 `timestamp_utc` column**; the run timestamp lives only in
-`data/v6/e21/metadata.json` (`2026-07-09T08:55:23`).
+`archive:pre-cleanup-2026-12-23/data/v6/e21/metadata.json` (`2026-07-09T08:55:23`).
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -378,7 +378,7 @@ Ceiling-aware optimizer vs naive pipeline across 15 families,
 ### E25: Industry Benchmark Proxies (v6)
 
 - **Dataset ID**: `E25`
-- **Canonical path**: `data/v6/e25/e25_industry_benchmarks_e25_industry_proxies_20260711_042550.csv`
+- **Canonical path**: `data/canonical/e25_industry_benchmarks_e25_industry_proxies.csv`
 - **Rows**: 66
 - **Schema tag**: `schema_version = 1.0.0` (dataset-schema semver)
 
@@ -412,15 +412,15 @@ input circuits x 2 optimizers).
 ### SOTA: Compiler Benchmark Aggregate (v6)
 
 - **Dataset ID**: `SOTA_BENCHMARK`
-- **Canonical path**: `data/v6/sota_benchmark/aggregated/sota_comparison_aggregated.csv`
+- **Canonical path**: `data/canonical/sota_comparison_aggregated.csv`
 - **Rows**: 105
 - **Schema tag**: none — this aggregate carries no `schema_version`,
   `experiment_id` or `timestamp_utc` columns; provenance lives in
-  `data/v6/sota_benchmark/metadata.json` and the per-tool files under
+  `archive:pre-cleanup-2026-12-23/data/v6/sota_benchmark/metadata.json` and the per-tool files under
   `metadata/` and `raw/`.
 
 One row per (tool x tool_config x circuit_family) cell, aggregated from
-the per-tool raw runs by `experiments/sota_benchmark.py`. **All
+the per-tool raw runs by `archive:pre-cleanup-2026-12-23/experiments/sota_benchmark.py`. **All
 `*_reduction` summary columns are in percentage points** (computed from
 the per-row `*_reduction_pct` columns of the raw runs), unlike the
 fractional `reduction` convention used elsewhere.
@@ -472,7 +472,7 @@ The frozen v10 raw files predate this extension. Missing historical values are
 | `optimizer_peak_rss_method` | `str` | `sampled_process_tree_50ms` or `unavailable`. |
 | `timing_semantics_version` | `str` | Versioned timing contract; schema 1.1 uses `1.1.0`. |
 
-`analysis/prepaper_rq3_tool_comparison.py` also emits per-input and summary
+`archive:pre-cleanup-2026-12-23/analysis/prepaper_rq3_tool_comparison.py` also emits per-input and summary
 quality--runtime Pareto tables. Frontier membership maximizes exact-valid ITT
 common-basis gate reduction and minimizes optimizer wall time. Invalid outputs
 or missing runtimes remain visible with status
@@ -482,10 +482,10 @@ or missing runtimes remain visible with status
 
 - **Dataset ID**: `E22` (rows carry the legacy value
   `E28_gate_shuffle_ablation`; the experiment was renumbered to E22)
-- **Canonical path**: `data/v7/e22/e22_gate_shuffle_ablation.csv`
+- **Canonical path**: `data/canonical/e22_gate_shuffle_ablation.csv`
 - **Rows**: 2,240
 - **Schema tag**: none in the CSV (minimal v7 schema; `schema_version:
-  "v7"` is recorded only in `data/v7/e22/metadata.json`)
+  "v7"` is recorded only in ``archive:pre-cleanup-2026-12-23/data/v7/e22/metadata.json``)
 
 Gate-order shuffle ablation: random commutation-preserving permutation
 (`shuffle_*`) vs `original` listing vs `wcl` under Phase-1 Greedy
@@ -519,7 +519,7 @@ CSV column carries the value recorded by the run.
 ### E23: AG Canonical Form Validation (v7)
 
 - **Dataset ID**: `E23`
-- **Canonical path**: `data/v7/e23/e23_ag_canonical_results.csv`
+- **Canonical path**: `data/canonical/e23_ag_canonical_results.csv`
 - **Rows**: 160
 - **Schema tag**: none (minimal v7 schema; metadata only)
 
@@ -542,7 +542,7 @@ form have zero Phase-1 reduction. n = 3..10, 20 circuits per n.
 ### E24: Theorem 7 Hardness Family (v7)
 
 - **Dataset ID**: `E24`
-- **Canonical path**: `data/v7/e24/e24_theorem7_results.csv`
+- **Canonical path**: `data/canonical/e24_theorem7_results.csv`
 - **Rows**: 75
 - **Schema tag**: none (minimal v7 schema; metadata only)
 
@@ -565,7 +565,7 @@ n = 4..12 step 2, 5 trials, three optimizers per circuit.
 ### E29: Multi-Seed E04 Re-run (v7)
 
 - **Dataset ID**: `E29_multi_seed_e04`
-- **Canonical path**: `data/v7/e29/e29_multi_seed_e04_full.csv`
+- **Canonical path**: `data/canonical/e29_multi_seed_e04_full.csv`
 - **Rows**: 800
 - **Schema tag**: none in the CSV (minimal v7 schema; `schema_version:
   "v7"` in metadata)
@@ -603,10 +603,10 @@ with bootstrap CIs live in `derived/e29_multi_seed_statistics.csv`.
 - **Dataset ID**: `E26` (renamed 2026-08-06 from `E10p2b-v2` /
   `E26_phase2b_full_v8`; rows retain the legacy `experiment` value
   `E26_phase2b_full_v8`)
-- **Canonical path**: `data/v8/phase2b_full/phase2b_full_validation_v8.csv`
+- **Canonical path**: `data/canonical/phase2b_full_validation_v8.csv`
 - **Rows**: 2,427
 - **Schema tag**: none in the CSV (v8 schema recorded in
-  `data/v8/phase2b_full/metadata.json`)
+  `data/supporting/phase2b_full/metadata.json`)
 
 Phase-2b full-scale validation with the v2.0.0 template matcher
 (extended Clifford + phase-polynomial library). Grid: BV full n=3..10 x
@@ -645,7 +645,7 @@ x 3 seeds; other algorithmic families n={3,5,8} x 2 seeds; 16 families.
 ### EHW: Hardware Validation (v8)
 
 - **Dataset ID**: `EHW`
-- **Canonical path**: `data/v8/hardware_validation/ehw_runs_full_20260720_150931.csv`
+- **Canonical path**: `data/canonical/ehw_runs_full.csv`
 - **Rows**: 288
 - **Schema tag**: `schema_version = 1.0.0` (dataset-schema semver)
 
@@ -694,10 +694,10 @@ simulation on fake backends, not real hardware.
 ### E_listing_sensitivity_v8: Listing Sensitivity Check (v8)
 
 - **Dataset ID**: `E_listing_sensitivity_v8`
-- **Canonical path**: `data/v8/listing_sensitivity/listing_sensitivity_v8.csv`
+- **Canonical path**: `data/canonical/listing_sensitivity_v8.csv`
 - **Rows**: 6,720
 - **Schema tag**: none (no `schema_version` column; provenance in
-  `data/v8/listing_sensitivity/metadata.json`)
+  `archive:pre-cleanup-2026-12-23/data/v8/listing_sensitivity/metadata.json`)
 
 Listing-sensitivity check: unitary-preserving relistings of each circuit
 compiled by production compilers (Qiskit L3, pytket FPO no-swap, Cirq
@@ -720,10 +720,10 @@ default) plus the flat-list greedy prototype. 15 families, n in {3, 5,
 ### E27: New Circuit Families (v8)
 
 - **Dataset ID**: `E27_new_families`
-- **Canonical path**: `data/v8/e27_new_families/e27_new_families_v8.csv`
+- **Canonical path**: `data/canonical/e27_new_families_v8.csv`
 - **Rows**: 675
 - **Schema tag**: none (no `schema_version` column; provenance in
-  `data/v8/e27_new_families/metadata.json`)
+  `archive:pre-cleanup-2026-12-23/data/v8/e27_new_families/metadata.json`)
 
 Five new circuit families added for family-mean statistical power: QPE,
 TrotterHamiltonian, QuantumVolume, WState, RepetitionCode. Sizes
@@ -751,10 +751,10 @@ TrotterHamiltonian, QuantumVolume, WState, RepetitionCode. Sizes
 ### E30: Theorem 1(a) WCL Quantitative Validation (v10, new)
 
 - **Dataset ID**: `E30`
-- **Canonical path**: `data/v10/e30/e30_thm1a_wcl_results.csv`
+- **Canonical path**: `data/canonical/e30_thm1a_wcl_results.csv`
 - **Rows**: 13,500
 - **Schema tag**: none (no `schema_version` column; provenance in
-  `data/v10/e30/metadata.json`)
+  `archive:pre-cleanup-2026-12-23/data/v10/e30/metadata.json`)
 
 Direct quantitative validation of Theorem 1(a) (WCL adjacent
 inverse-pair density) under the corrected constants
@@ -785,13 +785,13 @@ new rows to the historical E1--E37 canonical totals.
 
 | Artifact | Role / principal fields |
 |---|---|
-| `data/v12/e38_rewrite_exposure_oracle/inputs.jsonl` | Declared finite input panel, gate listing, qubit count, and case id. |
-| `data/v12/e38_rewrite_exposure_oracle/rows.jsonl` | Per-case certificate, dependence model, oracle optimum, matching upper bound, constructive lower bound, solver status, and zero-tolerance checks. |
-| `data/v12/e39_development_grid/grid_results.csv` | Development configuration, certificate bounds, runtime, reduction, equivalence disposition, circuit identity, and opportunity-positive flag. |
-| `data/v12/e40_prospective_rewrite_exposure/classification.csv` | Frozen MQT family classification: `eligible`, `no_eligible_input`, or `unavailable` under the declared filters. |
-| `data/v12/e40_prospective_rewrite_exposure/checkpoint.sqlite3` | Restartable formal-run schema with `cells` and `arm_results` tables; the zero-cell boundary is represented explicitly. |
-| `data/v12/e41_rewrite_exposure_scale/formal_results.csv` | Scale/resource arm rows with certificate bounds, status, equivalence disposition, reduction, output size/depth, runtime, and error. |
-| `data/v12/v12_requirement_to_evidence_ledger.json` | Hash-bound requirements, evidence selectors, and status dispositions. |
+| `archive:pre-cleanup-2026-12-23/data/v12/e38_rewrite_exposure_oracle/inputs.jsonl` | Declared finite input panel, gate listing, qubit count, and case id. |
+| `archive:pre-cleanup-2026-12-23/data/v12/e38_rewrite_exposure_oracle/rows.jsonl` | Per-case certificate, dependence model, oracle optimum, matching upper bound, constructive lower bound, solver status, and zero-tolerance checks. |
+| `archive:pre-cleanup-2026-12-23/data/v12/e39_development_grid/grid_results.csv` | Development configuration, certificate bounds, runtime, reduction, equivalence disposition, circuit identity, and opportunity-positive flag. |
+| `archive:pre-cleanup-2026-12-23/data/v12/e40_prospective_rewrite_exposure/classification.csv` | Frozen MQT family classification: `eligible`, `no_eligible_input`, or `unavailable` under the declared filters. |
+| `archive:pre-cleanup-2026-12-23/data/v12/e40_prospective_rewrite_exposure/checkpoint.sqlite3` | Restartable formal-run schema with `cells` and `arm_results` tables; the zero-cell boundary is represented explicitly. |
+| `archive:pre-cleanup-2026-12-23/data/v12/e41_rewrite_exposure_scale/formal_results.csv` | Scale/resource arm rows with certificate bounds, status, equivalence disposition, reduction, output size/depth, runtime, and error. |
+| `archive:pre-cleanup-2026-12-23/data/v12/v12_requirement_to_evidence_ledger.json` | Hash-bound requirements, evidence selectors, and status dispositions. |
 
 Certificate status values are fail-closed: `exact_zero`, `exact`, `bounded`,
 `truncated`, and `unavailable`. Equivalence values distinguish exact evidence
@@ -804,9 +804,9 @@ families, and E41 is scale/resource evidence only.
 Documented quirks discovered during the v2.2.0 documentation-sync audit.
 Consumers joining across datasets must account for these.
 
-1. **E21 has no `timestamp_utc` column.** `data/v6/e21/ceiling_aware_comparison.csv`
+1. **E21 has no `timestamp_utc` column.** `data/canonical/ceiling_aware_comparison.csv`
    is the only v6 per-row dataset without a timestamp column; the run
-   timestamp is recorded only in `data/v6/e21/metadata.json`
+   timestamp is recorded only in `archive:pre-cleanup-2026-12-23/data/v6/e21/metadata.json`
    (`2026-07-09T08:55:23`).
 2. **E20 (and E21) use `gate_reduction`, not `reduction`.** The v6
    multi-compiler and ceiling-aware files name the gate-reduction column
@@ -815,7 +815,7 @@ Consumers joining across datasets must account for these.
    `baseline_gate_count` / `optimized_gate_count`. Values follow the same
    fractional/percent conventions as `reduction` / `reduction_pct`.
 3. **Two column structures exist under the `results_v2` label.** The
-   v5/e10 dataset (`data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv`)
+   v5/e10 dataset (`data/canonical/e10_expanded_phase1_vs_phase2.csv`)
    carries **no `schema_version` column at all** (header starts at
    `experiment,part,circuit_family,...`) and lacks the provenance block,
    while E14–E18 `results_v2` files carry the full extended-metrics +
@@ -844,7 +844,7 @@ Consumers joining across datasets must account for these.
    `target=None`, so `fidelity = 1.0` is a placeholder default, not an
    exact computation. The effective exact-fidelity threshold for this
    dataset was 6 qubits (see the wave-4 notes in
-   `data/v6/e21/metadata.json`).
+   `archive:pre-cleanup-2026-12-23/data/v6/e21/metadata.json`).
 8. **Missing provenance for pre-provenance-era runs.** `git_commit` is
    null in the metadata of E22, E23, E24 and SOTA (not recorded at
    generation time); several seeds in E23/E24/E25/SOTA were defaulted to
@@ -854,7 +854,7 @@ Consumers joining across datasets must account for these.
    their count columns are NaN and must be excluded before aggregation.
 10. **SOTA aggregate reduction columns are percentages.** Unlike the
     fractional `reduction` convention, all `*_reduction` columns in
-    `sota_comparison_aggregated.csv` are in percentage points.
+    `data/canonical/sota_comparison_aggregated.csv` are in percentage points.
 
 ---
 

@@ -5,8 +5,8 @@
 
 **上游**：`exposability_criterion_2026-10-23.md`（定理 1）、
 `closure_termination_and_optimality_2026-10-24.md`（定理 3/4）。
-**证据**：`docs/review/science_boost/2026-10-27_span_law/`（E72，76,236 窗口）、
-`docs/review/science_boost/2026-10-28_completeness_price/`（E75，两个片段）。
+**证据**：`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-27_span_law`（E72，76,236 窗口）、
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-28_completeness_price`（E75，两个片段）。
 
 ---
 
@@ -144,7 +144,7 @@
 ## 6. 2026-10-29 erratum（第 19 轮 E78 的结果）
 
 **原文保留不动**，本节记录被否证的部分。证据：
-`docs/review/science_boost/2026-10-29_width_threshold/`、`scripts/e78_width_threshold.py`。
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-29_width_threshold`、`archive:pre-cleanup-2026-12-23/scripts/e78_width_threshold.py`。
 
 ### 6.1 §3 的"1 比特 Clifford 阈值 = 4"主语错误
 

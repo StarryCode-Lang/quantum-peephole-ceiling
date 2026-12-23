@@ -81,7 +81,7 @@ share this action space; the former algorithm-independence statement is refuted.
 
 - **Phase-2a (Commutation Rewriting)**: Uses only disjoint-qubit commutation and known algebraic commutation rules (e.g., Z-family commutation with CNOT) to reorder gates. This is the mechanism implemented in `commutation_rewriter.py`.
 
-- **Phase-2b (Template Matching)**: Uses pre-computed circuit identity templates (e.g., H-CNOT-H $\to$ CNOT_reversed) to apply multi-gate rewrite rules. The current implementation is `template_matcher.py`; its full-scale v2 validation is recorded in `data/v8/phase2b_full/`.
+- **Phase-2b (Template Matching)**: Uses pre-computed circuit identity templates (e.g., H-CNOT-H $\to$ CNOT_reversed) to apply multi-gate rewrite rules. The current implementation is `template_matcher.py`; its full-scale v2 validation is recorded in `data/canonical/phase2b_full_validation_v8.csv`.
 
 Unless otherwise specified, "Phase 2" in the experimental results refers to Phase-2a (commutation rewriting only).
 
@@ -582,7 +582,7 @@ lives in:
 - `docs/theory/diameter_bound_2026-10-30.md` and
   `docs/theory/panel_diameter_and_length_floor_2026-10-31.md` — the
   certified-era diameter and length-floor results (with errata);
-- the round chronicle `docs/review/science_boost/README.md` (rounds 10–24)
+- the round chronicle `archive:pre-cleanup-2026-12-23/docs/review/science_boost/README.md` (rounds 10–24)
   and the current scan `2026-11-06_innovation_scan.md`.
 
 Reading order for a new reader: this document for the vocabulary

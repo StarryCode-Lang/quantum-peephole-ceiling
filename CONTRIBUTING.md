@@ -1,31 +1,48 @@
 # Contributing
 
-Contributions should preserve the repository's separation between reusable
-code, experiment drivers, frozen evidence, and derived outputs.
+Contributions should keep a clean boundary between reusable code (`src/`), small
+experiment drivers (`experiments/`), statistical helpers (`analysis/`), pinned
+evidence (`data/`, `release/`), and scientific documentation (`docs/`).
 
 ## Development setup
 
-Use Python 3.12 and install the pinned dependencies from `requirements.txt` or
-create the Conda environment from `environment.yml`. Run tests from the
-repository root:
+Use Python 3.12. With `uv` (preferred on Windows):
 
 ```bash
-python -m pytest tests/ -q
-python -m compileall -q src experiments scripts analysis
+uv venv .venv --python 3.12
+uv pip sync requirements-lock.txt
 ```
 
-## Evidence changes
+Or with conda: `conda env create -f environment.yml`.
 
-- Do not edit canonical or sealed rows in place.
-- Add new experiments under a new versioned output directory.
-- Record parameters, source hashes, failures, and resource limits.
-- Keep semantic and resource failures visible rather than filtering them out.
-- Add or update an independent verifier for a new evidence package.
-- State the exact panel and metric scope supported by the result.
+Run the standard checks from the repository root:
 
-Small documentation or code corrections should run the checks relevant to the
-changed files. Evidence or optimizer changes should also run the corresponding
-receipt verifier listed in the root README.
+```bash
+.venv/Scripts/python.exe -m pytest tests/ -q -n 2 --dist loadfile   # Windows
+.venv/Scripts/python.exe -m src.cli verify --root .
+.venv/Scripts/python.exe scripts/generate_release_manifest.py --check
+```
 
-Pull requests should explain the problem, the resulting behavior, the evidence
-boundary, and the validation performed.
+## Evidence and dataset changes
+
+- Treat files pinned in `release/release_manifest.json` as read-only during ordinary
+  experiments. Verify them with `qreach verify` (or `python -m src.cli verify`).
+- New experiments must write to a fresh `--out` directory (for example `runs/<topic>/`)
+  and never overwrite `data/` or `release/` in place.
+- Record the protocol before running confirmation experiments, pin code and input
+  hashes, and report semantic refusals, timeouts, and resource-truncated searches
+  separately from exact results.
+- If a canonical dataset is deliberately replaced, document why, regenerate
+  `release/release_manifest.json` with `scripts/generate_release_manifest.py`,
+  and update `data/DATA_CANONICAL.md`.
+- State the exact circuit panel, gate basis, rule library, engine action set, and
+  optimization budget supported by every result. Never present a syntactic
+  commutation subset as full semantic commutation or a window-local saving as a
+  whole-circuit compiler speedup.
+
+## Code style
+
+Keep reusable logic in `src/` with focused unit tests in `tests/`. Prefer tests of
+behavior and invariants over tests that freeze prose strings or historical file
+inventories. Do not push directly to remote or rewrite git history without explicit
+maintainer instruction.

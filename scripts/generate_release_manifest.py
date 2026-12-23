@@ -1,272 +1,208 @@
-"""Generate a machine-readable release manifest for active experiment outputs."""
+"""Generate or verify the clean-snapshot manifest ``release/release_manifest.json``.
+
+Pins:
+* ``datasets``: the 35 active canonical result CSVs under ``data/canonical/`` with
+  their experiment IDs, row counts, schemas, and pre-cleanup provenance paths;
+* ``files``: every other pinned file under ``data/`` (Quartz rule library and source,
+  benchmark QASM panels, compact certified-landscape tables, effect-size packages,
+  and cited supporting tables), excluding ``DATA_CANONICAL.md``.
+
+The output is byte-for-byte deterministic (no wall-clock timestamps or git HEAD
+fields that drift after committing), and ``--check`` fails if the manifest on disk
+does not match a fresh recomputation.
+
+Row count convention: non-header physical lines, matching ``pandas.read_csv`` row
+counts and the historical canonical totals on all 35 datasets.
+
+Usage:
+    python scripts/generate_release_manifest.py            # regenerate
+    python scripts/generate_release_manifest.py --check    # verify manifest currency
+"""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import os
-import platform
-import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import Any
 
-import pandas as pd
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MANIFEST = Path("release") / "release_manifest.json"
+SCHEMA_VERSION = "q-research-release-v1"
+RELEASE_ID = "q-research-clean-snapshot-2026-12-23"
+SOURCE_ARCHIVE_TAG = "pre-cleanup-2026-12-23"
+SOURCE_ARCHIVE_COMMIT = "85e52e3d1fe939c38ad88fbb3340b3a49816ac9f"
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT))
+# (experiment_id, canonical filename under data/canonical/, schema, expected rows, original pre-cleanup path)
+CANONICAL_SPECS: tuple[tuple[str, str, str, int, str], ...] = (
+    ('CEILING_REPAIR', 'lofo_cv_results.csv', 'results_v6', 20, 'data/v6/ceiling_repair/lofo_cv_results.csv'),
+    ('E1', 'e01_phase_transition_v2.csv', 'legacy_v2_v3', 25000, 'data/v2_fixed/e01/e01_phase_transition_v2_20260613_132653.csv'),
+    ('E10', 'e10_expanded_phase1_vs_phase2.csv', 'results_v2', 1905, 'data/v5/e10/e10_expanded_phase1_vs_phase2_20260613_131601.csv'),
+    ('E10_PHASE2B_FULL', 'e10_phase2b_full_validation.csv', 'results_v7', 624, 'data/v7/e10_phase2b_full/e10_phase2b_full_validation.csv'),
+    ('E10_phase2b', 'e10_phase2b_validation.csv', 'results_v6', 1017, 'data/v6/e10_phase2b/e10_phase2b_validation_20260622_115818.csv'),
+    ('E10_real_variance', 'e10_real_variance.csv', 'results_v6', 700, 'data/v6/e10_real_variance/e10_real_variance_20260623_012636.csv'),
+    ('E11', 'e11_merged_powered.csv', 'results_v1', 519, 'data/v4/e11/e11_merged_powered.csv'),
+    ('E12', 'e12_compiler_baseline_e12_full_nocoupling.csv', 'results_v1', 568, 'data/v4/e12/e12_compiler_baseline_e12_full_20260626_000134_nocoupling.csv'),
+    ('E13', 'e13_structural_ceiling_e13_full.csv', 'results_v1', 56, 'data/v4/e13/e13_structural_ceiling_e13_full_20260609_043322.csv'),
+    ('E14', 'e14_extended_benchmark_e14_full.csv', 'results_v2', 2130, 'data/v5/e14/e14_extended_benchmark_e14_full_20260611_114726.csv'),
+    ('E15', 'e15_multi_compiler_e15_full.csv', 'results_v2', 994, 'data/v5/e15/e15_multi_compiler_e15_full_20260611_150934.csv'),
+    ('E16', 'e16_window_scaling_e16_full.csv', 'results_v2', 696, 'data/v5/e16/e16_window_scaling_e16_full_20260610_142547.csv'),
+    ('E17', 'e17_connectivity_e17_full.csv', 'results_v2', 755, 'data/v5/e17/e17_connectivity_e17_full_20260610_150935.csv'),
+    ('E18', 'e18_clifford_t_e18_full.csv', 'results_v2', 270, 'data/v5/e18/e18_clifford_t_e18_full_20260610_052140.csv'),
+    ('E19_EXTENDED', 'e19_wcl_full_family.csv', 'results_v7', 960, 'data/v7/e19_extended/e19_wcl_full_family.csv'),
+    ('E2', 'e02_entanglement_density_v2.csv', 'legacy_v2_v3', 2100, 'data/v2_fixed/e02/e02_entanglement_density_v2_20260613_130455.csv'),
+    ('E21', 'ceiling_aware_comparison.csv', 'results_v6', 1140, 'data/v6/e21/ceiling_aware_comparison.csv'),
+    ('E22', 'e22_gate_shuffle_ablation.csv', 'results_v7', 2240, 'data/v7/e22/e22_gate_shuffle_ablation.csv'),
+    ('E23', 'e23_ag_canonical_results.csv', 'results_v7', 160, 'data/v7/e23/e23_ag_canonical_results.csv'),
+    ('E24', 'e24_theorem7_results.csv', 'results_v7', 75, 'data/v7/e24/e24_theorem7_results.csv'),
+    ('E25', 'e25_industry_benchmarks_e25_industry_proxies.csv', 'results_v6', 66, 'data/v6/e25/e25_industry_benchmarks_e25_industry_proxies_20260711_042550.csv'),
+    ('E26', 'phase2b_full_validation_v8.csv', 'results_v8', 2427, 'data/v8/phase2b_full/phase2b_full_validation_v8.csv'),
+    ('E27_new_families', 'e27_new_families_v8.csv', 'results_v8', 675, 'data/v8/e27_new_families/e27_new_families_v8.csv'),
+    ('E29', 'e29_multi_seed_e04_full.csv', 'results_v7', 800, 'data/v7/e29/e29_multi_seed_e04_full.csv'),
+    ('E3', 'e03_scaling_v2.csv', 'legacy_v2_v3', 12000, 'data/v2_fixed/e03/e03_scaling_v2_20260611_224540.csv'),
+    ('E30', 'e30_thm1a_wcl_results.csv', 'results_v10', 13500, 'data/v10/e30/e30_thm1a_wcl_results.csv'),
+    ('E4', 'e04_algorithm_comparison_v2.csv', 'legacy_v2_v3', 400, 'data/v2_fixed/e04/e04_algorithm_comparison_v2_20260613_132653.csv'),
+    ('E5', 'e05_landscape_v2.csv', 'legacy_v2_v3', 6000, 'data/v2_fixed/e05/e05_landscape_v2_20260613_130355.csv'),
+    ('E_listing_sensitivity_v8', 'listing_sensitivity_v8.csv', 'results_v8', 6720, 'data/v8/listing_sensitivity/listing_sensitivity_v8.csv'),
+    ('HARDWARE_VALIDATION', 'ehw_runs_full.csv', 'results_v8', 288, 'data/v8/hardware_validation/ehw_runs_full_20260720_150931.csv'),
+    ('HELDOUT', 'new_families_heldout.csv', 'results_v2', 125, 'data/v5/new_families_heldout.csv'),
+    ('ISOLATION', 'qiskit_pass_isolation.csv', 'results_v2', 100, 'data/v5/qiskit_pass_isolation.csv'),
+    ('MC-E20', 'multi_compiler_full.csv', 'results_v6', 1070, 'data/v6/e20/multi_compiler_full.csv'),
+    ('SOTA_BENCHMARK', 'sota_comparison_aggregated.csv', 'results_v6', 105, 'data/v6/sota_benchmark/aggregated/sota_comparison_aggregated.csv'),
+    ('WCL-E19', 'e19_wcl_listing_full_e19_full.csv', 'results_v6', 10000, 'data/v6/e19/e19_wcl_listing_full_e19_full_20260620_123825.csv'),
+)
 
-from src.provenance import DEFAULT_SOURCE_FILES, file_sha256, git_commit, package_versions, source_hashes  # noqa: E402
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def git_dirty(project_root: Path) -> bool | None:
-    """Return whether the git worktree has uncommitted changes."""
-    try:
-        completed = subprocess.run(
-            ["git", "status", "--porcelain"],
-            cwd=str(project_root),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=10,
+def csv_row_count(path: Path) -> int:
+    with path.open("rb") as handle:
+        return max(0, sum(1 for _ in handle) - 1)
+
+
+def _role_for(rel: str) -> str:
+    if rel.startswith("data/rules/"):
+        return "rule_library"
+    if rel.startswith("data/benchmarks/"):
+        return "benchmark_panel"
+    if rel.startswith("data/effect_size/"):
+        return "effect_size"
+    if rel.startswith("data/certified_landscape/"):
+        return "certified_landscape_summary"
+    if rel.startswith("data/supporting/"):
+        return "supporting_table"
+    return "data_other"
+
+
+def build_manifest(root: Path = ROOT) -> dict[str, Any]:
+    root = Path(root).resolve()
+    if len(CANONICAL_SPECS) != 35:
+        raise RuntimeError(f"expected 35 canonical specs, found {len(CANONICAL_SPECS)}")
+    datasets: list[dict[str, Any]] = []
+    covered: set[str] = set()
+    for experiment_id, filename, schema, expected_rows, original_path in sorted(CANONICAL_SPECS):
+        rel = f"data/canonical/{filename}"
+        path = root / rel
+        if not path.is_file():
+            raise RuntimeError(f"canonical_missing:{rel}")
+        rows = csv_row_count(path)
+        if rows != expected_rows:
+            raise RuntimeError(f"canonical_row_count_mismatch:{rel}: got {rows}, expected {expected_rows}")
+        covered.add(rel)
+        datasets.append(
+            {
+                "experiment_id": experiment_id,
+                "file": rel,
+                "rows": rows,
+                "schema": schema,
+                "sha256": sha256_file(path),
+                "bytes": path.stat().st_size,
+                "original_path": original_path,
+            }
         )
-    except Exception:
-        return None
-    if completed.returncode != 0:
-        return None
-    return bool(completed.stdout.strip())
 
-
-KNOWN_DUPLICATES = {
-    ("v5", "e03"),
-}
-
-# Legacy datasets superseded by a newer version in a later data directory.
-# These are still listed in the manifest for provenance but marked as superseded.
-# Maps (root_name, dir_name) -> superseded_by label.
-SUPERSEDED_DIRS = {
-    # v6 e29 smoke (80 rows, 2 seeds) → superseded by v7 e29 full (800 rows, 10 seeds)
-    ("v6", "e29_multi_seed_e04"): "v7/e29 (800 rows)",
-    # v7 e26 BV-theory pilot (4 rows, n=3..7) → superseded by bv_theory_v8.csv
-    # (n=3..10) inside v8/phase2b_full (experiment E26); renamed E26-pilot
-    # during the 2026-08-06 ID normalization.
-    ("v7", "e26"): "bv_theory_v8.csv in v8/phase2b_full (E26, n=3..10)",
-}
-
-STANDALONE_IDS = {
-    "new_families_heldout.csv": "HELDOUT",
-    "qiskit_pass_isolation.csv": "ISOLATION",
-}
-
-# Directories that hold non-canonical supporting evidence and must not appear
-# in the release manifest (mirrors the v9 rerun/reconciliation policy).
-EXCLUDED_DIRS = {
-    # E23 verification rerun under the corrected AG generator (2026-08-06);
-    # canonical E23 remains data/v7/e23.
-    ("v10", "e23_fixed_generator"),
-}
-
-# Directory names that never hold canonical datasets:
-#   derived/  - analysis artifacts regenerated from the canonical CSV
-#   metadata/ - per-run metadata sidecars (sota_benchmark)
-#   raw/      - primary per-tool run CSVs (sota_benchmark); inputs, not the
-#               canonical analysis dataset (aggregated/ is canonical there)
-#   logs/     - run logs
-#   scholar/  - reference-verification artifacts (owned by the references
-#               workstream); not experiment datasets
-#   chunks/   - intermediate fill/chunk CSVs superseded by the merged
-#               canonical file (2026-08-06 tidy-up)
-#   superseded/ - earlier partial/smoke runs kept for provenance only
-NON_CANONICAL_DIR_NAMES = {"derived", "metadata", "raw", "logs", "scholar",
-                           "chunks", "superseded", "prepaper"}
-
-SCHEMA_BY_ROOT = {
-    "v2_fixed": "legacy_v2_v3",
-    "v4": "results_v1",
-    "v5": "results_v2",
-    "v6": "results_v6",
-    "v7": "results_v7",
-    "v8": "results_v8",
-    "v10": "results_v10",
-}
-
-# Canonical-file override for directories that have no metadata.json (their
-# contents are owned by another workstream and must not be modified). The
-# override applies only while metadata.json is absent; a metadata.json with
-# canonical_data_file always takes precedence.
-CANONICAL_FILE_OVERRIDES = {
-    # data/v8/hardware_validation: ehw_runs_*.csv is the primary per-run
-    # dataset; ehw_summary_*.csv is a derived aggregate of it.
-    # Wave-3 decision (final_verification): the 288-row FULL run is canonical
-    # (the wave-1 hardware worker designated it canonical in
-    # docs/review/wave1/hardware_validation.md). The two smoke runs
-    # (48 and 96 rows) are earlier partial runs kept for provenance only;
-    # ehw_summary_*.csv files are derived aggregates of their sibling runs.
-    ("v8", "hardware_validation"): "ehw_runs_full_20260720_150931.csv",
-}
-
-
-def dataset_entries(data_root: Path) -> List[Dict[str, object]]:
-    """Collect canonical CSV datasets under data/v2_fixed .. data/v10.
-
-    Only the file declared by each directory's ``canonical_data_file`` (or, for
-    directories without metadata, the single top-level CSV) is emitted. Files
-    under derived/, metadata/, raw/ and logs/ subdirectories are excluded,
-    as are directories listed in ``EXCLUDED_DIRS``.
-    """
-    entries: List[Dict[str, object]] = []
-    claimed: set[str] = set()
-    for root_name in ["v2_fixed", "v4", "v5", "v6", "v7", "v8", "v10"]:
-        root = data_root / root_name
-        if not root.exists():
+    files: list[dict[str, Any]] = []
+    data_root = root / "data"
+    for path in sorted(data_root.rglob("*")):
+        if not path.is_file():
             continue
-        candidate_dirs = [root]
-        for current, directories, _ in os.walk(root):
-            directories[:] = sorted(name for name in directories if (
-                name not in NON_CANONICAL_DIR_NAMES
-                and (root_name, name) not in KNOWN_DUPLICATES
-                and (root_name, name) not in EXCLUDED_DIRS
-            ))
-            candidate_dirs.extend(Path(current) / name for name in directories)
-        for exp_dir in candidate_dirs:
-            metadata_path = exp_dir / "metadata.json"
-            metadata = {}
-            if metadata_path.exists():
-                try:
-                    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-                except Exception:
-                    metadata = {}
-            canonical = metadata.get("canonical_data_file")
-            if not canonical:
-                canonical = CANONICAL_FILE_OVERRIDES.get((root_name, exp_dir.name))
-            if canonical:
-                csv_paths = [exp_dir / canonical]
-            else:
-                # No metadata: only treat direct children CSVs as canonical
-                # candidates (subdirectory files belong to raw/derived roles).
-                csv_paths = sorted(exp_dir.glob("*.csv"))
-            for csv_path in csv_paths:
-                if not csv_path or not csv_path.exists():
-                    continue
-                rel_file = csv_path.relative_to(PROJECT_ROOT).as_posix()
-                if rel_file in claimed:
-                    continue
-                claimed.add(rel_file)
-                try:
-                    rows = int(len(pd.read_csv(csv_path)))
-                except Exception:
-                    rows = None
-                exp_id = metadata.get("experiment_id") or STANDALONE_IDS.get(
-                    csv_path.name, exp_dir.name.upper()
-                )
-                superseded_by = SUPERSEDED_DIRS.get((root_name, exp_dir.name))
-                entry = {
-                    "file": rel_file,
-                    "sha256": file_sha256(csv_path),
-                    "rows": rows,
-                    "schema": SCHEMA_BY_ROOT.get(root_name, "legacy_v2_v3"),
-                    "experiment_id": exp_id,
-                }
-                if superseded_by:
-                    entry["superseded"] = True
-                    entry["superseded_by"] = superseded_by
-                entries.append(entry)
-    return entries
+        rel = path.relative_to(root).as_posix()
+        if rel == "data/DATA_CANONICAL.md" or rel in covered:
+            continue
+        if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+            continue
+        files.append(
+            {
+                "file": rel,
+                "sha256": sha256_file(path),
+                "bytes": path.stat().st_size,
+                "role": _role_for(rel),
+            }
+        )
 
-
-def generate_manifest(release_id: str) -> Dict[str, object]:
-    """Build release manifest data."""
-    source_files = tuple(DEFAULT_SOURCE_FILES) + (
-        "src/circuits/real_benchmarks.py",
-        "src/optimisation/_gate_predicates.py",
-        "src/optimisation/ceiling_aware.py",
-        "analysis/structural_ceiling.py",
-        "experiments/e11_real_circuit_benchmark/run.py",
-        "experiments/e12_compiler_baseline/run.py",
-        "experiments/e13_structural_ceiling/run.py",
-        "experiments/e19_wcl_listing/run.py",
-        "scripts/generate_release_manifest.py",
-    )
     return {
-        "schema_version": "1.0.0",
-        "release_id": release_id,
-        "created_utc": datetime.now(timezone.utc).isoformat(),
-        "git": {
-            "branch": subprocess.run(
-                ["git", "branch", "--show-current"],
-                cwd=str(PROJECT_ROOT),
-                capture_output=True,
-                text=True,
-                check=False,
-            ).stdout.strip(),
-            "commit": git_commit(PROJECT_ROOT),
-            "dirty": git_dirty(PROJECT_ROOT),
-        },
-        "datasets": dataset_entries(PROJECT_ROOT / "data"),
-        "source_hashes": source_hashes(PROJECT_ROOT, source_files),
-        "environment": {
-            "env_id": release_id,
-            "python": sys.version,
-            "platform": platform.platform(),
-            "packages": package_versions(("qiskit", "numpy", "scipy", "pandas", "matplotlib", "tqdm")),
-        },
-        "reproduction": {
-            "conda_env": "q-research",
-            "entrypoints": [
-                "conda run -n q-research python -m pytest tests/ -q",
-                "conda run -n q-research python scripts/reproduce_all.py --verify",
-                "conda run -n q-research python experiments/e11_real_circuit_benchmark/run.py --mode smoke",
-                "conda run -n q-research python experiments/e12_compiler_baseline/run.py --mode smoke",
-                "conda run -n q-research python experiments/e13_structural_ceiling/run.py --mode smoke",
-                "conda run -n q-research python scripts/generate_release_manifest.py",
-            ],
-            "full_experiment_entrypoints": [
-                "conda run -n q-research python experiments/e11_real_circuit_benchmark/run.py --mode full",
-                "conda run -n q-research python experiments/e12_compiler_baseline/run.py --mode full --both",
-                "conda run -n q-research python experiments/e13_structural_ceiling/run.py --mode full",
-                "conda run -n q-research python experiments/e14_extended_benchmark/run.py --mode full",
-                "conda run -n q-research python experiments/e15_multi_compiler/run.py --mode full",
-                "conda run -n q-research python experiments/e16_window_scaling/run.py --mode full",
-                "conda run -n q-research python experiments/e17_connectivity/run.py --mode full",
-                "conda run -n q-research python experiments/e18_clifford_t/run.py --mode full",
-                "conda run -n q-research python experiments/e19_wcl_listing/run.py --mode full",
-                "conda run -n q-research python experiments/e10_phase1_vs_phase2/run_phase2b.py",
-                "conda run -n q-research python experiments/e21_ceiling_aware/run.py --mode full",
-            ],
-            "random_seed_policy": "recorded_per_row",
-        },
+        "schema_version": SCHEMA_VERSION,
+        "release_id": RELEASE_ID,
+        "line_ending_policy": "git -text on data/**; digests pin exact worktree bytes",
+        "source_archive_tag": SOURCE_ARCHIVE_TAG,
+        "source_archive_commit": SOURCE_ARCHIVE_COMMIT,
+        "row_count_method": "non-header physical lines (matches pandas row counts for all 35 datasets)",
+        "canonical_dataset_count": len(datasets),
+        "canonical_row_count": sum(d["rows"] for d in datasets),
+        "pinned_file_count": len(datasets) + len(files),
+        "datasets": datasets,
+        "files": files,
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate release manifest")
-    parser.add_argument("--release-id", default=f"q-research-{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}")
-    parser.add_argument("--output", default="release/release_manifest.json")
-    args = parser.parse_args()
+def render_bytes(payload: dict[str, Any]) -> bytes:
+    return (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
-    manifest = generate_manifest(args.release_id)
-    output = PROJECT_ROOT / args.output
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", encoding="utf-8") as handle:
-        json.dump(manifest, handle, indent=2, sort_keys=True)
-    print(f"Release manifest written to {output}")
-    print(f"Datasets: {len(manifest['datasets'])}")
 
-    # Review H8: warn loudly when the worktree is dirty so the release
-    # manager knows to commit before publishing.  A dirty release means
-    # the source_hashes cannot be recovered from git alone, breaking
-    # third-party reproducibility.
-    if manifest["git"].get("dirty"):
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--check", action="store_true", help="verify manifest is current without writing")
+    args = parser.parse_args(argv)
+
+    root = args.root.resolve()
+    manifest_path = args.manifest if args.manifest.is_absolute() else root / args.manifest
+    payload = build_manifest(root)
+    expected = render_bytes(payload)
+
+    if args.check:
+        if not manifest_path.is_file():
+            print(f"MANIFEST MISSING: {manifest_path}")
+            return 1
+        actual = manifest_path.read_bytes()
+        if actual != expected:
+            print(f"MANIFEST STALE: {manifest_path} ({len(actual)} B on disk != {len(expected)} B recomputed)")
+            return 1
         print(
-            "\n⚠️  WARNING (review H8): git worktree is DIRTY. "
-            "The release manifest's source_hashes may not be recoverable "
-            "from git. To produce a clean release:\n"
-            "  1. Commit all changes:  git add -A && git commit -m 'release'\n"
-            "  2. Re-run:  python scripts/generate_release_manifest.py\n"
-            "  3. Verify manifest['git']['dirty'] == false"
+            f"MANIFEST CURRENT: {payload['canonical_dataset_count']} canonical datasets "
+            f"({payload['canonical_row_count']:,} rows), {payload['pinned_file_count']} pinned files"
         )
+        return 0
+
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = manifest_path.with_suffix(".json.tmp")
+    tmp.write_bytes(expected)
+    tmp.replace(manifest_path)
+    print(
+        f"Wrote {manifest_path}: {payload['canonical_dataset_count']} canonical datasets, "
+        f"{payload['pinned_file_count']} pinned files"
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

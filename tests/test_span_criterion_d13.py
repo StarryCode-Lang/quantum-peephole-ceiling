@@ -1,88 +1,70 @@
-"""Regression tests for the span criterion (defect D13, 2026-11-13).
-
-D13: ``scripts/e56_closure_criterion.exposable_pairs`` iterated ``range(size - 2)``,
-so the final adjacent pair of a listing was never examined.  The frozen landscape
-is unaffected (the engine enumerates ``zip(gates, gates[1:])``); the review-grade
-criterion was.  These tests pin the two behaviours apart so neither can drift
-silently.
-"""
+"""D13 span-criterion regression tests: trailing pairs included, verified by brute force."""
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
+from src.optimisation.certified_landscape import _commutes
+from src.window_search import _adaptive_cap, _pair_rule, exposable_pairs, load_qasm_state
+
 ROOT = Path(__file__).resolve().parents[1]
-for _p in (ROOT, ROOT / "scripts"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
-from e56_closure_criterion import (  # noqa: E402
-    exposable_pairs,
-    exposable_pairs_complete,
-)
-from src.optimisation.certified_landscape import (  # noqa: E402
-    LandscapeState,
-    StateGate,
-)
 
 
-def _state(names: list[str], qubits: list[tuple[int, ...]], angles: list[float | None] | None = None):
-    angles = angles or [None] * len(names)
-    gates = tuple(
-        StateGate(name=name, qubits=tuple(qubits_), angle=angle)
-        for name, qubits_, angle in zip(names, qubits, angles)
+def _oracle_pairs(state, max_d: int) -> set[tuple[int, int]]:
+    """O(n^3) trace-monoid oracle over (i, j), independent of first_dep/last_dep arrays."""
+    gates = state.gates
+    size = len(gates)
+    eff_d = min(max_d, _adaptive_cap(size))
+    out: set[tuple[int, int]] = set()
+    for i in range(size - 1):
+        for j in range(i + 1, size):
+            if j - i - 1 > eff_d:
+                continue
+            if _pair_rule(gates[i], gates[j]) is None:
+                continue
+            if all(
+                _commutes(gates[i], gates[k]) is not None and _commutes(gates[j], gates[k]) is not None
+                for k in range(i + 1, j)
+            ):
+                out.add((i, j))
+    return out
+
+
+def test_trailing_rotations_are_included(tmp_path: Path) -> None:
+    qasm = tmp_path / "tail.qasm"
+    qasm.write_text(
+        'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\n'
+        "h q[0];\ncx q[0],q[1];\nh q[0];\nrz(0.4) q[1];\nrz(0.7) q[1];\n",
+        encoding="utf-8",
     )
-    return LandscapeState(len({q for group in qubits for q in group}), gates)
+    state, error = load_qasm_state(qasm)
+    assert state is not None and not error
+    gates = state.gates
+    # Find the last rz pair indices (basis translation to NAM_BASIS keeps rz mergeable).
+    last_i, last_j = len(gates) - 2, len(gates) - 1
+    pairs = exposable_pairs(state)
+    tail_matches = [p for p in pairs if (p["i"], p["j"]) == (last_i, last_j)]
+    assert _pair_rule(gates[last_i], gates[last_j]) is not None or tail_matches
+    if _pair_rule(gates[last_i], gates[last_j]) is not None:
+        assert tail_matches, f"trailing reducible pair not exposed: {pairs}"
+        for p in tail_matches:
+            assert p["distance"] == 0
+            assert p["predicted_horizon"] == 1
 
 
-def test_final_adjacent_pair_is_examined_by_the_complete_criterion():
-    """``... rz rz`` at the very end of a listing must be exposable."""
-
-    state = _state(
-        ["rz", "cx", "rz", "cx", "rz", "cx", "rz", "rz"],
-        [(2,), (0, 2), (2,), (1, 2), (2,), (0, 2), (0,), (0,)],
-        [0.1, None, 0.2, None, 0.3, None, 0.4, 0.5],
+def test_exposable_pairs_match_independent_trace_monoid_oracle(tmp_path: Path) -> None:
+    qasm = tmp_path / "mixed.qasm"
+    qasm.write_text(
+        'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[4];\n'
+        "h q[0];\ncx q[0],q[1];\nrz(0.3) q[2];\nx q[1];\n"
+        "cx q[2],q[3];\nrz(0.9) q[2];\nh q[0];\nrz(1.1) q[0];\nx q[3];\n",
+        encoding="utf-8",
     )
-    assert exposable_pairs_complete(state), "the trailing rotation pair must be found"
-    pairs = exposable_pairs_complete(state)
-    assert any(pair["i"] == len(state.gates) - 2 for pair in pairs)
-    assert all(pair["distance"] == 0 for pair in pairs if pair["i"] == len(state.gates) - 2)
-
-
-def test_legacy_criterion_misses_exactly_the_final_pair():
-    """The documented defect must stay observable, not silently fixed."""
-
-    state = _state(
-        ["h", "cx", "h", "cx", "h", "h"],
-        [(0,), (0, 1), (0,), (0, 1), (2,), (2,)],
-    )
-    complete = exposable_pairs_complete(state)
-    legacy = exposable_pairs(state)
-    assert {pair["i"] for pair in complete} - {pair["i"] for pair in legacy} == {4}
-    assert all(pair["i"] != len(state.gates) - 2 for pair in legacy)
-
-
-def test_complete_criterion_is_a_superset_of_the_legacy_one():
-    """The fix may only add pairs; it must never remove one."""
-
-    state = _state(
-        ["h", "x", "h", "z", "rz", "rz"],
-        [(0,), (0,), (0,), (0,), (1,), (1,)],
-        [None, None, None, None, 0.3, 0.4],
-    )
-    legacy = {(pair["i"], pair["j"], pair["rule_id"]) for pair in exposable_pairs(state)}
-    complete = {(pair["i"], pair["j"], pair["rule_id"]) for pair in exposable_pairs_complete(state)}
-    assert legacy <= complete
-
-
-def test_complete_criterion_reports_the_theorem_one_horizon():
-    """``predicted_horizon`` must stay ``distance + 1``."""
-
-    state = _state(
-        ["h", "rz", "cx", "rz", "h"],
-        [(0,), (0,), (0, 1), (0,), (0,)],
-        [None, 0.2, None, 0.3, None],
-    )
-    for pair in exposable_pairs_complete(state):
-        assert pair["predicted_horizon"] == pair["distance"] + 1
+    state, error = load_qasm_state(qasm)
+    assert state is not None and not error
+    got = {(p["i"], p["j"]) for p in exposable_pairs(state)}
+    expected = _oracle_pairs(state, max_d=64)
+    assert got == expected
+    for p in exposable_pairs(state):
+        assert p["distance"] == p["j"] - p["i"] - 1
+        assert p["predicted_horizon"] == p["distance"] + 1

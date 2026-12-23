@@ -1,7 +1,7 @@
 # ⊥ exchange-reliability: axioms and per-rule matrix proof (2026-10-25)
 
 **Status**: theory document, review grade. Companion verifier:
-`scripts/verify_perp_reliability.py` (exact sympy, status in the report JSON).
+`archive:pre-cleanup-2026-12-23/scripts/verify_perp_reliability.py` (exact sympy, status in the report JSON).
 
 ## 1. The relation and the axiom
 
@@ -75,8 +75,8 @@ case is proven by exhibiting the differing matrix entries exactly.
 
 ## 4. Provenance
 
-- Verifier: `scripts/verify_perp_reliability.py`; report:
-  `docs/review/science_boost/2026-10-25_perp_reliability/report.json`.
+- Verifier: `archive:pre-cleanup-2026-12-23/scripts/verify_perp_reliability.py`; report:
+  `archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-25_perp_reliability/report.json`.
 - Engine source pinned by SHA-256 at verification time (engine source hash
   mechanism from `src/provenance.py`).
 - Review grade; outside the release hash chain; produced during the

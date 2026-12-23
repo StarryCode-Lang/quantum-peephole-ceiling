@@ -76,8 +76,8 @@ python analysis/e31_listing_phase2b_analysis.py
 
 Outputs:
 
-- `data/v11/e31_listing_phase2b/e31_listing_phase2b_pilot.csv`
-- `data/v11/e31_listing_phase2b/e31_cell_summary.csv`
-- `data/v11/e31_listing_phase2b/e31_phase_delta_summary.csv`
-- `data/v11/e31_listing_phase2b/e31_contrasts.csv`
-- `data/v11/e31_listing_phase2b/e31_analysis_summary.json`
+- `archive:pre-cleanup-2026-12-23/data/v11/e31_listing_phase2b/e31_listing_phase2b_pilot.csv`
+- `archive:pre-cleanup-2026-12-23/data/v11/e31_listing_phase2b/e31_cell_summary.csv`
+- `archive:pre-cleanup-2026-12-23/data/v11/e31_listing_phase2b/e31_phase_delta_summary.csv`
+- `archive:pre-cleanup-2026-12-23/data/v11/e31_listing_phase2b/e31_contrasts.csv`
+- `archive:pre-cleanup-2026-12-23/data/v11/e31_listing_phase2b/e31_analysis_summary.json`

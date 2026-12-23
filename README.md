@@ -1,179 +1,182 @@
-# Quantum Peephole Ceiling
+# Representation-Conditioned Peephole Ceilings in Quantum Circuit Optimization
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Evidence: verified](https://img.shields.io/badge/evidence-receipt--verified-2E7D32.svg)](docs/PROJECT_STATUS.md)
+Quantum-circuit peephole optimization is **representation-conditioned**: what a local
+optimizer can remove depends on the circuit **and** on how instructions are ordered,
+which rewrite rules are admitted, and which search engine enumerates moves.
 
-Quantum Peephole Ceiling studies when a quantum circuit optimizer can see and
-apply local rewrites, and when the circuit representation hides those
-opportunities. The repository combines executable optimizers, controlled
-experiments, frozen datasets, replayable certificates, and independent
-verification scripts.
+This repository is the clean-snapshot working state (**version 1.0.0**, 2026-12-23)
+of the Q-research project. Bulky historical review waves, intermediate certificate
+streams, and superseded versioned `data/v*` directories were removed from the working
+tree and consolidated into pinned, self-contained evidence under `data/` plus a
+local git archive tag (`pre-cleanup-2026-12-23`).
 
-![v14 certified landscape overview](docs/assets/v14-overview.png)
+## Headline findings (with scope boundaries)
 
-The v14 result was a large engineering improvement over v13: all 18 screening
-configurations pass the declared 5% resource threshold, compared with 0 of 18
-in v13. Its selected exact finite-horizon run certified 93 of 128 inputs and
-left 35 resource-truncated, while a complementary IDA* panel classified all
-128 inputs as 63 exact escapes and 65 exact local optima.
+- **Listing-model sensitivity is real for flat-list peephole engines — not for DAG IRs.**
+  Under layer-by-layer listing (LBL), the Phase-1 action space is provably empty for
+  `n >= 2` under the stated generator contract (0.0000% reduction in 25,000 trials);
+  wire-consecutive listing (WCL) reaches **7.83%** mean reduction on the same random
+  family (E19, 10,000 rows). Major production compilers (Qiskit, Cirq, t|ket>) define
+  windows on DAGs/moments and showed **0/126** listing-sensitivity combinations in a
+  controlled relisting audit (`docs/analysis/compiler_listing_audit.md`).
+- **Several apparent ceilings are move-library ceilings, not circuit ceilings.**
+  Commutation + conjugation templates (Phase-2b) reach `k+2` gates on 80/80 Bernstein–Vazirani
+  oracles for `n = 3`–`10` (constructive; global `k+2` optimality for all `n` is *not* proved)
+  and substantially reduce IQP, RandomClifford, and brickwork families where adjacent
+  Phase-1 rewriting stalls.
+- **Certified local action spaces are computable and bounded.**
+  Pair-exposability by commutation reduces to a span-commutation criterion with horizon
+  `D + 1` (`EX-1`); 2-qubit Clifford Cayley diameter on the panel `{h,x,rz,cx}` basis is **9**
+  (`PD-1`), capping local length-budget effects. See `docs/theory/THEOREM_REGISTRY.md` for
+  theorem namespaces and withdrawn claims.
+- **Current frontier caveat — syntactic ≠ semantic commutation.** The engine in `src/`
+  uses syntactic `_commutes`, a strict subset of phase-correct semantic commutation on
+  CNOT-dihedral windows. Latest audit numbers, falsified theorems (`T-10′`), and open
+  questions are summarized in [`docs/research/CURRENT_SCIENCE.md`](docs/research/CURRENT_SCIENCE.md).
 
-The current v16 result closes the classification bookkeeping without rerunning
-any frozen search: 93 sources carry exact best-cost quantities, 34 are
-witness-bounded and 1 is resource-bounded (127 classified plus one resource
-tier). The E46 window-landscape panel adds a position-resolved certified
-profile over the same fixed panel: 76,236 window searches with zero
-truncations and 39,572 certified escapes. The panel is **two strata and the
-rates must be read per stratum**: on the 23 greedy fixed-point roots that have
-16-gate windows, 39.71 percent of 481 windows hide a certified escape of depth
-at least two, with zero depth-one escapes; on the 50 roots whose normalised
-listing exceeds the baseline gate budget, 57.81 percent of 18,274 windows
-escape but 97.9 percent of those escapes are depth one. A search-free span
-criterion (E72, 2026-10-27) predicts every one of these 76,236 outcomes with
-zero false positives and an exact first-escape depth on 99.995 percent of
-them; the residual is a rule-library content class, and after Holm-Bonferroni
-control (E77, 2026-10-28) it is **family-specific, not structure-generic** —
-on greedy fixed points IQP and Oracle windows carry significantly more of it
-and RandomClifford/UCCSD significantly less. The price of that incompleteness
-is thresholded, not diffuse (E75, 2026-10-28): on enumerable Clifford
-fragments, length-2 rules buy exactly 0.00 percent, and the gap collapses
-30.25% → 9.12% → 0.00% as the maximal pattern length grows 2 → 3 → 4, with
-the 1-qubit Clifford threshold at `L* = 4` against listing length `m = 8`
-(`docs/theory/decidability_frontier_2026-10-28.md`, Theorems 5-6).
-
-## What the project does
-
-```mermaid
-flowchart LR
-    A[Circuit families] --> B[Listing model]
-    B --> C[Frozen rewrite library]
-    C --> D[Bounded or exact search]
-    D --> E[Replayable certificate]
-    E --> F[Receipt and verifier]
-    F --> G[Bounded scientific claim]
-```
-
-The project has three connected research layers:
-
-- **Representation sensitivity:** layer-by-layer and wire-consecutive listings
-  expose different local action spaces for the same circuits.
-- **Optimizer boundaries:** prototype and production compilers are compared
-  across circuit families, rewrite models, and resource budgets.
-- **Certified search:** v12-v15 add frozen rule libraries, exact or explicitly
-  incomplete search, certificate replay, classification-complete landscape
-  integration, and fail-closed readiness verdicts.
-
-## Evidence snapshot
-
-| Evidence layer | Result | Current boundary |
-|---|---|---|
-| E1-E30 canonical benchmark | 96,205 active rows across 35 datasets | Historical release is hash-pinned |
-| E31-E37 extensions | Sealed factorial, telemetry, scale, external and cost panels | Reported separately from canonical totals |
-| v13 E45 | 0/18 screening configurations eligible | Closed as a recorded resource failure |
-| v14 E45 screening | 18/18 eligible; 13,824 rows; 0 semantic failures | Screening optimization complete |
-| v14 exact finite horizon | 93 exact; 35 resource-truncated | Enumerated quantities remain bounded for 35 cells |
-| v14 IDA* escape depth | 63 exact escapes; 65 exact local optima | Complete for the declared 128-input panel |
-| v15 landscape integration | 128/128 classified; 94 exact `best_cost_at_h3`; 34 witness-bounded | Zero unclassified cells; zero replay failures |
-| v16 landscape integration | 93 exact `best_cost_at_h3`; 34 witness-bounded; 1 resource-bounded | 127 classified + 1 resource tier (engine repair re-pin) |
-| v16 E46 window landscape | 76,236 windows; 39,572 certified escapes; 0 truncations | Two strata: 39.71% (23 greedy roots, 481 w16 windows) vs 57.81% (50 raw roots, 18,274 windows) |
-| E75 completeness price | 30.25% → 9.12% → 0.00% as maximal pattern length grows 2 → 3 → 4; 1-qubit Clifford threshold `L* = 4` | Fragment-level only (enumerable optima); width ≥ 3 unmeasured |
-| E77 family residual | Holm-controlled residual is family-specific (IQP/Oracle high; RandomClifford/UCCSD low) | Blanket "structured families" claim withdrawn |
-| E82 diameter bound (`T-9`) | The completeness threshold is `L*(m) <= min(m, D+1)` for a fragment of Cayley diameter `D`; the one-qubit fragment attains it (`D = 4` → `L* = 5`) | Fragment-level and **capped at fixed `n`**. E82's two-qubit `D = 7` was measured on a 1,152-element subgroup; see the E84 row |
-| E84 panel diameter (`PD-1`, `PD-2`) | On the project's own basis `{h,x,rz,cx}` the 2-qubit Clifford group has order **11,520** and Cayley diameter **9**, so the threshold is **10**; `D` is a function of the gate set (adding `s` grows the group 1,152 → 11,520 and moves `D` 7 → 9; removing the reverse CX moves `D` 9 → 11) | The shipped 1,488-rule library has maximum source length **5**, **5 levels** below the threshold — and `LF-1` makes the resulting price strictly positive at `m = 10`, not merely "likely" |
-| E86 threshold scaling (`LF-C1`) | A library of maximum source length `L` reaches only words of length `<= L`, so completeness forces `sum_{k<=L} g(n)^k >= |C_n|` with `g(n) = n^2+3n`; hence `L*(n) = Omega(n^2 / log n)` and `L_min(3) = 7 > 5` | The ladder is bounded at fixed `n` and **unbounded in `n`**; the counting bound is a lower bound, not an equality (it gives 5 at `n=2` against a measured 10) |
-
-`best_cost_at_h3` is the exact best cost reachable within the declared horizon
-`h = 3` under rule scope `e44_core_v1`; it is **not** an unconstrained optimum.
-A search-free commutation closure reaches a strictly lower cost on 60/128 of the
-same sources (see `docs/theory/exposability_criterion_2026-10-23.md`), and
-98.2% of that extra reduction is single-qubit gate merging (see
-`docs/review/science_boost/2026-10-24_innovation_scan.md`).
-
-### Round 28 (2026-12-01): tier T4
-
-- **Effect-size law (G-T4-3)**: `docs/review/science_boost/2026-12-01_w2_main/`
-  and `data/v18/e107_effect_size_law/` — 17,893 windows / 35,745 scored,
-  neutral-prefix closure exact **99.267%**, MAE **0.00772**, zero
-  over-predictions. It is a certified lower bound, tight on 99.267%.
-- **Artifact (G-T4-5)**: clean venv `pip install .` then `qreach verify`
-  exits 0 (35,042 MATCH + one declared `pyproject.toml` drift, D21).
-- **Reproduction (G-T4-6, equivalence)**: two independent runs 5/5
-  byte-identical; a stdlib-only third-party recompute matches every headline
-  number. A second physical machine and an independent team remain absent.
-- **Theory correction**: `T-10`'s L>=3 formula `1 + sum g_k` is refuted by
-  191/201 exact instances; `T-10'` (`1 + sum g_k * min(k, L-k)`) is proved and
-  reduces to `EX-1` at L=2. See `docs/theory/THEOREM_REGISTRY.md`.
-- Tier ledger: T3 -> T4 with the G-T4-6 equivalence caveat; T5 is not claimed.
-
-The repository is engineering-verified but the v16 scientific verdict remains
-`NOT_READY_FOR_PAPER` because enumerated landscape quantities for 34 long-listing
-cells and external execution gates have not been established. Paper writing and
-GitHub Actions are outside the current project scope.
-
-`best_cost_at_h3` is horizon-relative *and* library-relative, and the second
-qualifier now has a theorem behind it: a fixed-length rewrite library cannot be
-complete beyond the fragment's Cayley diameter (`T-9`,
-`docs/theory/diameter_bound_2026-10-30.md`).
-
-## Quick start
-
-Python 3.12 is required (uv-managed).
-
-```bash
-uv venv .venv --python 3.12
-uv pip sync requirements-lock.txt
-python -m pytest tests/ -q
-```
-
-Verify the frozen data and current v14/v15 evidence without rerunning the full
-experiment suite:
-
-```bash
-python scripts/reproduce_all.py --verify
-python scripts/verify_e45_development_grid.py --output-root data/v14/e45_development_grid
-python scripts/verify_e45_exact_development.py --output-root data/v14/e45_full_development
-python scripts/verify_v14_idastar_escape.py --output-root data/v14/e45_idastar_escape
-python scripts/verify_v14_readiness_verdict.py
-python scripts/verify_v15_landscape_integration.py
-python scripts/verify_e46_window_landscape.py
-python scripts/verify_v15_readiness_verdict.py
-```
-
-Regenerate the overview figure:
-
-```bash
-python scripts/generate_showcase_figure.py
-```
+> **Readiness status:** the formal paper-readiness verdict remains `NOT_READY_FOR_PAPER`
+> (archived in `pre-cleanup-2026-12-23`). This snapshot is a clean, verifiable research repository, not a
+> claim of publication acceptance.
 
 ## Repository layout
 
-| Path | Purpose |
+```text
+src/                    Optimizers, circuits, window search, audit and `qreach` CLI
+  cli.py                `qreach verify` and `qreach reproduce` entry points
+  audit.py              Pure-stdlib SHA-256 manifest audit
+  window_search.py      Window state, closure prediction, and landscape search helpers
+  optimisation/         Phase-1 and Phase-2 optimizers and template matcher
+  circuits/             Circuit generation, listing models, equivalence helpers
+  integrations/         External compiler / rule-library integration helpers
+data/                   All pinned evidence (~53.41 MiB, 285 hashed files)
+  canonical/            35 active canonical experiment CSVs (96,205 data rows)
+  rules/                Quartz-imported rule library + Nam/ECC upstream JSON + import receipt
+  benchmarks/           QASMBench (30), MQT (30), and development-grid (128) QASM panels
+  certified_landscape/  Compact summary tables for E45 development/full and E46 windows
+  effect_size/          E107 effect-size law and E117 out-of-sample packages (+ `oos/`)
+  supporting/           Derived appendix tables and R32 E132 summary files
+release/
+  release_manifest.json Deterministic SHA-256 manifest pinning `data/`
+docs/
+  manuscript/           Working manuscript, appendix, claim-evidence CSV, evidence map
+  theory/               Formal results, active proofs, and status index (26 documents)
+  analysis/ results/    Retained analysis notes (historical paths carry archive pointers)
+  references/           Literature reviews and search provenance logs
+  verification/         Cold-start verification protocol and fidelity calibration
+  research/             `CURRENT_SCIENCE.md` (live narrative), weekly prompt, archive notes
+analysis/               Reusable statistical and structural-ceiling modules + PDF figures
+experiments/            Two clean parameterized drivers (listing sensitivity, window landscape)
+scripts/                Manifest generator, byte/link/dependency/hygiene checks
+tests/                  Self-contained pytest suite (independent oracles; ~30 s with 2 workers)
+Dockerfile              Reproducible container defaulting to `python -m src.cli verify`
+```
+
+## Quick start
+
+Python **3.12** is required (`3.12.16` reference). Dependencies are pinned in
+`requirements.txt` and `requirements-lock.txt` (`numpy==1.26.4`, `pennylane==0.44.0`).
+
+### Using `uv` (recommended)
+
+```bash
+uv venv --python 3.12 .venv
+uv pip sync requirements-lock.txt --python .venv
+uv pip install -e . --no-deps --python .venv
+```
+
+If you prefer `pip`: `python -m pip install -r requirements-lock.txt` and
+`python -m pip install -e . --no-deps`. On Windows PowerShell use `.venv/Scripts/python.exe`
+(or activate `.venv/Scripts/Activate.ps1`); on POSIX shells use `.venv/bin/python`.
+
+### Verify data integrity (offline, ~2 s)
+
+```bash
+# After editable install (`qreach` on PATH):
+qreach verify
+qreach reproduce --out runs/repro_e107
+
+# Without installing, invoke as a module with your venv Python:
+.venv/Scripts/python.exe -m src.cli verify --root .
+.venv/Scripts/python.exe -m src.cli reproduce --root . --out runs/repro_e107
+.venv/Scripts/python.exe scripts/generate_release_manifest.py --check
+```
+
+All verification and reproduction commands write only to `--out` (use `runs/...` or a
+system temp directory) and never overwrite `data/`.
+
+### Run the test suite
+
+```bash
+# With pytest-xdist (in requirements-lock.txt / pyproject test extra):
+.venv/Scripts/python.exe -m pytest tests/ -q -n 2 --dist loadfile
+
+# Minimal serial fallback (~2 min):
+.venv/Scripts/python.exe -m pytest tests/ -q
+```
+
+### Re-run search from raw QASM circuits
+
+```bash
+# Replay a deterministic sample of E107 exact rows from benchmark QASM files:
+.venv/Scripts/python.exe -m src.cli reproduce --from-circuits --sample 8 --seed 0 --out runs/repro_search
+
+# Run window landscape search on a QASM directory:
+.venv/Scripts/python.exe experiments/run_window_landscape.py --qasm-dir data/benchmarks/qasmbench_panel/instances --widths 4,8 --horizons 1,2 --max-windows 4 --rule-scope full --state-budget 20000 --out runs/window_smoke
+
+# Run listing-sensitivity comparison (flat vs wire-traversal greedy):
+.venv/Scripts/python.exe experiments/run_listing_sensitivity.py --qasm-dir data/benchmarks/qasmbench_panel/instances --limit 10 --out runs/listing_smoke
+```
+
+### Docker
+
+```bash
+docker build -t qresearch:1.0.0 .
+docker run --rm qresearch:1.0.0
+```
+
+## Canonical data and archive tag policy
+
+1. **Pinned files under `data/` are read-only.** They are SHA-256 locked in
+   `release/release_manifest.json` and checked by `qreach verify` (byte-exact on any
+   OS because `.gitattributes` sets `data/** -text`). Never edit them in place; write
+   new experiments to `runs/<name>/` (gitignored) or a new versioned directory.
+2. **Historical material lives in a local archive tag.** Before the 2026-12-23 cleanup,
+   the full working tree (including 37-entry canonical registry, `docs/review/`,
+   `data/v*` directories, and old `release/` manifests) was tagged locally as
+   **`pre-cleanup-2026-12-23`** pointing to commit **`85e52e3d1fe939c38ad88fbb3340b3a49816ac9f`**.
+
+   ```bash
+   # List archived files without touching your working tree
+   git ls-tree -r --name-only pre-cleanup-2026-12-23 -- data/v13
+
+   # Read an archived file to stdout
+   git show pre-cleanup-2026-12-23:data/DATA_CANONICAL.md
+
+   # Export an archived directory to a temp folder (POSIX; does not touch current repo)
+   mkdir -p /tmp/q_old && git archive pre-cleanup-2026-12-23 data/v11/e31_factorial_pareto | tar -x -C /tmp/q_old
+   ```
+
+   Note: `pre-cleanup-2026-12-23` is a **local** tag (this repository has not been pushed). Two 330 MB
+   `certificates.jsonl` files were Git-LFS blobs in that tag and remain in the local
+   `.git/lfs/objects` cache. The non-venv `.workbuddy` file backup is stored locally at
+   `.workbuddy/archive/workbuddy_pre_cleanup_2026-12-23.zip` (gitignored). Full cleanup
+   accounting is in `docs/research/CLEANUP_2026-12-23.md`.
+
+## Documentation guide
+
+| Document | What it gives you |
 |---|---|
-| `src/` | Reusable circuit and optimization code |
-| `experiments/` | Versioned experiment entrypoints |
-| `data/` | Canonical, sealed, and bounded evidence packages |
-| `analysis/` | Statistical analysis and research figures |
-| `scripts/` | Reproduction, verification, and release checks |
-| `tests/` | Unit, integration, schema, and evidence tests |
-| `docs/` | Current documentation, theory, results, and audit records |
-| `release/` | Hash manifests, receipts, and readiness verdicts |
+| `docs/README.md` | Full documentation index and archive-pointer conventions |
+| `docs/research/CURRENT_SCIENCE.md` | Single live scientific narrative: valid claims, refuted routes, latest frontier, next problems |
+| `docs/research/WEEKLY_PROMPT.md` | Standing operating prompt for future automated/weekly research agents |
+| `data/DATA_CANONICAL.md` | Canonical CSV inventory (35 files / 96,205 rows), schemas, scope boundaries |
+| `docs/reproducibility.md` | Reproducibility tiers, commands, and expected outputs |
+| `docs/verification/cold_start_protocol.md` | Step-by-step cold-start verification on a clean machine or container |
+| `docs/manuscript/evidence_integration_map.md` | Historical `data/v*` -> current `data/` mapping per manuscript section |
+| `docs/theory/THEOREM_REGISTRY.md` | Authoritative theorem IDs, statuses, and claim boundaries |
+| `CONTRIBUTING.md` | Contribution and evidence-change rules |
 
-Start with the [project status](docs/PROJECT_STATUS.md),
-[experiment history](docs/EXPERIMENT_HISTORY.md),
-[documentation map](docs/README.md), and [data guide](data/README.md).
+## Citation and license
 
-## Reproducibility rules
-
-- Canonical data are controlled by `data/DATA_CANONICAL.md` and
-  `release/release_manifest_2026-11-28.json`.
-- Sealed historical evidence is never rewritten to improve a later result.
-- Resource and semantic failures remain visible in receipts.
-- A verifier passing supports only the gate that verifier checks.
-- Generated summaries and figures can be rebuilt from recorded evidence.
-
-See [docs/reproducibility.md](docs/reproducibility.md) for the complete protocol.
-
-## License and citation
-
-The code is released under the [MIT License](LICENSE). Citation metadata are
-available in [CITATION.cff](CITATION.cff).
+Citation metadata is in `CITATION.cff` (version 1.0.0). Licensed under the terms in
+`LICENSE` (see also `SECURITY.md` for reporting vulnerabilities).

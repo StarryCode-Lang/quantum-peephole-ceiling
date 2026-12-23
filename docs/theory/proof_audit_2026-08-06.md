@@ -50,7 +50,7 @@ $$\mathbb{E}[|\mathcal{A}_{\text{adj}}|] = n(d-1)\left[(1-\rho)^2\frac{k_1}{g_1^
 
 Odd-$n$ finite-size corrections (unpaired qubit per layer): replace $\rho$ by
 $\rho(n-1)/n$ in the one-qubit term and $1/(n-1)$ by $1/n$ in the pair
-coverage. **Experimental validation**: E30 (`data/v10/e30/`, 13,500 trials,
+coverage. **Experimental validation**: E30 (`data/canonical/e30_thm1a_wcl_results.csv`, 13,500 trials,
 27 cells over $n \in \{4,5,8\}$, $d \in \{10,20,40\}$, $\rho \in \{0,0.3,0.6\}$):
 max $|z| = 2.86$, median relative error (ρ > 0) = 1.4%. Both the even-$n$
 formula and the odd-$n$ corrections are confirmed.

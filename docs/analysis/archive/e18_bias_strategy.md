@@ -2,7 +2,7 @@
 
 > **Author:** E18 Data-Quality Repair Agent
 > **Date:** 2026-07-17
-> **Companion analysis:** `docs/analysis/e18_failure_analysis.md`
+> **Companion analysis:** `archive:pre-cleanup-2026-12-23/docs/analysis/e18_failure_analysis.md`
 > **Constraint:** original 270-row dataset must be preserved; all corrections carry an audit trail.
 
 ---

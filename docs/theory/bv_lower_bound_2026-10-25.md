@@ -1,8 +1,8 @@
 # BV k+2 — exact achievability verified, optimality partially proven (2026-10-25)
 
 **Status**: theory document, review grade. Companion verifier:
-`scripts/verify_bv_lower_bound.py` (report:
-`docs/review/science_boost/2026-10-25_bv_lower_bound/verification_report.json`,
+`archive:pre-cleanup-2026-12-23/scripts/verify_bv_lower_bound.py` (report:
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-25_bv_lower_bound/verification_report.json`,
 status `ALL_PASS`).
 
 This document supersedes an earlier draft written the same day whose central
@@ -122,9 +122,9 @@ corrected problem is harder.
 
 ## 5. Provenance
 
-- Verifier: `scripts/verify_bv_lower_bound.py`, exact sympy arithmetic over
+- Verifier: `archive:pre-cleanup-2026-12-23/scripts/verify_bv_lower_bound.py`, exact sympy arithmetic over
   $\mathbb{Q}(i, \sqrt2)$; report JSON with per-instance records in
-  `docs/review/science_boost/2026-10-25_bv_lower_bound/`.
+  `archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-25_bv_lower_bound`.
 - Modes and outcomes (2026-10-25): `check_identities` 62/62 PASS ($n \le 5$);
   `monomial` PASS ($n \le 4$); `achievability` 24/24 PASS ($n = 3..10$);
   `exhaustive` 14/14 secrets no-witness ($n \le 3$). Status `ALL_PASS`.

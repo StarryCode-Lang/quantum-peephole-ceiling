@@ -3,7 +3,7 @@
 > claim map in `docs/manuscript/claim_evidence_table.csv`, the canonical data
 > policy in `data/DATA_CANONICAL.md`, and `release/release_manifest.json` are
 > authoritative. Superseded V6 claim maps and limitation prose were removed from
-> this active appendix; wave reports remain available under `docs/review/` as
+> this active appendix; wave reports remain available under `archive:pre-cleanup-2026-12-23/docs/review` as
 > historical provenance.
 
 # Appendix
@@ -18,7 +18,7 @@ partitioned as follows:
 |---|---|---|
 | Listing-conditioned Phase-1 ceiling | E1-E5, E19, E19-extended, E22, E30 | Validated for recorded listing models and families; an exhaustive listing-potential theory remains open. |
 | Phase-2a context dependence | E10, E14, E16, E24 | Phase-2a results do not establish completeness of Phase-2b templates. |
-| Production-compiler comparison | E12, E15, E20, SOTA | E20 remains frozen as-executed; corrected rerun is non-canonical under `data/v11/e20_corrected/`. |
+| Production-compiler comparison | E12, E15, E20, SOTA | E20 remains frozen as-executed; corrected rerun is non-canonical under `archive:pre-cleanup-2026-12-23/data/v11/e20_corrected`. |
 | Phase-2b template library | E26, 2,427 canonical rows | Full-scale evidence covers the implemented library, not the complete template universe. |
 | Ceiling-model robustness | E21, E27, P7 diagnostic | RepetitionCode exposes a learned-model extrapolation failure; the model remains exploratory. |
 | Noise transfer | EHW | Noise-model simulation only; no real-device result is claimed. |
@@ -31,14 +31,15 @@ audit provenance. They must not override the active map above.
 
 ## D. Phase-2b v2 Full-Scale Validation (E26, 2,427 rows)
 
-> **Data:** `data/v8/phase2b_full/` (canonical `phase2b_full_validation_v8.csv`,
-> 2,427 rows; analysis CSVs `family_summary_v8.csv`, `core_question_v8.csv`,
-> `bv_theory_v8.csv`, `bootstrap_ci_v8.csv`; `metadata.json`). **Code:**
-> `src/optimisation/phase2/template_matcher.py` v2.0.0,
-> `experiments/phase2b_full_validation.py`,
-> `tests/test_phase2b_template_matcher.py`. **Reports:**
-> `docs/review/wave1/phase2b.md`, `docs/review/wave5/phase2b_fullgrid.md`,
-> `docs/review/wave6/phase2b_crossfill.md`.
+> **Data:** canonical `data/canonical/phase2b_full_validation_v8.csv`
+> (2,427 rows); derived analysis tables in `data/supporting/phase2b_full/`
+> (`family_summary_v8.csv`, `core_question_v8.csv`, `bv_theory_v8.csv`,
+> `bootstrap_ci_v8.csv`, `metadata.json`). **Code:**
+> `src/optimisation/phase2/template_matcher.py` v2.0.0 (retained);
+> archived historical driver; live test: `archive:pre-cleanup-2026-12-23/experiments/phase2b_full_validation.py`,
+> `tests/test_phase2b_template_matcher.py`. **Archived reports:**
+> `archive:pre-cleanup-2026-12-23/docs/review/wave1/phase2b.md`, `archive:pre-cleanup-2026-12-23/docs/review/wave5/phase2b_fullgrid.md`,
+> `archive:pre-cleanup-2026-12-23/docs/review/wave6/phase2b_crossfill.md`.
 
 ### D.1 Experiment design
 
@@ -106,11 +107,11 @@ open.
 
 ## E. SOTA Compiler Benchmark Update
 
-> **Data:** `data/v6/sota_benchmark/` contains canonical raw runs and the
+> **Data:** `data/canonical/sota_comparison_aggregated.csv` contains canonical raw runs and the
 > aggregate comparison. **Full results:**
 > `docs/results/sota_compiler_benchmark.md`. E20's frozen 1,070-row CSV is
 > as-executed evidence; the corrected `gateset=` and `sx`/`sxdg` pipeline is
-> reproduced separately in non-canonical `data/v11/e20_corrected/`.
+> reproduced separately in non-canonical `archive:pre-cleanup-2026-12-23/data/v11/e20_corrected`.
 
 ### E.1 Corrected Cirq protocol
 
@@ -136,8 +137,8 @@ corrected SOTA pipeline.
 
 ### F.1 E22 shuffle ablation
 
-**Data:** `data/v7/e22/e22_gate_shuffle_ablation.csv` (canonical, 2,240 rows,
-16 families). **Code:** `experiments/gate_shuffle_ablation.py`.
+**Data:** `data/canonical/e22_gate_shuffle_ablation.csv` (canonical, 2,240 rows,
+16 families). **Code:** `archive:pre-cleanup-2026-12-23/experiments/gate_shuffle_ablation.py`.
 
 | Optimizer | Original | Shuffled | WCL | MWU p |
 |---|---:|---:|---:|---:|
@@ -150,8 +151,8 @@ listing-conditioned interpretation rather than a generic gate-order artifact.
 
 ### F.2 E29 multi-seed replication
 
-**Data:** `data/v7/e29/e29_multi_seed_e04_full.csv` (canonical, 800 rows).
-**Code:** `experiments/multi_seed_e04.py`.
+**Data:** `data/canonical/e29_multi_seed_e04_full.csv` (canonical, 800 rows).
+**Code:** `archive:pre-cleanup-2026-12-23/experiments/multi_seed_e04.py`.
 
 | Optimizer | E04 single seed | E29 pooled mean |
 |---|---:|---:|
@@ -167,20 +168,20 @@ reported with the E29 qualification wherever E04 is cited.
 
 ## G. E31 Listing x Phase-2b Full Factorial
 
-**Data:** `data/v11/e31_factorial_pareto/formal_run/final/` (28,152 sealed
-rows). **Code:** `experiments/e31_formal_orchestrator.py` and
-`analysis/e31_listing_phase2b_analysis.py`. **Independent receipt:**
-`release/e31_independent_release_verification_receipt.json`.
+**Data:** `archive:pre-cleanup-2026-12-23/data/v11/e31_factorial_pareto/formal_run/final` (28,152 sealed
+rows). **Code:** `archive:pre-cleanup-2026-12-23/experiments/e31_formal_orchestrator.py` and
+`archive:pre-cleanup-2026-12-23/analysis/e31_listing_phase2b_analysis.py`. **Independent receipt:**
+`archive:pre-cleanup-2026-12-23/release/e31_independent_release_verification_receipt.json`.
 
 E31 crosses 391 unique source circuits from 15 families with LBL, WCL, and
 random-topological listings; two rule sets; three windows; and four budgets.
 The formal panel contains 20,314 successful rows and 6,858 successful semantic
 cells. Its fixed-panel contrast is descriptive, and the 15-family outer-cluster
 inference is supportive only. The earlier
-`data/v11/e31_listing_phase2b/` smoke pilot remains historical and is not used
+`archive:pre-cleanup-2026-12-23/data/v11/e31_listing_phase2b` smoke pilot remains historical and is not used
 for the formal claim.
 
 ---
 
 *Active appendix last updated 2026-08-07. Historical wave reports remain under
-`docs/review/`; canonical data remain pinned by `release/release_manifest.json`.*
+`archive:pre-cleanup-2026-12-23/docs/review`; canonical data remain pinned by `release/release_manifest.json`.*

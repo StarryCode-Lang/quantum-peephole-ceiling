@@ -1,8 +1,8 @@
 # 面板门集的直径、长度下界与阈值标度（2026-10-31）
 
 **性质**：review-grade 理论注记。不在 `release/` 哈希链内。证据包
-`docs/review/science_boost/2026-10-31_panel_diameter/`（E84）与
-`docs/review/science_boost/2026-10-31_threshold_scaling/`（E86）。
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-31_panel_diameter`（E84）与
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-31_threshold_scaling`（E86）。
 本文不改写 `diameter_bound_2026-10-30.md`；该文的 `T-9` 陈述仍然成立，被修正的是它
 **代入的参数**。
 
@@ -57,7 +57,7 @@ E82 的 qiskit 交叉校验当时**通过**了，因为 qiskit 拿到的是同�
 之外没有任何依据。
 
 **两个 CX 方向也都是原生的。** 基翻译器里 `cx` 指任意 control/target 对。这不是假设，是实测：
-冻结的 128 源面板（`data/v16/e45_full_development/qasm`）含 **18,234** 个前向 CX 与
+冻结的 128 源面板（`data/benchmarks/development_grid_qasm/instances`）含 **18,234** 个前向 CX 与
 **6,348** 个反向 CX，128 个文件里 **15 个**至少含一个反向 CX。
 
 **归因**（同一次 BFS 的四个变体，`summary.json: attribution`）：
@@ -160,7 +160,7 @@ python scripts/e86_threshold_scaling.py        # 8 项自检，含 |C_n| 公式�
 
 ## 8 Errata 与增补（2026-11-02，第 22 轮）
 
-原文保留不改；本节逐条覆盖。证据：`docs/review/science_boost/2026-11-02_three_qubit_diameter/`（E88）、
+原文保留不改；本节逐条覆盖。证据：`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-11-02_three_qubit_diameter`（E88）、
 `2026-11-02_panel_price_recheck/`（E87）、`2026-11-02_literature_scan/`（E89）。
 
 ### 8.1 `LF-C1` 降级（覆盖 §4 与 §6 第二条）

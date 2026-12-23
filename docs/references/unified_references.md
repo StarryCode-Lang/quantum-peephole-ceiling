@@ -226,7 +226,7 @@
 
 [74] ~~Removed: duplicate of [59] (Hietala et al., VOQC, POPL 2021). See [59].~~
 
-[81] ~~Removed: fabricated/misattributed citation. arXiv:2210.12035 is an unrelated computer-vision paper, not a quantum-circuit-optimization survey. See `docs/review/wave1/universal_law.md`.~~
+[81] ~~Removed: fabricated/misattributed citation. arXiv:2210.12035 is an unrelated computer-vision paper, not a quantum-circuit-optimization survey. See `archive:pre-cleanup-2026-12-23/docs/review/wave1/universal_law.md`.~~
 
 ---
 

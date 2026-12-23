@@ -1,243 +1,68 @@
-# Theorem Registry
+# Theorem Registry (Clean Snapshot, 2026-12-23)
 
-**为什么存在**：2026-10-29（第 19 轮）发现仓库里同时存在**三套互不兼容的定理编号**，
-同一个 "Theorem 5" 在不同文档里指三个不同命题。手稿正文写 "Theorem 5"、理论文档也写
-"Theorem 5"，审稿人按编号查证会对不上。
+**Purpose:** Single authoritative index resolving historical numbering collisions.
+Always cite namespaced IDs (`MS-*`, `FR-*`, `EX-*`, `CL-*`, `BV-*`, `DF-*`, `T-*`,
+`PD-*`, `LF-*`, `RG-*`), never bare `"Theorem N"`. New theorems must be added here
+(with statement, document path, status, and evidence) before appearing in prose.
 
-**规则**：任何引用都必须用本表的 **ID**，不得只写 "Theorem N"。ID 一经分配不再复用。
-新增定理先在此登记，再写入正文。
+**Global scope warning (R31/R32):** unless explicitly stated otherwise, engine-backed
+claims use the **frozen Quartz-derived rule library** and the **syntactic
+`_commutes` predicate** in `src/`. Semantic commutation (`semantically_equivalent`
+up to global phase) is strictly broader on `cnot_dihedral` windows, so
+`EXACT_H_LOCAL_OPTIMUM` / `depth = ∞` inside the engine must **not** be reported as
+semantic unreachability without a separate unitary/matrix oracle argument.
 
-- `MS-*`：手稿（`docs/manuscript/manuscript.md`）的编号，**只在该文档内有效**。
-- `FR-*`：`docs/theory/formal_results.md` —— 定理的**权威来源**。
-- `EX-*` / `CL-*` / `RG-*` / `BV-*` / `DF-*`：专题文档，各自独立编号。
-- `T-*`：尚未定稿的候选定理。
+## 1. Foundational and manuscript theorems (`FR-*` authoritative, `MS-*` manuscript-only)
 
----
-
-## 1. 编号冲突（这就是本表要解决的问题）
-
-| 裸编号 | 手稿 `MS-*` | `CL-*`（闭包） | `DF-*`（判定边界） |
+| ID | Statement (summary) | Status (2026-12-23) | Source / evidence |
 |---|---|---|---|
-| Theorem 1 | 相邻逆对密度 + LBL 空动作空间 | 跨度局部性（可曝光对） | （引用 `EX-1`） |
-| Theorem 5 | 手稿自有编号（Phase-2 相关） | 不动点证书 | **判定边界（序类/内容类）** |
-| Theorem 6 | Aaronson–Gottesman 规范形天花板 | — | **完备性价格下界** |
+| `MS-1(a)` / `FR-1a` | Adjacent inverse-pair density under WCL (`E|A_adj| = n(d-1) p_cancel`, corrected `k_1` / 2q factor) | **Holds** (formula corrected 2026-08-06) | [formal_results.md](formal_results.md); E30 (13,500 trials, 27 cells, median rel. err. 1.4%); manuscript §3.2 |
+| `MS-1(b)` | LBL makes Phase-1 action space empty for `n >= 2` (`R_1 = 0`) | **Holds under stated generator/listing contract** (not a property of DAG IRs or arbitrary layered encodings) | [formal_results.md](formal_results.md); E1 (25,000 trials), E19 (10,000 rows); manuscript §3.2 |
+| `MS-2` / `FR-2` | Phase-1 ceiling equivalence across Greedy/SA/GA/RLS | **Partial**: Greedy predicate holds (`FR-2` narrow); general optimizer-independent ceiling **refuted** by 3-gate SWAP+REMOVAL counterexample; random-optimizer fitness counterexamples exist | [formal_results.md](formal_results.md), [framework.md](framework.md); E29; manuscript §4.1 |
+| `MS-2c` / `FR-2c` | INSERTION cascade lemma: inserting `k` pairs removes at most `2k` gates | **Holds** | [formal_results.md](formal_results.md) |
+| `MS-2d` / `FR-2d` | Net gain of INSERTION+SWAP+COMMUTATION bounded by pre-existing exposable pairs (restricted premises) | **Holds under stated premises** (earlier per-wire factorisation variant withdrawn) | [formal_results.md](formal_results.md) |
+| `MS-6` | Phase-1 action space empty on Aaronson–Gottesman canonical-form generators | **Holds** | E23 (160 circuits, 0.000%); manuscript §6.1. Note: an earlier *nonempty* AG generator generality claim was refuted before sampling fix (n=2, seed=35) and withdrawn. |
+| `MS-7` / `FR-7` | Explicit circuit family with Ω(1) Phase-2a advantage | **Holds** (constructive, artificially structured family) | [formal_results.md](formal_results.md); E10/E14 |
+| `MS-9` / `FR-9` | Constructive Phase-2b advantage on BV oracles reaching `k+2` gates (ratio `2n/(3n+2)`) | **Construction holds; global `k+2` optimality NOT proved for all `n`** (measured 80/80 for `n <= 10` only) | [formal_results.md](formal_results.md), [bv_lower_bound_2026-10-25.md](bv_lower_bound_2026-10-25.md); E26 |
+| — (withdrawn) | Thm 5 proof, general Thm 6, Thm 8, Conj. C1, CODP QMA-hardness | **Withdrawn or incomplete — do not cite** | See [README.md](README.md) §2 and archived proof audit (`git show pre-cleanup-2026-12-23:docs/theory/proof_audit_2026-08-06.md`) |
 
-三者不可互换。`DF-6` 与 `MS-6` 尤其危险：一个是"完备性价格"，一个是"AG 规范形天花板"。
+## 2. Exposability, closure, and completeness-price results
 
----
-
-## 2. 登记表
-
-### 2.1 手稿（只在该文档内有效）
-
-| ID | 陈述（一句） | 状态 | 证据 |
+| ID | Statement (summary) | Status | Source / evidence |
 |---|---|---|---|
-| `MS-1` | 相邻逆对密度公式；LBL 下 Phase-1 动作空间对 n≥2 为空 | 成立（1(b) 有条件，见 §1.2 限定） | E1（25,000 trials）、E19、E30 |
-| `MS-2` | Phase-1 归约天花板：Greedy/SA/GA/RLS 在同一动作空间上等价 | 部分成立（随机优化器 fitness 反例，§6.1.1） | E29 |
-| `MS-2c` | INSERTION 级联引理：插入 k 对门最多移除 2k 个 | 成立 | 形式证明 |
-| `MS-2d` | INSERTION+SWAP+COMMUTATION 的净收益不超过既有可曝光对数 | 成立 | 形式证明 |
-| `MS-6` | Aaronson–Gottesman 规范形下 Phase-1 动作空间为空 | 成立 | E23（160 电路，0.000%） |
-| `MS-7` | 存在显式电路族，Phase-2 优势 Ω(1) | 成立 | 构造 + E10/E14 |
-| `MS-9` | BV oracle 族上 Phase-2b 达到 k+2 门 | 成立（n≤10 实测；n≥4 最优性未证） | E26（80/80） |
+| `EX-1` | A cancellable pair becomes adjacent via commutation iff every intervening gate commutes with **both** endpoints; horizon `h* = D + 1` | **Proved and verified** (syntactic `_commutes` scope) | [exposability_criterion_2026-10-23.md](exposability_criterion_2026-10-23.md); E56/E57/E72 |
+| `CL-L1`, `CL-L2` | Span locality; disjoint spans do not interfere | **Proved** | [closure_termination_and_optimality_2026-10-24.md](closure_termination_and_optimality_2026-10-24.md) |
+| `CL-2` | Single closure pass = interval scheduling; greedy by right endpoint optimal | **Proved** (optimal w.r.t. non-overlapping closures in one pass, not global landscape) | Same doc; E60 |
+| `CL-C1` | Shipped distance-order key has no optimality guarantee | **Proved (negative result, 3-interval counterexample)** | Same doc |
+| `CL-3`, `CL-4` | Termination in `<= m0/2` passes, `O(m0^2 w)`; **fixpoint certificate** for single-pair closure | **Proved** (single-pair closure only — does **not** imply multi-gate template saturation) | Same doc; E59 |
+| `DF-5` | Order-class exposability decidable in `O(m·w)`; beyond order class, remaining gains depend on rule library | **Proved** (`L0` level; see `DF-7` for `L1/L2` empirical extension below) | [decidability_frontier_2026-10-28.md](decidability_frontier_2026-10-28.md); E72 |
+| `DF-6` | Local-rigidity lower bound on completeness price for libraries with source length `<= L0` | **Lower bound holds**; original "`L* = 4`" empirical reading **superseded by `DF-6e`** | Same doc (§6 erratum) |
+| `DF-6e`, `DF-6f` | On full Clifford generating set `L* = m`; width-1 fragment `⟨h,x⟩` has order **8**, not 24 | **Proved / verified** | Same doc §6, E75/E78 |
+| `BV-A`, `BV-B`, `BV-C` | BV non-monomiality (all `n`), Schmidt bound (all `n`), Case-B exclusion (`n <= 3` exhaustive) | **Proved** | [bv_lower_bound_2026-10-25.md](bv_lower_bound_2026-10-25.md) |
+| `RG-L1`, `RG-P1`, `RG-P2` | Phase-polynomial support lower bound (`RG-L1` literature fact from `2610.01024`); reorder/content gap decomposition; two content mechanisms + counterexample to "same monomial ⇒ exposable" | **`RG-L1` literature fact; `RG-P1/P2` proved/measured**; Hadamard-annihilation wall (segment-sum not unitary invariant, 54/128 counterexamples) | [rotation_gap_2026-10-25.md](rotation_gap_2026-10-25.md); E62/E63 |
 
-### 2.2 权威来源 `formal_results.md`
+## 3. Length ladder, diameter, and pattern-span arc (`T-*`, `PD-*`, `LF-*`)
 
-| ID | 陈述 | 状态 |
-|---|---|---|
-| `FR-2` | Greedy 谓词结果，及其被否证的一般化 | 部分（一般化已撤回） |
-| `FR-7` | 显式常数 Phase-2a 优势族 | 成立 |
-| `FR-2c` / `FR-2d` | 同 `MS-2c` / `MS-2d`（同一命题，手稿为其副本） | 成立 |
-| `FR-9` | all-ones BV 的构造性 Phase-2b 优势 | 成立 |
+This arc had three successive corrections — **cite only the final status in column 3**:
 
-> `MS-2c/2d/9` 与 `FR-2c/2d/9` 是**同一命题的两份文本**。引用时用 `FR-*`（权威），
-> 手稿内可用 `MS-*` 但须在参考文献表注明映射。
+| ID | Statement (summary) | Final status (2026-12-23) | Source / evidence |
+|---|---|---|---|
+| `T-7` | Universal length ladder `L*(m) = m` for all `m` | **Refuted for `m >= D+2`** (holds only for `m <= D+1`) | Refuted by `T-9-C2`; original note [length_ladder_2026-10-29.md](length_ladder_2026-10-29.md) is superseded |
+| `T-8` | Pair-rule naming-level self-inverse predicate misses parameterised rotation pairs (`rotation_zero`/`rotation_merge`) | **Implementation-level finding (holds)** — does not alter `EX-1` | E80 (954/1,564 FN rows). *Note:* the current `src/window_search.py::_pair_rule` labels rotation merge/zero rules explicitly; syntactic `_commutes` still governs span commuting. |
+| `T-9`, `T-9-C2` | Diameter bound `L*(m) <= min(m, D+1)`, hence completeness price = 0 for `L >= D+1` | **Proved and tight for the measured fragments** | [diameter_bound_2026-10-30.md](diameter_bound_2026-10-30.md); E82 (`W2` `D=7`, `Q1` `D=4`) |
+| `PD-1`, `PD-2` | 2-qubit Clifford diameter on `{h,x,rz,cx}` is **9** (not 7 — 7 was an index-10 subgroup of 1,152 elements); `D` depends on `(group, generator set)` | **Proved (exact BFS + Qiskit cross-check)** — supersedes `T-9`'s numerical `D` on 2q, not `T-9`'s formula | [panel_diameter_and_length_floor_2026-10-31.md](panel_diameter_and_length_floor_2026-10-31.md); E84 |
+| `LF-1`, `LF-C1`, `PD-3` | Length `D+1` locally rigid witness forces strictly positive price for `L <= D`; `L_min(n) = Ω(n²/log n)` (asymptotic itself in literature `2607.22248`, project contribution = length-budget connection); redundant generators can leave `(group, D)` unchanged while changing rigidity price | **Proved (counting / exact enumeration)**; asymptotic formula credited to literature | Same doc + §8 errata; E86/E88/E89 |
+| `PR-1`, `AX-1` | Price decomposition `P = P_len + P_cov` and first-step axis split (`cost_delta < 0` vs `= 0`) | **Accounting identity / definitional partition — NOT theorems** (`P_cov` is `P_total - P_len` by definition) | Archived innovation-scan notes (`pre-cleanup-2026-12-23:docs/review/science_boost/2026-11-02_innovation_scan.md`, `2026-11-04_innovation_scan.md`); E87/E90 |
+| `RF-1` | Rigidity-count law `ρ(m, L) = (V(m,L) - G_m)/(A^m - G_m)` | **Exact combinatorial count**; geometric decay rate `λ ≈ 0.58` is **empirical, unproved**; rigidity density and price are not monotonically linked (`RF-1-C1` counterexample) | Archived note `pre-cleanup-2026-12-23:docs/review/science_boost/2026-11-04_innovation_scan.md`; E91 |
+| `DF-7` | `L0` span / `L1` (one neutral move) / `L2` (two neutral moves) decidability ladder | **Empirically verified on frozen panel with 0 false positives and exact depths; `L1/L2` soundness is constructive** (neutral prefix cannot increase cost); recall 0.9846 / 0.9945 / 0.9970 — **not 100% recall** | Archived note `pre-cleanup-2026-12-23:docs/review/science_boost/2026-11-13_innovation_scan.md`; E103 |
+| `T-10` | Pattern-span theorem: `1 + Σ g_k` moves suffice for `L >= 2` under adjacent-gap commutation | **Refuted for `L >= 3` by E110** (only 10/204, all `L = 3`, satisfied `1 + Σ g_k`). `L = 2` part survives and equals `EX-1`. | [pattern_span_theorem_2026-11-30.md](pattern_span_theorem_2026-11-30.md) (superseded text); E110 |
+| `T-10'` | Weighted bound `depth = 1 + Σ g_k·min(k, L-k)` (and later `depth <= H'`) under adjacent-pattern-gate commutation | **Falsified as stated — withdrawn.** Proof pushed fillers across *outer* pattern gates `s_1..s_{k-1}` that the hypothesis never constrained to commute. Earlier "0/543 violations" used fresh-ancilla `h` fillers commuting with **all** `L` gates (non-discriminating control). Live-frozen-rule falsification confirmed in R32 on 717 archived `data/v21` instances: **173 bound violations (L≤4: 18, L=5: 155), 0 truncated, negative controls 717/717** (local P1 reproduction, two runs byte-identical; earlier W1 report of 160 violations + 19 L=5 truncations is superseded by the untruncated count; exact archived run summary in tag `pre-cleanup-2026-12-23` under `data/v21`). | [pattern_span_premise_correction_2026-12-07.md](pattern_span_premise_correction_2026-12-07.md); R32 archive tag `data/v21` and `docs/research/reviews/r32_round_report.md`. **External-validity boundary (W3 census, still valid):** on MQT + QASMBench 16,085 windows / 43,486 premise-satisfying occurrences, **0** outer-blocker occurrences were observed — this is a **theorem-premise defect**, not a demonstrated real-corpus compiler regression. |
+| `T-10''` (`C28`) | **Conditional upper bound**: for `λ_k = k` if every filler in gap `k` commutes with all left pattern gates `s_1..s_k` (`∞` otherwise), `ρ_k = L-k` if commutes with all right pattern gates `s_{k+1}..s_L` (`∞` otherwise), `c_k = min(λ_k, ρ_k)`, then `depth <= 1 + Σ_k g_k·c_k` (in trace-reachable move count / adjacent swaps) | **Proved under these strengthened side-wise hypotheses** (W1 proof complete; bubble-sort construction verified 543/543 exact match to exhaustive BFS minimum on C27 listings). Conditions decidable pre-search; **equality does NOT hold** (6 full-commute instances have `depth = H'-1`, and `depth` is not a function of `(L, gaps)`); scope is frozen library + frozen syntactic engine. | [pattern_span_premise_correction_2026-12-07.md](pattern_span_premise_correction_2026-12-07.md) §4; R32 `C28` wording note: earlier "`depth = ∞`" phrasing was retracted in E135 (`H'+1 = 4`: 1/13 finite depth 4, 12/13 no escape within depth `<= 4` — violation count 13/13 unchanged; "no escape within horizon" ≠ infinite depth). |
 
-### 2.3 专题文档
+## 4. Claim-admissibility quick rules
 
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `EX-1` | `exposability_criterion_2026-10-23.md` | 可消去对可被交换律带到相邻 ⟺ 中间每个门与两端独立；所需视野 `h* = D+1` | 成立 | E56（128/128 replay）、E57、E72（38,008 例 0 假阳性） |
-| `CL-L1` | `closure_termination_and_optimality_2026-10-24.md` | 跨度局部性 | 成立 | 形式证明 |
-| `CL-L2` | 同上 | 不相交跨度互不干扰 | 成立 | 形式证明 |
-| `CL-2` | 同上 | 单趟闭包 = 区间调度；按右端点贪心最优 | 成立 | 形式证明 + E60 |
-| `CL-C1` | 同上 | 出厂的 distance-order 键无最优性证明（三区间反例） | 成立（负结果） | 反例 |
-| `CL-3` | 同上 | 终止于 ≤ m₀/2 趟，O(m₀²w) | 成立 | 形式证明 |
-| `CL-4` | 同上 | **不动点证书**：可曝光集为空 ⇒ 任意长交换序列都不能暴露新的可消去对 | 成立 | 形式证明；E59 |
-| `RG-L1` | `rotation_gap_2026-10-25.md` | 相位多项式片段内 `R ≥ \|supp(f)\|` | 文献结论（`2610.01024`），本项目只新增用途 | — |
-| `RG-P1` | 同上 | 间隙 = reorder + content，两者可计算 | 成立 | E62 |
-| `RG-P2` | 同上 | 内容类的两种机制 + 对"同单项式 ⇒ 可曝光"的反例 | 成立 | E62/E63 |
-| `BV-A` | `bv_lower_bound_2026-10-25.md` | 非单项式性（所有 n） | 成立 | 形式证明 |
-| `BV-B` | 同上 | Schmidt 界（所有 n） | 成立 | 形式证明 |
-| `BV-C` | 同上 | Case-B 排除（n ≤ 3，穷尽） | 成立 | 穷尽枚举 |
-| `DF-5` | `decidability_frontier_2026-10-28.md` | **判定边界**：序类内可曝光性 O(m·w) 完全可判定且深度精确；序类耗尽后剩余收益只能来自规则库 | 成立 | E72（76,236 窗，0 假阳性） |
-| `DF-6` | 同上 | **完备性价格下界**：源长度 ≤ L₀ 的库对局部 L₀-刚性的 listing 无合法动作 | 成立（下界）；**经验解读已被 `DF-6e` 修正** | E73/E75 + `DF-6e` |
-
-### 2.4 2026-10-29 的修正与新增
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `DF-6e` | `decidability_frontier_2026-10-28.md` §6 erratum | `DF-6` 的"阈值 = 4"读法错误：在完整 Clifford 生成集上 `L* = m`（m=5: 4.63%/3.82%；m=6: 2.06%） | 成立 | E78 |
-| `DF-6f` | 同上 §6.1 | `DF-6` 的 1 比特片段是 8 阶群 ⟨h,x⟩，不是 24 元 Clifford 群 | 成立 | E75 `part_b.fragment.classes = 8` |
-| `T-7` | `length_ladder_2026-10-29.md` | **长度阶梯**：对每个 m，存在长度 m 的 listing 使任何长度 ≤ m−1 的单调重写库都无合法动作 | **已否证一般形式**：仅在 `m ≤ D+1` 成立，`m ≥ D+2` 为假（`T-9` 推论 2）。m = 5,6,7,8 的实测保留 | E78（4,664 @m=6）、E81（7,056 @m=7）、E82（`LR_9 = 0`） |
-| `T-8` | 候选（未定稿） | **判据实现边界**：`EX-1` 的判据只覆盖命名级自逆消去，不覆盖参数化旋转对（`rotation_zero`/`rotation_merge`） | 成立（实测分解）；**这是实现层命题，不改 `EX-1` 本身** | E80（954/1,564 FN 行；recall 0.9605 → 0.9846） |
-
-### 2.5 2026-10-30 的修正与新增
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `T-9` | `diameter_bound_2026-10-30.md` | **直径界**：`L*(m) ≤ min(m, D+1)`，`D` = 片段 Cayley 直径；故 `P(L,m) = 0` 对所有 `L ≥ D+1` | **已证（三行），且两端取等** | E82：`W2` `D=7`、`L*(8)=8`；`Q1` `D=4`、`L*=5`（E80-A） |
-| `T-9-C2` | 同上 §2 推论 2 | `T-7` 在 `m ≥ D+2` 处为假：长度 `D+1` 的窗口必非测地 | 已证 | E82 `LR_9 = 0`（定理 + 实测） |
-
-### 2.6 2026-10-31 的修正与新增（第 21 轮）
-
-`T-9` 的**陈述**成立，但它代入的 `D` 来自一个 1,152 元子群（2 比特 Clifford 群是 11,520 元）。
-下列条目取代 `T-9` 在 2 比特上的**参数**，不取代 `T-9` 本身。
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `PD-1` | `panel_diameter_and_length_floor_2026-10-31.md` | 面板门集 `{h,x,rz,cx}` 的 2 比特 Clifford 直径 `D = 9`，阈值 `10`；第 20 轮的 `7` 属于指数 10 的子群 | **已证（精确 BFS + qiskit 逐位）** | E84（19 自检，7/7 片段与 qiskit 一致） |
-| `PD-2` | 同上 §2 | `D` 是（群, 生成元）**对**的函数：加 `s` 群 1,152→11,520 而 `D` 7→9；去反向 `cx` `D` 9→11；去 `x` `D` 9→10 | 已证 | E84 四变体 + 面板 CX 普查（18,234 / 6,348） |
-| `LF-1` | 同上 §3 | **长度下界**：若存在长度 `D+1`、每个真窗口测地的词，则任何最大源长度 `≤ D` 的库在 `m = D+1` 上价格严格为正 | **已证（两行）** | E84 见证：面板长度 10 / 距离 8；`W2` 长度 8 / 距离 6 |
-| `LF-C1` | 同上 §4 | **阈值标度**：`L*(n) ≥ L_min(n) = min{L : Σ_{k≤L} g(n)^k ≥ |C_n|}`，`g(n)=n²+3n`，故 `L* = Ω(n²/log n)`；`L_min(3)=7>5` | 已证（计数） | E86（8 自检，`|C_n|` 三点校验） |
-
-> `T-9` 与 `PD-1` 的关系：`T-9` 给上界 `L* ≤ D+1`，`PD-1` 给 2 比特的 `D`，`LF-1` 给下界。
-> 三者合起来才是"阈值 = `D+1`，且 `D` 依赖门集与 `n`"。
-
-### 2.7 2026-11-02 的修正与新增（第 22 轮）
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `PD-3` | `panel_diameter_and_length_floor_2026-10-31.md` §8（errata） | 加入冗余生成元可以**不改变**群阶与直径，却**改变距离分布**；故阈值（`D+1`）对生成元集稳健，价格不稳健。每个价格数字必须连同生成元集报告 | **已证（实测反例）** | E88：1q 加 `sdg` `D` 4→3；2q 加 `sdg` `D` 9→9 但 d=5 层 2,465→2,926、d=8 层 706→328 |
-| `PR-1` | `docs/review/science_boost/2026-11-02_innovation_scan.md` §2.1.1 | **价格分解**：`P(m,L) = P_len(m,L) + P_cov(lib,L)`；`P_len(m,L) = 0` 当 `m ≤ L`，`m = D+1` 上严格为正（`LF-1`） | **恒等式 + 两个实测点**（不是定理） | E87：`P_len(5,5) = 0.00%`、`P_len(6,5) = 4.03%`；`P_cov(出厂库,5) = 56.07pp` |
-| `LF-C1`（改判） | 同上 §4 | 渐近陈述 `Θ(n²/log n)` **已在文献**（`2607.22248` 摘要原话）；本项目贡献降级为"把它接到长度预算上" | **降级：文献事实 + 用法** | E89 覆盖扫描 + `2607.22248` 摘要 |
-
-> `PR-1` 的 `P_cov` 项按定义是 `P_total − P_len`，所以分解本身是**记账恒等式**，不是定理。
-> 可证的部分只有 `P_len` 的两端（`m ≤ L` 时为 0；`m = D+1` 时为正）。不要把 `PR-1`
-> 当作新定理引用。
-
-### 2.8 2026-11-04 的修正与新增（第 23 轮）
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `AX-1` | `docs/review/science_boost/2026-11-04_innovation_scan.md` §3.2 | **轴划分**：任意 listing 的任意一次逃逸，第一步要么 `cost_delta < 0`（内容优先），要么 `= 0`（序优先）；两类互斥且穷尽 | **定义展开，不是定理**。引用时必须写成 "partition (by definition)"，不得写成 Theorem | E90：20,002 个逃逸窗口 = 19,303 内容优先 + 699 序优先 |
-| `RF-1` | 同上 §2.2 | **刚性计数律**：`ρ(m,L) = (V(m,L) − G_m)/(A^m − G_m)`，`V` = 所有长度 ≤ L 窗口测地的词数；`ρ(D+1, D) > 0`（`LF-1` 的定量版），`ρ(L,L) = 0`（`T-9` 一致），面板群 m ≥ 8 时按 λ ≈ 0.58 几何衰减 | **实测（精确计数，无采样）**；衰减率 λ 是经验值，无证明 | E91：`(10,9)` 上 20,568/10¹⁰；`ρ(7,5) = 6.03%`；E87 两个分母逐位复现 |
-| `RF-1-C1` | 同上 | **`ρ` 与价格无序**：`ρ` 只依赖 (片段, L)，价格还依赖搜索契约的 cost-delta 剖面；E87 的 4.03% < 合并 `ρ` 的 4.83%，故"局部不可约 ⇒ 价格"不成立 | **实测反例** | E75 `actions_for(strictly_reducing=False)`；E91 §2 |
-
-> `AX-1` 与 `RF-1` 的关系：`AX-1` 是语言，`RF-1` 是内容轴的度量。`AX-1` 的价值在于
-> **强制每个实验报告自己属于哪一类**——E90 是本项目第一次这么做。
-
-### 2.9 2026-11-13 的修正与新增（第 26 轮）
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `DF-7` | `docs/review/science_boost/2026-11-13_innovation_scan.md` §2.2 | **可判定性阶梯**：`L0` = 交换跨度判据（`EX-1`/`DF-5`，`h* = D+1`）；`L1` = 先做一步**代价中性**动作再看跨度；`L2` = 两步。三级都在冻结面板上 **0 假阳性**，且预测深度逐条精确（100%） | **实测（`L0`/`L1`/`L2` 已完成）**；`L1`/`L2` 的可靠性是构造性的（中性前缀不降代价 ⇒ 其后的跨度证书仍给出更便宜的状态），不是经验性质 | E103：38,962 / 39,356 / 39,454（recall 0.984585 / 0.994542 / 0.997018），FP 恒 0，深度精确 38,962/38,962、39,356/39,356、39,454/39,454 |
-| `DF-7-C1` | 同上 §2.2 | **残余二分解**：`L2` 之上剩下的 106 窗 = **76 个需先爬 +1** + **30 个由模板规则化简**；爬坡的 76 个与冻结 `window_results.csv:barrier_height = 1` **逐行一致（0 处不符）** | **实测 + 冻结列交叉验证** | E103 Part D：`barrier_cross_check_mismatches = 0`；39,572 逃逸行中 `barrier_height = 1` 恰 76 行（0.1921%） |
-| `DF-7-C2` | 同上 §2.3 | **"无爬坡"的两个对象**：源级 69/69 峰值不超过基线（E101）；窗口级 39,496/39,572（99.81%）为 0，76 条为 +1。两者不可互相替换 | **实测（口径规则）** | E101 + E103 Part D |
-| `T-10`（候选） | 同上 §3.2 / §4 P0-2 | **模式跨度定理**：模式长度 `L` 的规则，若其出现位置 `p_1<…<p_L` 的每个间隔 `g_k = p_{k+1}−p_k−1` 内的门都与模式两端独立，则所需动作数恰为 `1 + Σ_k g_k`；否则该出现不可达。`L = 2` 时退化为 `EX-1` 的 `h* = D+1` | **候选（未定稿）**。证明与 `EX-1` 同构（交换生成 + 依赖阻挡），两行；未写成文 | 待写；验证集 = E103 的 106 个残余窗（其中 30 个非爬坡的正是模板类） |
-
-> **为什么 `T-10` 值得单列**：`EX-1` 只覆盖 `L = 2`，而冻结库 1,488 条规则中 1,426 条（95.8%）
-> 的模式长度 ≥ 3（声明 scope `e44_core_v1` 的最大源长度是 4，见 `D10`）。
-> 也就是说，**现有理论覆盖了库的 4%**；`T-10` 是把这个覆盖率补到 100% 的唯一已知路径。
-
----
-
-### 2.10 2026-11-30 的定稿与新增（第 27 轮）
-
-| ID | 文档 | 陈述 | 状态 | 证据 |
-|---|---|---|---|---|
-| `T-10` | `docs/theory/pattern_span_theorem_2026-11-30.md` §2–§3 | **模式跨度定理（L=2 部分保留）**：模式长度 `L` 的出现位置 `p_1<…<p_L`，若每个间隔内的门都与两端 `s_k`/`s_{k+1}` 交换，则所需交换数恰为 `G = Σ_k(p_{k+1}−p_k−1)`，应用该规则的最小动作数为 `1+G`；否则该出现经交换不可达 | **已撤回（L>=3 定量部分，2026-12-01）**。`L=2` 部分仍成立并退化为 `EX-1`；`1+Σg_k` 只在 10/204 条上成立（全部 `L=3`），`L>=4` 全部不成立，修正见 `T-10'` | E110 round 1（`docs/review/science_boost/2026-12-01_w1_theory/`）；原验证集 = E103 的 106 个残余窗 |
-| `T-10-C1` | 同上 §2 | **效应量推论**：若目标词长 1，一次应用恰省 `L−1` 门 | **已证（单次应用）**；**窗口级不可直接套用**——窗口 saving 是视野内多步路径的最小值，与单次动作不同量纲（`D19`） | `E105` Part E/G：窗口级 exact 23.7%（预测均值 1.33 vs 实测 2.52），差异全部来自量纲与模板不可见性 |
-| `T-10-V1`（验证状态） | 同上 §5 | `T-10` 的**实测覆盖**：`L=2` 在自有面板（39,572 窗）、MQT 30 电路、QASMBench 24 电路（2,406 窗）三个独立基准上 **FP 恒 0、深度逐条精确**；`L≥3` **原式已被 E110 推翻**，修正版 `T-10'` 的 98 条目标模板收尾双向证书 98/98、EXACT_* 81/98，23 条非隔离 MATCH、6 条 MISMATCH（0/6）、77 条 VACUOUS，负对照 0.851 | **`L=2` 已验；`L>=3` 原式撤回；`T-10'` = 证明 + 双向证书 98/98（EXACT_* 81/98，n>=200 未达成）** | `E103`、`E97`、`E105`、`E110` |
-| `T-10'` | `docs/review/science_boost/2026-12-01_w1_theory/proposed_theorem.md` §2–§3 | **加权模式跨度定理（修正版）**：出现位置 `p_1<…<p_L`，`g_k = p_{k+1}−p_k−1`；若每个 gap 内的门与 `s_k`、`s_{k+1}` 交换，则所需动作数恰为 `depth = 1 + Σ_k g_k·min(k, L-k)`。机制：位置势函数 `Φ = Σ_k g_k·min(k,L-k)`，一次交换至多把 `Φ` 减 1；gap k 内任一门要离开跨度，必须越过左侧 k 个或右侧 `L-k` 个模式门之一，故至少 `min(k,L-k)` 次；逐侧外推达到下界 | **已证（交换域）**：下界为逐门离开跨度的最少交换数；上界为向较近一侧外推。`L=2` 逐字退化为 `EX-1`（`min(1,1)=1`）；`L=3` 与原式重合（`min(1,2)=min(2,1)=1`）；`L>=4` 与原式分道 | 证明见 `proposed_theorem.md` §3；E110：原式仅 10/204 成立；修正式 98 条目标模板收尾双向证书 98/98、EXACT_* 81/98，23 条非隔离，6 条 MISMATCH（0/6），77 条 VACUOUS；25 行 certified 无 exact 支撑；下界 203/204 exact（197/204 exact-no-escape），负对照 40/47=0.851（`n>=200` 未达成） |
-
-> **`T-10` 的引用规则**：可以写"已证"，**不得**写"已在库的 100% 上验证"。
-> 覆盖率是理论性质；`L≥3` 的定量验证是本表下行 `T-10-V1` 的未完成项。
-
-> **2026-12-01 修正（第 28 轮，E110）**：`T-10` 的 `L>=3` 定量断言 `1+Σg_k` 已被
-> **10/204 条成立（全部 `L=3`），`L>=4` 全部不成立**。`L=3` 恰好仍成立（`min(1,2)=1`）；`L>=4` 的中间 gap 需要
-> `min(k,L-k)` 次穿越，不是 1 次。引用 `L>=3` 时必须写 `T-10'`，且只能写"交换域已证 +
-> 98 条目标模板收尾双向证书 98/98、EXACT_* 81/98，n>=200 未达成"；**不得**写"204 条已验"或"原式在 L>=3 成立"。`L=2` 的既有证据
-> （E103/E97/E105）逐字不变，按 `EXTEND` 处理，不重建。
-
-> **2026-12-03 作用域修正（第 29 轮，主控对冻结 `instances.csv` 的独立重算 + E116）**：
-> `T-10'` 的 `depth = H'` **作为等式不成立**。对 127 条 depth 已知的实例重算得：
-> `depth > H'` **0 条**（即 `H'` 是**有效上界**）；`depth == H'` **121 条**；`depth < H'` **6 条**
-> （`L=4, gaps=1;2;1` 5 条，由其它 `quartz_v1` 模板在 depth 6 收尾；`L=5, gaps=1;1;1;1` 1 条，
-> `pair_v1.self_inverse` 在 6 处 `EXACT_ESCAPE`）。
-> 因此登记为：**`T-10'` =（i）上界 `depth <= 1+Σ_k g_k·min(k,L-k)`（127/127 无反例）；
-> （ii）条件等式：在"目标模板自身收尾"的子集上取等（121/127）**。
-> 引用规则：可以写"上界已证 + 条件等式"；**不得**写"`depth` 恰等于 `H'`"，也不得把
-> 6 条 `<H'` 行解释成"别的规则先收尾"就当作等式成立——其中 1 条是 `EXACT_ESCAPE` 硬反例。
-> **2026-12-03 追加（E116 + 反例族）**：更根本的反驳是——**depth 不是 `(L, gaps)` 的函数**。
-> 同一 `L=4, gaps=1;2;1` 的 28 条规则上，实测 depth 取 **{4,5,6,7}**；`L=4, gaps=1;1;1` 取 **{3,4,5}**。
-> 因此不能把 `T-10'` 写成"给定 gap 向量即定深度"的定律；能保留的只有
-> **上界 `depth <= H'`**（416 条新样本 + 127 条冻结样本上 0 违例），
-> 以及"目标模板收尾且 depth 恰为 H'"这一**事后分层**（8/28 行即便目标模板提前收尾，depth 仍在 4–7）。
-> 引用规则再加一条：**不得**写"模式跨度定律由 gap 向量决定深度"。
-> 下游影响：`C25` 由 `C27` supersede；`T-10-V1` 的实测覆盖记法随之改为"上界 + 条件等式"。
-
-> **2026-12-07 前提证伪（第 30 轮，E123 + W6 独立合法反例 + W3 census）**：
-> `T-10'` 的**上界**在定理**自身陈述的假设**下**不成立**——第 29 轮 C27 保留的
-> 「上界 `depth <= H'`（127+416 条 0 违例）」这条断言**被撤回**。
->
-> **根因（证明缺口）**：`proposed_theorem.md` §2 的假设只要求 gap `k` 内的门与
-> `s_k`、`s_{k+1}` 交换；§3 的上界构造却要把它**外推越过 `s_{k-1}…s_1`（或 `s_{k+2}…s_L`）**。
-> 外侧模式门不在假设内 ⇒ 上界构造不成立。
->
-> **为何前两轮没发现**：E110/E116 的 filler **全部**是全新辅助位上的单比特 `h`
-> （`scripts/e110_gap_sum_probe.py` 明写「one distinct ancilla per filler」）。
-> 这种 filler 与**全部 L 个模式门**交换 ⇒ 「只与相邻交换」与「与全部 L 个交换」在全部 543 条上
-> **同时恒真、不可区分**。**「0/543 违例」对假设的选择提供零支持**（W6 A5，H 级）。
->
-> **实测（真实冻结库规则，非合成 listing）**：
-> - 静态审计：210 条筛选规则中 **200 条**存在「假设成立但被外侧模式门阻挡」的 filler 放置；
->   2,311 个满足假设的放置中 BOTH_BLOCKED 454 / ONE_BLOCKED 1,181 / NONE 676。
-> - L=4 认证（`scripts/e123_t10prime_premise_audit.py`，双 oracle）：
->   32 个实例中 **31 个** `depth = ∞ > H'`（引擎 `EXACT_H_LOCAL_OPTIMUM` + `resource=COMPLETE`；
->   独立矩阵 oracle 的交换可达排列中 0 个使模式连续）。
-> - **致命测试 31/31**：把阻挡 filler 换成全新辅助位 `h`，depth 立刻回到**恰为 `H'`**。
->   ⇒ 挡住它的确实是外侧模式门，不是别的机制。
-> - W6 独立构造的合法反例与主控认证的第一行**完全相同**：
->   `quartz_v1:155_2:47d8994e9695->32801e2d5768:to_anchor`，源词 `cx(2,1) x(2) cx(2,0) cx(2,1)`，
->   listing `cx(2,1) x(2) h(1) cx(2,0) cx(2,1)`，`L=4, gaps=(0,1,0), H'=3`，
->   `cost_delta=-1`，连续化后 cost=4 且恰有 1 个降本动作 ⇒ **逃逸真实、仅被 gap 门阻断**。
->
-> **外部效度边界（W3 census，必须同时写下）**：在 MQT + QASMBench 的 **16,085 窗 /
-> 952,738 个模式出现 / 43,486 个假设成立的出现**上，被外侧阻挡的出现数为 **0**。
-> ⇒ 这是**定理前提的理论缺陷**，在已测真实语料上**不出现**；不得写成「实际编译决策受影响」。
->
-> **登记为**：`T-10'` = **条件上界**——若 gap `k` 内每个门存在一侧使它与该侧全部模式门交换，
-> 则 `depth <= 1 + Σ_k Σ_{g∈gap k} min(k·[左可行], (L−k)·[右可行])`（W6 A8：只需与**被推向那一侧**
-> 的模式门交换，比「与全部 L 个交换」更弱）。该条件**在搜索前可判定**
-> （`_commutes` 是 `(name, qubits, angle)` 的纯函数，不依赖 cost / horizon / 搜索状态）。
-> **等式不恢复**（W6 A6）：`instances.csv` 有 6 条 `CORRECTED_DEPTH_MISMATCH`
-> （`depth=6 < H'=7`）用的正是全交换 filler，**满足强化条件** ⇒ 「恰为」必须删除。
->
-> **引用规则（再加三条）**：
-> 1. **不得**写「`T-10'` 的上界已证」或「543 条 0 违例」——上界在定理假设下已被证伪。
-> 2. **不得**把「只查相邻交换性不够」当作新观察——可达集是 Mazurkiewicz 迹偏序的线性扩展集，
->    `min(k,L-k)` 就是两个线性扩展间的相邻换位距离（Cartier–Foata 1969 / Mazurkiewicz 1977 /
->    Diekert–Rozenberg 1995）。本项目的贡献是**在一个被声称已证的定理里定位到这个缺口，
->    并给出搜索前可判定的条件**，不是发现该事实本身（W6 A15）。
-> 3. `depth = ∞` 只能由**跨越论证**给出（gap 门与 `s_1`、`s_L` 均不交换），
->    **不得**由 `h <= 6` 的穷尽搜索推出（W6 A3）。
->
-> **下游处置**：`C27` 标 `STALE`（其上界断言被证伪）；`C25` 保持 `STALE`；
-> 新登记 `C28`（条件上界 + 搜索前可判定 + 等式不恢复）。`G-T4-4` 由 PARTIAL 降为 **FAIL**。
-> `L=2` 证据（E103/E97/E105）不受影响，按 `EXTEND` 处理，不重建。
-
-## 3. 引用规则
-
-1. 正文首次引用写 `DF-5`，可加括号注 "Theorem 5 in that document"。
-2. 禁止只写 "Theorem 5"。审稿人无法区分 `MS-5` / `CL-5` / `DF-5`。
-3. `T-*` 未定稿前不得写进手稿，只能在 review/ 与 theory/ 内引用。
-4. 新增定理：先在本表加行（含文档路径 + 一句陈述 + 证据），再改正文。
-
----
-
-## 4. 已知未登记
-
-以下文档含 "Theorem N" 但未纳入本表，因为它们的命题已被撤回或仅作历史记录：
-`docs/theory/QMA_hardness_draft.md`（已撤回）、`phase2_lower_bound_strengthening.md`（已被 `FR-9` 取代）、
-`universal_law_assessment.md`（评估性，非定理）、`nontrivial_upgrades.md`（头脑风暴）。
-按 `docs/theory/README.md` 的规则，这些文件**不得被引用**。
+1. Never write bare `"Theorem 5"` or `"Theorem 6"` without namespace.
+2. `MS-9`/`FR-9` gives a **constructive upper bound construction** on BV oracles; do not write "provably optimal for all `n`".
+3. `CL-4` is a fixpoint certificate for **single-pair closure**, not a certificate that no template library or commutation sequence of any kind can ever improve the circuit.
+4. `T-10'` (in both equality and upper-bound forms under adjacent-only commutation) and `C27` are **withdrawn/refuted**. Cite `T-10''` (`C28`) with its explicit side-wise commutation hypotheses and no equality claim.
+5. Finite-horizon non-escape (`TRUNCATED` or bounded-depth search) must never be written as `depth = ∞` (see `C28` wording correction above).

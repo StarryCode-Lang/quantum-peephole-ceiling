@@ -11,7 +11,7 @@ declared engine under a declared contract and carries all four of the
 following, with hashes pinned in a receipt:
 
 1. **Scope**: the rule library (SHA-256-pinned, currently
-   `data/v13/e43_quartz_rule_import/generation_a/rule_library.json`) restricted
+   `data/rules/quartz_rule_library.json`) restricted
    by a named scope (`e44_core_v1` = source ≤ 2 qubits, ≤ 4 source ops, ≤ 6
    target ops; `full` = all 1,474), through the single authority
    `filter_rule_scope`.
@@ -41,19 +41,19 @@ certificates), and it remains horizon-relative and scope-relative.
 - Stored: the first escape certificate per (source, width, horizon) for E46;
   full witness sets for the compact/IDA* panels (all replayed).
 - Regeneration: every stored witness set is **deterministically regenerable**
-  by the committed runners (`experiments/e46_window_landscape/run.py`,
+  by the committed runners (`archive:pre-cleanup-2026-12-23/experiments/e46_window_landscape/run.py`,
   `experiments/e45_development_grid/*`) from pinned inputs; the runners are
   the archive. Any regeneration must reproduce byte-identical results or the
   discrepancy is a defect.
 - Engine identity: since the 2026-10-25 successor-bug fix, receipts pin
   `engine_source_hashes()` per cell
-  (`docs/review/science_boost/2026-10-25_engine_successor_fix/`), so a
+  (`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-25_engine_successor_fix`), so a
   verifier can confirm which engine produced each number.
 
 ## 3. Version discipline
 
 v14/v15 are the frozen released record, produced by the pre-fix engine. v16
-(`data/v16/`, 2026-10-25) is the corrected-engine re-pin at identical
+(`archive:pre-cleanup-2026-12-23/data/v16`, 2026-10-25) is the corrected-engine re-pin at identical
 budgets. Any manuscript number must name its version and engine; the
 version meanings are registered in `data/DATA_CANONICAL.md`.
 

@@ -86,7 +86,7 @@ normalised listing exceeds the baseline gate budget, 10,565 of 18,274
 windows (57.81 percent) escape, but 10,339 of those are depth one. The
 earlier "37.2 percent on 123 greedy roots" reading mixed one stratum's
 denominator with the other stratum's qualifier and is withdrawn
-(`docs/review/science_boost/2026-10-26_innovation_scan.md` §2.2).
+(`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-26_innovation_scan.md` §2.2).
 Only the first escape certificate per (source, width, horizon) is stored; the
 deterministic runner regenerates the complete witness set on demand.
 
@@ -122,7 +122,7 @@ consolidation — Theorem 5 (order/content decidability frontier) and
 Theorem 6 (local-rigidity lower bound on the price) — is
 `docs/theory/decidability_frontier_2026-10-28.md`; the mapping of nine
 silent-failure mechanisms to fail-closed certificate fields is
-`docs/review/certificate_failure_mode_map_2026-10-28.md`.
+`archive:pre-cleanup-2026-12-23/docs/review/certificate_failure_mode_map_2026-10-28.md`.
 
 ## Superseded interpretations
 
@@ -139,8 +139,8 @@ silent-failure mechanisms to fail-closed certificate fields is
 
 ## Current source of truth
 
-Use `docs/PROJECT_STATUS.md` for the current disposition,
+Use `archive:pre-cleanup-2026-12-23/docs/PROJECT_STATUS.md` for the current disposition,
 `data/DATA_CANONICAL.md` for canonical-data policy, and machine-readable
-receipts under `release/` and `data/v12`-`data/v15` for exact claims. Removed
+receipts under `release/` and `archive:pre-cleanup-2026-12-23/data/v12`-`archive:pre-cleanup-2026-12-23/data/v15` for exact claims. Removed
 process notes remain available in Git history; the pre-paper restore capsules
 were retired on 2026-10-11 as unpinned, git-redundant bulk.

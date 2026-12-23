@@ -1,17 +1,14 @@
-"""``qreach`` -- one command that reproduces the release-chain checks.
+"""``qreach`` -- verify pinned datasets and reproduce effect-size results.
 
-The repository ships two verifiers that every review round runs by hand:
-
-* ``scripts/audit_frozen_bytes.py`` -- hashes every ``(file, sha256)`` pair in
-  ``release/release_manifest_2026-11-28.json`` and prints a JSON summary whose
-  ``counts`` counter carries ``MATCH`` and whose ``ok`` flag is the verdict;
-* ``scripts/verify_release_chain_with_dispositions.py`` -- walks the 35k-entry
-  preprint manifest and prints ``[verify] verdict=PASS``.
-
-Both are invoked with the interpreter that runs this CLI (``sys.executable``),
-so the command is a thin, dependency-free wrapper rather than a re-implementation.
-Only the standard library is imported: the point is that ``qreach`` works before
-the scientific dependencies resolve.
+Subcommands
+-----------
+``qreach verify``
+    Hash every entry in ``release/release_manifest.json`` via :mod:`src.audit`.
+``qreach reproduce``
+    Re-aggregate ``data/effect_size/window_effect.csv`` into the three E107
+    summary artefacts and compare them byte-for-byte with ``MANIFEST.json``.
+    With ``--from-circuits`` it *also* re-runs horizon search and the closure
+    predictor from raw QASM benchmark circuits on a deterministic sample of rows.
 """
 
 from __future__ import annotations
@@ -21,111 +18,53 @@ import csv
 import hashlib
 import io
 import json
-import subprocess
-import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
-AUDIT_SCRIPT = Path("scripts") / "audit_frozen_bytes.py"
-AUDIT_MANIFEST = Path("release") / "release_manifest_2026-11-28.json"
-CHAIN_SCRIPT = Path("scripts") / "verify_release_chain_with_dispositions.py"
+from src.audit import run_audit
 
+AUDIT_MANIFEST = Path("release") / "release_manifest.json"
 DEFAULT_TIMEOUT = 1800
 
-E107_DIR = Path("data") / "v18" / "e107_effect_size_law"
+E107_DIR = Path("data") / "effect_size"
 REPRO_FILES = ("window_effect.csv", "effect_summary.csv", "summary.json")
 
 
-def _run_script(module: str, args: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
-    """Run one in-package verifier with ``sys.executable -m`` and capture output."""
+def verify(root: str | Path, timeout: int = DEFAULT_TIMEOUT, *, allow_crlf: bool = False) -> int:
+    """Audit ``release/release_manifest.json`` under *root* (0 on pass, 1 on fail)."""
 
-    return subprocess.run(
-        [sys.executable, "-m", module, *args],
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
-
-
-def _summarise(label: str, ok: bool, proc: subprocess.CompletedProcess[str] | None, missing: str = "") -> str:
-    if proc is None:
-        return f"{label}: FAIL (return 1) {missing}".rstrip()
-    return f"{label}: {'PASS' if ok else 'FAIL'} (exit {proc.returncode})"
-
-
-def verify(root: str | Path, timeout: int = DEFAULT_TIMEOUT) -> int:
-    """Run both verifiers under *root*; return 0 only when both pass."""
-
+    del timeout  # in-process pure-stdlib audit; parameter kept for API compatibility
     base = Path(root).expanduser().resolve()
     if not base.is_dir():
         print(f"qreach verify: root does not exist: {base}")
         return 1
-
-    # The verifiers are shipped inside the package (``src.audit`` /
-    # ``src.release_chain``), so a wheel-only install can verify a data root
-    # without the repository's ``scripts/`` directory.
     manifest = base / AUDIT_MANIFEST
-    if not manifest.exists():
-        print(f"qreach verify: missing required file: {manifest}")
+    if not manifest.is_file():
+        print(f"qreach verify: missing manifest: {manifest}")
         return 1
-
-    # The chain verifier writes a report; keep it out of the tracked tree.
     with tempfile.TemporaryDirectory(prefix="qreach-verify-") as scratch:
-        chain_report = Path(scratch) / "release_chain_verification.json"
+        report_path = Path(scratch) / "audit_report.json"
+        try:
+            run_audit(base, AUDIT_MANIFEST, allow_crlf=allow_crlf, report=report_path, quiet=True)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"qreach verify: audit failed: {type(exc).__name__}: {exc}")
+            return 1
+        report = json.loads(report_path.read_text(encoding="utf-8"))
 
-        audit_proc = _run_script(
-            "src.audit",
-            ["--root", str(base), "--manifest", str(manifest.relative_to(base))],
-            Path.cwd(),
-            timeout,
-        )
-        audit_ok = (
-            audit_proc.returncode == 0
-            and "MATCH" in audit_proc.stdout
-            and '"ok": true' in audit_proc.stdout
-        )
-
-        chain_proc = _run_script(
-            "src.release_chain",
-            ["--root", str(base), "--report", str(chain_report), "--summary-only"],
-            Path.cwd(),
-            timeout,
-        )
-        chain_verdict = next(
-            (
-                token.split("=", 1)[1]
-                for token in chain_proc.stdout.split()
-                if token.startswith("verdict=")
-            ),
-            "",
-        )
-        chain_ok = chain_proc.returncode == 0 and chain_verdict.startswith("PASS")
-
-        lines = [
-            _summarise("audit_frozen_bytes", audit_ok, audit_proc),
-            (
-                f"release_chain: {'PASS' if chain_ok else 'FAIL'} "
-                f"(exit {chain_proc.returncode}, verdict={chain_verdict or 'unknown'})"
-            ),
-        ]
-        for line in lines:
-            print(line)
-
-        for proc, ok in ((audit_proc, audit_ok), (chain_proc, chain_ok)):
-            if not ok:
-                print(f"  stderr: {proc.stderr.strip()[:400]}")
-
-        return 0 if audit_ok and chain_ok else 1
+    counts = report["counts"]
+    ok = bool(report["ok"]) and report["entries"] > 0
+    matched = counts.get("MATCH", 0)
+    print(
+        f"qreach verify: {'PASS' if ok else 'FAIL'} | "
+        f"{matched}/{report['entries']} MATCH | counts={counts} | {report['manifest']}"
+    )
+    for problem in report["problems"][:20]:
+        print(f"  {problem['status']:11s} {problem['path']}")
+    return 0 if ok else 1
 
 
 # ------------------------------------------------------------------ reproduce
-# ``qreach reproduce`` re-derives the three E107 effect-size artefacts from the
-# single read-only row-level input (``window_effect.csv``) and checks each byte
-# stream against ``MANIFEST.json``.  It deliberately imports only the standard
-# library so it runs in a dependency-free wheel environment.
-
 _E107_INT_FIELDS = (
     "window_width", "window_start", "horizon", "exact", "baseline_cost",
     "best_cost", "measured_saving", "pred_saving_closure", "pred_saving_single",
@@ -261,8 +200,15 @@ def _render_summary_json(results: list[dict[str, Any]]) -> bytes:
     return (json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def reproduce(root: str | Path, out: str | Path) -> int:
-    """Re-derive the E107 three-piece artefact and verify it byte-for-byte."""
+def reproduce(
+    root: str | Path,
+    out: str | Path | None = None,
+    *,
+    from_circuits: bool = False,
+    sample: int = 8,
+    seed: int = 0,
+) -> int:
+    """Reproduce E107 artefacts (byte-level), optionally with raw-QASM search replay."""
 
     base = Path(root).expanduser().resolve()
     src_dir = base / E107_DIR
@@ -274,9 +220,6 @@ def reproduce(root: str | Path, out: str | Path) -> int:
         return 1
 
     header, results = _load_window_rows(input_csv)
-    # The row artefact is reproduced by a strict round-trip of the read rows,
-    # preserving on-disk order; the summary artefacts are recomputed from a
-    # sorted copy (matching the original pipeline's scoring order).
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(header)
@@ -290,7 +233,11 @@ def reproduce(root: str | Path, out: str | Path) -> int:
         "summary.json": _render_summary_json(ordered),
     }
 
-    out_dir = Path(out).expanduser().resolve()
+    out_dir = (
+        Path(out).expanduser().resolve()
+        if out is not None
+        else Path(tempfile.mkdtemp(prefix="qreach-reproduce-"))
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, payload in produced.items():
         (out_dir / name).write_bytes(payload)
@@ -298,17 +245,13 @@ def reproduce(root: str | Path, out: str | Path) -> int:
     expected = json.loads(manifest_path.read_text(encoding="utf-8")).get("files", {})
     actual = {name: _sha256(produced[name]) for name in REPRO_FILES}
 
-    print(f"{'file':<20} {'expected':<64} {'actual':<64} result")
     matches: dict[str, bool] = {}
     for name in REPRO_FILES:
         want = expected.get(name, "")
         got = actual.get(name, "")
         matches[name] = bool(want) and want == got
-        print(f"{name:<20} {want:<64} {got:<64} "
-              f"{'MATCH' if matches[name] else 'MISMATCH'}")
+        print(f"{name:<20} {'MATCH' if matches[name] else 'MISMATCH'}")
 
-    # Cross-check the human-facing receipt's headline aggregates against the
-    # recomputed summary (key fields only; the receipt carries extra prose).
     receipt_ok = True
     if receipt_path.is_file():
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
@@ -316,14 +259,14 @@ def reproduce(root: str | Path, out: str | Path) -> int:
         for field in ("effect", "by_horizon", "subgroups"):
             same = receipt.get(field) == summary.get(field)
             receipt_ok = receipt_ok and same
-            print(f"receipt.{field}: {'MATCH' if same else 'MISMATCH'}")
 
-    repro_manifest = {
+    repro_manifest: dict[str, Any] = {
         "experiment_id": _E107_EXPERIMENT_ID,
         "reproduction_level": (
-            "hash-level (re-aggregation from window_effect.csv), "
-            "search_rerun=false: the horizon search itself is not re-run"
+            "hash-level (re-aggregation from window_effect.csv), search_rerun=false: "
+            "the horizon search itself is not re-run"
         ),
+        "search_rerun": False,
         "files": {
             name: {
                 "expected_sha256": expected.get(name, ""),
@@ -335,12 +278,65 @@ def reproduce(root: str | Path, out: str | Path) -> int:
         "all_match": all(matches.values()),
         "receipt_key_fields_match": receipt_ok,
     }
+
+    search_ok = True
+    if from_circuits:
+        from src.window_search import replay_window_rows, select_replay_rows
+
+        eligible = [
+            r for r in results
+            if r["exact"] == 1 and r["measured_saving"] != ""
+        ]
+        chosen = select_replay_rows(eligible, max(1, sample), seed)
+        records = replay_window_rows(base, chosen)
+        all_row_match = bool(records) and all(r["all_match"] for r in records)
+        search_ok = all_row_match and len(records) == min(max(1, sample), len(eligible))
+        replay_payload = {
+            "experiment_id": _E107_EXPERIMENT_ID,
+            "mode": "raw-QASM horizon-search and closure-predictor replay",
+            "sample_requested": sample,
+            "sample_actual": len(records),
+            "seed": seed,
+            "all_match": all_row_match,
+            "scope_note": (
+                "Replays the exact search on sampled QASM windows and recomputes closure "
+                "predictions. Both use the same engine action semantics and rule library, "
+                "and inherit the syntactic commutation predicate and panel scope."
+            ),
+            "records": records,
+        }
+        (out_dir / "search_replay.json").write_bytes(
+            (json.dumps(replay_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        )
+        for rec in records:
+            if rec["loaded"]:
+                print(
+                    f"[replay] {rec['panel']}:{rec['circuit']} "
+                    f"w={rec['window_width']}@{rec['window_start']} h={rec['horizon']} "
+                    f"search={rec['measured_saving_replayed']}(exp {rec['measured_saving_expected']}) "
+                    f"closure={rec['closure_pred_replayed']}(exp {rec['closure_pred_expected']}) "
+                    f"{'OK' if rec['all_match'] else 'FAIL'}"
+                )
+            else:
+                print(f"[replay] LOAD FAIL {rec['panel']}:{rec['circuit']} {rec['load_error']}")
+        print(f"qreach reproduce --from-circuits: search replay {'PASS' if search_ok else 'FAIL'}")
+        repro_manifest["search_rerun"] = True
+        repro_manifest["reproduction_level"] = (
+            "hash-level aggregation + sampled raw-QASM horizon-search replay"
+        )
+        repro_manifest["search_replay"] = {
+            "rows_checked": len(records),
+            "all_match": all_row_match,
+            "report": "search_replay.json",
+        }
+        repro_manifest["all_match"] = bool(repro_manifest["all_match"] and search_ok)
+
     (out_dir / "repro_manifest.json").write_bytes(
         (json.dumps(repro_manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"))
 
-    verdict = "3/3 MATCH" if all(matches.values()) else "MISMATCH"
-    print(f"qreach reproduce: {verdict} -> {out_dir}")
-    return 0 if all(matches.values()) and receipt_ok else 1
+    ok = all(matches.values()) and receipt_ok and search_ok
+    print(f"qreach reproduce: {'PASS' if ok else 'FAIL'} -> {out_dir}")
+    return 0 if ok else 1
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -348,33 +344,40 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     verify_parser = subparsers.add_parser(
-        "verify", help="run the frozen-byte audit and the release-chain verifier"
+        "verify", help="hash-check every dataset and pinned file in release/release_manifest.json"
     )
     verify_parser.add_argument(
-        "--root",
-        default=".",
-        help="repository root holding scripts/ and release/ (default: .)",
+        "--root", default=".", help="repository root containing data/ and release/ (default: .)"
     )
     verify_parser.add_argument(
-        "--timeout",
-        type=int,
-        default=DEFAULT_TIMEOUT,
-        help=f"per-verifier timeout in seconds (default: {DEFAULT_TIMEOUT})",
+        "--allow-crlf", action="store_true", help="treat pure line-ending drift as non-fatal"
+    )
+    verify_parser.add_argument(
+        "--timeout", type=int, default=DEFAULT_TIMEOUT, help=argparse.SUPPRESS
     )
 
     reproduce_parser = subparsers.add_parser(
         "reproduce",
-        help="re-derive the E107 three-piece artefact and verify its sha256",
+        help="re-aggregate E107 effect-size outputs and optionally replay search from raw QASM",
     )
     reproduce_parser.add_argument(
-        "--root",
-        default=".",
-        help="repository root holding data/v18/e107_effect_size_law (default: .)",
+        "--root", default=".", help="repository root containing data/effect_size (default: .)"
     )
     reproduce_parser.add_argument(
         "--out",
-        required=True,
-        help="output directory for the reproduced artefacts and repro_manifest.json",
+        default=None,
+        help="output directory (default: a fresh temporary directory)",
+    )
+    reproduce_parser.add_argument(
+        "--from-circuits",
+        action="store_true",
+        help="also re-run horizon search and closure prediction from raw QASM benchmark files",
+    )
+    reproduce_parser.add_argument(
+        "--sample", type=int, default=8, help="number of exact rows to replay with --from-circuits"
+    )
+    reproduce_parser.add_argument(
+        "--seed", type=int, default=0, help="deterministic sampling seed (default: 0)"
     )
     return parser
 
@@ -382,13 +385,15 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     if args.command == "verify":
-        try:
-            return verify(args.root, args.timeout)
-        except subprocess.TimeoutExpired as exc:
-            print(f"qreach verify: timed out after {exc.timeout}s")
-            return 1
+        return verify(args.root, args.timeout, allow_crlf=args.allow_crlf)
     if args.command == "reproduce":
-        return reproduce(args.root, args.out)
+        return reproduce(
+            args.root,
+            args.out,
+            from_circuits=args.from_circuits,
+            sample=args.sample,
+            seed=args.seed,
+        )
     return 1
 
 

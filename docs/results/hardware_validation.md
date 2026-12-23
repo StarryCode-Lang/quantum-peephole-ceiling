@@ -5,12 +5,12 @@
 > `qiskit_ibm_runtime.fake_provider` (FakeManilaV2, FakeNairobiV2) executed with
 > `qiskit_aer.AerSimulator`. **No real quantum hardware was used.** A
 > ready-to-run real-hardware protocol is included in Section 7 and implemented
-> in `experiments/hardware_validation/real_hardware_protocol.py`; it executes
+> in `archive:pre-cleanup-2026-12-23/experiments/hardware_validation/real_hardware_protocol.py`; it executes
 > unchanged as soon as an IBM Quantum token is available.
 
 - **Experiment ID**: EHW
 - **Date**: 2026-07-20
-- **Script**: `experiments/hardware_validation/run.py` (v1.1.0)
+- **Script**: `archive:pre-cleanup-2026-12-23/experiments/hardware_validation/run.py` (v1.1.0)
 - **Data**: `data/v8/hardware_validation/ehw_{runs,summary,metadata}_full_20260720_150931.*`
 - **Environment**: qiskit 2.4.1, qiskit-aer 0.17.2, qiskit-ibm-runtime 0.47.0, numpy 1.26.4, pandas 2.2.2 (Python 3.12, Windows)
 
@@ -189,7 +189,7 @@ circuits → zero gain (see runs CSV).
 
 ## 7. Real-hardware protocol (ready to run; NOT executed — no credentials)
 
-Implemented in `experiments/hardware_validation/real_hardware_protocol.py`
+Implemented in `archive:pre-cleanup-2026-12-23/experiments/hardware_validation/real_hardware_protocol.py`
 (reuses the validated `run.py` pipeline; credential guard verified: exits
 with code 2 and setup instructions when no token is present).
 

@@ -2,7 +2,7 @@
 
 ## Scope
 
-E30's release claim compares mean adjacent-inverse-pair counts with the corrected Theorem 1(a) expectation. `analysis/e30_distribution_validation.py` adds a discrete Poisson goodness-of-fit diagnostic for the aggregate `a_adj_raw` count in each of 27 cells.
+E30's release claim compares mean adjacent-inverse-pair counts with the corrected Theorem 1(a) expectation. `archive:pre-cleanup-2026-12-23/analysis/e30_distribution_validation.py` adds a discrete Poisson goodness-of-fit diagnostic for the aggregate `a_adj_raw` count in each of 27 cells.
 
 ## Protocol
 
@@ -22,5 +22,5 @@ E30 supports the Poisson-like aggregate count model at the declared cell level a
 
 Generated artifacts:
 
-- `data/v10/e30/derived/e30_distribution_validation.csv`
-- `data/v10/e30/derived/e30_distribution_validation.json`
+- `archive:pre-cleanup-2026-12-23/data/v10/e30/derived/e30_distribution_validation.csv`
+- `archive:pre-cleanup-2026-12-23/data/v10/e30/derived/e30_distribution_validation.json`

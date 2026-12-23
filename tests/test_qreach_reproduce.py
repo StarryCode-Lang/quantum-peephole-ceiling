@@ -10,7 +10,7 @@ from pathlib import Path
 from src.cli import REPRO_FILES, main, reproduce
 
 ROOT = Path(__file__).resolve().parents[1]
-E107_DIR = ROOT / "data" / "v18" / "e107_effect_size_law"
+E107_DIR = ROOT / "data" / "effect_size"
 
 
 def test_reproduce_matches_manifest(tmp_path: Path) -> None:

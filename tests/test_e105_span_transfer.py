@@ -26,10 +26,9 @@ from pathlib import Path
 
 PANEL = (
     Path(__file__).resolve().parents[1]
-    / "docs"
-    / "review"
-    / "science_boost"
-    / "2026-11-30_qasmbench_third_panel"
+    / "data"
+    / "benchmarks"
+    / "qasmbench_panel"
     / "window_ladder.csv"
 )
 

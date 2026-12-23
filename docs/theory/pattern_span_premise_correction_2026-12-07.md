@@ -2,7 +2,7 @@
 
 **状态**：`T-10'` 的**上界**在定理**自身陈述的假设**下**不成立**。
 第 29 轮 `C27` 保留的「上界 `depth <= H'`（127 冻结 + 416 新样本 0 违例）」**被撤回**。
-**取代**：`docs/review/science_boost/2026-12-01_w1_theory/proposed_theorem.md` §2–§3
+**取代**：`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-12-01_w1_theory/proposed_theorem.md` §2–§3
 （该文件**保持原样不修改**，作为第 28 轮证据保留）。
 **登记**：`docs/theory/THEOREM_REGISTRY.md` 2026-12-07 块；活账本 `C28`（`C27` 标 `withdrawn`）。
 
@@ -26,7 +26,7 @@
 
 ## 2. 为何前两轮没有发现
 
-`scripts/e110_gap_sum_probe.py` 的 docstring 明写：
+`archive:pre-cleanup-2026-12-23/scripts/e110_gap_sum_probe.py` 的 docstring 明写：
 
 > Each filler is a single-qubit `h` on a brand-new ancilla, so it commutes with both
 > neighbouring pattern gates (and with every other filler), i.e. exactly the hypothesis
@@ -44,7 +44,7 @@
 
 ## 3. 实测（真实冻结库规则，非合成 listing）
 
-驱动：`scripts/e123_t10prime_premise_audit.py`（预注册 `protocol.json` 在第一次搜索前落盘）。
+驱动：`archive:pre-cleanup-2026-12-23/scripts/e123_t10prime_premise_audit.py`（预注册 `protocol.json` 在第一次搜索前落盘）。
 
 | 阶段 | 结果 |
 |---|---|

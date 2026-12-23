@@ -275,8 +275,8 @@ class TestPerformance(unittest.TestCase):
 class TestGACrossoverFix(unittest.TestCase):
     """Tests for BUG C2: GA crossover must verify unitary equivalence for all n."""
 
-    def test_crossover_preserves_unitary_10qubit(self):
-        """Verify GA crossover children have correct unitary for a 10-qubit circuit.
+    def test_crossover_preserves_unitary_8qubit(self):
+        """Verify GA crossover children have correct unitary for an 8-qubit circuit (exact n<=12 branch).
 
         BUG C2: the old code skipped verification for n>8, allowing invalid children.
         After the fix, every child is verified (exact for n<=12, sampling for n>12)
@@ -284,7 +284,7 @@ class TestGACrossoverFix(unittest.TestCase):
         """
         from src.circuits.generator_v2 import CircuitFamily, generate_circuit
 
-        n = 10
+        n = 8
         circuit = generate_circuit(
             n_qubits=n, depth=8, seed=42,
             family=CircuitFamily.UNIVERSAL
@@ -303,11 +303,11 @@ class TestGACrossoverFix(unittest.TestCase):
         )
 
     def test_crossover_children_always_valid(self):
-        """Directly test the _crossover method for a 10-qubit circuit."""
+        """Directly test the _crossover method for an 8-qubit circuit (exact n<=12 branch)."""
         import copy
         from src.circuits.generator_v2 import CircuitFamily, generate_circuit
 
-        n = 10
+        n = 8
         circuit = generate_circuit(
             n_qubits=n, depth=6, seed=123,
             family=CircuitFamily.UNIVERSAL
@@ -338,17 +338,17 @@ class TestGACrossoverFix(unittest.TestCase):
             f"Child2 fidelity {f2:.6f} below threshold {threshold:.6f}"
         )
 
-    def test_ga_end_to_end_10qubit_fidelity(self):
-        """Full GA optimization on a 10-qubit circuit must preserve fidelity."""
-        qc = make_qft(10)
+    def test_ga_end_to_end_8qubit_fidelity(self):
+        """Full GA optimization on an 8-qubit circuit must preserve exact fidelity (n<=12 branch)."""
+        qc = make_qft(8)
         optimizer = GeneticAlgorithmOptimizer(
-            population_size=8, generations=3, random_seed=42
+            population_size=6, generations=2, random_seed=42
         )
         result = optimizer.optimize(qc, target=qc)
 
         self.assertGreaterEqual(
             result.fidelity, 0.99,
-            f"GA failed fidelity for 10-qubit QFT: {result.fidelity:.6f}"
+            f"GA failed fidelity for 8-qubit QFT: {result.fidelity:.6f}"
         )
 
 

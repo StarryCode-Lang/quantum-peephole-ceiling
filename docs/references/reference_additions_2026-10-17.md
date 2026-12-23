@@ -2,9 +2,9 @@
 
 **Status:** additive companion to `docs/references/unified_references.md` (v2.2, 94 entries).
 **Why a separate file:** `docs/references/unified_references.md` is a path-bound entry of
-`release/prepaper_release_manifest.json`. Editing it in place would add a new hash-drift
+`archive:pre-cleanup-2026-12-23/release/prepaper_release_manifest.json`. Editing it in place would add a new hash-drift
 entry to a frozen release manifest, which the project's own discipline forbids
-(see `docs/review/v15_cleanup_2026-10-11.md` for the same decision applied to
+(see `archive:pre-cleanup-2026-12-23/docs/review/v15_cleanup_2026-10-11.md` for the same decision applied to
 `docs/theory/`). This file therefore carries the additions and the defect register
 verbatim, so the owner can merge them in a single controlled drift-disposition commit.
 
@@ -72,7 +72,7 @@ object, not with the phenomenon.
 | §P contradicts §L | line 354 vs line 239 | §P lists `[77] Ravi et al. (2022) QUASAR compiler`; §L's `[77]` is Yang et al., equality saturation for quantum circuit optimization. |
 | §P header vs §L | line 355 vs line 69 | §P claims `[20] Amy, Glaudell, Ross (2018)` was "missing from the original 42-reference list"; §L already contains it. The same over-claim applies to [5] and [6]. |
 | Non-contiguous numbering | §L | `[74]` and `[81]` are removed placeholders, so §A–§M is not contiguous while §P counts them. |
-| Stale repository URLs | `docs/analysis/archive/sota_availability.md` line 28; `docs/results/tket_bug_report_final.md` lines 4, 169 | `https://github.com/CQCL/tket` → the repository is now `https://github.com/Quantinuum/tket` (verified live 2026-10-17: 318★, last push 2026-10-08). Both files are path-bound in `release/prepaper_v12_capsule_inner_manifest.json`, so they were **not** edited; the correction is recorded here. |
+| Stale repository URLs | `docs/analysis/archive/sota_availability.md` line 28; `docs/results/tket_bug_report_final.md` lines 4, 169 | `https://github.com/CQCL/tket` → the repository is now `https://github.com/Quantinuum/tket` (verified live 2026-10-17: 318★, last push 2026-10-08). Both files are path-bound in `archive:pre-cleanup-2026-12-23/release/prepaper_v12_capsule_inner_manifest.json`, so they were **not** edited; the correction is recorded here. |
 | Unresolved tool homes | manuscript tool citations | `softwareQinc/quartz`, `gwwatkin/quanto` and `epiqc/voqc` all return 404. The PLDI'22 Quartz *artifact* repository resolves at `quantum-compiler/quartz-artifact` (9★, last push 2024-03-02); the live Quartz, Quanto and VOQC homes were **not** resolved within this run's GitHub API budget (rate limit). Resolve before citing URLs; do not guess. |
 
 ---
@@ -82,8 +82,8 @@ object, not with the phenomenon.
 1. Apply §A as `[95]`–`[112]` in `unified_references.md` (or renumber to keep §L contiguous).
 2. Fix the four §B consistency defects in the same commit.
 3. Record the resulting hash change as one explicit drift-disposition entry, following the
-   existing pattern in `release/prepaper_external_blockers.csv` /
-   `docs/review/prepaper_final_audit_2026-08-10.md`.
+   existing pattern in `archive:pre-cleanup-2026-12-23/release/prepaper_external_blockers.csv` /
+   `archive:pre-cleanup-2026-12-23/docs/review/prepaper_final_audit_2026-08-10.md`.
 4. Do **not** fold this file into `unified_references.md` without step 3; a silent merge
    is exactly the failure mode the release manifest exists to catch.
 
@@ -123,7 +123,7 @@ sixteenth drift entry before the re-pin decision is made.
 
 Retrieved from `https://export.arxiv.org/api/query` on 2026-10-24 (294 records from the
 28-query base sweep plus 121 from 14 round-specific queries; see
-`docs/review/science_boost/2026-10-24_literature_scan/`). Numbering continues §D:
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-24_literature_scan`). Numbering continues §D:
 **[117]–[119]**. Additive only — `unified_references.md` remains unmodified for the same
 drift reason as §D.2.
 
@@ -150,7 +150,7 @@ catalogue; that defect register is unchanged.
 | pyzx | `zxcalc/pyzx` 553★, last push 2026-10-22. |
 | BQSKit | `BQSKit/bqskit` 188★, last push 2026-10-17. |
 | tzap | `qqq-wisc/tzap` 48★, last push 2026-10-16. |
-| MQT QCEC | `munich-quantum-toolkit/qcec` 120★, last push 2026-10-23. **Now usable on this machine** — see `docs/review/science_boost/2026-10-24_qcec_oracle/`. |
+| MQT QCEC | `munich-quantum-toolkit/qcec` 120★, last push 2026-10-23. **Now usable on this machine** — see `archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-24_qcec_oracle`. |
 
 ---
 
@@ -158,7 +158,7 @@ catalogue; that defect register is unchanged.
 
 Sweep: 20 structured arXiv queries → **274 unique records** (≥2023, latest 2026-10-21),
 authenticated GitHub REST over 10 repositories, 2 web searches. Package:
-`docs/review/science_boost/2026-10-25_literature_scan/`.
+`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-25_literature_scan`.
 Channels unavailable this round and disclosed: Tavily (no key), Exa (no MCP server),
 multi-search-engine (no key), arxiv-reader (no LLM key), citation-manager (no Crossref
 dependency), github-trending (replaced by authenticated REST).
@@ -202,7 +202,7 @@ citation.
 
 Retargeted at the round-18 subject: **the price of a fixed-length rule library** (E75) and the
 order/content decidability frontier (Thm 5/6, `docs/theory/decidability_frontier_2026-10-28.md`).
-Source: E76 scan (`docs/review/science_boost/2026-10-28_literature_scan/`, 24 fielded queries,
+Source: E76 scan (`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-10-28_literature_scan`, 24 fielded queries,
 246 unique records, 0 failed queries).
 
 | # | Reference | Added | Why it matters |
@@ -237,7 +237,7 @@ Source: E76 scan (`docs/review/science_boost/2026-10-28_literature_scan/`, 24 fi
 
 ## H. 第 22 轮补充（2026-11-02）
 
-Source: E89 scan (`docs/review/science_boost/2026-11-02_literature_scan/`, 18 fielded queries,
+Source: E89 scan (`archive:pre-cleanup-2026-12-23/docs/review/science_boost/2026-11-02_literature_scan`, 18 fielded queries,
 229 unique records, 174 from 2025 or later, 23 strictly cited / 206 not).
 
 | # | Reference | Added | Why it matters |
