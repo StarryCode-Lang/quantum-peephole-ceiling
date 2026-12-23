@@ -168,7 +168,7 @@ def exchange_kind(left: tuple, right: tuple, mode: str) -> bool:
     raise ValueError(mode)
 
 
-def successors(gates: tuple, nq: int, scope: str, mode: str) -> set[tuple]:
+def successors(gates: tuple, nq: int, scope: str, mode: str, only_loc: int | None = None) -> set[tuple]:
     gates = canonical(gates)
     out: set[tuple] = set()
     L = len(gates)
@@ -177,7 +177,8 @@ def successors(gates: tuple, nq: int, scope: str, mode: str) -> set[tuple]:
         idx = RULES_BY_LEN_SCOPE[(scope, ln)]
         if not idx:
             continue
-        for start in range(0, L - ln + 1):
+        start_iter = [only_loc] if (only_loc is not None and 0 <= only_loc <= L - ln) else (range(0, L - ln + 1) if only_loc is None else [])
+        for start in start_iter:
             sig = tuple(gates[start + k][0] for k in range(ln))
             rlist = idx.get(sig)
             if not rlist:
@@ -240,7 +241,8 @@ def successors(gates: tuple, nq: int, scope: str, mode: str) -> set[tuple]:
                     if newg != gates:
                         out.add(newg)
     # 2. pair_v1 adjacent cancellations/merges
-    for i in range(L - 1):
+    pair_iters = [only_loc] if (only_loc is not None and 0 <= only_loc <= L - 2) else (range(L - 1) if only_loc is None else [])
+    for i in pair_iters:
         l, r = gates[i], gates[i + 1]
         rep: tuple | None = None
         if l[1] == r[1] and l[0] == r[0] and l[0] in {"h", "x", "y", "z", "cx", "cz", "swap"}:
@@ -255,7 +257,7 @@ def successors(gates: tuple, nq: int, scope: str, mode: str) -> set[tuple]:
             if newg != gates:
                 out.add(newg)
     # 3. Exchanges
-    for i in range(L - 1):
+    for i in pair_iters:
         if exchange_kind(gates[i], gates[i + 1], mode):
             newg = canonical(gates[:i] + (gates[i + 1], gates[i]) + gates[i + 2:])
             if newg != gates:
@@ -346,7 +348,7 @@ def _independent_apply_actions(gates: tuple, nq: int, scope: str, mode: str, act
         loc = int(rec["location"]) + (1 if (tamper_loc and idx == tamper_step) else 0)
         if loc < 0 or loc >= len(cur):
             return None
-        cands = successors(cur, nq, scope, mode)
+        cands = successors(cur, nq, scope, mode, only_loc=loc)
         # Find a successor produced by the claimed rule family/kind consistent with post_state_sha256 via LandscapeState.
         found = None
         for c in cands:
@@ -361,6 +363,38 @@ def _independent_apply_actions(gates: tuple, nq: int, scope: str, mode: str, act
         cur = found
     return cur
 
+
+
+def _verify_path_local_unitaries(g0: tuple, nq: int, scope: str, mode: str, actions: list[dict[str, Any]], final_g: tuple) -> bool:
+    cur = g0
+    for rec in actions:
+        loc = int(rec["location"])
+        cands = successors(cur, nq, scope, mode, only_loc=loc)
+        found = None
+        for c in cands:
+            if to_ls(c, nq).state_hash == rec["post_state_sha256"]:
+                found = c
+                break
+        if found is None:
+            return False
+        n_pre = 0
+        while n_pre < len(cur) and n_pre < len(found) and cur[n_pre] == found[n_pre]:
+            n_pre += 1
+        n_suf = 0
+        while n_suf < len(cur) - n_pre and n_suf < len(found) - n_pre and cur[len(cur) - 1 - n_suf] == found[len(found) - 1 - n_suf]:
+            n_suf += 1
+        seg_a = cur[n_pre:len(cur) - n_suf]
+        seg_b = found[n_pre:len(found) - n_suf]
+        aq_local = sorted({q for g in (seg_a + seg_b) for q in g[1]})
+        if len(aq_local) > 10:
+            return False
+        u_a = _gate_seq_unitary(seg_a, aq_local)
+        u_b = _gate_seq_unitary(seg_b, aq_local)
+        ov = float(abs(np.trace(u_a.conj().T @ u_b))) / float(2 ** len(aq_local))
+        if ov < 1.0 - 1e-9:
+            return False
+        cur = found
+    return cur == final_g
 
 def main() -> int:
     import argparse
@@ -524,18 +558,29 @@ def main() -> int:
             indep_ok = False
         if indep_ok:
             indep_replay_ok += 1
-        # Full window Qiskit Operator equivalence
-        wk = (cell, width, start)
-        if wk not in u_init_cache:
-            base_g = canonical(tuple((g[0], tuple(g[1]), g[2]) for g in w["gates"]))
-            aq = sorted({q for g in base_g for q in g[1]})
-            u_init_cache[wk] = (aq, _gate_seq_unitary(base_g, aq))
-        aq, u_in = u_init_cache[wk]
+        # Step-by-step local Qiskit Operator equivalence on affected slices (common prefix/suffix)
+        # plus full-window Operator check when active qubits <= 10.
+        local_steps_ok = False
+        full_win_ov_ok = False
+        ov = 1.0
         if end_g is not None:
-            u_end = _gate_seq_unitary(end_g, aq)
-            ov = float(abs(np.trace(u_in.conj().T @ u_end))) / float(2 ** len(aq))
+            local_steps_ok = _verify_path_local_unitaries(
+                canonical(tuple((g[0], tuple(g[1]), g[2]) for g in w["gates"])), nq, scope, mode, actions, end_g
+            )
+            wk = (cell, width, start)
+            if wk not in u_init_cache:
+                base_g = canonical(tuple((g[0], tuple(g[1]), g[2]) for g in w["gates"]))
+                aq = sorted({q for g in base_g for q in g[1]})
+                u_init_cache[wk] = (aq, _gate_seq_unitary(base_g, aq) if len(aq) <= 10 else None)
+            aq, u_in = u_init_cache[wk]
+            if u_in is not None:
+                u_end = _gate_seq_unitary(end_g, aq)
+                ov = float(abs(np.trace(u_in.conj().T @ u_end))) / float(2 ** len(aq))
+                full_win_ov_ok = (ov >= 1.0 - 1e-9)
+            else:
+                full_win_ov_ok = True  # active qubits > 10: certified by local slice checks above
             unitary_overlap_min = min(unitary_overlap_min, ov)
-            if ov >= 1.0 - 1e-9 and indep_ok:
+            if local_steps_ok and full_win_ov_ok and indep_ok:
                 unitary_operator_ok += 1
 
         # Negative controls on first 60 non-empty witnesses: tamper location by +1 in first action
@@ -581,7 +626,7 @@ def main() -> int:
             "engine_replay_accepted_all_entries": engine_replay_ok,
             "nonempty_escape_witnesses": n_wit_nonempty,
             "independent_replay_and_improvement_ok": indep_replay_ok,
-            "qiskit_operator_unitary_overlap_ok": unitary_operator_ok,
+            "qiskit_operator_local_step_and_window_overlap_ok": unitary_operator_ok,
             "min_operator_overlap": unitary_overlap_min,
             "pass": pass_wit,
         },
