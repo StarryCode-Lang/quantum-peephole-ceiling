@@ -209,7 +209,7 @@ def _part1_worker(task: tuple) -> tuple[list[dict[str, Any]], list[dict[str, Any
             "horizon": h, "arm": arm_id, "commutation_mode": mode, "rule_scope": scope,
             "baseline_cost": ws.cost, "best_cost": int(c["best_cost"]), "saving": saving,
             "status": c["status"], "exact_search": int(str(c["status"]).startswith("EXACT")),
-            "expanded": int(c["expanded"]), "state_count": int(c["state_count"]),
+            "expanded": int(c["expanded"]), "state_count": int(c["states_seen"]),
             "escape_depth": c["escape_depth"] if c["escape_depth"] is not None else "",
             "witness_len": len(c["witnesses"]["escape"]),
             "pinned_measured_saving": w["pinned"][str(h)]["measured_saving"],
@@ -297,7 +297,7 @@ def _part3_pass_worker(task: tuple) -> tuple[dict[str, Any], float]:
     if arm_label is None:
         return {"name": name, "arm": "input_C0", "gates": c0_gates, "pass_fuse_tripped": 0, "replacements": 0}, 0.0
     mode, scope = {"P_A0": ("syntactic", "e44_core_v1"), "P_A2": ("semantic_phase", "e44_core_v1"), "P_A4": ("syntactic_cx", "e44_core_v1")}[arm_label]
-    gates = list(c0_gates)
+    gates = [StateGate(g[0], tuple(g[1]), None if g[2] is None else float(g[2])) for g in c0_gates]
     fuse = False
     replacements = 0
     width, stride, max_sweeps = 8, 4, 2
