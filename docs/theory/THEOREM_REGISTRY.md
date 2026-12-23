@@ -2,7 +2,7 @@
 
 **Purpose:** Single authoritative index resolving historical numbering collisions.
 Always cite namespaced IDs (`MS-*`, `FR-*`, `EX-*`, `CL-*`, `BV-*`, `DF-*`, `T-*`,
-`PD-*`, `LF-*`, `RG-*`), never bare `"Theorem N"`. New theorems must be added here
+`PD-*`, `LF-*`, `RG-*`, `PC-*`), never bare `"Theorem N"`. New theorems must be added here
 (with statement, document path, status, and evidence) before appearing in prose.
 
 **Global scope warning (R31/R32):** unless explicitly stated otherwise, engine-backed
@@ -66,3 +66,10 @@ This arc had three successive corrections — **cite only the final status in co
 3. `CL-4` is a fixpoint certificate for **single-pair closure**, not a certificate that no template library or commutation sequence of any kind can ever improve the circuit.
 4. `T-10'` (in both equality and upper-bound forms under adjacent-only commutation) and `C27` are **withdrawn/refuted**. Cite `T-10''` (`C28`) with its explicit side-wise commutation hypotheses and no equality claim.
 5. Finite-horizon non-escape (`TRUNCATED` or bounded-depth search) must never be written as `depth = ∞` (see `C28` wording correction above).
+
+## 5. Projective commutation and global-phase exchange arc (`PC-*`)
+
+| ID | Statement (summary) | Status | Source / evidence |
+|---|---|---|---|
+| `PC-1` | Under the global-phase contract `≃`, an adjacent exchange is sound in all unitary contexts iff `U_AB = λ U_BA` (`|Tr(U_AB† U_BA)| = d`, iff commutator `ABA^{-1}B^{-1} = λ^{-1}I`); `λ` is a `d`-th root of unity (`d=2` ⇒ `λ ∈ {±1}`). Strict commutation `[A,B]=0` is sufficient, not necessary (`X` and `Z` anticommute, `λ = -1`). | **Proved** (elementary linear algebra; classical ingredients, explicit iff boundary and phase formula stated for contract) | [projective_commutation_global_phase.md](projective_commutation_global_phase.md) §PC-1; `tests/test_projective_theory.py` (Qiskit `Operator` independent check); engine `commutation_mode` in E140 (`prereg_e140_semantic_scope.md`) |
+| `PC-2` | Projective trace equivalence `≡_{I_phase}` is sound with explicit telescoping phase cocycle, decidable in `O(m²)` as preservation of dependent relative orders (linear extensions of dependence DAG; Iten Lemma 2.3 applies verbatim since its proof only needs symmetric `C`); **strictly incomplete** for `≃`, tight equal-multiset counterexample `HXHX = iY` vs `XHXH = -iY` (`U(w) = -U(w')`, no projective-swap path). | **Proved** (Mazurkiewicz trace theory + explicit phase cocycle + constructive counterexample) | [projective_commutation_global_phase.md](projective_commutation_global_phase.md) §PC-2; `tests/test_projective_theory.py` |

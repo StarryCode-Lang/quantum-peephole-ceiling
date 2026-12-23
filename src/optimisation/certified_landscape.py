@@ -740,8 +740,86 @@ def _commutes(left: StateGate, right: StateGate) -> tuple[str, str] | None:
     return None
 
 
-def _exchange_actions(state: LandscapeState) -> list[LandscapeAction]:
-    return list(_iter_exchange_actions(state))
+COMMUTATION_MODES = (
+    "syntactic",
+    "syntactic_cx",
+    "semantic_exact",
+    "semantic_phase",
+)
+
+_EXTRA_EXCHANGE_RULE_IDS = {
+    "syntactic": (),
+    "syntactic_cx": ("exchange.cx_shared_control", "exchange.cx_shared_target"),
+    "semantic_exact": ("exchange.semantic_exact",),
+    "semantic_phase": ("exchange.semantic_exact", "exchange.semantic_phase"),
+}
+
+
+def _validate_commutation_mode(commutation_mode: str) -> str:
+    if commutation_mode not in COMMUTATION_MODES:
+        raise ValueError(f"unknown_commutation_mode:{commutation_mode}")
+    return commutation_mode
+
+
+@lru_cache(maxsize=131072)
+def _semantic_pair_relation_cached(
+    l_name: str, l_qubits: tuple[int, ...], l_angle: float | None,
+    r_name: str, r_qubits: tuple[int, ...], r_angle: float | None,
+    num_qubits: int,
+) -> tuple[bool, bool]:
+    l_gate = StateGate(l_name, l_qubits, l_angle)
+    r_gate = StateGate(r_name, r_qubits, r_angle)
+    u12 = state_unitary(LandscapeState(num_qubits, (l_gate, r_gate)))
+    u21 = state_unitary(LandscapeState(num_qubits, (r_gate, l_gate)))
+    exact = bool(np.allclose(u12, u21, atol=1e-10, rtol=0.0))
+    overlap = float(abs(np.trace(u12.conj().T @ u21))) / float(2 ** num_qubits)
+    phase = bool(overlap >= 1.0 - 1e-10)
+    return exact, phase
+
+
+def semantic_pair_relation(left: StateGate, right: StateGate) -> tuple[bool, bool]:
+    """Return ``(exact_commutes, phase_commutes)`` under global-phase semantics.
+
+    ``exact`` checks strict commutation and ``phase`` checks ``U_lr = e^{i phi} U_rl``
+    via ``|Tr(U_lr^dagger U_rl)| / d == 1`` (Cauchy-Schwarz saturation).
+    """
+
+    qubits = sorted(set(left.qubits) | set(right.qubits))
+    remap = {qubit: index for index, qubit in enumerate(qubits)}
+    l2 = StateGate(left.name, tuple(remap[q] for q in left.qubits), left.angle)
+    r2 = StateGate(right.name, tuple(remap[q] for q in right.qubits), right.angle)
+    return _semantic_pair_relation_cached(
+        l2.name, l2.qubits, l2.angle, r2.name, r2.qubits, r2.angle, len(qubits),
+    )
+
+
+def _classify_exchange(
+    left: StateGate, right: StateGate, commutation_mode: str
+) -> tuple[str, str] | None:
+    legacy = _commutes(left, right)
+    if legacy is not None:
+        return legacy[0], legacy[0]
+    if commutation_mode == "syntactic":
+        return None
+    if commutation_mode == "syntactic_cx":
+        if left.name == "cx" and right.name == "cx":
+            if left.qubits[0] == right.qubits[0] and left.qubits[1] != right.qubits[1]:
+                return "exchange.cx_shared_control", "exchange.cx_shared_control"
+            if left.qubits[1] == right.qubits[1] and left.qubits[0] != right.qubits[0]:
+                return "exchange.cx_shared_target", "exchange.cx_shared_target"
+        return None
+    exact, phase = semantic_pair_relation(left, right)
+    if exact:
+        return "exchange.semantic_exact", "exchange.semantic_exact"
+    if commutation_mode == "semantic_phase" and phase:
+        return "exchange.semantic_phase", "exchange.semantic_phase"
+    return None
+
+
+def _exchange_actions(
+    state: LandscapeState, commutation_mode: str = "syntactic"
+) -> list[LandscapeAction]:
+    return list(_iter_exchange_actions(state, commutation_mode=commutation_mode))
 
 
 def _iter_exchange_actions(
@@ -750,16 +828,20 @@ def _iter_exchange_actions(
     only_rule_id: str | None = None,
     only_location: int | None = None,
     deadline: float | None = None,
+    commutation_mode: str = "syntactic",
 ) -> Iterable[LandscapeAction]:
+    _validate_commutation_mode(commutation_mode)
     proof_by_rule = {rule: rule for rule in (
         "exchange.disjoint", "exchange.same_single", "exchange.same_axis_rotation", "exchange.z_family",
-        "exchange.cx_control_z", "exchange.cx_target_x", "exchange.cz_z", "exchange.same_swap", "exchange.same_cz"
+        "exchange.cx_control_z", "exchange.cx_target_x", "exchange.cz_z", "exchange.same_swap", "exchange.same_cz",
+        "exchange.cx_shared_control", "exchange.cx_shared_target",
+        "exchange.semantic_exact", "exchange.semantic_phase",
     )}
     for location, (left, right) in enumerate(zip(state.gates, state.gates[1:])):
         _check_deadline(deadline)
         if only_location is not None and location != only_location:
             continue
-        classification = _commutes(left, right)
+        classification = _classify_exchange(left, right, commutation_mode)
         if classification is None:
             continue
         rule_id, _ = classification
@@ -780,8 +862,15 @@ def legal_actions(
     state: LandscapeState,
     rule_library_path: Path,
     rule_scope: str = "full",
+    *,
+    commutation_mode: str = "syntactic",
 ) -> list[LandscapeAction]:
-    actions = _quartz_actions(state, _quartz_index(rule_library_path, rule_scope)) + _pair_actions(state) + _exchange_actions(state)
+    _validate_commutation_mode(commutation_mode)
+    actions = (
+        _quartz_actions(state, _quartz_index(rule_library_path, rule_scope))
+        + _pair_actions(state)
+        + _exchange_actions(state, commutation_mode=commutation_mode)
+    )
     dedup: dict[tuple[Any, ...], LandscapeAction] = {}
     for action in actions:
         dedup[action.sort_key] = action
@@ -794,6 +883,7 @@ def iter_legal_actions(
     rule_scope: str = "full",
     *,
     deadline: float | None = None,
+    commutation_mode: str = "syntactic",
 ) -> Iterable[LandscapeAction]:
     """Yield legal actions in the historical deterministic action order.
 
@@ -803,6 +893,7 @@ def iter_legal_actions(
     the complete listing once per rule.
     """
 
+    _validate_commutation_mode(commutation_mode)
     rule_by_id = _quartz_rule_by_id(rule_library_path, rule_scope)
     rules_by_signature = _quartz_index(rule_library_path, rule_scope)
     gate_names = tuple(gate.name for gate in state.gates)
@@ -841,7 +932,8 @@ def iter_legal_actions(
     )
     pair_by_rule: dict[str, list[LandscapeAction]] | None = None
     exchange_by_rule: dict[str, list[LandscapeAction]] | None = None
-    for rule_id in sorted((*matched_quartz_rule_ids, *auxiliary_rule_ids)):
+    extra_rule_ids = _EXTRA_EXCHANGE_RULE_IDS[commutation_mode]
+    for rule_id in sorted((*matched_quartz_rule_ids, *auxiliary_rule_ids, *extra_rule_ids)):
         _check_deadline(deadline)
         if rule_id in matched_quartz_rule_ids:
             signature, rule = rule_by_id[rule_id]
@@ -864,7 +956,9 @@ def iter_legal_actions(
         else:
             if exchange_by_rule is None:
                 exchange_by_rule = defaultdict(list)
-                for action in _iter_exchange_actions(state, deadline=deadline):
+                for action in _iter_exchange_actions(
+                    state, deadline=deadline, commutation_mode=commutation_mode
+                ):
                     exchange_by_rule[action.rule_id].append(action)
             local_actions = exchange_by_rule.get(rule_id, [])
             if len(local_actions) > 1:
@@ -1226,6 +1320,7 @@ def _greedy_trace_compact(
     rule_library_path: Path,
     rule_scope: str,
     deadline: float | None = None,
+    commutation_mode: str = "syntactic",
 ) -> list[LandscapeAction]:
     """Build the deterministic pairwise greedy trace without cached adjacency."""
 
@@ -1238,7 +1333,8 @@ def _greedy_trace_compact(
         improving = [
             action
             for action in iter_legal_actions(
-                current, rule_library_path, rule_scope, deadline=deadline
+                current, rule_library_path, rule_scope, deadline=deadline,
+                commutation_mode=commutation_mode,
             )
             if action.post_state.cost < current.cost
         ]
@@ -1265,6 +1361,7 @@ def _minimax_barrier_compact(
     rule_library_path: Path,
     rule_scope: str,
     deadline: float | None = None,
+    commutation_mode: str = "syntactic",
 ) -> tuple[tuple[int, list[LandscapeAction]] | None, bool]:
     """Find the minimum peak-cost improving path in one layered traversal.
 
@@ -1326,7 +1423,8 @@ def _minimax_barrier_compact(
                 continue
             try:
                 actions = iter_legal_actions(
-                    current, rule_library_path, rule_scope, deadline=deadline
+                    current, rule_library_path, rule_scope, deadline=deadline,
+                    commutation_mode=commutation_mode,
                 )
                 for action in actions:
                     child_hash = action.post_state_sha256
@@ -1714,6 +1812,8 @@ def search_landscape_horizons_compact(
     state_budget: int | None = None,
     rule_scope: str = "full",
     time_budget_seconds: float | None = None,
+    *,
+    commutation_mode: str = "syntactic",
 ) -> dict[str, dict[str, Any]]:
     """Exact finite-horizon BFS with bounded adjacency memory.
 
@@ -1724,6 +1824,7 @@ def search_landscape_horizons_compact(
     incomplete status and never an exact local-optimum claim.
     """
 
+    _validate_commutation_mode(commutation_mode)
     requested = tuple(sorted(set(int(horizon) for horizon in horizons)))
     if not requested or any(horizon < 0 for horizon in requested):
         raise ValueError("horizons_must_be_nonnegative_and_nonempty")
@@ -1773,7 +1874,8 @@ def search_landscape_horizons_compact(
         expanded_by_depth[depth] += 1
         try:
             actions = iter_legal_actions(
-                current, rule_library_path, rule_scope, deadline=deadline
+                current, rule_library_path, rule_scope, deadline=deadline,
+                commutation_mode=commutation_mode,
             )
             for action in actions:
                 child_hash = action.post_state_sha256
@@ -1832,6 +1934,7 @@ def search_landscape_horizons_compact(
                 rule_library_path,
                 rule_scope,
                 deadline,
+                commutation_mode,
             )
             if barrier_timed_out:
                 resource_limited = True
@@ -1847,7 +1950,7 @@ def search_landscape_horizons_compact(
         else:
             try:
                 greedy_path = _greedy_trace_compact(
-                    initial, rule_library_path, rule_scope, deadline
+                    initial, rule_library_path, rule_scope, deadline, commutation_mode
                 )
             except _SearchResourceLimit as exc:
                 resource_limited = True
@@ -1889,7 +1992,13 @@ def search_landscape_horizons_compact(
                 ]
             ),
         }
-        certificate["certificate_sha256"] = sha256_json(certificate)
+        if commutation_mode == "syntactic":
+            certificate["certificate_sha256"] = sha256_json(certificate)
+        else:
+            certificate["commutation_mode"] = commutation_mode
+            certificate["certificate_sha256"] = sha256_json(
+                {k: v for k, v in certificate.items() if k != "certificate_sha256"}
+            )
         certificates[str(horizon)] = certificate
     return certificates
 
@@ -1899,7 +2008,10 @@ def replay_actions(
     actions: Iterable[Mapping[str, Any]],
     rule_library_path: Path,
     rule_scope: str = "full",
+    *,
+    commutation_mode: str = "syntactic",
 ) -> dict[str, Any]:
+    _validate_commutation_mode(commutation_mode)
     current = initial.normalized()
     replayed = []
     try:
@@ -1935,6 +2047,7 @@ def replay_actions(
                     current,
                     only_rule_id=rule_id,
                     only_location=location,
+                    commutation_mode=commutation_mode,
                 )
             else:
                 candidates = ()
@@ -2005,6 +2118,7 @@ __all__ = [
     "STATUS_SEMANTIC_FAILURE",
     "STATUS_UNSUPPORTED",
     "STATUS_WITNESS_INCOMPLETE",
+    "COMMUTATION_MODES",
     "admissible_remaining_cost_lower_bound",
     "filter_rule_scope",
     "iter_legal_actions",
@@ -2015,6 +2129,7 @@ __all__ = [
     "search_landscape",
     "search_landscape_horizons",
     "search_landscape_horizons_compact",
+    "semantic_pair_relation",
     "semantically_equivalent",
     "sha256_json",
     "state_from_spec",
