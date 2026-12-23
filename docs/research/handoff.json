@@ -1,0 +1,113 @@
+{
+  "experiment_id": "E140_SEMANTIC_SCOPE_CAUSAL_DECOMPOSITION",
+  "round": 33,
+  "round_label": "E140 semantic-exchange scope causal decomposition (R33)",
+  "commit": "2d0160c62e6e5501733f5a3917fd6138d6634d75",
+  "commit_semantics": "Last code/measurement commit (C4, stages23 script and verifier D4 state). handoff.json and CURRENT_SCIENCE.md are committed in the immediately following docs commit on local master; verify with git log -1. Never rewritten.",
+  "prereg_locked_commit": "275cf11e4ab4dbb03b80b3dce264e53460e37d44",
+  "part1_measured_commit": "3bbd10d6f76e40f7fdd7840041a2fd990542925a",
+  "lock_sha256": "b346f19701461f02c60f81932b757438d153fa2d7ba96775901398ae4cb253e7",
+  "outcome": "未跃迁",
+  "outcome_reason": "Key causal correction achieved (pre-registered H1 and H2 falsified; R32's semantic-exchange window gains traced to trivial RZ(0)/RZ(±π) identities with x on cnot_dihedral rather than CNOT swaps or missing 3-qubit rules), and PC-1/PC-2 proved with engine commutation_mode support and 144/144 independent BFS + 4061/4061 independent witness unitary verification. However no paradigm shift or winning pass: P_A2 produces circuits identical to P_A0 on 20/20 pure-unitary QASMBench circuits, wins 0/20 vs external baselines on CX, and all 6 search arms lose 45/96 and tie 51/96 (win 0/96) against best external baseline on window total-gate saving while running 27-38x slower than tzap_O3. Blocker is scientific (adjacent-exchange lever is dominated by basic rotation folding and by MURM's projective-space subcircuit canonicalization), not external compute or execution.",
+  "motif_decision": "stop",
+  "motif_decision_detail": "STOP pure adjacent-exchange predicate extensions (syntactic -> matrix-exact -> projective-phase) as a peephole-pass advantage strategy on unconstrained windows. PIVOT next hypothesis to hardware connectivity-constrained rewriting evaluated after common routing, where unconstrained projective representative substitution (tzap/MURM) may incur SWAP overhead.",
+  "next_hypothesis": {
+    "id": "H_topo (candidate for next round prereg; NOT locked here)",
+    "statement": "On hardware coupling graphs, topology-unconstrained subcircuit representative substitution (tzap O3) introduces non-native 2q interactions whose routing SWAP cost exceeds the routed benefit, so a coupling-edge-restricted subcircuit rewrite pass followed by identical Qiskit routing yields lower routed 2q gate count than unconstrained tzap_O3 followed by the same routing.",
+    "why_externally_relevant": "Real compilers are judged on routed (mapped) 2q count and depth on device coupling maps, not unrouted logical gate counts; E140 shows logical-window adjacent-exchange improvements are subsumed by standard folding and MURM.",
+    "strong_baselines": [
+      "tzap O3 (tzap==0.8.0, MURM) -> identical Qiskit transpile routing",
+      "Qiskit NAM transpile optimization_level=3 -> identical Qiskit routing",
+      "pytket FullPeepholeOptimise (secondary baseline, same Qiskit routing after basis normalization)"
+    ],
+    "fastest_kill_test": {
+      "time_budget_minutes": 30,
+      "design": "Result-blind pure-unitary QASMBench circuits (pilot n_circuits>=12, qubits<=20) on explicit 1D chain or grid GenericBackendV2 coupling map; >=5 routing seeds; compare routed 2q count of (constrained native-edge rewrite + fixed Qiskit routing) vs (tzap_O3 + identical routing) vs (Qiskit NAM L3 + identical routing).",
+      "kill_condition": "Kill and stop immediately if mean paired routed 2q difference vs tzap_O3+routing >= 0 or constrained arm fails to strictly improve on >50% of circuits in pilot; do not expand sample after failure."
+    },
+    "confirmatory_criteria_after_prereg": {
+      "primary_metric": "Routed 2q (CX/native-2q) count on target coupling graph after identical Qiskit routing parameters",
+      "pass_threshold": "Circuit-cluster bootstrap (>=2000 resamples) 95% CI lower bound of paired routed 2q reduction vs tzap_O3+same routing strictly > 0, non-inferior on weakest pre-registered width/topology slice",
+      "cluster_unit": "independent source circuit",
+      "alpha_and_multiplicity": "pre-registered single primary comparison (or Bonferroni across explicitly listed family if >1)",
+      "equivalence_check": "100% of compared non-input outputs must pass Qiskit Operator equivalence (local active-support or global phase overlap >= 1 - 1e-9)"
+    },
+    "total_round_budget_minutes": 120,
+    "cpu_workers_cap": 4
+  },
+  "prerequisites": [
+    "Optional (non-blocking): confirm pure-unitary QASMBench pool under stated filter has >=12 circuits with num_qubits<=20; if fewer, pre-register exact pool size BEFORE any routing measurement.",
+    "Optional (non-blocking): GenericBackendV2(num_qubits=20, coupling_map=[(i,i+1) for i in range(19)]+[(i+1,i) for i in range(19)]) verified available in local Qiskit; heavy-hex explicit edge list can substitute if pre-registered before measurement."
+  ],
+  "evidence_paths": [
+    "docs/research/prereg_e140_semantic_scope.md",
+    "docs/research/prereg_e140_lock.json",
+    "docs/theory/projective_commutation_global_phase.md",
+    "docs/theory/THEOREM_REGISTRY.md",
+    "src/optimisation/certified_landscape.py",
+    "scripts/run_e140_semantic_scope.py",
+    "scripts/run_e140_stages23.py",
+    "scripts/verify_e140_semantic_scope.py",
+    "runs/e140_semantic_scope/lock_anchor.json",
+    "runs/e140_semantic_scope/DEVIATIONS.md",
+    "runs/e140_semantic_scope/frozen_part1_sha256.json",
+    "runs/e140_semantic_scope/raw_part1_rows.csv",
+    "runs/e140_semantic_scope/raw_part1_witnesses.jsonl",
+    "runs/e140_semantic_scope/raw_part1b_baselines.csv",
+    "runs/e140_semantic_scope/raw_part3_circuits.csv",
+    "runs/e140_semantic_scope/summary.json",
+    "runs/e140_semantic_scope/verifier_report.json",
+    "runs/e140_semantic_scope/MANIFEST.json",
+    "runs/e140_semantic_scope/logs/run.log",
+    "runs/e140_semantic_scope/logs/wallclock_summary.json",
+    "runs/e140_semantic_scope/logs/verifier_wallclock.json",
+    "runs/e140_semantic_scope/exploratory_mechanism.json",
+    "runs/e140_semantic_scope/exploratory_summary_extras.json"
+  ],
+  "recovery_commands": {
+    "repo_health": [
+      ".venv/Scripts/python.exe -m src.cli verify --root .",
+      ".venv/Scripts/python.exe scripts/generate_release_manifest.py --check",
+      ".venv/Scripts/python.exe -m pytest tests/ -q -n 2 --dist loadfile",
+      ".venv/Scripts/python.exe scripts/audit_doc_links.py"
+    ],
+    "verify_frozen_lock_and_part1_hashes": "python -c \"import json,hashlib,pathlib; r=pathlib.Path('.'); out=r/'runs/e140_semantic_scope'; lock=hashlib.sha256((r/'docs/research/prereg_e140_lock.json').read_bytes()).hexdigest(); assert lock=='b346f19701461f02c60f81932b757438d153fa2d7ba96775901398ae4cb253e7', lock; fr=json.loads((out/'frozen_part1_sha256.json').read_text()); assert all(hashlib.sha256((out/k).read_bytes()).hexdigest()==v for k,v in fr.items()); print('LOCK_AND_PART1_FROZEN_OK')\"",
+    "rerun_independent_verifier_deterministic": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/Scripts/python.exe scripts/verify_e140_semantic_scope.py --out runs/e140_semantic_scope",
+    "note_on_runs_dir": "runs/ is gitignored; if absent in a fresh clone, Part 1 confirmation data are not regenerated by re-running stages23 (stages23 refuses to overwrite frozen Part 1 unless C3 protocol is rerun). Recovery from a clean checkout requires rerunning the locked Part 1 procedure under scripts/run_e140_semantic_scope.py on a fresh --out directory (write to runs/e140_repro, NEVER overwrite original frozen files) and comparing summary metrics."
+  },
+  "key_results_snapshot": {
+    "part1_cells": 960,
+    "part1_unique_windows": 480,
+    "part1_all_exact": true,
+    "A0_pinned_saving_match_rate": 1.0,
+    "A2_r32_sem_bestcost_match_rate": 1.0,
+    "S2_improved_rows": 73,
+    "H1_F_recapture_point": 0.0,
+    "H1_F_recapture_bonf_interval": [0.0, 0.0],
+    "H1_R_phase_full_point": 1.0,
+    "H1_R_phase_full_bonf_interval": [1.0, 1.0],
+    "H1_verdict": "FALSIFIED",
+    "H2_R_cx_point": 0.0,
+    "Hb_D_exact": 57,
+    "Hb_D_phase_only": 42,
+    "part3_n_circuits_pure_unitary_D3": 20,
+    "part3_P_A2_identical_to_P_A0_circuits": 20,
+    "part3_P_A2_mean_cx": 18.25,
+    "part3_baselines_mean_cx": {"tzap_O3": 16.9, "tzap_Osuper": 16.95, "pytket_FPO": 17.05, "Qiskit_L3": 17.75},
+    "part1b_mean_saving_tzap_O3": 2.6875,
+    "part1b_mean_saving_A2": 1.4375,
+    "verifier_overall_pass": true,
+    "verifier_bfs_exact_compared": 144,
+    "verifier_bfs_mismatches": 0,
+    "verifier_nonempty_witnesses_ok": 4061,
+    "verifier_negative_controls_rejected": 60,
+    "independent_clean_session_red_team_completed": false,
+    "reproduction_level": "Level 3 for Part 1 A0 (circuits regenerated from generator seeds and matched against pinned E117); independent matcher+BFS oracle on 12 stratified windows; independent Qiskit Operator checks on 100% of non-empty escape witnesses; no external-team / different-machine reproduction (Level 4 not reached).",
+    "wallclock_seconds_from_logs_only": {
+      "part1_c3_parallel_wall_s": 81.1,
+      "stages23_total_wall_s": 35.63745170000766,
+      "verifier_wall_s": 10.393837099996745,
+      "workers_cap": 4
+    }
+  }
+}

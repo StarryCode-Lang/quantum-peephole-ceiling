@@ -1,0 +1,101 @@
+{
+  "data_sha256": {
+    "data/effect_size/oos/measurements.csv": "5ed3a6086376e212e06dfee3f3345440ab943d66b9eb9a93f14b83ac9c20b862",
+    "data/rules/quartz_rule_library.json": "fe9876de0d9b75afc458bbdcf806bdc797da0369ac5cd595cb4bf7a0232f3295",
+    "data/supporting/r32_e132/measurements_sem.csv": "7e1c37ee5406ec65cfb118d3c5c18ca07b8c2e05d19fb9ca95c75f841cc1226b",
+    "release/release_manifest.json": "e9eb3fd7b29db46823efc17aaa47d15d070780abc9682ca3495d002385332228"
+  },
+  "experiment_id": "E140_SEMANTIC_SCOPE_CAUSAL_DECOMPOSITION",
+  "file_sha256": {
+    "docs/research/prereg_e140_semantic_scope.md": "268c3e5181313322d3010e35d8b5c81f0d00f91475a806e62e0d8bd59d6502a6",
+    "docs/theory/THEOREM_REGISTRY.md": "1fede9125cf1d84cf1231f88cb5fffee767604834885f4fa234fe69163024f90",
+    "docs/theory/projective_commutation_global_phase.md": "2cf948c99c954166f6658bd40552f048928e068b9a683ad49d8dbdc9c638110e",
+    "scripts/run_e140_semantic_scope.py": "080dfd9b0a603fe8e5b7823089c59c35c5913794de186a7b7f23eef44d2aa05c",
+    "scripts/verify_e140_semantic_scope.py": "a10e530df53e872be60c8f7b20518e929313d4f3ed4514e4791494f8a7943a4d",
+    "src/optimisation/certified_landscape.py": "c4be5de5b355e7b7446a0029c65be1ea1860105ed23ab14947830256079cca92",
+    "tests/test_commutation_modes.py": "81ad53f285ecf20f4d40934bbac0b5b0e5e95211e3b28aa1a0e23dc6411bf864",
+    "tests/test_projective_theory.py": "db337e5b0bbc435a2ee72dd44e426e37fb181ab2400e748d0c68f783587e475b"
+  },
+  "locked_at_utc": "2026-12-23T08:50:04.923253+00:00",
+  "locked_commit": "275cf11e4ab4dbb03b80b3dce264e53460e37d44",
+  "prereg_document": {
+    "path": "docs/research/prereg_e140_semantic_scope.md",
+    "sha256": "268c3e5181313322d3010e35d8b5c81f0d00f91475a806e62e0d8bd59d6502a6"
+  },
+  "protocol": {
+    "arms": {
+      "A0_e44_syntactic": {
+        "commutation_mode": "syntactic",
+        "rule_scope": "e44_core_v1"
+      },
+      "A1_full_syntactic": {
+        "commutation_mode": "syntactic",
+        "rule_scope": "full"
+      },
+      "A2_e44_semphase": {
+        "commutation_mode": "semantic_phase",
+        "rule_scope": "e44_core_v1"
+      },
+      "A3_full_semphase": {
+        "commutation_mode": "semantic_phase",
+        "rule_scope": "full"
+      },
+      "A4_e44_cx": {
+        "commutation_mode": "syntactic_cx",
+        "rule_scope": "e44_core_v1"
+      },
+      "A5_full_semexact": {
+        "commutation_mode": "semantic_exact",
+        "rule_scope": "full"
+      }
+    },
+    "bootstrap": {
+      "alpha_total": 0.05,
+      "bonferroni_m": 3,
+      "cluster": "cell",
+      "draws": 2000,
+      "rng": "numpy.random.default_rng(20261223)"
+    },
+    "h1_thresholds": {
+      "F_recapture_lower_q": 0.016666666666666666,
+      "F_recapture_min": 0.8,
+      "R_phase_full_max": 0.2,
+      "R_phase_full_upper_q": 0.9833333333333333
+    },
+    "part1": {
+      "horizons": [
+        2,
+        3
+      ],
+      "n_cells": 60,
+      "n_paired_rows": 960,
+      "n_windows": 480,
+      "state_budget": 20000,
+      "time_budget_seconds": 30.0,
+      "workers": 4
+    },
+    "part1b": {
+      "n_windows": 48,
+      "subset_stride": 10,
+      "timing_mode": "single_process_after_all_pools_closed"
+    },
+    "part3": {
+      "fuse_seconds": 60.0,
+      "horizon": 2,
+      "max_sweeps": 2,
+      "n_circuits": 24,
+      "pass_workers": 4,
+      "state_budget": 3000,
+      "stride": 4,
+      "time_budget_seconds": 10.0,
+      "width": 8
+    },
+    "verifier": {
+      "oracle_max_states": 20000,
+      "oracle_n_windows": 12,
+      "oracle_subset_stride": 40,
+      "oracle_workers": 4,
+      "witness_check_fraction": 1.0
+    }
+  }
+}

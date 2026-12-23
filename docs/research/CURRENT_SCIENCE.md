@@ -1,102 +1,116 @@
-# Current Science — 唯一活叙事（Last updated 2026-12-23）
+# Current Science — 唯一活叙事（Last updated 2026-12-23，E140 后更新）
 
 本文件是仓库**唯一的活科学叙事**。更早的分阶段任务书、`STAGE_CONTRACT`、tier/gate 账本与轮次 dashboard 均已退役（完整归档在本地 tag `pre-cleanup-2026-12-23`，commit `85e52e3d1fe939c38ad88fbb3340b3a49816ac9f`）。操作规则见 `WEEKLY_PROMPT.md` 与根目录 `AGENTS.md`。
 
 ## 0. 状态定位：正式投稿就绪度 ≠ 内部 tier
 
-- **正式 readiness**：历史正式结论为 **`NOT_READY_FOR_PAPER`**（归档于 `pre-cleanup-2026-12-23` 下的 `release/` 与 `docs/review/` 历史文件，可用 `git ls-tree -r --name-only pre-cleanup-2026-12-23 release/` 查询）。异机/Docker 实跑验证、真实 QPU 实验、独立团队复现、第四规则库与投稿级基线对比均未完成。
-- **内部 tier**：后期自动化轮（R32）自评到 T4 / `gate_flipped = 0`，但这只是内部流程标签；R32 W6 红队审计已推翻其核心“预注册预测器跨语义真值稳健”的无条件读法，并坐实 `prediction_lock.json` 的“测量前锁定”声明不真实。**内部 tier 不能当作外部结论强度。**
-- 当前仓库代码与数据已是干净的 **1.0.0 快照**（`data/` 共 285 个 SHA-256 钉住文件，`qreach verify` 全部 MATCH；论文正文覆盖 E1–E37 与 v12–v16 证据，正式状态见 `[manuscript.md](../../docs/manuscript/manuscript.md)`）。
+- **正式 readiness**：历史正式结论仍为 **`NOT_READY_FOR_PAPER`**（归档于 `pre-cleanup-2026-12-23` 下的 `release/` 与 `docs/review/` 历史文件）。异机/Docker 实跑验证、真实 QPU 实验、独立团队复现、第四规则库与投稿级基线对比均未完成。E140 是局部 peephole 机制研究，**不改变**该正式 verdict。
+- **内部 tier**：R32 自评到 T4 仅为内部流程标签，其核心跨语义稳健性读法已被 R32 W6 红队削弱，`prediction_lock.json` 的“测量前锁定”声明不成立（见 §3.2）。E140 不申报任何“等效升档”或新正式 verdict；内部 tier 与外部结论强度分开。
 
 ## 1. 母题与外部意义
 
-量子电路局部优化（peephole）的输出不是电路单独决定的，而是 **(电路, 表示/listing, 规则库, 动作域, 搜索引擎)** 共同决定。
-外部同行真正关心的是：哪些“优化不动”是电路的物理/信息结构上限，哪些只是**表示顺序、窗口定义或模板库不完整**造成的假象；以及能否据此设计更好的编译 pass 或避免浪费编译时间。
+量子电路局部优化的输出由 **(电路, 表示/listing, 规则库, 动作域, 搜索引擎)** 共同决定。外部同行与编译器维护者关心的是：哪些“优化不动”是物理/信息结构上限，哪些只是表示、窗口定义、规则作用域或**交换/等价判据**造成的假象；以及某种更“语义”的局部规则能否在同输入、同门基、同拓扑、同预算下真正优于 `tzap`（MURM）、Qiskit、t|ket> 等强基线，从而改变编译 pass 设计。
 
 ## 2. 当前成立的主张与精确 scope
 
 | 主张 | 精确 scope / 边界 | 证据位置 |
 |---|---|---|
-| **表示顺序敏感性（listing-model sensitivity）** | 对**扁平原型 listing peephole** 成立：在所述无冲突 LBL 生成契约下 `n >= 2` 时 Phase-1 动作空间为空（25,000 trials 0.0000%）；改 WCL 后同族随机电路平均归约 **7.83%**（E19，10,000 行，fidelity=1.0） | `data/canonical/` E1–E5、E19、E19_EXTENDED；`[manuscript.md](../../docs/manuscript/manuscript.md)` §3；`[THEOREM_REGISTRY.md](../../docs/theory/THEOREM_REGISTRY.md)` `MS-1` |
-| **生产编译器不是 LBL 默认** | Qiskit / Cirq / t\|ket> 用 DAG/moment 按线或连通块定义窗口：15 族重排审计中 **0/126** 组合对 listing 重排敏感（原型扁列表在 42 个组合中 15 个敏感） | `docs/analysis/compiler_listing_audit.md`（`[compiler_listing_audit.md](../../docs/analysis/compiler_listing_audit.md)`）；`[manuscript.md](../../docs/manuscript/manuscript.md)` §1.2、§7.6 |
-| **多族分类与 Phase-2b 模板优势** | 存在平凡可压缩、交换/模板使能、真上限（库/协议相对）与原型受限等类别；Phase-2b（逆抵消闭包 + 共轭模板）在 BV oracle 上达到 `k+2` 门构造（`n<=10` 实测 80/80，**全局 `k+2` 最优性未证**） | E10/E14/E15/E26 canonical CSV；`MS-7`、`MS-9`/`FR-9` |
-| **AG 规范形与相邻逆对密度** | `MS-6`：Aaronson–Gottesman 规范形生成器下 Phase-1 动作空间为空（E23 160 电路 0.000%）；`MS-1(a)` WCL 相邻逆对期望公式（2026-08-06 修正常数后由 E30 13,500 trials 验证） | `[formal_results.md](../../docs/theory/formal_results.md)`；`[manuscript.md](../../docs/manuscript/manuscript.md)` §3.2、§4 |
-| **交换可达判据与闭包性质** | `EX-1`：可消去对可经交换移到相邻 ⟺ 中间每个门都与两端交换，视野 `D+1`；`CL-L1/L2, CL-2, CL-C1(负结果), CL-3, CL-4`（`CL-4` 是**单对闭包**不动点证书，不是多门模板饱和证书） | `[THEOREM_REGISTRY.md](../../docs/theory/THEOREM_REGISTRY.md)`、`[exposability_criterion](../../docs/theory/exposability_criterion_2026-10-23.md)`、`[closure_termination_and_optimality](../../docs/theory/closure_termination_and_optimality_2026-10-24.md)`；测试用独立 O(n³) oracle 验证 `src/window_search.py` |
-| **判定边界与直径上界** | `DF-5` 序类内可判定（`O(m·w)`）；`T-9` `L*(m) <= min(m, D+1)`；`PD-1` 面板基 `{h,x,rz,cx}` 的 2-qubit Clifford 直径 **D=9**（旧的 `D=7` 只是 1,152 元子群，须用 `PD-1`） | `[decidability_frontier](../../docs/theory/decidability_frontier_2026-10-28.md)`、`[diameter_bound](../../docs/theory/diameter_bound_2026-10-30.md)`、`[panel_diameter](../../docs/theory/panel_diameter_and_length_floor_2026-10-31.md)` |
-| **条件模式跨度上界 `T-10″`（`C28`）** | 仅在**侧向交换条件**成立（filler 与推向一侧的全部模式门交换）时 `depth <= 1 + Σ g_k·c_k`；条件搜索前可判；**不恢复等式**；只在冻结规则库 + 冻结句法引擎下声明 | `[pattern_span_premise_correction](../../docs/theory/pattern_span_premise_correction_2026-12-07.md)` §4 |
+| **表示顺序敏感性（listing-model sensitivity）** | 对**扁平原型 listing peephole** 成立：在所述无冲突 LBL 生成契约下 `n >= 2` 时 Phase-1 动作空间为空；改 WCL 后同族随机电路平均归约 **7.83%**（E19，10,000 行，fidelity=1.0） | `data/canonical/` E1–E5、E19；`[manuscript.md](../manuscript/manuscript.md)` §3；`[THEOREM_REGISTRY.md](../theory/THEOREM_REGISTRY.md)` `MS-1` |
+| **生产编译器不是 LBL 默认** | Qiskit / Cirq / t\|ket> 用 DAG/moment 按线或连通块定义窗口：15 族重排审计中 **0/126** 组合对 listing 重排敏感 | `[compiler_listing_audit.md](../../docs/analysis/compiler_listing_audit.md)`；`manuscript.md` §1.2、§7.6 |
+| **多族分类与 Phase-2b 模板优势** | Phase-2b 在 BV oracle 上达到 `k+2` 门构造（`n<=10` 实测 80/80，**全局 `k+2` 最优性未证**） | E10/E14/E15/E26 canonical CSV；`MS-7`、`MS-9`/`FR-9` |
+| **交换可达判据与闭包性质** | `EX-1`；`CL-L1/L2, CL-2, CL-C1(负结果), CL-3, CL-4`（`CL-4` 是单对闭包不动点证书，不是多门模板饱和证书） | `[THEOREM_REGISTRY.md](../theory/THEOREM_REGISTRY.md)`、`[exposability_criterion](../theory/exposability_criterion_2026-10-23.md)`、`[closure_termination_and_optimality](../theory/closure_termination_and_optimality_2026-10-24.md)` |
+| **判定边界与直径上界** | `DF-5`；`T-9` `L*(m) <= min(m, D+1)`；`PD-1` `{h,x,rz,cx}` 的 2-qubit Clifford 直径 **D=9**（旧 `D=7` 只是 1,152 元子群） | `[decidability_frontier](../theory/decidability_frontier_2026-10-28.md)`、`[diameter_bound](../theory/diameter_bound_2026-10-30.md)`、`[panel_diameter](../theory/panel_diameter_and_length_floor_2026-10-31.md)` |
+| **条件模式跨度上界 `T-10″`（`C28`）** | 仅在**侧向交换条件**成立时 `depth <= 1 + Σ g_k·c_k`；不恢复等式；只在冻结规则库 + 冻结句法引擎下声明 | `[pattern_span_premise_correction](../theory/pattern_span_premise_correction_2026-12-07.md)` §4 |
+| **射影/全局相位相邻交换判据 `PC-1`、`PC-2`（新增，已证）** | `PC-1`：相邻门对 `A;B` 换成 `B;A` 在全局相位契约 `≃` 下对所有上下文 sound 的充要条件四等价（`UV=λVU` ⇔ `\|Tr(U_AB†U_BA)\|=d` ⇔ 群对易子标量 ⇔ 上下文保持），`λ=Tr(U_AB U_BA†)/d` 满足 `λ^d=1`，单比特时 `λ∈{±1}`。`PC-2`：`I_phase`（射影交换关系）对称自反性平凡、trace 等价 sound 且带可 telescoping 的显式相位 cocycle，`O(m²)` 线性扩展/偏序可判定，Iten Lemma 2.3 因只用对称二元关系而**逐字适用**（物理 soundness 由 `PC-1` 提供，Iten Lemma 2.4 原本只对严格交换证明）；**严格不完备紧反例**：同多重集 `HXHX` 与 `XHXH` 满足 `U=-U'`（`≃`）但无任何射影相邻交换路径 | `[projective_commutation_global_phase.md](../theory/projective_commutation_global_phase.md)`、`[THEOREM_REGISTRY.md](../theory/THEOREM_REGISTRY.md)` `PC-1`/`PC-2`；新颖性边界：Cauchy–Schwarz 迹等号、det 单位根与 Mazurkiewicz trace theory 均为经典数学，**不宣称重新发明 trace monoid**；`PC-2` 只覆盖纯置换 `R=S`，不覆盖 Qsymb `L;S=S;R` 共轭规则或 MURM 任意子电路替换 |
 
-**必须同时写明的引擎边界**：`src/` 当前使用**句法 `_commutes`**（`name, qubits, angle` 纯函数判定），它是相位正确的**语义交换**（`semantically_equivalent`，允许全局相位）的**真子集**。因此所有引擎 `EXACT_*` / `EXACT_H_LOCAL_OPTIMUM` / “视野内未逃逸”都只对**冻结规则库 + 冻结句法引擎**成立，不自动等于完整酉等价动作空间上的最优或不可达。
+**引擎语义边界（E140 后已更新）**：`src/optimisation/certified_landscape.py` 现支持显式参数 `commutation_mode ∈ {"syntactic", "syntactic_cx", "semantic_exact", "semantic_phase"}`（默认 `"syntactic"` 与旧行为、证书哈希逐字节一致）。**默认 `syntactic` 仍是句法 `_commutes`**（按门名/比特/角度匹配的偏序表，`x`–`rz(0)`、`x`–`rz(±π)`、`cx`–`cx` 同控/同靶在句法 `_commutes` 中返回 `None`）；`semantic_exact` 判矩阵严格相等交换，`semantic_phase` 判全局相位契约 `UV=λVU` 交换。任何 `EXACT_*` 只表示**在所选 `commutation_mode` 与 `rule_scope` 的动作域内、给定 `state_budget`/`time_budget` 下的精确搜索状态**（本轮未截断），不等于编译全局最优或语义动作全集上的不可逃逸。
 
-## 3. 最新前沿：E107/E117 效应量定律与 R32（E132–E135 / C30）审计
+## 3. 最新前沿：R32（E132）语义收益的真实来源——E140 因果分解（2026-12-23）
 
-### 3.1 E107（C26）与 E117 OOS 的真实结论与局限
+### 3.1 E107/E117 与 R32 既有审计事实（保持有效）
 
-- 数据包已完整保留在 `data/effect_size/`（含 `oos/`），可用 `qreach reproduce --out <dir>` 做字节级重聚合，或用 `qreach reproduce --from-circuits --sample 8` 从原始 QASM 重跑搜索。
-- **局限一（部分恒等式）**：预测器的闭包枚举与真值搜索共享 `iter_legal_actions`，闭包路径是合法动作路径的子集，因此“从不过预测（zero overprediction）”很大程度上是**定义/恒等式**，不是独立经验发现；有信息量的是漏报（false-negative）节省误差分布。
-- **局限二（模板层几乎不起作用）**：48.65% 窗口零节省；`L>=3` 模板规则仅在 **55/35,745** 行触发，且 pair-only 预测优于 exact 预测（**0.9940 vs 0.9636**）。
-- **局限三（省算力动机未证实）**：闭包动作枚举中位数约 **10 次** vs 搜索展开状态数中位数 **9 个**、成本比中位 **1.2**——闭包本身并不显著更便宜，尚未证明能省端到端真实墙钟或改变编译决策。
-- `C26-OOS` 报告的 **0.97992** 仅在**句法真值**下成立。
+- E107/E117 闭包预测器与搜索共享 `iter_legal_actions`，“从不过预测”主要是恒等式；模板层在 35,745 行中仅触发 55 行；闭包预测不显著省算力。C26-OOS `0.97992` 只在句法真值下成立。
+- R32（`data/supporting/r32_e132/`）：预注册 exact-only 预测器对语义真值一致率 **0.940437**（独立 CI [0.9272, 0.9527]，干净预注册终点）；D1 phase **0.979792** 为**事后探索性结果**（晚于测量完成计算，原 lock 声明为假）；冻结句法预测器 **0.893720**（跨 0.90，inconclusive）。语义移动使样本加权 **8.79%** 行收益增大（未加权 150/1,920，0 行减小），集中出现在 `cnot_dihedral` 层。上述数字仍可在本地离线精确复算（`tests/test_release_manifest.py`）。
+- 定理 `T-10`/`T-10′` 已证伪，`T-10″`/`C28` 仅在侧向交换前提下成立；有限视野未逃逸绝不等于 `depth=∞`；`T-10′` 的 717 实例 173 违例是理论前提缺陷，在外部编译器中 W3 普查为 0 例观察（不得夸大外部危害）。
 
-### 3.2 R32 / E132（C30，960 窗 / 1,920 行，12 层×60 电路×horizon 2/3，seed 20261223）
+### 3.2 E140（预注册 `prereg_e140_semantic_scope.md`，原锁 SHA-256 `b346f197...253e7`）——主假说 H1 与备选 H2 均被证伪
 
-真值改为**语义酉等价**后，预测器×真值一致率发生清晰分层（核心证据包在 `[data/supporting/r32_e132/](../../data/supporting/r32_e132)`，含完整 1,920 行 `measurements_sem.csv`、两份语义预测 JSON、lock/D1 更正与 `summary.json`；轮报/偏差/红队全文保存在 `[r32_round_report.md](../../docs/research/reviews/r32_round_report.md)`、`[r32_deviations.md](../../docs/research/reviews/r32_deviations.md)`、`[r32_redteam_attacks.md](../../docs/research/reviews/r32_redteam_attacks.md)`）：
+**为什么做 E140**：R32 的语义移动集把 `_commutes` 扩展为全局相位语义交换，E132 的 8.79% 收益集中在 `cnot_dihedral`（15.62% 行）。E140 检验竞争解释 **H1（作用域混杂）**：历史规则作用域 `e44_core_v1` 只保留 `source.num_qubits<=2`、`|S|<=4`、`|T|<=6` 的 **149/1,474** 条 Quartz 规则（排除 1,325 条，包括 `num_qubits=3` 的 CNOT 纯交换模板），假设 R32 语义收益主要来自“放开 `full` 规则库 / 补上 CNOT 交换”，而非语义交换本身。
 
-| 预测器 × 语义真值 | 数值 | 独立区间 / 口径 | 判读 |
-|---|---|---|---|
-| 预注册 exact-only 预测器 | **0.940437** | W6 独立 bootstrap CI **[0.927228, 0.952676]**（未加权 0.946875） | **干净预注册终点**，通过 ≥0.90 门 |
-| D1 phase 预测器 | **0.979792** | CI [0.972033, 0.987102]（未加权 0.981771） | **事后探索性结果**：09:19:36 才计算，晚于 09:17:29 测量完成；原 `prediction_lock.json` “测量前锁定”声明为假（红队 H1/D1 坐实，见 `DEVIATIONS`）。**必须在全新未触碰样本上重新确认后才可升级为预注册结论** |
-| 冻结句法预测器（原 C26-OOS 同式） | **0.893720** | CI **[0.873645, 0.911751]**（跨 0.90） | **inconclusive**（不能宣称 ≥0.90 也不能宣称 <0.90） |
+**预注册与锁定时间线**：
+- 预注册、引擎 `commutation_mode` 参数化、`PC-1`/`PC-2` 与测试于 commit **C1 = `275cf11e4ab4dbb03b80b3dce264e53460e37d44`** 锁定，`lock_sha256 = b346f19701461f02c60f81932b757438d153fa2d7ba96775901398ae4cb253e7`（原锁文件字节至收尾未改）。
+- 原锁 7 个 `file_sha256` 文件中，引擎、预注册 md、理论文档、注册表与 2 个测试文件共 **5 项（除 2 个脚本外的全部）** 保持逐字节未变；`run_e140_semantic_scope.py` 的 D1/D2 修复（均发生在任何确认性测量前、崩溃退出、零结果暴露）与 `verify_e140_semantic_scope.py` 的 D4 修正（在 verifier 首次运行前）均记入 `runs/e140_semantic_scope/DEVIATIONS.md`。Part 3 的作用域偏差 **D3**（原 24 电路过滤混入含 `if_else`/`measure` 的非纯酉电路导致 C3 driver 在 Part 3 池创建前 `TypeError` 退出，Part 3/Part 1b **零测量暴露**）在 Part 3/1b 开跑前预先固定为**纯酉池全量 20 个电路**（`n=20` 取代 24，分母如实报告 20）。
+- 冻结的 Part 1 原始 CSV/见证哈希登记于 `frozen_part1_sha256.json`，Part 3/1b 复用阶段逐文件校验未变。锁文件原字节（未改一字节）随收尾提交入库。
 
-其他关键事实：
-- **本地离线可复算性（已用 pytest 固化）**：上述四个加权主点估计（`0.940437` / `0.979792` / `0.893720` / `0.087900`）**100% 可在当前干净快照本地离线精确复算到小数点后 6 位**：`data/supporting/r32_e132/measurements_sem.csv` 提供 1,920 行语义真值 `M_sem` 与预测对照，母体 12 层规模 `N_h` 与冻结真值 `M_frozen`、冻结预测器 `P_frozen` 直接取自本地 SHA-256 钉住的 E117 面板 `[measurements.csv](../../data/effect_size/oos/measurements.csv)` 与 `[predictions.json](../../data/effect_size/oos/predictions.json)`（18,676 窗 / 37,352 行），按预注册 Hájek 设计权重 `N_h / n_h` 计算。自动核验见 `tests/test_release_manifest.py` 的 `test_r32_c30_pinned_endpoints_recompute_offline`。区间来源：D1/冻结/收益变化 CI 在本地 `[summary.json](../../data/supporting/r32_e132/summary.json)`，exact-only 独立 CI `[0.927228, 0.952676]` 记录在本地且被钉住的 `[DEVIATIONS.md](../../data/supporting/r32_e132/DEVIATIONS.md)` 第 21 行（`09:17:12` 测量前锁定）。仅 bootstrap 重抽样轨迹与辅助运行日志不在工作树（在归档 tag）。
-- **语义移动使收益只增不减**：样本加权 **8.79%** 行收益增大（CI [7.01%, 10.71%]；未加权 150/1,920），**0 行减小**；只出现在 `cnot_dihedral` 层（该层 15.62% 行受影响），均值从 1.537 升至 1.6484（未加权均值 +7.25%）。
-- **最弱切片** `cnot_dihedral/w8`（240 行）：exact_sem **0.941667**、exactonly **0.8625**、冻结句法×语义 **0.7625**。
-- **句法 `_commutes` 误拒语义可交换对**：R31 实测 v18 **239/14,647** 对、v19 **533/5,059** 对被句法判据误拒。R32 的 NB-2（修改 `src` `_commutes`）**只交付了 decision memo，`src` 代码未改**——本仓库 `src` 至今仍是句法 `_commutes`。
-- **E134（v18 全量普查，2,264 窗 / 4,528 行，全 EXACT）**：语义动作使 best 更低 **84 行（1.855%，CI [0.030%, 4.785%]）**（84 是**行数**不是门数，红队已纠正），depth 更低 83 行，反向降低 **0 行**，总节省增加 **155 门**（71 行 +2、13 行 +1）。原始 `data/v20` 大文件在 tag 归档。
-- **E133 是零功效实验**：9 个窗口两臂动作集完全相同、根级语义边为 0，**不得**引用为“端到端无影响”的证据。
+**确认性测量结果（Part 1：480 唯一窗口 × 视野 `{2,3}` = 960 配对行，6 臂全 `EXACT_*`、0 截断，`state_budget=20000`，`time_budget=30s`；60 个 `cell` 对应 44 条独立电路：`cnot_dihedral` 20、`iqp` 20、`theorem7` 因与 seed 无关仅 4 条电路对应 20 个 cell；按 `cell` 聚类 bootstrap 2,000 次，统一 Bonferroni `m=3` 单侧 `α=0.05/3`）**：
 
-### 3.3 定理 `T-10` / `T-10′` / `T-10″` 的最终状态
+| 臂 | `commutation_mode` | `rule_scope` | 平均窗口总门节省（960 行） | 状态计数（EXACT_ESCAPE / EXACT_H_LOCAL_OPTIMUM） |
+|---|---|---|---|---|
+| `A0_e44_syntactic`（控制臂） | `syntactic` | `e44_core_v1` | 1.58125（总 1,518） | 656 / 304 |
+| `A1_full_syntactic` | `syntactic` | `full`（1,474 规则） | 1.59167（总 1,528） | 659 / 301 |
+| `A2_e44_semphase` | `semantic_phase` | `e44_core_v1` | 1.684375（总 1,617） | 701 / 259 |
+| `A3_full_semphase` | `semantic_phase` | `full` | 1.69479（总 1,627） | 704 / 256 |
+| `A4_e44_cx` | `syntactic_cx`（只加 CNOT 同控/同靶纯交换） | `e44_core_v1` | 1.58125（总 1,518，**与 A0 逐行完全相同**） | 656 / 304 |
+| `A5_full_semexact` | `semantic_exact` | `full` | 1.65104（总 1,585） | 685 / 275 |
 
-- `T-10`（`1+Σg_k` 对 `L>=3`）在 E110 已被证伪（仅 10/204 成立，全在 `L=3`）；`L=2` 部分保留并退化为 `EX-1`。
-- `T-10′` 原上界在其自身前提（只要求与相邻模式门 `s_k, s_{k+1}` 交换）下**被证伪**：证明把 filler 外推越过未被假设约束的外侧模式门；此前“0/543 违例”用的 filler 全是新辅助位 `h`（与全部 `L` 个模式门都交换），对“只与相邻交换”与“与全部交换”零区分力。
-- R32 `data/v21`（已归档 tag）**717 实例**（L≤4 81 + L=5 636）本机 P1 级复现：**173 违例（L≤4: 18，L=5: 155）、0 截断、负对照 717/717**（两次运行 8/8 文件逐字节一致）。该无截断口径取代首测报告的 160 违例 + 19 条 L=5 截断。**外部效度边界**：这是定理前提的理论缺陷，W3 普查在 MQT+QASMBench 43,486 个满足旧前提的出现中观察到 **0 个**被外侧阻挡——不得夸大为“真实编译已受影响”。且目前为本机复现，非异机/独立团队。
-- 修正后的 `T-10″`（`C28`）见 §2 表；其早期“13 条违例 `depth=∞`”措辞已撤回（E135 在 `H'+1=4` 下 1/13 有限深度 4、12/13 深度 ≤4 内未逃逸，违例数仍 13/13；有限视野未逃逸 ≠ `depth=∞`）。
+- **控制门 100% 通过**：`A0` 与钉住 E117 `measured_saving` 行级一致率 **1.0（960/960）**，`baseline_cost` 重算与钉住面板 0 不一致；`A2` 与 R32 历史语义 `best_cost` 匹配率 **1.0**（独立交叉验证了引擎 `semantic_phase` 复现了 R32 的动作域）。
+- **H1（规则作用域混杂主导）⇒ FALSIFIED（决定性证伪）**：`S2`（`saving(A2)>saving(A0)`）共 **73/960** 行（全部在 `cnot_dihedral`，占该族 73/480 = 15.21%；`iqp` 0/320，`theorem7` 0/160）。`F_recapture`（放开 `full` 后句法臂追平 `A2` 的比例）点估计 **0.0**，Bonferroni 区间 **[0.0, 0.0]**（通过线 ≥0.80 失败；证伪线区间上界 <0.50 **触发**）；`R_phase_full = 99/99 = 1.0`，区间 **[1.0, 1.0]**（通过线上界 <0.20 失败；证伪线下界 ≥0.50 **触发**）。EXACT-only 敏感性完全相同。
+- **H2（最小 CNOT 交换补丁）⇒ 不成立**：`R_cx = 0.0`（区间 [0.0, 0.0]，阈值下界 ≥0.60 失败），只加 CNOT 纯交换**零增量**。
+- **Hb 机制分解（按预注册不设事后 PASS/FAIL）**：`A3` 相对 `A1` 多省的 **99 个总门**中，`D_exact = 57`（矩阵严格相等交换）与 `D_phase_only = 42`（反对易/全局相位-only 交换），相位-only 占比 `42/99 = 42.42%`。
+- **补充探索性区间（事后 CSV 重聚合，非预注册终点）**：`A2-A0` 平均窗口总门节省增量全集 `+0.1031`（cell 聚类 bootstrap 95% CI [0.0609, 0.1497]，n=960 单元/480 窗）；`cnot_dihedral` 内 `+0.20625`（CI [0.1449, 0.2718]，n=480 行/240 窗，73 行改进）；`iqp` 与 `theorem7` 增量均为 `0.0`（最弱切片：两族及 `cnot_dihedral` 未改进的 407 行全部 0 增量）。注意区间零宽（H1-a/H1-b）源于 2,000 次聚类重抽样中含 S2 样本的条件比例恒定，且 60 个聚类实际仅对应 44 条独立电路（`theorem7` 20 cell 折叠为 4 电路）。
+
+**机制真相（探索性归因，`exploratory_mechanism.json` / `exploratory_summary_extras.json`）**：
+- `A2` 逃逸见证路径中全部 **53 步**额外交换动作只有两类**单量子比特旋转恒等式**：`x` 邻接 `RZ(0)`（27 步 `semantic_exact`，因 `RZ(0)=I` 恒等）与 `x` 邻接 `RZ(±π)`（26 步 `semantic_phase`，因 `RZ(±π) ∝ Z` 且 `XZ=-ZX`，`λ=-1`）。**没有任何多量子比特语义交换动作出现在这些额外交换步骤里**。
+- 为何集中在 `cnot_dihedral`：480 窗口中 `cnot_dihedral` 含 **`RZ(0)` 178 个、`RZ(±π)` 194 个**；`iqp` 含 `RZ(±π)` 但**无 `RZ(0)`** 且邻接结构未在 h≤3 内触发新逃逸；`theorem7` 只含 `RZ(±π/2)`（无 `0` 无 `±π`）。句法 `_commutes` 只按门名族匹配，未把 `RZ(0)` 折叠为恒等、未把 `RZ(±π)` 折叠为 Pauli `Z`。**结论：E132 的语义交换窗口收益不是 CNOT 规则缺失，也不是高深的多比特交换结构，而是角度未归一化（`RZ(0)`/`RZ(π)` 基本恒等式）+ `XZ=-ZX` 反对易，且普通编译器的旋转折叠阶段早已清理这两类对象。**
+
+### 3.3 同口径强基线与真实端到端结果——为什么不构成“跃迁”
+
+- **Part 3 端到端 pass（D3 固定的 20 个纯酉 QASMBench 电路，`width=8, stride=4, max_sweeps=2, horizon=2, state_budget=3000`；非输入方法 `equiv_ok` 失败 0 例，保险丝触发 0 次）**：
+  - `P_A2`（`semantic_phase`）与 `P_A0`（`syntactic`）在 **20/20 个电路上输出指标完全相同**（CX 均值 **18.25**、深度均值 **30.5**、总门均值 **59.2**、替换总数均为 **88**）。`semantic_phase` 端到端增量为 **0**，但单电路平均 pass 墙钟反而略增（`0.134s` vs `P_A0` `0.111s`）。
+  - 与强基线对比（同电路、CX 数口径；95% CI 为按电路 bootstrap 2,000 次）：
+    - `P_A2` 平均 CX **18.25**，胜全部外部基线的电路数 **0/20**；对比 `Qiskit_L3`（CX 17.75）负 5 / 平 15 / 胜 0；对比 `pytket_FPO`（`FullPeepholeOptimise`，CX **17.05**）负 5 / 平 15 / 胜 0；对比 `tzap_O3`（`tzap` 0.8.0，MURM 实现，CX **16.90**）负 4 / 平 16 / 胜 0，`P_A2 - tzap_O3` 的 CX 差（正表示我方多）对应平均 CX advantage `-1.35`（CI [-3.65, -0.05]，全部为负区间）；对比 `tzap_Osuper`（CX 16.95）同样 0 胜。
+    - 深度与总门同样不胜最强基线：`tzap_O3` 深度 **26.4**、总门 **49.1**，均优于我方（30.5 / 59.2）。`pytket_FPO` 虽然 CX（17.05）优于我方，但 NAM `opt=0` 转换后总门（188.95）与深度（91.05）膨胀（如实报告，不隐去）。
+- **Part 1b 单进程干净墙钟与窗口基线（48 窗口 `sorted_480[::10]` × 2 视野 = 96 配对单元/臂，CSV 共 576 engine + 384 external = 960 行；在全部进程池关闭后单进程测量，BLAS 线程=1）**：
+  - 平均窗口总门节省：`tzap_O3` **2.6875**（`tzap_Osuper` 2.6458，`Qiskit_L3` 1.3125，`pytket_FPO` 因 NAM opt=0 单门膨胀为 -23.4167）vs 6 个引擎臂 **1.3958（A0/A1/A4）或 1.4375（A2/A3/A5）**。6 臂对最强外部基线（`best_external`）均为 **胜 0 / 平 51 / 负 45**（96 单元）；对 `tzap_O3` 也仅 **胜 2 / 负 45**（其余平）。`A2` 相对 `A0` 对 `tzap_O3` 的胜场数增量为 **0**。
+  - 同口径开销（窗口调用墙钟，`logs/wallclock_summary.json`）：`tzap_O3` 单次平均 **0.51 ms**（中位 0.47 ms），引擎 `A0` **13.6 ms**（约慢 27 倍），`A2` **19.4 ms**（比 `A0` 再慢约 43%，约慢 `tzap_O3` 38 倍）。
+  - 红队公平性核验：`ws.cost == len(gates)`（总门数，576/576 行 `baseline_cost` 0 不一致）；`tzap` 输出再折算到窗口 NAM 基 `{h,x,rz,cx}` 后平均节省不变（2.6875 → 2.6875），无基膨胀；外部窗后酉重叠度全部通过（`external_equiv_failures=0`）。
+
+**母题决策（E140 结论）**：**`stop`**“靠扩展纯相邻交换谓词（句法→矩阵相等→射影相位）让窗口 peephole 搜索优于强编译器”的母题方向——它在机制上退化为编译器早已消除的 `RZ(0)`/`RZ(±π)` 角度未归一化现象，在端到端真实电路上增量为 0，且无论窗口还是整电路均被 MURM（`tzap`）在射影酉商空间上的子电路代表元替换大幅超越（更快且省更多门/CX）。MURM 的射影正规形 canonicalization（Lemma 3.2 `canon(U)=(|u|/u)U`）本就内建全局相位商空间处理，且允许非置换的原子电路替换；PCDC（Theorem 1）在 Pauli 旋转块层面做精确块交换 `UV=VU`；Qsymb 用 `L;S=S;R` 共轭规则而非纯相邻置换——三者都不以“单比特/多比特相邻门纯交换”为表达力边界，这解释了为何相邻交换层面无竞争空间。
 
 ## 4. 已死路线与死因（不再投入）
 
-1. **深度驱动的“相变”假说**：深度 1–50 数据平坦，被证伪（`[manuscript.md](../../docs/manuscript/manuscript.md)` §7.1 历史注记）。
-2. **与优化器/规则无关的一般天花板**：被 3 门 `SWAP+REMOVAL` 反例证伪（`MS-2` 只保留受限部分）。
-3. **非空 AG 生成器的一般性声明**：早期采样 bug（`P(Sdg)` 0.21 而非 0.3）与 `n=2, seed=35` 反例导致撤回；勿与修正后的 `MS-6`（规范形空动作空间）混淆。
-4. **CODP 的 QMA-hardness**：草稿 `QMA_hardness_draft.md` 三处致命缺陷，已撤回证明地位（文件保留于 `docs/theory/` 仅供反例审计参考，不可引用为结果）。
-5. **`T-7` 一般长度阶梯**：`m >= D+2` 被 `T-9-C2` 证伪。
-6. **`T-10` / `T-10′`（无条件与仅相邻交换上界）/ `C27`**：均已证伪/撤回。
-7. **把句法引擎上的高准确率直接外推到语义编译真值**：C26-OOS 在语义真值下跌到 0.8937（跨 0.90）。
-8. **纯账本/配额动作冒充科研**：`gate_flipped`、P0→P1 数量、tier 升降、只写 decision memo、零功效对照跑完记 PASS、改口径后重称“预注册”——一律不算科研进展。
+1. **深度驱动的“相变”假说**（数据平坦，已证伪）；**与优化器/规则无关的一般天花板**（被 3 门反例证伪）。
+2. **非空 AG 生成器一般性声明**（采样 bug 已撤回）；**CODP 的 QMA-hardness**（证明致命缺陷已撤回）；**`T-7` 一般长度阶梯**（`T-9-C2` 证伪）；**`T-10`/`T-10′`**（证伪/撤回）。
+3. **把句法引擎高准确率直接外推到语义编译真值**（C26-OOS 0.8937 跨 0.90，inconclusive）；**R32 D1 phase 0.979792 当作干净预注册结果**（lock 后计算，禁止升格）。
+4. **“R32 语义交换收益主要来自 `e44_core_v1` 排除 CNOT 交换/3 比特规则”假说 H1 与“最小 CNOT 交换补丁”假说 H2**：E140 分别以 `F_recapture=0.0`、`R_phase_full=1.0` 与 `R_cx=0.0` 决定性证伪。
+5. **以纯相邻语义/射影交换扩展作为 peephole pass 的新卖点去优于 MURM/Qiskit/pytket**：E140 证明窗口增量 100% 来自 `x`–`RZ(0)` / `x`–`RZ(±π)` 基本旋转恒等式，真实电路端到端增量为 0，且同口径大幅落后于 `tzap`（质量与速度双输）。
+6. **纯账本/配额动作冒充科研**（`gate_flipped`、P0→P1、tier 升降、只写 memo、零功效对照跑完记 PASS、事后改口径称预注册）。
 
-## 5. 强基线与文献对照（W5 检索级线索，正式引用前必须核对原文与 DOI）
+## 5. 强基线与文献对照（本轮已核对原文层级）
 
-以下条目来自检索记录（部分仅读到摘要/片段），写进论文参考文献前**必须读取原文核对定理号、页码与 DOI**：
-- **Iten et al.** 精确模式匹配 / peephole 最短路方法（记录含 Lemma 2.3，DOI `10.1145/3498325`）——任何“最小聚拢交换步数”判据都必须与它做等价性或复杂度对比，避免重新发现已知结论。
-- **Quartz / Qsymb**（规则库与等价类/e-graph 综合）：QSymb 尚未作为第四规则库导入。
-- **超图匹配重写**、**GTO / PCDC**（检索号 `arXiv:2612.06602`）、**Symphony**（`2608.11579`）、**MURM**（`2612.08014`）——对照时必须同输入、同门基、同拓扑、同预算；自实现 stand-in 必须标注“不等于原方法”。
-- **Trace monoid / 线性扩展偏序**：Mazurkiewicz（1977）、Cartier–Foata（1969）、Diekert–Rozenberg（1995）、Felsner–Reuter（1999，DOI `10.1137/S0895480197326139`）。可达交换序列的线性扩展与相邻换位距离是经典数学，`min(k,L-k)` 本身不是本项目新定理。
-- **生产编译器真实 pass**：Qiskit（实测版本见 `[manuscript.md](../../docs/manuscript/manuscript.md)` §1）、t|ket>、Cirq 原生 pass；比较口径必须对齐基向量翻译后的 2q 门数 / T 数 / 深度或同等质量端到端耗时。
+以下文献均已在本轮真实抓取核对（读取层级如实标注，未获取的证明层不编造）：
+- **Iten et al.**（ACM TQC 2022，arXiv:1909.05270v2，DOI `10.1145/3498325`）：读到 §2 `≃` 定义、**Lemma 2.3 与 Lemma 2.4 的陈述与证明**。Lemma 2.3 的典范 DAG 交换判据只用对称二元关系与偏序论证，因此对射影交换关系 `I_phase` 逐字适用（`PC-2`）；Lemma 2.4 原证明针对严格交换 `[C_j, C_k]=0`，全局相位 soundness 由 `PC-1` 补上。
+- **GTO / PCDC**（Wang & Cong，arXiv:2612.06602v1）：读到 Theorem 1 (swap rule) 及证明。**纠错**：PCDC 是 **Pauli commutation don't-cares**（不是旧 R32 笔记误写的 phase-dependent conditions）；原文明确 “block commutation `UV=VU` denotes exact equality”，在 Pauli 旋转块层面做严格相等交换，与 `PC-1` 的全局相位相邻单门交换不冲突、不等价。
+- **MURM / `tzap`**（Albarghouthi，arXiv:2612.08014v1；本环境 `tzap==0.8.0` 元数据对应 MURM）：读到 Lemma 3.2（射影酉归一化 `canon(U)=(|u|/u)U`）、Def 3.3、Thm 3.4、Thm 4.1 证明论证、Algorithm 4 及附录 A/B（分圆环精确算术、8 个全局相位）。MURM 在射影酉商空间规范化并用最小代表元替换整个子电路，非纯相邻置换；E140 同口径基线直接使用真实 `tzap` 包（`O3` 与 `Osuper`），不是自实现替代。
+- **Qsymb**（Qiang & Gu，OOPSLA 2026，arXiv:2609.01762，DOI `10.1145/3839450`）：读到摘要与规则格式层 `L; S = S; R`（共轭/符号子电路规则，严格推广纯相邻置换 `R=S`）；**未获取/未读到独立完备性定理的证明层**，不宣称其完备性或与其直接定理对比；QSymb 尚未作为第四规则库导入。
+- **Quartz / Qiskit / pytket（t|ket>）**：`quartz_v1`（1,474 规则，`e44_core_v1` 为 149 条子集）；Qiskit 2.4.1 `CommutationChecker`（实测可识别 CNOT 同控/共享靶交换，对反对易 `x`/`z` 返回 False）、NAM `optimization_level=3`；pytket `FullPeepholeOptimise` + `replace_implicit_wire_swaps`（CX 优于我方 peephole，但经 `tk_to_qiskit` + NAM `opt=0` 后总门/深度膨胀）。Cirq 原生 pass 本轮未纳入基线（写明缺口）。
+- **Symphony**（arXiv:2608.11579）：**只读到摘要层**；摘要自报 2q 减 59%、深度减 91% **未经独立核验**，不作为定量对标数值使用。
+- **经典数学**：Mazurkiewicz trace theory、Cauchy–Schwarz 迹等号条件、行列式单位根论证均为已知工具；`min(k,L-k)`、线性扩展计数/偏序判定本身不是本项目新定理。`AGENTS.md` 钉住：`numpy==1.26.4`、`pennylane==0.44.0`，本机无 Docker（Dockerfile 只能静态检查）。
 
-## 6. 最大未决风险与下轮候选真问题
+## 6. 最大未决风险与下轮唯一真问题
 
-当前瓶颈判断：项目卡在**动作域语义正确性 + 独立外部验证 + 编译决策相关性**，而不是算力不够或实验行数太少。围绕母题，下轮优先级最高的三个候选问题（任选其一为主假说，开工前做 30 分钟文献核查后预注册）：
+**最大未决风险**：
+1. 外部独立验证仍缺位：本轮无干净会话独立红队/独立团队复现（verifier 内已如实标注 `independent clean-session red team not completed`），无 Docker/异机冷启动与真实 QPU 验证。
+2. `PC-1`/`PC-2` 属于初等线性代数与 trace theory 的精确组合与边界刻画，其数学新颖性有限；它的价值在于把“全局相位交换何时 sound、能否经局部偏序线性时间判定、何时纯相邻交换本质不完备”写成干净可引用的定理与紧反例，而非宣称新数学分支。
+3. 本项目自研窗口 BFS peephole 在 unconstrained logical 窗口层面对 MURM (`tzap`) 既慢且弱（E140 证实 0 胜、慢 27–38 倍）。继续在无拓扑约束的小窗口里调规则或搜索参数，预期收益极低。
 
-1. **语义交换引擎（显式开关 + 保留 legacy 默认）能否改变真实编译判断？**
-   - 做法：给 `_commutes` 加显式模式参数（默认保留句法 legacy 以做对照），所有 rewrite 与规则通过 `semantically_equivalent` 酉等价 oracle 抽检/全检；同步 `rule_id` / proof 映射与测试。
-   - 最快致命测试（≤30 分钟出信号）：先在独立酉等价 oracle 上核对 R31 的误拒对集合（v18 239、v19 533）并跑小规模配对窗口精确搜索，测“解锁更低 best cost”的比例与节省幅度。若收益只局限于已知 `cnot_dihedral` 小众切片、或在更大基准上 best cost 改变率低于预注册阈值，则收窄主张而不是扩样灌水。
-2. **“最小聚拢交换数 vs discordant-pair / trace 距离”与 Iten Lemma 2.3 的等价性/复杂度交叉验证**
-   - 做法：读透 Iten 与 Felsner–Reuter 原文；用不共享 `src` 枚举代码的独立实现对照“最少聚拢交换步数”与已知精确匹配/线性扩展距离公式。
-   - 致命测试：若在随机 trace 样本上 100% 重合于已知定理（预期概率不低），则不包装为新定理，转为把它实现为**强快速基线**与窗口 BFS 比墙钟/内存。
-3. **效应量定律能否真正省墙钟或改变编译路由决策？**
-   - 做法：在未见过的电路上预注册比较“先跑闭包预测再按需精确搜索”与“直接跑窗口搜索/生产编译 pass”的端到端墙钟与输出质量。
-   - 止损规则：若闭包+验证开销 ≥ 直接搜索开销，或在预注册的路由任务上没有改变任何 pass 决策，则将 C26 降级为辅助描述统计并停止投入。
+**下轮唯一假说（建议赛道 `pivot`：从“无拓扑相邻交换”转向“硬件连通性约束重写 vs 无约束射影代表元替换”）**：
+- **候选主假说 `H_topo`**：在真实硬件耦合图（如 heavy-hex / 一维链耦合约束）下，MURM/`tzap` 等无拓扑约束的子电路代表元替换在局部引入了非原生二比特门相互作用，经统一 Qiskit 路由后需付出 SWAP 代价；**只在设备原生耦合边匹配二比特规则的受约束子电路重写，经同一 Qiskit 路由编译后，其路由后 2q 门数优于无约束 `tzap_O3` + 同一 Qiskit 路由**。
+- **外部为何在乎**：NISQ 编译真正计费的是**映射/路由后的 2q 门数与深度**，而非逻辑电路未映射的 `u`/总门数；无约束超优化/代表元替换在拓扑受限设备上的路由代价转嫁是一个真实编译决策问题。
+- **最快致命测试（≤30 分钟预注册试点）**：在结果盲选的 QASMBench 电路（`num_qubits` 取耦合图可容纳的固定集合，试点 ≥12 个纯酉电路，≥5 个路由 seed）上对比三条臂：① 无约束 `tzap_O3` → 固定 `GenericBackendV2` 耦合图（显式边列表，例如链或网格）的 `transpile(..., optimization_level=3, seed_transpiler=s)`；② 只在耦合图原生边上允许非局部二比特模板实例化的约束重写 pass → **完全相同的** `transpile` 参数路由；③ Qiskit NAM `optimization_level=3` → 同一路由（附 `pytket` 同口径 arm 作为次级对照）。统一用酉重叠核验（活跃量子比特子空间局部核验）保证等价。若试点中受约束臂的路由后 CX 均值不优于 `tzap_O3` 臂（配对均值差 ≥ 0 或 ≥50% 电路无改进），直接 `stop` 该候选假说，不进入确认性扩样。
+- **进入预注册后的确认判据（草案，锁定前定稿）**：在独立新样本（电路级聚类 bootstrap ≥2,000 次）上，路由后 2q 门数配对减少均值相对 `tzap_O3` 同路由臂的 95% 区间下界 > 0，且最弱宽度/拓扑切片不报反向劣化超过预注册非劣界；同时报告路由后深度与端到端墙钟。预算上限：整轮 ≤120 分钟，试点 ≤30 分钟，CPU workers ≤4。
 
-外部资源型缺口（非单轮代码能独自闭合）：Docker/异机冷启动实跑、真实 QPU 任务、独立外部团队复现、QSymb 第四规则库、超越 peephole 的 transpiler 动作域扩展。这些在达成前不得写成已完成。
+外部资源型缺口（非单轮代码能独自闭合）：Docker/异机冷启动实跑、真实 QPU 任务、独立外部团队复现、QSymb 第四规则库导入与证明层核验。
 
 ---
-相关文件：`CURRENT_SCIENCE.md` 同目录的 `WEEKLY_PROMPT.md`、`CLEANUP_2026-12-23.md`、`reviews/` 下 4 份 R32 原始 Markdown 记录（内部旧路径以 tag `pre-cleanup-2026-12-23` 为出处）。
+相关文件：`WEEKLY_PROMPT.md`、`CLEANUP_2026-12-23.md`、`reviews/` 下 R32 原始记录、`prereg_e140_semantic_scope.md`、`prereg_e140_lock.json`、`handoff.json`（均在 `docs/research/`）。
