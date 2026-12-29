@@ -1,0 +1,26 @@
+{
+  "base_lock_sha256": "3edb73e9575a63b526fe35411f8501cdc93e3d08a5dd73536cd11fa7fd87a327",
+  "base_prereg_md_sha256": "281c3e1f6abe14f6f5115767cc6635cb68ff2db1b0405008bece643eef8a13cc",
+  "deviations": [
+    {
+      "before_any_confirmatory_measurement": true,
+      "exposure": "zero confirmatory measurement: first driver attempt crashed on qasm2.load file-open for circuit index 0 (missing 'data/' prefix on benchmark-relative path) before loading any input circuit or computing any gate metric; summary.json and raw CSV were never written",
+      "id": "D1",
+      "locked_sha256": "0d69f956804055772085553822265cb1f5145401ace62c3673beac62509dca5a",
+      "path": "scripts/run_e141_topology_superopt.py",
+      "protocol_and_thresholds_changed": false,
+      "recorded_at_utc": "2026-12-29T18:58:21.152022+00:00",
+      "revised_sha256": "f79b35542b1cfca6ab494eee196b8860889b26cfcce5058ff4bcb91fbdb0e922"
+    },
+    {
+      "before_any_confirmatory_measurement": true,
+      "exposure": "zero confirmatory measurement: first driver attempt crashed on qasm2.load file-open for circuit index 0 (missing 'data/' prefix on benchmark-relative path) before loading any input circuit or computing any gate metric; summary.json and raw CSV were never written",
+      "id": "D1",
+      "locked_sha256": "0a9b27eacbf44fb0e55f00107089a2a72c5fb403a4ee6768b60f4215f21d85e4",
+      "path": "scripts/verify_e141_topology_superopt.py",
+      "protocol_and_thresholds_changed": false,
+      "recorded_at_utc": "2026-12-29T18:58:21.152022+00:00",
+      "revised_sha256": "5be069a34fe78b0b516a1135791a722d33fa3df1a48d77a7547f82b432193d4f"
+    }
+  ]
+}

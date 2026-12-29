@@ -127,7 +127,7 @@ def _worker_rerun_primary(task: tuple[Any, ...]) -> list[dict[str, Any]]:
     from pytket.extensions.qiskit import qiskit_to_tk, tk_to_qiskit
     from qiskit.providers.fake_provider import GenericBackendV2
 
-    raw = qasm2.load(str(ROOT / rel), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
+    raw = qasm2.load(str(ROOT / "data" / rel), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
     qc0 = transpile(raw, basis_gates=NAM_BASIS, optimization_level=0, seed_transpiler=0)
     pre = {"Qiskit_L3": qc0}
     if "tzapO1_then_R" in arms or "tzapO3_then_R" in arms:
@@ -186,8 +186,23 @@ def check_lock_integrity(out_dir: Path, root: Path) -> list[str]:
             errs.append("locked_commit is not ancestor of HEAD")
     except Exception as e:
         errs.append(f"git check failed: {e}")
+    dev_map: dict[str, str] = {}
+    dev_rel = "docs/research/e141_lock_deviations.json"
+    if (root / dev_rel).exists():
+        clean_dev = subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", dev_rel], cwd=root, capture_output=True)
+        if clean_dev.returncode != 0:
+            errs.append("deviation manifest has uncommitted changes")
+        dm = json.loads((root / dev_rel).read_text(encoding="utf-8"))
+        if dm.get("base_lock_sha256") != lsha:
+            errs.append("deviation manifest base_lock_sha256 mismatch")
+        for item in dm.get("deviations", []):
+            if item["path"].startswith("docs/research/prereg_"):
+                errs.append(f"protocol document deviation not allowed: {item['path']}")
+            dev_map[item["path"]] = item["revised_sha256"]
+            if item["locked_sha256"] != lock["file_sha256"].get(item["path"]):
+                errs.append(f"deviation old hash mismatch: {item['path']}")
     for rel, h in lock["file_sha256"].items():
-        if sha256_file(root / rel) != h:
+        if sha256_file(root / rel) != dev_map.get(rel, h):
             errs.append(f"locked file sha mismatch: {rel}")
     for rel, h in lock["data_sha256"].items():
         if sha256_file(root / rel) != h:
@@ -341,7 +356,7 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
     in_circuits = {}
     u_in_map = {}
     for rel in protocol["all_circuits"]:
-        raw = qasm2.load(str(root / rel), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
+        raw = qasm2.load(str(root / "data" / rel), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
         qc0 = transpile(raw, basis_gates=NAM_BASIS, optimization_level=0, seed_transpiler=0)
         in_circuits[rel] = qc0
         u_in_map[rel] = np.asarray(Operator(qc0).data, dtype=np.complex128)
@@ -603,7 +618,7 @@ def run_tamper_tests(out_dir: Path, root: Path) -> dict[str, Any]:
         if rr["sha256"] == r0["circuit_sha256"]:
             rec_clean = rr
             break
-    qc0 = transpile(qasm2.load(str(root / rel0), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS), basis_gates=NAM_BASIS, optimization_level=0, seed_transpiler=0)
+    qc0 = transpile(qasm2.load(str(root / "data" / rel0), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS), basis_gates=NAM_BASIS, optimization_level=0, seed_transpiler=0)
     uin = np.asarray(Operator(qc0).data, dtype=np.complex128)
     ip_c = json.loads(r0["init_phys"])
     fp_c = json.loads(r0["fin_phys"])

@@ -107,14 +107,30 @@ def check_lock(root: Path, out_dir: Path) -> dict[str, Any]:
     anc = subprocess.run(["git", "merge-base", "--is-ancestor", lc, head], cwd=root).returncode
     if anc != 0:
         raise SystemExit(f"LOCKED_COMMIT_NOT_ANCESTOR_OF_HEAD: {lc} vs {head}")
+    dev_map: dict[str, str] = {}
+    dev_rel = "docs/research/e141_lock_deviations.json"
+    if (root / dev_rel).exists():
+        clean_dev = subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", dev_rel], cwd=root, capture_output=True)
+        if clean_dev.returncode != 0:
+            raise SystemExit("DEVIATION_MANIFEST_UNCOMMITTED_CHANGES")
+        dm = json.loads((root / dev_rel).read_text(encoding="utf-8"))
+        if dm.get("base_lock_sha256") != lock_sha:
+            raise SystemExit("DEVIATION_MANIFEST_BASE_LOCK_MISMATCH")
+        for item in dm.get("deviations", []):
+            if item["path"].startswith("docs/research/prereg_"):
+                raise SystemExit("PROTOCOL_DOCUMENT_MAY_NOT_DEVIATE")
+            dev_map[item["path"]] = item["revised_sha256"]
+            if item["locked_sha256"] != lock["file_sha256"].get(item["path"]):
+                raise SystemExit(f"DEVIATION_OLD_HASH_DOES_NOT_MATCH_LOCK: {item['path']}")
     for rel, h in sorted(lock["file_sha256"].items()):
         actual = sha256_file(root / rel)
-        if actual != h:
+        allowed_h = dev_map.get(rel, h)
+        if actual != allowed_h:
             raise SystemExit(f"LOCKED_FILE_HASH_MISMATCH: {rel}")
-        # ensure locked files identical in worktree to the locked C1 commit
-        diff = subprocess.run(["git", "diff", "--exit-code", lc, "--", rel], cwd=root, capture_output=True)
+        # ensure locked files identical in worktree to HEAD commit
+        diff = subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", rel], cwd=root, capture_output=True)
         if diff.returncode != 0:
-            raise SystemExit(f"LOCKED_FILE_DIFFERS_FROM_LOCKED_COMMIT: {rel}")
+            raise SystemExit(f"LOCKED_FILE_DIFFERS_FROM_HEAD: {rel}")
     for rel, h in sorted(lock["data_sha256"].items()):
         if sha256_file(root / rel) != h:
             raise SystemExit(f"INPUT_DATA_HASH_MISMATCH: {rel}")
@@ -320,7 +336,7 @@ def main() -> int:
     pre_sha_map: dict[tuple[str, str], str] = {}
     pre_circuits: dict[str, dict[str, Any]] = {}
 
-    circuit_paths = [ROOT / rel for rel in protocol["all_circuits"]]
+    circuit_paths = [ROOT / "data" / rel for rel in protocol["all_circuits"]]
     for ci, (rel, path) in enumerate(zip(protocol["all_circuits"], circuit_paths)):
         t_c0 = time.perf_counter()
         raw = qasm2.load(str(path), custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
