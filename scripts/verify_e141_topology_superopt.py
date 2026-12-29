@@ -467,7 +467,7 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
                     routed_fail_ids.append((rid, ov, err))
     t_eq = time.perf_counter() - t0 - t_rerun
 
-    indep = independent_endpoints(protocol, rows)
+    indep, _indep_verd = independent_endpoints(protocol, rows)
     cmp_errs = []
     for k in ("P1", "P2", "P3", "P4", "Hb"):
         sp = float(summary["endpoints_bonferroni"][k]["point"])

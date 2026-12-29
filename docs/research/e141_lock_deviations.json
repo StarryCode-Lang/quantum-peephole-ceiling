@@ -21,6 +21,16 @@
       "protocol_and_thresholds_changed": false,
       "recorded_at_utc": "2026-12-29T18:58:21.152022+00:00",
       "revised_sha256": "5be069a34fe78b0b516a1135791a722d33fa3df1a48d77a7547f82b432193d4f"
+    },
+    {
+      "exposure": "verifier-internal result unpacking bug after computing in-memory checks; crashed before writing verifier_report.json and never modified summary.json or raw_rows.csv; zero change to measurement data or lock thresholds",
+      "id": "D2",
+      "locked_sha256": "0a9b27eacbf44fb0e55f00107089a2a72c5fb403a4ee6768b60f4215f21d85e4",
+      "path": "scripts/verify_e141_topology_superopt.py",
+      "prior_revised_sha256": "5be069a34fe78b0b516a1135791a722d33fa3df1a48d77a7547f82b432193d4f",
+      "protocol_and_thresholds_changed": false,
+      "recorded_at_utc": "2026-12-29T19:06:47.845833+00:00",
+      "revised_sha256": "16982718750e68032bf18b2cc2b96c8217be4869561b136cdc90b8bbe58e296d"
     }
   ]
 }
