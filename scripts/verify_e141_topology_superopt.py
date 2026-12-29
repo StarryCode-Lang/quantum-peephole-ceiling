@@ -412,6 +412,7 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
     rerun_mismatch = []
     fresh_equiv_rows = 0
     fresh_equiv_fail = []
+    fresh_checked_rids: set[str] = set()
     for item in rerun_results:
         rel, tname = item["rel"], item["topo"]
         pre_hashes = item["pre_hashes"]
@@ -436,6 +437,7 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
             rec = pool[r_csv["circuit_sha256"]]
             ok_u, ov_u, err_u = equiv_check_one_row(u_in_map[rel2], len(rr["init_phys"]), rec, rr["init_phys"], rr["fin_phys"])
             fresh_equiv_rows += 1
+            fresh_checked_rids.add(r_csv["row_id"])
             if not (metrics_match and layout_match and ok_u == 1 and rr["non_native_2q"] == 0):
                 fresh_equiv_fail.append({"row_id": r_csv["row_id"], "metrics_match": metrics_match, "layout_match": layout_match, "ok_u": ok_u, "ov": ov_u, "err": err_u})
             elif ok_u == 1:
@@ -445,7 +447,7 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
     # Full 100% row unitary check in 4-worker pool (pure Operator tasks only, no tzap/pytket imports in workers via fork? Windows spawn imports module top-level only -> clean!)
     eq_tasks = []
     for r in rows:
-        if r["kind"] != "routed":
+        if r["kind"] != "routed" or r["row_id"] in fresh_checked_rids:
             continue
         rec = pool[r["circuit_sha256"]]
         ip = json.loads(r["init_phys"])
@@ -515,6 +517,13 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
             if expected_slice != exp_lock_slice or r["slice"] != exp_lock_slice:
                 slice_mismatches += 1
 
+    # Track tzap/Qiskit H_main-arm unitary pass rates separately (all P1-P4 arms exclude pytket)
+    hmain_arm_set = {"tzapO1_then_R", "tzapO3_then_R", "Qiskit_L3"}
+    fresh_hmain_fails = [f for f in fresh_equiv_fail if f["row_id"].split("::")[-1] in hmain_arm_set]
+    remaining_hmain_fails = [f for f in routed_fail_ids if f[0].split("::")[-1] in hmain_arm_set]
+    n_hmain_routed_rows = sum(1 for r in rows if r["kind"] == "routed" and r["arm"] in hmain_arm_set)
+    n_hmain_equiv_fail = len({f["row_id"] for f in fresh_hmain_fails} | {f[0] for f in remaining_hmain_fails})
+
     soundness_pass = (
         len(logical_fail_ids) == 0 and len(routed_fail_ids) == 0
         and len(fresh_equiv_fail) == 0 and len(rerun_mismatch) == 0
@@ -522,6 +531,7 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
     )
     integrity_pass = (len(static_errs) == 0 and len(cmp_errs) == 0 and slice_mismatches == 0 and checked_slices == len(protocol["all_circuits"]))
     overall_pass = bool(soundness_pass and integrity_pass)
+    all_failed_unique_rids = {f[0] for f in routed_fail_ids} | {f["row_id"] for f in fresh_equiv_fail} | {f[0] for f in logical_fail_ids}
 
     report = {
         "verifier_overall_pass": overall_pass,
@@ -538,7 +548,12 @@ def run_full_verify(out_dir: Path, root: Path) -> dict[str, Any]:
             "routed_fail_sample": routed_fail_ids[:10],
             "fresh_rerun_rows_checked": fresh_equiv_rows,
             "fresh_rerun_fails": fresh_equiv_fail[:10],
-            "n_unitary_failures_total": (logical_total - logical_ok) + (len(eq_tasks) - routed_ok) + len(fresh_equiv_fail),
+            "n_unitary_failures_total": len(all_failed_unique_rids),
+            "n_failed_rows_with_fresh_check_included": len(all_failed_unique_rids),
+            "rows_operator_checked_in_second_pool": len(eq_tasks),
+            "hmain_p1_to_p4_arm_routed_rows": n_hmain_routed_rows,
+            "hmain_p1_to_p4_arm_routed_unitary_failures": n_hmain_equiv_fail,
+            "note": "fresh_rerun pool already Operator-checked 1140 primary rows with fresh verifier layout; second pool checks the remaining rows with CSV layout; union covers 2280/2280 routed rows exactly once for pass accounting",
         },
         "level3_rerun": {
             "source": "original pinned data/*.qasm re-loaded in verifier; tzap/pytket/Qiskit re-executed in separate worker pool",
@@ -637,7 +652,7 @@ def run_tamper_tests(out_dir: Path, root: Path) -> dict[str, Any]:
     # summary consistency check via independent_endpoints on uncorrupted CSV vs corrupted summary
     rows = list(csv.DictReader((td / "raw_rows.csv").open("r", encoding="utf-8", newline="")))
     lock = json.loads((root / "docs" / "research" / "prereg_e141_lock.json").read_text(encoding="utf-8"))
-    indep = independent_endpoints(lock["protocol"], rows)
+    indep, _t4v = independent_endpoints(lock["protocol"], rows)
     results["T4_corrupt_summary_point_caught"] = abs(indep["points"]["P1"] - s["endpoints_bonferroni"]["P1"]["point"]) > 1e-9
     shutil.rmtree(td, ignore_errors=True)
 

@@ -31,6 +31,16 @@
       "protocol_and_thresholds_changed": false,
       "recorded_at_utc": "2026-12-29T19:06:47.845833+00:00",
       "revised_sha256": "16982718750e68032bf18b2cc2b96c8217be4869561b136cdc90b8bbe58e296d"
+    },
+    {
+      "exposure": "verifier-only bug fixes in tamper-test T4 tuple unpack and unique-failure accounting; also skip double Operator evaluation for rows already Operator-checked with fresh verifier layout in rerun pool. Measurement CSV/JSONL/summary/lock bytes untouched.",
+      "id": "D3",
+      "locked_sha256": "0a9b27eacbf44fb0e55f00107089a2a72c5fb403a4ee6768b60f4215f21d85e4",
+      "path": "scripts/verify_e141_topology_superopt.py",
+      "prior_revised_sha256": "16982718750e68032bf18b2cc2b96c8217be4869561b136cdc90b8bbe58e296d",
+      "protocol_and_thresholds_changed": false,
+      "recorded_at_utc": "2026-12-29T19:15:57.668273+00:00",
+      "revised_sha256": "cf7590f606a164e2771c8a1045491e2760f06e33cb52855ef15f4e55b24977f7"
     }
   ]
 }
