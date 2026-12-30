@@ -1,141 +1,229 @@
 {
-  "experiment_id": "E141_TOPO_PRE_ROUTE_MURM_VS_PHASEFOLD",
-  "round": 34,
-  "round_label": "E141 pre-route MURM O3 vs phase-fold O1 on hardware topology routed 2q (R34)",
-  "commit": "7965842d072c4b6303d4b8b5aab526c6cb9c1fbe",
-  "commit_semantics": "Last code/verifier commit (D3 hash-chain state used for final independent verifier run). CURRENT_SCIENCE.md, handoff.json, e141_closeout_and_redteam_response.md and this handoff are committed in the immediately following docs closeout commit on local master; verify with git log -3. Never rewritten.",
-  "prereg_locked_commit_C1": "0612173c4756db82e7f1b87dae10a977c916f9ff",
-  "prereg_lock_commit_C2": "bfd4975f071e2f6128d2f6b363be5d3f5422d89c",
-  "confirmatory_measurement_commit_C3": "f9191cee6c276574373fa23ae9818051c907b068",
-  "lock_sha256": "3edb73e9575a63b526fe35411f8501cdc93e3d08a5dd73536cd11fa7fd87a327",
-  "final_locked_verdict": {
-    "H_main": "INVALID_VERIFIER_REJECTED",
-    "Hb": "INVALID_VERIFIER_REJECTED",
-    "source_of_truth": "runs/e141_topology_superopt/verifier_report.json fields final_H_main_verdict, final_Hb_backup_verdict (authoritative over driver-stage summary.json H_main_verdict which was computed before G_sound gate)",
-    "verifier_overall_pass": false,
-    "soundness_pass": false,
-    "integrity_pass": true,
-    "verifier_exit_code": 2,
-    "driver_exit_code": 0,
-    "P1_driver_stage_pass_WITHDRAWN_by_redteam": "P1 nominal driver PASS withdrawn: n=3 percentile bootstrap degenerates to [min,max] for any tail alpha <= 1/27 = 0.037 (ci_bonf == ci95_unadj = [1.2,107.8]); exact sign-flip one-sided p=0.125 (two-sided 0.25); d_c=[1.2,107.8,8.6], top1=91.7% from qpeexact_n8; P1-P4 tzap/Qiskit arms themselves passed 855/855 unitary checks"
+  "D1_script_commit": "e0705a6d017b8920dcedae5228c89ad3dba76745",
+  "E141_causal_correction": {
+    "E141_frozen_bytes_and_locked_verdict_unchanged": true,
+    "details_doc": "docs/research/e141_interpretation_correction_e142.md",
+    "old_claim_withdrawn": "pytket 38% routed CX drop on qpeexact_n8 was a fake win from adapter wire corruption caught by independent unitary oracle",
+    "verified_truth": "E141 driver materialized implicit swaps (replace_implicit_wire_swaps); label-aligned overlap of pure round-trip and FPO output = 1.000000000000; E141 verifier equiv_check_one_row indexed q_out's ip/fp by qc0 positions (q_out pos 0 = psi[0] vs qc0 pos 0 = q[0]), misaligning all 8 wires -> overlap 0.002533 false negative. Under label-consistent layout mapping in probe1, routed line8 pytketFPO mean 2q = 104.0 vs orig_qc0 163.4 with ov=1.0 on all 5 seeds (pure round-trip 162.2 -> gain is mostly real FPO logic, not register listing)."
   },
-  "outcome": "未跃迁",
-  "outcome_reason": "No paradigm shift and no winning pass. Pre-registered slice hypothesis H_main failed locked G_sound on the pytket baseline adapter (INVALID_VERIFIER_REJECTED), and after quarantining pytket its own endpoints do not support a positive claim (P1 nominal PASS withdrawn as n=3 bootstrap discreteness artifact; P2/P3/P4 all INCONCLUSIVE with equivalence bounds violated). Locked Hb and locked pytket comparative columns are quarantined. Two real mechanism/pitfall facts were established at Level 3: (1) logical MURM minimization does not transfer monotonically to routed 2q (logical CX 31.05 for tzapO3 vs 35.53 for tzapO1, yet line8 routed mean 75.25 vs Qiskit_L3 72.43, descriptive unadjusted CI crossing 0); (2) naive qiskit_to_tk->tk_to_qiskit reorders multi-register qubits ([('q',7),('psi',1)] -> [('psi',1),('q',7)] on qpeexact_n8 even without FPO), which made unverified pytket appear to cut line8 CX from 159.0 to 97.6 while running on a permuted wire order (overlap 0.002533); independent unitary oracle caught it and label alignment by (register.name, index) restored 19/19 equivalence. Blocker is primarily scientific (heterogeneous circuit-dependent interaction between abstract total-gate minimization and SABRE+KAK routing; single-feature slice rule insufficient) plus adapter label-contract execution discipline, not external compute.",
-  "motif_decision": "pivot",
-  "motif_decision_detail": "STOP the narrow f_adj slice-selection line comparing tzap O1 vs O3 on N<=8 small slices, and abandon handoff's naive self-implemented native-edge pre-routing H_topo (TopAS/quspect prior art and strawman-baseline risk). PIVOT next single hypothesis to H_label_contract: quantify how cross-tool adapter wire-label reordering creates fake routed-2q wins/losses across multi-register benchmarks, and test label-contract alignment plus per-arm equivalence isolation as an enforceable compiler-evaluation standard. Also adopt new mandatory prereg design rules: no n<8 cluster slices for primary tests (>=30 circuit clusters total), exact sign-flip/permutation test compatible with Bonferroni alpha alongside bootstrap CI, complete-case quarantine of any circuit where any compared arm fails equivalence, and superseding versioned lock files committed before measurement instead of off-band script hash patches.",
-  "next_hypothesis": {
-    "id": "H_label_contract (candidate for round 35 prereg; NOT locked here)",
-    "statement": "On multi-register pure-unitary benchmark circuits (num_qubits 5..20, >=2 quantum registers), label-unaligned cross-tool round-trip adapters (e.g. qiskit_to_tk -> FullPeepholeOptimise -> replace_implicit_wire_swaps -> tk_to_qiskit, or other pass round-trips) silently permute logical wire positions on a non-negligible fraction of circuits (pre-registered minimum relevance threshold, draft >=10%) and induce routed-2q differences >5% or compiler win/loss flips under identical Qiskit routing; enforcing (register.name, index) label-contract alignment plus per-cell unitary equivalence gating eliminates all non-equivalent outputs while incurring no non-inferiority violation on routed 2q relative to Qiskit_L3.",
-    "why_externally_relevant": "Cross-tool pass composition is standard; silent register reordering can make broken baselines look dramatically faster/fewer-gate (observed spurious 38% CX reduction on qpeexact_n8 in E141). Quantifying prevalence and providing a verified adapter contract directly protects compiler benchmark leaderboards and pass-integration practice.",
-    "strong_baselines": [
-      "Qiskit 2.4.1 native transpile optimization_level=3 on target backend/coupling map (same routing parameters for pre-route arms)",
-      "pytket 2.18 FullPeepholeOptimise via explicitly named adapter variants: (a) naive tk_to_qiskit round-trip, (b) (register.name,index) label-aligned adapter, (c) pytket CompilationUnit explicit mapping adapter if available and tested before lock (each labeled as its exact adapter, not interchangeable)",
-      "tzap 0.8.0 QASM2 round-trip adapter (label-preserving check) as third cross-tool comparison point"
-    ],
-    "fastest_kill_test": {
-      "time_budget_minutes": 30,
-      "design": "Result-blind pool of ALL pure-unitary local/public benchmark QASM circuits with 5<=num_qubits<=20 and >=2 quantum registers; deduplicate by exact projective input unitary before lock; require >=30 distinct unitaries (if local pool <30, add explicitly enumerated public QASMBench multi-register files or pre-registered multi-register generator seeds BEFORE any optimizer/routing run and lock exact list). Compare naive round-trip vs label-aligned round-trip vs Qiskit_L3 on explicit 20-qubit (or N_max) coupling maps (chain and heavy-hex patch) under fixed routing parameters and 5 fixed routing seeds. Measure qubit-order permutation rate, equivalence failure rate, and fraction of circuits with >5% routed-2q difference or win/loss flip vs Qiskit_L3.",
-      "kill_condition": "Kill and stop immediately if both (i) wire-order permutation / adapter mismatch rate and (ii) fraction of circuits with >5% routed-2q change or win/loss flip are small (unadjusted pilot rates <5% and <2% respectively with 95% CI upper bounds also below pre-registered minimum relevance thresholds); do not expand sample or redefine multi-register criteria after peeking at outcomes."
-    },
-    "confirmatory_criteria_after_prereg": {
-      "primary_metric": "Pre-registered prevalence of label-order permutation causing non-equivalence under original qubit labeling AND/OR routed-2q distortion (>5% or win/loss flip) on disjoint untouched circuits; plus routed-2q non-inferiority of label-aligned adapter relative to Qiskit_L3",
-      "pass_threshold": "All primary prevalence effects have circuit-cluster bootstrap (>=2000, target 10000 resamples) Bonferroni CIs excluding pre-registered thresholds AND exact sign-flip/binomial/permutation tests compatible with the same Bonferroni alpha passing; aligned adapter has 100% unitary equivalence and meets pre-registered non-inferiority margin vs Qiskit_L3",
-      "cluster_unit": "independent source circuit (>=30 total unique circuits; NO primary slices with n<8 clusters; fixed total circuit denominator locked before measurement)",
-      "alpha_and_multiplicity": "Pre-registered Bonferroni family size m locked before measurement; report both CIs and exact test p-values",
-      "equivalence_check": "Per-cell projective unitary equivalence |Tr(U_out^dag U_in)|/d >= 1-1e-8 with zero ancilla leakage <=1e-8 and layout cross-check from independent verifier reload of original pinned QASM; any failing cell quarantined per pre-registered complete-case rule, never averaged",
-      "negative_controls_required": "Unit tests before lock on synthetic multi-register circuits with (i) fake fin_phys layout swap, (ii) terminal physical SWAP, (iii) cross-register reorder round-trip, all verified to be rejected by oracle or detected by label-contract check"
-    },
-    "total_round_budget_minutes": 120,
-    "cpu_workers_cap": 4
-  },
-  "prerequisites": [
-    "Optional (non-blocking): enumerate multi-register pure-unitary pool size (num_qubits 5..20, >=2 qregs) from local data/ and, only if <30 unique unitaries, pre-list additional public QASMBench paths or deterministic generator parameters BEFORE running any pass on them.",
-    "Optional (non-blocking): write label-aligned vs naive adapters as explicit pure functions with unit tests on synthetic 2-register and 3-register circuits before locking; run all adapters through a tiny pre-lock unitary smoke test on those synthetic toy circuits only."
-  ],
+  "commit": "e0705a6d017b8920dcedae5228c89ad3dba76745",
+  "commit_semantics": "Last script/deviation commit (D1) whose verifier produced current authoritative summary.json. CURRENT_SCIENCE.md, handoff.json and e142_closeout_and_redteam_response.md are committed in the immediately following docs closeout commit on local master (never rewritten).",
   "evidence_paths": [
-    "docs/research/prereg_e141_topology_superopt.md",
-    "docs/research/prereg_e141_lock.json",
-    "docs/research/e141_lock_deviations.json",
-    "docs/research/e141_closeout_and_redteam_response.md",
-    "docs/research/CURRENT_SCIENCE.md",
-    "scripts/run_e141_topology_superopt.py",
-    "scripts/verify_e141_topology_superopt.py",
-    "runs/e141_topology_superopt/lock_anchor.json",
-    "runs/e141_topology_superopt/DEVIATIONS.md",
-    "runs/e141_topology_superopt/protocol.json",
-    "runs/e141_topology_superopt/raw_rows.csv",
-    "runs/e141_topology_superopt/raw_circuits.jsonl",
-    "runs/e141_topology_superopt/pre_circuits.jsonl",
-    "runs/e141_topology_superopt/summary.json",
-    "runs/e141_topology_superopt/verifier_report.json",
-    "runs/e141_topology_superopt/oracle_extra_negative_controls.json",
-    "runs/e141_topology_superopt/exploratory_pytket_label_aligned.json",
-    "runs/e141_topology_superopt/redteam_report.json",
-    "runs/e141_topology_superopt/MANIFEST.json",
-    "runs/e141_topology_superopt/logs/run.log",
-    "runs/e141_topology_superopt/logs/wallclock.json",
-    "runs/e141_topology_superopt/logs/verifier_wallclock.json",
-    "runs/e141_topology_superopt/logs/verifier_stdout.txt"
+    "docs/research/prereg_e142_wire_contract.md",
+    "docs/research/prereg_e142_lock.json",
+    "docs/research/e142_topic_note.md",
+    "docs/research/e142_lock_deviations_d1.json",
+    "docs/research/e141_interpretation_correction_e142.md",
+    "docs/research/e142_closeout_and_redteam_response.md",
+    "docs/research/e142_redteam_report.json",
+    "docs/theory/wire_contract_pushdown.md",
+    "src/wire_contract.py",
+    "tests/test_wire_contract.py",
+    "scripts/run_e142_wire_contract.py",
+    "scripts/verify_e142_wire_contract.py",
+    "runs/e142_wire_contract/lock_anchor.json",
+    "runs/e142_wire_contract/raw_rows.csv",
+    "runs/e142_wire_contract/circuit_status.csv",
+    "runs/e142_wire_contract/stage_metrics.json",
+    "runs/e142_wire_contract/summary.json",
+    "runs/e142_wire_contract/verifier_report.json",
+    "runs/e142_wire_contract/first_verifier_snapshot/summary.json",
+    "runs/e142_wire_contract/MANIFEST.json",
+    "runs/e142_wire_contract/logs/driver_stdout_stderr.log",
+    "runs/e142_wire_contract/logs/verifier_after_D1_stdout_stderr.log",
+    "runs/e142_wire_contract/logs/default_filter_result.json",
+    "runs/e142_wire_contract/logs/default_filter_stderr.log"
+  ],
+  "experiment_id": "E142_CROSS_TOOL_WIRE_CONTRACT",
+  "final_locked_verdict": {
+    "G_sound_L3": {
+      "WC1_iff_checked_total": 48,
+      "WC1_iff_identity_pd_equiv_count": 44,
+      "WC1_iff_nonidentity_pd_omit_fails_count": 4,
+      "logical_checked": 48,
+      "mat_log_ok": 48,
+      "noSw_log_ok": 48,
+      "non_native_cells": 0,
+      "push_log_ok": 48,
+      "routed_cells_checked": 1920,
+      "routed_equiv_fail": 0,
+      "safe_checked": 48,
+      "safe_pos_equiv_and_qorder_ok": 48
+    },
+    "H1": "FAIL_OR_PARTIAL_NOT_FULL_FAMILY",
+    "Hb": {
+      "LOCO_mean_min": 0.9702127659574467,
+      "W_Z_L_push_better_than_noSw": [
+        9,
+        38,
+        1
+      ],
+      "alpha": 0.05,
+      "bootstrap_CI_95_two_sided": [
+        0.24999999999999992,
+        3.6377083333333298
+      ],
+      "bootstrap_lower_quantile_0_05": 0.42916666666666653,
+      "exact_sign_test_p_one_sided": 0.0107421875,
+      "mean_d_noSwaps_minus_push_CX": 1.683333333333333,
+      "n_cc": 48,
+      "signflip_mc_p_one_sided": 0.003909980450097749,
+      "top1_positive_share": 0.4334975369458127,
+      "verdict": "PASS"
+    },
+    "T1": {
+      "cp_simultaneous_CI": [
+        0.015306359600406053,
+        0.2345692881144921
+      ],
+      "critical_k_pass_min": 7,
+      "itt_rate": 0.08333333333333333,
+      "k": 4,
+      "n_itt": 48,
+      "p_exact": 0.2179645289571347,
+      "verdict": "FAIL"
+    },
+    "T2": {
+      "cp_simultaneous_CI": [
+        0.004933499983772572,
+        0.3242636166524159
+      ],
+      "critical_k_pass_min": 3,
+      "itt_rate": 0.08333333333333333,
+      "k": 2,
+      "n_itt": 24,
+      "p_exact": 0.08261296805790345,
+      "verdict": "FAIL"
+    },
+    "T3_mechanical_pass_INTERPRETATION_WITHDRAWN": {
+      "itt_rate": 0.2916666666666667,
+      "k": 14,
+      "mechanical_verdict": "PASS (mechanical pre-registered position metric only)",
+      "n_itt": 48,
+      "p_exact": 4.1679350159812706e-13,
+      "withdrawal_reason": "Red team + CSV strata: all 14 cases are non-alphabetical multi_split synthetic register shells with pd==id and ov_label=1.0 (known pytket #534 lexicographic register listing, zero implicit-swap loss; single stratum 0/24). Withdrawn as a novel phenomenon / implicit-swap hazard claim."
+    },
+    "T4": {
+      "LOCO_mean_max": -0.04255319148936155,
+      "W_Z_L_vs_mat": [
+        4,
+        42,
+        2
+      ],
+      "bootstrap_CI_simultaneous_two_sided": [
+        -0.26666666666666655,
+        0.025000000000000355
+      ],
+      "bootstrap_upper_bound_quantile_1_minus_alpha_j": 0.025000000000000133,
+      "delta_NI_CX": 1.0,
+      "mean_d_push_minus_mat_CX": -0.08333333333333319,
+      "n_cc_line": 48,
+      "n_cc_min": 40,
+      "verdict": "PASS"
+    },
+    "driver_exit_code": 0,
+    "integrity_pass": true,
+    "oracle_agreement_ok": true,
+    "soundness_pass": true,
+    "source_of_truth": "runs/e142_wire_contract/summary.json (written by independent verifier scripts/verify_e142_wire_contract.py after D1; driver stage_metrics.json is NOT a verdict)",
+    "tamper_all_passed": true,
+    "verifier_exit_code": 0
+  },
+  "key_results_snapshot": {
+    "WC1_iff_checked_and_matched": [
+      48,
+      48
+    ],
+    "default_filter_stream": {
+      "UserWarning_blocks_in_stderr": 1,
+      "n_label_non_equiv": 4,
+      "n_pos_non_equiv": 18,
+      "n_run": 48
+    },
+    "driver_L3_circuits_OK": 48,
+    "driver_routed_rows_total_and_OK_EQUIV": [
+      1920,
+      1920
+    ],
+    "n_circuits_locked_itt": 48,
+    "n_multi_split_stratum": 24,
+    "n_single_stratum": 24,
+    "oracle_max_overlap_diff_three_engines": 1.03e-13,
+    "post_D1_csv_vs_L3_compared_cells_and_mismatches": [
+      1920,
+      0
+    ],
+    "post_D1_verifier_L3_circuits_OK": 48,
+    "pre_lock_touched_fingerprints_excluded": 89,
+    "projective_unitary_distinct": 48,
+    "redteam": {
+      "independent_Operator_circuits_checked": 30,
+      "pushdown_logic_min_ov": 0.9999999999999958,
+      "rating": "major_flaw (against un-narrowed T3/Hb reporting)",
+      "routed_submatrices_operator_pass": "20/20",
+      "wallclock_s": 292.577,
+      "workers_used": 1
+    },
+    "wallclock_from_logs_only": {
+      "driver_total_wall_s": 228.7,
+      "first_verifier_wall_s_approx": 275.0,
+      "note": "Overall calendar span of round R35 exceeded 120 min only because session was externally suspended between ~09:52 and 10:29 and resumed on user '继续'; active compute/wall execution per stage stayed well within budgets and worker cap <= 4 was never exceeded.",
+      "post_D1_verifier_wall_s_approx": 230.0,
+      "redteam_wall_s": 292.577
+    }
+  },
+  "lock_integrity_status": {
+    "deviation_record": "docs/research/e142_lock_deviations_d1.json",
+    "hash_mode": "original_C2_lock_bytes_plus_committed_post_measurement_D1_script_hash_chain_with_pinned_frozen_data_hashes",
+    "honest_summary": "Not literal file_sha256 equality for 3 post-measurement D1 scripts (lock generator --help/overwrite guard, MANIFEST argparse, verifier numpy crosscheck budget & hash chain). Original C2 bytes of those 3 scripts proven via git show C2:<path> == lock file_sha256; current disk scripts == committed D1 hashes; frozen raw_rows.csv/circuit_status.csv/stage_metrics.json hashes pinned unchanged; first verifier outputs archived byte-identically in runs/e142_wire_contract/first_verifier_snapshot/. Driver, src/wire_contract.py, tests, prereg md, all 48 QASMs match original lock file_sha256 byte-identically.",
+    "lock_sha256": "c39bc63f1ef0292b72536bd3a427df9ee524c0eab25f9ba5796fa81e1ceb2034",
+    "original_C2_lock_bytes_on_disk_unchanged": true
+  },
+  "lock_sha256": "c39bc63f1ef0292b72536bd3a427df9ee524c0eab25f9ba5796fa81e1ceb2034",
+  "motif_decision": "pivot",
+  "motif_decision_detail": "STOP estimating TketPass label-corruption or known #534 register-listing prevalence percentages on small pools. PIVOT to (1) concrete upstream TketPass contract fix package (local patch/repro delivered in repo, never pushed externally without user consent) and (2) classical-readout-aware zero-gate permutation pushdown for circuits with terminal measurements, verified by exact classical-output equivalence under layout pushdown.",
+  "next_hypothesis": {
+    "confirmatory_criteria_draft": {
+      "G_sound_hard_gate": "100% classical + unitary equivalence on verifier Level-3 full coverage (target 100% of circuits, harness budget tested pre-lock on heaviest circuit)",
+      "not_claimed_as_novel": "Python default warning deduplication semantics; pytket #534 lexicographic register listing itself",
+      "primary_endpoint": "line routed 2q CX non-inferiority of pushdown+classical remap vs matSWAP with delta_NI = 0.5 CX, Bonferroni CI upper bound and LOCO upper bound both < delta_NI; N >= 36 pairwise distinct projective unitaries"
+    },
+    "cpu_workers_cap": 4,
+    "fastest_kill_test": {
+      "design": "Pre-lock exploratory pilot on 24 untouched real terminal-measurement QASM circuits (natural multi-register included where available, no synthetic shells claimed as natural). Compare pushdown+classical readout remap vs matSWAP vs Qiskit_L3 on line_n and a fixed heavy-hex induced subgraph; exact statevector/unitary classical distribution verification (no sampling approximation).",
+      "kill_condition": "Hard kill if any circuit fails classical equivalence under independent oracle (fix mechanism first); also stop generalized pushdown if pushdown vs matSWAP CX non-inferiority upper bound > 1.0 CX (materializing swaps is then cheaper/simpler).",
+      "time_budget_minutes": 25
+    },
+    "id": "H_classical_pushdown (candidate for round 36 prereg; NOT locked here)",
+    "statement": "On real benchmarks with terminal measurement (measure q[i] -> c[i]), pushing pytket implicit permutation pd into Qiskit final physical layout AND synchronizing classical readout bit mapping (so classical bit c[i] reads logical q[i]'s final physical wire, 0 extra quantum gates/SWAPs) preserves exact classical outcome equivalence (exact simulator distribution TV < 1e-10 over basis-state inputs / exact unitary readout equivalence) while meeting non-inferiority delta_NI = 0.5 CX vs explicit implicit-SWAP materialization + identical Qiskit L3 routing on primary line topology.",
+    "strong_baselines": [
+      "Qiskit 2.4.1 native transpile optimization_level=3 on same backend/topology/seeds",
+      "pytket FPO + explicit replace_implicit_wire_swaps materialization + label-aligned same Qiskit L3 routing (matSWAP)",
+      "pytket FPO(allow_swaps=False) label-aligned arm"
+    ],
+    "total_round_budget_minutes": 120
+  },
+  "outcome": "关键纠偏",
+  "outcome_reason": "No paradigm shift (not 跃迁) and primary pre-registered family H1 fails (T1 and T2 thresholds not met; T3 new-phenomenon interpretation withdrawn after red team). Achieved a major verified self-correction of E141's headline safety causal claim plus engineering substance: SafeTketPass fix verified at Level 3 (48/48 positional unitary and qubit-order preservation, 1920/1920 routed sound-arm cells equivalent, independent red-team Operator 30/30), WC-1 iff relation 48/48 exact agreement at L3 (and 30/30 under red-team Operator), T4 zero-gate pushdown non-inferiority to explicit SWAP materialization (mean diff -0.083 CX, upper q0.9875 = 0.025 CX < 1.0 NI margin), and pre-registered independent backup Hb PASS (pushdown beats allow_swaps=False on line by mean 1.683 CX, 95% CI [0.25, 3.64], sign-flip p=0.0039, exact sign test p=0.0107, LOCO min +0.97, W/Z/L 9/38/1, with sparse concentration top1=43.3% / top3=84.5% explicitly disclosed). Blocker for stronger prevalence/pushdown claims is primarily scientific/sample power and construct validity (multi_split synthetic register shells; rare implicit-swap prevalence in pool), NOT external compute.",
+  "prereg_lock_commit_C2": "572a17ade108034cabd55d8ab5639b47f6b164a7",
+  "prereg_locked_commit_C1": "7598e2d0664874b00c6aed7058240ce0ed8a565f",
+  "prerequisites": [
+    "Non-blocking: run FULL pytest tests/ -q -n 2 --dist loadfile (including test_script_entrypoints.py --help) BEFORE C1 commit; lock generator must refuse overwrite without --write-lock.",
+    "Non-blocking: benchmark verifier harness oracle runtime on heaviest pilot circuit pre-lock so Level-3 achieves 100% circuit coverage within per-circuit timeout.",
+    "Non-blocking (external action requires user decision, do NOT auto-execute): review local TketPass repro/SafeTketPass module for a future upstream pytket-qiskit patch; never push externally from automation."
   ],
   "recovery_commands": {
+    "clean_checkout_reproduction": "runs/ is gitignored. On a clean checkout, run scripts/run_e142_wire_contract.py --out runs/e142_fresh (then manually create lock_anchor.json or run driver at commit e0705a6d with --out runs/e142_wire_contract fresh empty dir; driver writes lock_anchor.json itself when --out is fresh), then run scripts/verify_e142_wire_contract.py --out <fresh_dir>. Never overwrite archived runs/e142_wire_contract in place without backing up first_verifier_snapshot/.",
+    "note_on_exit_codes": "Verifier exit 0 iff integrity_pass and tamper_all_passed and soundness_pass; exit 0 does NOT mean H1 PASS (H1 verdict is final_H1_verdict in summary.json = FAIL_OR_PARTIAL_NOT_FULL_FAMILY).",
     "repo_health": [
       ".venv/Scripts/python.exe -m src.cli verify --root .",
       ".venv/Scripts/python.exe scripts/generate_release_manifest.py --check",
       ".venv/Scripts/python.exe -m pytest tests/ -q -n 2 --dist loadfile",
       ".venv/Scripts/python.exe scripts/audit_doc_links.py"
     ],
-    "verify_lock_and_manifest_hashes": ".venv/Scripts/python.exe -c \"import hashlib,json,pathlib; r=pathlib.Path('.'); o=r/'runs/e141_topology_superopt'; l=hashlib.sha256((r/'docs/research/prereg_e141_lock.json').read_bytes()).hexdigest(); a=json.loads((o/'lock_anchor.json').read_text()); assert l==a['lock_sha256']=='3edb73e9575a63b526fe35411f8501cdc93e3d08a5dd73536cd11fa7fd87a327'; m=json.loads((o/'MANIFEST.json').read_text())['files']; bad=[k for k,v in m.items() if hashlib.sha256((o/k).read_bytes()).hexdigest()!=v]; assert not bad, bad; print('LOCK_AND_MANIFEST_OK', len(m))\"",
-    "rerun_independent_verifier_expected_exit_2_on_locked_unaligned_pytket": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/Scripts/python.exe scripts/verify_e141_topology_superopt.py --out runs/e141_topology_superopt",
-    "note_on_expected_verifier_exit": "Verifier is EXPECTED to exit 2 on the frozen locked bundle because locked pytketFPO rows on qpeexact_n8 fail G_sound (soundness_pass=false, integrity_pass=true). Do NOT 'fix' this by editing frozen CSV/summary. runs/ is gitignored; a clean fresh checkout must rerun scripts/run_e141_topology_superopt.py on a FRESH --out directory after recreating lock_anchor.json with lock_sha256 from docs/research/prereg_e141_lock.json (never overwrite the frozen directory).",
-    "note_on_scripts_hash_chain": "scripts/run_e141_topology_superopt.py and scripts/verify_e141_topology_superopt.py in the closeout commit have D1/D3 revised hashes recorded in docs/research/e141_lock_deviations.json (original lock bytes unchanged); verifier checks that chain."
+    "rerun_independent_verifier_on_frozen_bundle_expected_exit_0": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/Scripts/python.exe scripts/verify_e142_wire_contract.py --lock docs/research/prereg_e142_lock.json --out runs/e142_wire_contract",
+    "verify_original_C2_lock_and_frozen_data_hashes": ".venv/Scripts/python.exe -c \"import hashlib,json,pathlib; r=pathlib.Path('.'); l=hashlib.sha256((r/'docs/research/prereg_e142_lock.json').read_bytes()).hexdigest(); assert l=='c39bc63f1ef0292b72536bd3a427df9ee524c0eab25f9ba5796fa81e1ceb2034'; dev=json.loads((r/'docs/research/e142_lock_deviations_d1.json').read_text()); o=r/'runs/e142_wire_contract'; bad=[k for k,v in dev['frozen_data_sha256'].items() if hashlib.sha256((o/k).read_bytes()).hexdigest()!=v]; assert not bad, bad; print('LOCK_AND_FROZEN_DATA_OK')\""
   },
-  "key_results_snapshot": {
-    "n_confirm_circuits_unique_unitary_untouched": 19,
-    "n_hfrag": 3,
-    "n_lfrag": 16,
-    "n_rows_total": 2432,
-    "n_routed_rows": 2280,
-    "n_logical_rows": 152,
-    "unique_unitary_fail_rows_total": 16,
-    "unique_unitary_fail_routed_rows": 15,
-    "unique_unitary_fail_logical_rows": 1,
-    "hmain_arm_rows_tzap_qiskit_checked_and_ok": "855/855 (0 failures)",
-    "level3_primary_rerun_cells_checked": 1140,
-    "level3_primary_nontzpy_failures_on_non_pytket_arms": 0,
-    "tamper_tests_passed": "6/6 in verifier_report.json plus 2/2 extra negative controls (fake fin_phys metadata swap and terminal physical SWAP) in oracle_extra_negative_controls.json",
-    "P1_point": 39.2,
-    "P1_ci_bonf": [1.2, 107.8],
-    "P1_d_c": [1.2, 107.8, 8.6],
-    "P1_top1_fraction": 0.9166666666666666,
-    "P1_sign_test_p_one": 0.125,
-    "P1_status": "WITHDRAWN_nominal_driver_PASS_n3_bootstrap_degeneracy",
-    "P2_point": -1.2625,
-    "P2_ci_bonf": [-4.0125, 0.375],
-    "P3_point": 21.133333333333333,
-    "P3_ci_bonf": [-17.4, 82.6],
-    "P4_point": 0.1125,
-    "P4_ci_bonf": [-3.9, 4.5],
-    "Hb_locked_point_quarantined": 7.968421052631579,
-    "Hb_locked_ci_bonf_quarantined": [-2.031631578947365, 30.221315789473643],
-    "pytket_qpeexact_overlap_unaligned": 0.002533231832,
-    "pytket_qreg_reorder": {"qc0": [["q", 7], ["psi", 1]], "tk_to_qiskit": [["psi", 1], ["q", 7]]},
-    "posthoc_label_aligned_pytket_summary": {
-      "line8_means": {"pytket_aligned": 67.347, "tzapO1": 70.126, "tzapO3": 75.253, "Qiskit_L3": 72.432},
-      "line8_pytket_aligned_saving_vs_Qiskit_L3_ci95_unadj": [0.3155, 12.4737],
-      "line8_O3_minus_py_aligned_ci95_unadj": [-1.1368, 23.1479],
-      "label": "POST_HOC_EXPLORATORY_NOT_PREREGISTERED"
-    },
-    "arm_means_line8_locked_non_pytket": {"Qiskit_L3": 72.432, "tzapO1": 70.126, "tzapO3": 75.253},
-    "arm_means_hh8_locked_non_pytket": {"Qiskit_L3": 62.474, "tzapO1": 57.589, "tzapO3": 61.021},
-    "logical_nam_cx_means": {"input": 38.684, "Qiskit_logL3": 34.632, "tzapO1": 35.526, "tzapO3": 31.053},
-    "independent_clean_session_ai_redteam_completed": true,
-    "independent_external_human_team_completed": false,
-    "reproduction_level": "Level 3 for primary arms (original pinned QASM reloaded and re-optimized/re-routed in verifier) + independent CSV/bootstrap recomputation; Level 4 (different machine/external human team) NOT reached",
-    "wallclock_seconds_from_logs_only": {
-      "driver_total_wall_s_approx": 69.8,
-      "verifier_total_wall_s": 321.6305785999939,
-      "redteam_self_reported_wall_s_approx": 238.2,
-      "workers_cap": 4
-    }
-  }
+  "round": 35,
+  "round_label": "E142 cross-tool wire contract, TketPass implicit-permutation audit and zero-gate layout pushdown (R35)"
 }
