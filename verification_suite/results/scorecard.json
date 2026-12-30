@@ -1,16 +1,32 @@
 {
   "spec": "verification_suite/metrics_spec.json",
   "ratios": {
-    "r1": null,
-    "r2": null,
-    "r3": null,
+    "r1": 41.20941645089074,
+    "r2": 1.0851063829787235,
+    "r3": 1.123076923076923,
     "r4": 42.02684563758389,
     "r5": 25.6,
-    "r6": null
+    "r6": 34.458333333333336
   },
   "details": {
-    "r1": null,
-    "r2_r3": null,
+    "r1": {
+      "pre_states_per_sec": 1939.8650401195105,
+      "post_states_per_sec_outer_wall": 79940.70629680878,
+      "n_windows": 200,
+      "rule_scope_matched": "e44_core_v1",
+      "per_window_best_cost_match_fraction": 1.0
+    },
+    "r2_r3": {
+      "n_windows": 200,
+      "wall_budget_s": 1.0,
+      "pre_mean_saving": 0.94,
+      "post_mean_saving": null,
+      "pre_wins_vs_tzap": 32,
+      "post_wins_vs_tzap": 36,
+      "tzap_valid_windows": 200,
+      "pre_win_rate_vs_tzap": null,
+      "post_win_rate_vs_tzap": null
+    },
     "r4": {
       "active_usable_rules_in_engine": 6262,
       "independent_operator_verified_distinct_discovered_rules": 4800,
@@ -65,17 +81,32 @@
       "verified_by_script": true,
       "exact_method": "Canonical Walsh-Hadamard phase-polynomial + affine GF(2) map with exact Fraction arithmetic (complete invariant, zero sampling)"
     },
-    "r6": null
+    "r6": {
+      "manifest_entries": 1867,
+      "entries_loaded_ok": 1843,
+      "entries_load_error": 24,
+      "distinct_real_source_circuits": 1654,
+      "max_qubits_among_distinct_loaded": 433,
+      "width_buckets_distinct": {
+        "1-8": 468,
+        "9-16": 351,
+        "17-32": 326,
+        "33-64": 293,
+        "65+": 216
+      },
+      "source_breakdown_distinct": {
+        "local": 142,
+        "mqtbench": 1315,
+        "qasmbench_pnnl": 197
+      },
+      "r6_ratio": 34.458333333333336,
+      "verified_by_loader": true
+    }
   },
-  "complete": false,
-  "missing_axes": [
-    "r1",
-    "r2",
-    "r3",
-    "r6"
-  ],
-  "composite_geometric_mean": null,
-  "axes_at_least_10x_count": 2,
+  "complete": true,
+  "missing_axes": [],
+  "composite_geometric_mean": 11.091489840224641,
+  "axes_at_least_10x_count": 4,
   "theory_gate": {},
   "integrity_gate": {},
   "composite_10x_pass": false

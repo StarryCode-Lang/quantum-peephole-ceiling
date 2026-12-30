@@ -107,6 +107,20 @@ def test_routed_layout_alignment_positive_and_negative() -> None:
     assert bad_res["equivalent"] is False, bad_res
 
 
+def test_qiskit_complete_graph_final_layout_permutation_alignment() -> None:
+    # Qiskit optimization_level>=2 on complete graph can permute final_layout (zero-SWAP relabel).
+    # Position-blind Operator overlap is 0.5, layout-aligned overlap must be 1.0.
+    qc = QuantumCircuit(2)
+    qc.cx(0, 1)
+    qc.cx(1, 0)
+    qc.cx(0, 1)
+    qc.h(0)
+    tc = transpile(qc, basis_gates=["h", "x", "rz", "cx", "s", "t", "cz"], optimization_level=3, seed_transpiler=0)
+    assert _position_blind_overlap(qc, tc) < 0.9
+    res = verify_pair(qc, tc)
+    assert res["equivalent"] is True and res["overlap"] > 1.0 - 1e-12
+
+
 def test_build_topology_native_basis_and_connectivity() -> None:
     import networkx as nx
 

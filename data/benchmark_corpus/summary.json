@@ -1,0 +1,581 @@
+{
+  "generated_at_unix": 1798605091.092367,
+  "build_elapsed_s": 841.92,
+  "total_manifest_entries": 1867,
+  "total_loadable_entries": 1843,
+  "loadable_unique_fingerprints": 1808,
+  "loadable_pure_unitary_entries": 1664,
+  "loadable_pure_unitary_unique_fingerprints": 1629,
+  "main_pure_unitary_no_cf_entries": 1664,
+  "main_pure_unitary_no_cf_unique_fingerprints": 1629,
+  "pure_unitary_unique_fingerprints": 1629,
+  "by_source_all": {
+    "local": 188,
+    "mqtbench": 1427,
+    "qasmbench_pnnl": 252
+  },
+  "by_source_loadable": {
+    "local": 188,
+    "mqtbench": 1427,
+    "qasmbench_pnnl": 228
+  },
+  "by_category_all": {
+    "unitary": 158,
+    "terminal_measured": 1506,
+    "control_flow": 146,
+    "non_unitary_reset": 33,
+    "indexed_unloaded": 24
+  },
+  "by_category_loadable": {
+    "unitary": 158,
+    "terminal_measured": 1506,
+    "control_flow": 146,
+    "non_unitary_reset": 33
+  },
+  "width_bins_all_loadable": {
+    "3-8": 538,
+    "9-16": 377,
+    "17-32": 349,
+    "33-64": 320,
+    "65+": 226,
+    "<3": 33
+  },
+  "width_bins_pure_unitary_loadable": {
+    "3-8": 502,
+    "9-16": 340,
+    "17-32": 320,
+    "33-64": 293,
+    "65+": 194,
+    "<3": 15
+  },
+  "width_bins_all_indexed_including_unloaded": {
+    "3-8": 538,
+    "9-16": 381,
+    "17-32": 354,
+    "33-64": 326,
+    "65+": 235,
+    "<3": 33
+  },
+  "min_max_num_qubits_loadable": [
+    2,
+    433
+  ],
+  "qasmbench_total_indexed": 252,
+  "qasmbench_loadable": 228,
+  "qasmbench_unloaded_reasons": [
+    {
+      "corpus_id": "qasm_large_QAOA_3SAT_N10000_p1_random_QAOA_angles_k3_N10000_p1_077",
+      "num_qubits": 10000,
+      "load_error": "oversize_file_bytes=15362494>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_QAOA_3SAT_N1000_p1_random_QAOA_angles_k3_N1000_p1_078",
+      "num_qubits": 1000,
+      "load_error": "QASM2ParseError: '<input>:1400,0: duplicate qubits in gate application'"
+    },
+    {
+      "corpus_id": "qasm_large_QAOA_3SAT_N100_p100_random_QAOA_angles_k3_N100_p100_079",
+      "num_qubits": 100,
+      "load_error": "oversize_file_bytes=13496034>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n177_bwt_n177_016",
+      "num_qubits": 177,
+      "load_error": "oversize_file_bytes=36072032>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n37_bwt_n37_017",
+      "num_qubits": 37,
+      "load_error": "oversize_file_bytes=4723068>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n37_bwt_n37_transpiled_018",
+      "num_qubits": 37,
+      "load_error": "oversize_file_bytes=23918851>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n57_bwt_n57_019",
+      "num_qubits": 57,
+      "load_error": "oversize_file_bytes=8847058>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n57_bwt_n57_transpiled_020",
+      "num_qubits": 57,
+      "load_error": "oversize_file_bytes=45829731>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n97_bwt_n97_021",
+      "num_qubits": 97,
+      "load_error": "oversize_file_bytes=17120638>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_bwt_n97_bwt_n97_transpiled_022",
+      "num_qubits": 97,
+      "load_error": "oversize_file_bytes=90096321>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_multiplier_n350_multiplier_n350_transpiled_070",
+      "num_qubits": 350,
+      "load_error": "oversize_file_bytes=6393611>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_multiplier_n400_multiplier_n400_transpiled_072",
+      "num_qubits": 400,
+      "load_error": "oversize_file_bytes=8394244>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_qft_n320_qft_n320_084",
+      "num_qubits": 320,
+      "load_error": "oversize_file_bytes=4285358>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_square_root_n60_square_root_n60_100",
+      "num_qubits": 60,
+      "load_error": "oversize_file_bytes=3381551>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_square_root_n60_square_root_n60_transpiled_101",
+      "num_qubits": 60,
+      "load_error": "oversize_file_bytes=19754756>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_vqe_uccsd_n28_vqe_uccsd_n28_110",
+      "num_qubits": 28,
+      "load_error": "oversize_file_bytes=9741472>3000000"
+    },
+    {
+      "corpus_id": "qasm_large_vqe_uccsd_n28_vqe_uccsd_n28_transpiled_111",
+      "num_qubits": 28,
+      "load_error": "oversize_file_bytes=5005394>3000000"
+    },
+    {
+      "corpus_id": "qasm_medium_bwt_n21_bwt_n21_transpiled_127",
+      "num_qubits": 21,
+      "load_error": "oversize_file_bytes=6696635>3000000"
+    },
+    {
+      "corpus_id": "qasm_medium_factor247_n15_factor247_n15_134",
+      "num_qubits": 15,
+      "load_error": "oversize_file_bytes=8224552>3000000"
+    },
+    {
+      "corpus_id": "qasm_medium_hhl_n14_hhl_n14_138",
+      "num_qubits": 14,
+      "load_error": "oversize_file_bytes=85281883>3000000"
+    },
+    {
+      "corpus_id": "qasm_medium_vqe_n24_vqe_n24_163",
+      "num_qubits": 24,
+      "load_error": "oversize_file_bytes=33543292>3000000"
+    },
+    {
+      "corpus_id": "qasm_medium_vqe_n24_vqe_n24_transpiled_164",
+      "num_qubits": 24,
+      "load_error": "oversize_file_bytes=31743284>3000000"
+    },
+    {
+      "corpus_id": "qasm_small_hhl_n10_hhl_n10_195",
+      "num_qubits": 10,
+      "load_error": "oversize_file_bytes=3333758>3000000"
+    },
+    {
+      "corpus_id": "qasm_small_hhl_n10_hhl_n10_transpiled_196",
+      "num_qubits": 10,
+      "load_error": "oversize_file_bytes=3319552>3000000"
+    }
+  ],
+  "mqtbench_families_covered_loadable": 42,
+  "mqtbench_family_counts_pure_unitary_loadable": {
+    "ae": 62,
+    "bell": 27,
+    "bmw_quark_cardinality": 27,
+    "bmw_quark_copula": 12,
+    "bv": 38,
+    "cdkm_ripple_carry_adder": 30,
+    "dj": 36,
+    "draper_qft_adder": 20,
+    "full_adder": 25,
+    "ghz": 38,
+    "graphstate": 100,
+    "grover": 13,
+    "half_adder": 26,
+    "hhl": 36,
+    "hrs_cumulative_multiplier": 24,
+    "modular_adder": 25,
+    "multiplier": 14,
+    "qaoa": 72,
+    "qft": 38,
+    "qftentangled": 36,
+    "qnn": 36,
+    "qpeexact": 51,
+    "qpeinexact": 51,
+    "qwalk": 30,
+    "randomcircuit": 72,
+    "rg_qft_multiplier": 11,
+    "shor": 1,
+    "simon": 96,
+    "superdense_coding": 36,
+    "vbe_ripple_carry_adder": 60,
+    "vqe_real_amp": 28,
+    "vqe_su2": 36,
+    "vqe_two_local": 36,
+    "wstate": 36
+  },
+  "mqtbench_family_counts_all_loadable": {
+    "ae": 62,
+    "bell": 27,
+    "bmw_quark_cardinality": 27,
+    "bmw_quark_copula": 12,
+    "bv": 38,
+    "cdkm_ripple_carry_adder": 30,
+    "dj": 36,
+    "draper_qft_adder": 20,
+    "dynamic_qft": 17,
+    "full_adder": 25,
+    "ghz": 38,
+    "ghz_dynamic": 24,
+    "graphstate": 100,
+    "grover": 17,
+    "half_adder": 26,
+    "hhl": 36,
+    "hrs_cumulative_multiplier": 24,
+    "iqpe": 15,
+    "mlqae": 24,
+    "modular_adder": 25,
+    "multiplier": 14,
+    "qaoa": 72,
+    "qft": 38,
+    "qftentangled": 36,
+    "qnn": 36,
+    "qpeexact": 51,
+    "qpeinexact": 51,
+    "quantum_metropolis": 12,
+    "qwalk": 30,
+    "randomcircuit": 72,
+    "rg_qft_multiplier": 11,
+    "seven_qubit_steane_code": 12,
+    "shor": 1,
+    "shors_nine_qubit_code": 10,
+    "simon": 96,
+    "superdense_coding": 36,
+    "teleportation": 30,
+    "vbe_ripple_carry_adder": 60,
+    "vqe_real_amp": 28,
+    "vqe_su2": 36,
+    "vqe_two_local": 36,
+    "wstate": 36
+  },
+  "mqtbench_skipped_or_failed_attempts": 75,
+  "mqtbench_skipped_sample": [
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 0,
+      "params": {
+        "num_qubits": 3
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 2,
+      "params": {
+        "num_qubits": 5
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 4,
+      "params": {
+        "num_qubits": 7
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 6,
+      "params": {
+        "num_qubits": 9
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 8,
+      "params": {
+        "num_qubits": 11
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 10,
+      "params": {
+        "num_qubits": 13
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 12,
+      "params": {
+        "num_qubits": 15
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 14,
+      "params": {
+        "num_qubits": 17
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 16,
+      "params": {
+        "num_qubits": 19
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 18,
+      "params": {
+        "num_qubits": 21
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bell",
+      "spec_idx": 20,
+      "params": {
+        "num_qubits": 23
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 0,
+      "params": {
+        "num_qubits": 3,
+        "depth": 1
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 2,
+      "params": {
+        "num_qubits": 5,
+        "depth": 1
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 4,
+      "params": {
+        "num_qubits": 7,
+        "depth": 1
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 6,
+      "params": {
+        "num_qubits": 9,
+        "depth": 1
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 8,
+      "params": {
+        "num_qubits": 11,
+        "depth": 1
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 9,
+      "params": {
+        "num_qubits": 3,
+        "depth": 2
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 11,
+      "params": {
+        "num_qubits": 5,
+        "depth": 2
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 13,
+      "params": {
+        "num_qubits": 7,
+        "depth": 2
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    },
+    {
+      "ok": false,
+      "family": "bmw_quark_copula",
+      "spec_idx": 15,
+      "params": {
+        "num_qubits": 9,
+        "depth": 2
+      },
+      "error": "ValueError: num_qubits must be a positive multiple of 2."
+    }
+  ],
+  "verification_checked_entries": 1843,
+  "verification_success_count": 1843,
+  "slowest_verified_loads": [
+    {
+      "seconds": 17.005,
+      "corpus_id": "qasm_large_cc_n301_cc_n301_transpiled_034"
+    },
+    {
+      "seconds": 6.8313,
+      "corpus_id": "qasm_large_multiplier_n350_multiplier_n350_069"
+    },
+    {
+      "seconds": 6.8173,
+      "corpus_id": "mqt_hrs_cumulative_multiplier_p85_2a14c0a0"
+    },
+    {
+      "seconds": 6.6619,
+      "corpus_id": "qasm_large_cc_n301_cc_n301_033"
+    },
+    {
+      "seconds": 6.4115,
+      "corpus_id": "qasm_large_qft_n160_qft_n160_080"
+    },
+    {
+      "seconds": 6.3762,
+      "corpus_id": "qasm_large_qft_n320_qft_n320_transpiled_085"
+    },
+    {
+      "seconds": 6.3732,
+      "corpus_id": "mqt_qnn_p72_4fc6a998"
+    },
+    {
+      "seconds": 6.2266,
+      "corpus_id": "qasm_large_QV_n100_100_096"
+    },
+    {
+      "seconds": 6.1648,
+      "corpus_id": "mqt_rg_qft_multiplier_p80_f9bb0e22"
+    },
+    {
+      "seconds": 6.0459,
+      "corpus_id": "mqt_hrs_cumulative_multiplier_p81_f2c19a5b"
+    }
+  ],
+  "verification_errors": [],
+  "has_control_flow_loadable_count": 146,
+  "notes": {
+    "num_two_qubit_sentinel": "-1 for loadable=False oversize QASMBench rows (full parse skipped by 3MB budget).",
+    "num_gates_basis": "For pure_unitary rows, num_gates/num_two_qubit are counted on unitary_core (measure/barrier/delay removed); for others on original circuit excluding barrier/delay.",
+    "pure_unitary_semantics": "no reset, no control flow, and all measurements terminal (unitary core is unitary on all n qubits).",
+    "fingerprint_basis": "unitary_core_positional for pure_unitary rows (structural, register names ignored), original_positional otherwise, raw_qasm_sha256 for unloaded files.",
+    "family_count_adjustments": "shor has only 4 discrete sizes {18,42,58,74}; size 18 generated (1 unique circuit, ~31k gates), sizes >=42 exceeded >120s generation budget and are logged in mqtbench_skipped_or_failed_attempts. bell requires even num_qubits (27 valid even widths included). Other families have 10-100 instances."
+  },
+  "mqtbench_families_covered_pure_unitary_loadable": 34,
+  "adder_topup_info": {
+    "generated_ok": 90,
+    "failed_attempts": 30,
+    "fail_sample": [
+      {
+        "ok": false,
+        "family": "cdkm_ripple_carry_adder",
+        "spec_idx": 1,
+        "params": {
+          "num_qubits": 7,
+          "kind": "full"
+        },
+        "error": "ValueError: num_qubits must be an even integer ≥ 4."
+      },
+      {
+        "ok": false,
+        "family": "cdkm_ripple_carry_adder",
+        "spec_idx": 3,
+        "params": {
+          "num_qubits": 13,
+          "kind": "full"
+        },
+        "error": "ValueError: num_qubits must be an even integer ≥ 4."
+      },
+      {
+        "ok": false,
+        "family": "cdkm_ripple_carry_adder",
+        "spec_idx": 5,
+        "params": {
+          "num_qubits": 19,
+          "kind": "full"
+        },
+        "error": "ValueError: num_qubits must be an even integer ≥ 4."
+      },
+      {
+        "ok": false,
+        "family": "cdkm_ripple_carry_adder",
+        "spec_idx": 7,
+        "params": {
+          "num_qubits": 25,
+          "kind": "full"
+        },
+        "error": "ValueError: num_qubits must be an even integer ≥ 4."
+      },
+      {
+        "ok": false,
+        "family": "cdkm_ripple_carry_adder",
+        "spec_idx": 9,
+        "params": {
+          "num_qubits": 31,
+          "kind": "full"
+        },
+        "error": "ValueError: num_qubits must be an even integer ≥ 4."
+      }
+    ],
+    "load_circuit_verified_ok": 90
+  },
+  "width_bins_pure_unitary_unique_fingerprints": {
+    "3-8": 473,
+    "9-16": 339,
+    "17-32": 320,
+    "33-64": 293,
+    "65+": 194,
+    "<3": 10
+  },
+  "algorithm_family_count_all_loadable": 147,
+  "algorithm_family_count_pure_unitary_loadable": 127
+}

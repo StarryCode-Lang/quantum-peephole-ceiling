@@ -31,13 +31,13 @@ def compute_scorecard() -> dict:
 
     eng = load_json(RESULTS / "engine_speedup.json")
     ratios["r1"] = eng.get("r1_ratio") if eng else None
-    details["r1"] = eng and {k: eng[k] for k in ("pre_states_per_sec", "post_states_per_sec", "n_windows", "rule_scope_matched")}
+    details["r1"] = eng and {k: eng.get(k) for k in ("pre_states_per_sec", "post_states_per_sec_outer_wall", "n_windows", "rule_scope_matched", "per_window_best_cost_match_fraction")}
 
     win = load_json(RESULTS / "window_budget_compare.json")
     ratios["r2"] = win.get("r2_ratio") if win else None
     ratios["r3"] = win.get("r3_ratio") if win else None
     details["r2_r3"] = win and {
-        k: win[k]
+        k: win.get(k)
         for k in (
             "n_windows", "wall_budget_s", "pre_mean_saving", "post_mean_saving",
             "pre_wins_vs_tzap", "post_wins_vs_tzap", "tzap_valid_windows",

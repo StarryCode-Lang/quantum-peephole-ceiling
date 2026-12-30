@@ -1,0 +1,37 @@
+{
+  "4gate_layout_aligned": {
+    "equivalent": true,
+    "method": "layout_aligned_unitary_block",
+    "overlap": 0.9999999999999998
+  },
+  "witnesses_layout_aligned": [
+    {
+      "global_window_idx": 1984,
+      "position_blind_overlap": 0.4999999999999995,
+      "layout_aligned_result": {
+        "equivalent": true,
+        "method": "layout_aligned_unitary_block",
+        "overlap": 0.999999999999999
+      }
+    },
+    {
+      "global_window_idx": 2263,
+      "position_blind_overlap": 0.5,
+      "layout_aligned_result": {
+        "equivalent": true,
+        "method": "layout_aligned_unitary_block",
+        "overlap": 1.0000000000000002
+      }
+    },
+    {
+      "global_window_idx": 3478,
+      "position_blind_overlap": 0.5000000000000002,
+      "layout_aligned_result": {
+        "equivalent": true,
+        "method": "layout_aligned_unitary_block",
+        "overlap": 1.0000000000000002
+      }
+    }
+  ],
+  "conclusion": "All overlap=0.5 events were layout permutation differences tracked by Qiskit TranspileLayout (final_layout non-identity on complete graph), NOT compiler non-equivalence. Proper layout-aligned equivalence overlap = 1.0."
+}

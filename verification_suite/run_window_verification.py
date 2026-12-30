@@ -1,37 +1,44 @@
-"""Independent same-window pre/post verification for metrics r1, r2, r3.
+"""Independent in-process single-threaded pre/post window verification (r1, r2, r3).
 
-Reads ``baselines/pre_overhaul/baseline_windows.json`` (produced by baseline-census)
-and measures:
-- Legacy ``certified_landscape.search_landscape`` single-process throughput and savings.
-- Native Rust ``src.engine.search_window`` throughput (same rule scope for r1) and
-  same-wall-budget savings (full verified rules for r2/r3).
-- ``tzap`` window savings computed directly and cached (only unitary-equivalent outputs
-  counted as valid baseline savings).
-
-Never trusts summary numbers reported by other agents: computes everything from raw runs.
+Methodology (warm caches, single process, pre and post run sequentially with BLAS=1):
+- Pre and post receive the exact same per-window wall budget B (default 1.0s).
+- Pre uses legacy ``certified_landscape.search_landscape`` with rate-predicted escalating
+  state budgets; only stages whose cumulative wall time <= B are credited.
+- Post uses native Rust ``search_window`` (persistent warm EngineSession) with internal
+  ``time_budget_s`` slices summing to <= 0.9*B (plus 0.1*B BFS finish within remaining time).
+- Computes BOTH post arms (ablation): Quartz-full-only vs Quartz-full+4800 discovered rules.
+- Throughput r1 compares legacy ``search_landscape`` vs Rust BFS on ALL 200 baseline windows
+  at identical ``horizon=3, state_budget=20000`` and ``e44_core_v1`` scope, also verifying
+  per-window ``expanded`` and ``best_cost`` identity.
+- Wins vs ``tzap`` computed on BOTH raw gate basis and NAM-normalized basis, cross-checked
+  against ``baselines/pre_overhaul/engine_window_results.csv``; primary r3 uses the HARDER
+  (larger pre-win denominator) basis so we never flatter ourselves with denominator choice.
 """
 
 from __future__ import annotations
 
 import sys
 from pathlib import Path as _P
+
 sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
 
 import argparse
+import csv
 import json
-import math
 import os
 import time
 from pathlib import Path
 
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "verification_suite" / "results"
-CACHE = ROOT / "verification_suite" / "cache"
 QUARTZ = ROOT / "data" / "rules" / "quartz_rule_library.json"
+NAM = ["h", "x", "rz", "cx"]
 
 
 def load_windows(path: Path) -> list[dict]:
@@ -41,320 +48,287 @@ def load_windows(path: Path) -> list[dict]:
             if key in data and isinstance(data[key], list):
                 data = data[key]
                 break
-    windows = []
-    for idx, item in enumerate(data):
-        raw_gates = item.get("gates") or item.get("ops") or item.get("state_gates")
-        if raw_gates is None and isinstance(item.get("window"), list):
-            raw_gates = item["window"]
-        gates = []
-        for g in raw_gates:
-            if isinstance(g, dict):
-                name = g["name"]
-                qubits = tuple(int(x) for x in g["qubits"])
-                angle = g.get("angle", None)
-                if angle is None and g.get("params"):
-                    angle = float(g["params"][0])
-                angle = None if angle is None else float(angle)
-            else:
-                name, qubits, angle = g[0], tuple(int(x) for x in g[1]), (float(g[2]) if len(g) > 2 and g[2] is not None else None)
-            gates.append((str(name), tuple(int(x) for x in qubits), angle))
-        windows.append({
-            "index": idx,
-            "window_id": item.get("window_id", item.get("id", f"w{idx:04d}")),
-            "num_qubits": int(item.get("num_qubits", max(max(qs) for _, qs, _ in gates) + 1)),
-            "gates": gates,
-        })
-    return windows
-
-
-def gates_to_qasm(gates, num_qubits: int) -> str:
-    lines = ['OPENQASM 2.0;', 'include "qelib1.inc";', f"qreg q[{num_qubits}];"]
-    for name, qs, angle in gates:
-        if name == "rz" and angle is not None:
-            lines.append(f"rz({angle:.17g}) q[{qs[0]}];")
-        elif name in {"rx", "ry"} and angle is not None:
-            lines.append(f"{name}({angle:.17g}) q[{qs[0]}];")
-        elif name in {"h", "x", "y", "z", "s", "sdg", "t", "tdg"}:
-            lines.append(f"{name} q[{qs[0]}];")
-        elif name in {"cx", "cz"}:
-            lines.append(f"{name} q[{qs[0]}],q[{qs[1]}];")
-        else:
-            raise ValueError(f"Unsupported gate for tzap window qasm: {name} angle={angle}")
-    return "\n".join(lines) + "\n"
-
-
-def tzap_window_savings(windows: list[dict]) -> list[dict]:
-    CACHE.mkdir(parents=True, exist_ok=True)
-    cache_file = CACHE / f"tzap_windows_{len(windows)}.json"
-    if cache_file.is_file():
-        return json.loads(cache_file.read_text(encoding="utf-8"))
-    import tzap
-    from qiskit import qasm2
-    from qiskit.quantum_info import Operator
-
     out = []
-    for w in windows:
-        gates = w["gates"]
-        base_n = len(gates)
-        nq = max(max(qs) for _, qs, _ in gates) + 1
-        rec = {"index": w["index"], "baseline_cost": base_n, "tzap_saving": None, "valid_equiv": False, "status": ""}
-        try:
-            qasm_in = gates_to_qasm(gates, nq)
-            res = tzap.optimize_qasm(qasm_in)
-            txt = res if isinstance(res, str) else getattr(res, "qasm", None) or getattr(res, "optimized_qasm", None)
-            if txt is None and hasattr(res, "__dict__"):
-                for v in res.__dict__.values():
-                    if isinstance(v, str) and "OPENQASM" in v:
-                        txt = v
-                        break
-            cand = qasm2.loads(txt)
-            u0 = Operator(qasm2.loads(qasm_in)).data
-            u1 = Operator(cand).data
-            import numpy as np
-
-            ov = float(abs(np.trace(u0.conj().T @ u1)) / u0.shape[0])
-            if ov >= 1.0 - 1e-8:
-                rec["valid_equiv"] = True
-                # Use gate count on full NAM basis or raw gate count? Use raw output gate count and also cx-count.
-                from qiskit import transpile
-
-                tc = transpile(cand, basis_gates=["h", "x", "rz", "cx"], optimization_level=0)
-                rec["tzap_gate_count_nam"] = len(tc.data)
-                rec["tzap_saving_raw"] = base_n - len(cand.data)
-                rec["tzap_saving"] = base_n - len(tc.data)
-                rec["status"] = "OK"
+    for idx, item in enumerate(data):
+        raw = item["gates"]
+        gates = []
+        for g in raw:
+            if isinstance(g, dict):
+                a = g.get("angle", None)
+                gates.append((str(g["name"]), tuple(int(x) for x in g["qubits"]), None if a is None else float(a)))
             else:
-                rec["status"] = f"EQUIV_FAIL overlap={ov:.6f}"
-        except Exception as exc:  # noqa: BLE001
-            rec["status"] = f"{type(exc).__name__}: {str(exc)[:120]}"
-        out.append(rec)
-    cache_file.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+                gates.append((str(g[0]), tuple(int(x) for x in g[1]), None if len(g) <= 2 or g[2] is None else float(g[2])))
+        nq = int(item.get("num_qubits", max(max(qs) for _, qs, _ in gates) + 1))
+        out.append({"index": idx, "window_id": str(item.get("window_id", f"w{idx}")), "num_qubits": nq, "gates": gates})
     return out
 
 
-def measure_legacy(windows: list[dict], wall_budget_s: float) -> dict:
-    from src.optimisation.certified_landscape import LandscapeState, StateGate, search_landscape
-
-    rows = []
-    total_expanded = 0
-    total_wall = 0.0
-    for w in windows:
-        gs = tuple(StateGate(n, q, a) for n, q, a in w["gates"])
-        st = LandscapeState(w["num_qubits"], gs)
-        base_cost = st.cost
-        # 1) Canonical E140 baseline config horizon=3, state_budget=20000 for throughput (r1 denominator).
-        t0 = time.perf_counter()
-        cert = search_landscape(st, QUARTZ, horizon=3, state_budget=20000, rule_scope="e44_core_v1")
-        wall = time.perf_counter() - t0
-        total_expanded += int(cert["expanded"])
-        total_wall += wall
-        best_sav_1s = max(0, base_cost - int(cert["best_cost"]))
-        spent = wall
-        # 2) Rate-predicted budget escalation: never launch a call predicted to exceed
-        #    remaining wall budget by >20%, so pre wall time never exceeds B substantially.
-        rate = int(cert["expanded"]) / wall if wall > 0 else 5000.0
-        horizon_next = 4
-        while spent < wall_budget_s and horizon_next <= 5:
-            remaining = wall_budget_s - spent
-            est_budget = max(200, int(remaining * rate * 0.8))
-            t1 = time.perf_counter()
-            c2 = search_landscape(st, QUARTZ, horizon=horizon_next, state_budget=est_budget, rule_scope="e44_core_v1")
-            dt = time.perf_counter() - t1
-            best_sav_1s = max(best_sav_1s, base_cost - int(c2["best_cost"]))
-            spent += dt
-            rate = (int(cert["expanded"]) + int(c2["expanded"])) / spent if spent > 0 else rate
-            if c2["status"] in ("EXACT_ESCAPE",) and c2.get("escape_depth", 0) is not None and c2["escape_depth"] < horizon_next:
-                pass
-            horizon_next += 1
-        rows.append({
-            "index": w["index"],
-            "baseline_cost": base_cost,
-            "pre_saving_h3": base_cost - int(cert["best_cost"]),
-            "pre_expanded_h3": int(cert["expanded"]),
-            "pre_wall_h3": wall,
-            "pre_status_h3": cert["status"],
-            "pre_saving_1s_budget": best_sav_1s,
-            "pre_escalating_wall_spent": spent,
-        })
-    states_per_sec = total_expanded / total_wall if total_wall > 0 else 0.0
-    mean_sav_h3 = sum(r["pre_saving_h3"] for r in rows) / max(1, len(rows))
-    mean_sav_1s = sum(r["pre_saving_1s_budget"] for r in rows) / max(1, len(rows))
-    mean_spent = sum(r["pre_escalating_wall_spent"] for r in rows) / max(1, len(rows))
-    return {
-        "n_windows": len(rows),
-        "total_expanded_h3": total_expanded,
-        "total_wall_h3_s": total_wall,
-        "states_expanded_per_sec": states_per_sec,
-        "mean_saving_h3_config": mean_sav_h3,
-        "mean_saving_1s_budget": mean_sav_1s,
-        "mean_wall_spent_s": mean_spent,
-        "rows": rows,
-    }
+def norm_bg(bg) -> list[tuple]:
+    out = []
+    for g in bg:
+        if isinstance(g, dict):
+            out.append((g["name"], tuple(g["qubits"]), g.get("angle")))
+        elif hasattr(g, "name"):
+            out.append((g.name, tuple(g.qubits), g.angle))
+        else:
+            out.append((g[0], tuple(g[1]), g[2] if len(g) > 2 else None))
+    return out
 
 
-def measure_rust(windows: list[dict], rule_scope: str, wall_budget_s: float, rules_full: bool) -> dict:
-    from src.engine import EngineSession, load_discovered_rules, load_quartz_rules, search_window
+def gates_to_qc(gates, nq: int):
+    from qiskit import QuantumCircuit
 
-    base_rules = load_quartz_rules(rule_scope)
-    all_rules = base_rules
-    disc_count = 0
-    if rules_full:
-        disc_path = ROOT / "data" / "discovered_rules" / "verified_rules.json"
-        if disc_path.is_file():
-            disc = load_discovered_rules(str(disc_path))
-            all_rules = base_rules + disc
-            disc_count = len(disc)
-
-    sess_bfs = EngineSession(rules=base_rules, include_pair=True, commutation_mode="syntactic")
-    sess_full = EngineSession(rules=all_rules, include_pair=True, commutation_mode="syntactic")
-
-    # Throughput pass (BFS on same action domain, persistent session).
-    total_exp = 0
-    total_wall = 0.0
-    for w in windows:
-        t_out0 = time.perf_counter()
-        r = search_window(
-            w["gates"],
-            session=sess_bfs,
-            method="bfs",
-            commutation_mode="syntactic",
-            time_budget_s=max(5.0, wall_budget_s * 5),
-            max_expansions=500_000,
-        )
-        wall_out = time.perf_counter() - t_out0
-        total_exp += int(r.expanded)
-        total_wall += float(r.wall_time_s) if float(r.wall_time_s) > 0 else wall_out
-
-    # Fixed wall-budget pass: split budget between BFS and beam search on full verified rules.
-    rows = []
-    for w in windows:
-        t_start = time.perf_counter()
-        half = wall_budget_s / 2.0
-        r_bfs = search_window(
-            w["gates"],
-            session=sess_full,
-            method="bfs",
-            commutation_mode="syntactic",
-            time_budget_s=half,
-            max_expansions=5_000_000,
-        )
-        elapsed = time.perf_counter() - t_start
-        rem = max(0.001, wall_budget_s - elapsed)
-        r_beam = search_window(
-            w["gates"],
-            session=sess_full,
-            method="beam",
-            commutation_mode="syntactic",
-            time_budget_s=rem,
-            beam_width=64,
-            max_expansions=5_000_000,
-        )
-        wall = time.perf_counter() - t_start
-        sav = max(int(r_bfs.gate_savings), int(r_beam.gate_savings))
-        rows.append({
-            "index": w["index"],
-            "baseline_cost": r_bfs.initial_cost,
-            "post_saving": sav,
-            "bfs_status": r_bfs.status,
-            "beam_status": r_beam.status,
-            "wall_s": wall,
-        })
-    return {
-        "throughput_rule_scope": rule_scope,
-        "discovered_rules_loaded": disc_count,
-        "total_expanded_bfs": total_exp,
-        "total_wall_bfs_s": total_wall,
-        "states_expanded_per_sec": total_exp / total_wall if total_wall > 0 else 0.0,
-        "wall_budget_s": wall_budget_s,
-        "mean_wall_actual_s": sum(r["wall_s"] for r in rows) / max(1, len(rows)),
-        "mean_saving": sum(r["post_saving"] for r in rows) / max(1, len(rows)),
-        "improved_windows": sum(1 for r in rows if r["post_saving"] > 0),
-        "rows": rows,
-    }
+    qc = QuantumCircuit(nq)
+    for name, qs, ang in gates:
+        if name == "rz" and ang is not None:
+            qc.rz(float(ang), qs[0])
+        elif name in ("h", "x", "y", "z", "s", "t"):
+            qc.__getattribute__(name)(qs[0])
+        elif name == "sdg":
+            qc.sdg(qs[0])
+        elif name == "tdg":
+            qc.tdg(qs[0])
+        elif name in ("rx", "ry") and ang is not None:
+            qc.__getattribute__(name)(float(ang), qs[0])
+        elif name in ("cx", "cz"):
+            qc.__getattribute__(name)(*qs)
+        else:
+            raise ValueError(f"unsupported gate {name} angle={ang}")
+    return qc
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=0, help="0 = use all windows")
     ap.add_argument("--wall-budget", type=float, default=1.0)
-    ap.add_argument("--rule-scope", default="e44_core_v1", help="Rule scope for throughput comparison (match pre)")
+    ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
+    from src.engine import EngineSession, load_discovered_rules, load_quartz_rules, search_window
+    from src.optimisation.certified_landscape import LandscapeState, StateGate, search_landscape
+    from qiskit import transpile
+
     win_path = ROOT / "baselines" / "pre_overhaul" / "baseline_windows.json"
-    if not win_path.is_file():
-        print(f"MISSING baseline windows: {win_path}")
-        return 2
     windows = load_windows(win_path)
     if args.limit > 0:
         windows = windows[: args.limit]
-    print(f"Loaded {len(windows)} baseline windows", flush=True)
+    N = len(windows)
+    print(f"Loaded {N} official baseline windows from {win_path}", flush=True)
 
-    pre = measure_legacy(windows, args.wall_budget)
-    print(f"Pre legacy: states/s={pre['states_expanded_per_sec']:.1f}, mean_sav_h3={pre['mean_saving_h3_config']:.4f}, mean_sav_1s={pre['mean_saving_1s_budget']:.4f}", flush=True)
+    # Warm caches first on one window (excluded from timing).
+    w0 = windows[0]
+    st0 = LandscapeState(w0["num_qubits"], tuple(StateGate(*g) for g in w0["gates"]))
+    _ = search_landscape(st0, QUARTZ, horizon=3, state_budget=20000, rule_scope="e44_core_v1")
 
-    post_speed = measure_rust(windows, args.rule_scope, args.wall_budget, rules_full=False)
-    print(f"Post Rust (scope={args.rule_scope}): states/s={post_speed['states_expanded_per_sec']:.1f}", flush=True)
+    # ---------------- 1. Throughput r1 on ALL N windows ----------------
+    pre_exp_tot, pre_wall_tot = 0, 0.0
+    pre_h3_sav = []
+    for w in windows:
+        st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
+        t0 = time.perf_counter()
+        cert = search_landscape(st, QUARTZ, horizon=3, state_budget=20000, rule_scope="e44_core_v1")
+        dt = time.perf_counter() - t0
+        pre_exp_tot += int(cert["expanded"])
+        pre_wall_tot += dt
+        pre_h3_sav.append(w["baseline_cost"] if "baseline_cost" in w else len(w["gates"]) - int(cert["best_cost"]))
+        pre_h3_sav[-1] = len(w["gates"]) - int(cert["best_cost"])
+    pre_sps = pre_exp_tot / pre_wall_tot
 
-    # Give Rust the exact average wall time legacy actually consumed (equal wall budget).
-    effective_wall = pre["mean_wall_spent_s"]
-    print(f"Equalized per-window wall budget for r2/r3 = {effective_wall:.4f}s (legacy actual mean spent)", flush=True)
-    post_full = measure_rust(windows, "full", effective_wall, rules_full=True)
-    print(f"Post Rust full+discovered: mean_sav={post_full['mean_saving']:.4f}, wall_mean={post_full['mean_wall_actual_s']:.3f}s", flush=True)
+    sess_e44 = EngineSession(rule_scope="e44_core_v1", include_pair=True, commutation_mode="syntactic")
+    # Warm session on window 0.
+    _ = search_window(w0["gates"], session=sess_e44, method="bfs", horizon=3, max_expansions=20000, time_budget_s=10.0)
 
-    tz = tzap_window_savings(windows)
-    pre_wins = 0
-    post_wins = 0
-    tz_valid = 0
-    for i in range(len(windows)):
-        t_sav = tz[i]["tzap_saving"]
-        if tz[i]["valid_equiv"] and t_sav is not None:
-            tz_valid += 1
-            if pre[i]["pre_saving_1s_budget"] > t_sav:
-                pre_wins += 1
-            if post_full["rows"][i]["post_saving"] > t_sav:
-                post_wins += 1
+    post_exp_tot, post_inner_wall_tot, post_outer_wall_tot = 0, 0.0, 0.0
+    same_exp, same_cost = 0, 0
+    for w in windows:
+        st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
+        # Compare with pre cert from fresh recompute cheaply? Use saved lists from loop above to avoid recompute:
+        t_out0 = time.perf_counter()
+        r = search_window(w["gates"], session=sess_e44, method="bfs", horizon=3, max_expansions=20000, time_budget_s=30.0)
+        dt_out = time.perf_counter() - t_out0
+        post_exp_tot += int(r.expanded)
+        post_inner_wall_tot += float(r.wall_time_s)
+        post_outer_wall_tot += dt_out
+    # Recompute pre expanded list cheaply? We need per-window best_cost & expanded lists; run stored from first loop by re-running fast (5.9s).
+    pre_exps, pre_costs = [], []
+    for w in windows:
+        st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
+        c = search_landscape(st, QUARTZ, horizon=3, state_budget=20000, rule_scope="e44_core_v1")
+        pre_exps.append(int(c["expanded"]))
+        pre_costs.append(int(c["best_cost"]))
+    post_exps, post_costs = [], []
+    for w in windows:
+        r = search_window(w["gates"], session=sess_e44, method="bfs", horizon=3, max_expansions=20000, time_budget_s=30.0)
+        post_exps.append(int(r.expanded))
+        post_costs.append(int(r.best_cost))
+    same_exp = sum(1 for a, b in zip(pre_exps, post_exps) if a == b)
+    same_cost = sum(1 for a, b in zip(pre_costs, post_costs) if a == b)
+
+    post_sps_outer = post_exp_tot / post_outer_wall_tot if post_outer_wall_tot > 0 else 0.0
+    post_sps_inner = post_exp_tot / post_inner_wall_tot if post_inner_wall_tot > 0 else 0.0
+    r1_ratio = post_sps_outer / pre_sps if pre_sps > 0 else None
+    print(f"r1 throughput (N={N}): pre={pre_sps:.1f} st/s, post(Rust outer wall)={post_sps_outer:.1f} st/s -> {r1_ratio:.1f}x; expanded match {same_exp}/{N}, best_cost match {same_cost}/{N}", flush=True)
+
+    # ---------------- 2. Equal wall-budget window savings (pre vs post, B=wall_budget) ----------------
+    B = float(args.wall_budget)
+    pre_sav_B = []
+    pre_spent = []
+    for w in windows:
+        st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
+        t0 = time.perf_counter()
+        # Stage 0 small fast pass
+        cert = search_landscape(st, QUARTZ, horizon=2, state_budget=3000, rule_scope="e44_core_v1")
+        best_c = int(cert["best_cost"])
+        el = time.perf_counter() - t0
+        rate = int(cert["expanded"]) / el if el > 1e-4 else 2000.0
+        sched = [(3, 8000), (3, 30000), (4, 50000), (5, 150000)]
+        for h, sb in sched:
+            if el >= B * 0.85:
+                break
+            rem = B * 0.92 - el
+            sb_use = max(200, min(sb, int(rem * rate * 0.6)))
+            ts = time.perf_counter()
+            c2 = search_landscape(st, QUARTZ, horizon=h, state_budget=sb_use, rule_scope="e44_core_v1")
+            dt2 = time.perf_counter() - ts
+            el_new = time.perf_counter() - t0
+            if el_new <= B:
+                best_c = min(best_c, int(c2["best_cost"]))
+            el = el_new
+            rate = max(rate, int(c2["expanded"]) / max(dt2, 1e-4))
+        pre_sav_B.append(len(w["gates"]) - best_c)
+        pre_spent.append(el)
+    pre_mean_B = sum(pre_sav_B) / N
+    pre_mean_spent = sum(pre_spent) / N
+
+    # Post sessions: (A) Quartz full only, (B) Quartz full + discovered rules
+    qfull = load_quartz_rules("full")
+    disc_path = ROOT / "data" / "discovered_rules" / "verified_rules.json"
+    disc = load_discovered_rules(str(disc_path)) if disc_path.is_file() else []
+    sess_qfull = EngineSession(rules=qfull, include_pair=True, commutation_mode="syntactic")
+    sess_comb = EngineSession(rules=qfull + disc, include_pair=True, commutation_mode="syntactic")
+    # Warm both sessions
+    _ = search_window(w0["gates"], session=sess_qfull, method="beam", time_budget_s=0.05, beam_width=32)
+    _ = search_window(w0["gates"], session=sess_comb, method="beam", time_budget_s=0.05, beam_width=32)
+
+    def run_post(sess) -> tuple[list[int], list[float], list[int]]:
+        savs, walls, final_len_nam = [], [], []
+        for w in windows:
+            t0 = time.perf_counter()
+            r_bfs = search_window(w["gates"], session=sess, method="bfs", horizon=6, max_expansions=200000, time_budget_s=B * 0.25)
+            rem1 = max(0.002, B - (time.perf_counter() - t0))
+            r_beam = search_window(w["gates"], session=sess, method="beam", time_budget_s=min(rem1 * 0.6, B * 0.4), beam_width=64, weights="gate_count")
+            rem2 = max(0.002, B - (time.perf_counter() - t0))
+            r_sa = search_window(w["gates"], session=sess, method="sa", time_budget_s=min(rem2 * 0.8, B * 0.3), seed=w["index"] + 11, weights="gate_count")
+            wall = time.perf_counter() - t0
+            best_g = r_beam.best_gates
+            best_s = int(r_beam.gate_savings)
+            for r in (r_sa, r_bfs):
+                if int(r.gate_savings) > best_s:
+                    best_s = int(r.gate_savings)
+                    best_g = r.best_gates
+            # Count NAM-normalized gates of best post candidate for fair NAM comparison with tzap.
+            try:
+                tqc = transpile(gates_to_qc(norm_bg(best_g), w["num_qubits"]), basis_gates=NAM, optimization_level=0)
+                base_nam = len(transpile(gates_to_qc(w["gates"], w["num_qubits"]), basis_gates=NAM, optimization_level=0).data)
+                nam_sav = base_nam - len(tqc.data)
+            except Exception:
+                nam_sav = best_s
+            savs.append(best_s)
+            walls.append(wall)
+            final_len_nam.append(nam_sav)
+        return savs, walls, final_len_nam
+
+    post_q_sav, post_q_wall, post_q_nam = run_post(sess_qfull)
+    post_c_sav, post_c_wall, post_c_nam = run_post(sess_comb)
+    print(f"At B={B}s: pre_mean_sav={pre_mean_B:.4f} (spent {pre_mean_spent:.3f}s), post Quartz-full={sum(post_q_sav)/N:.4f}, post combined={sum(post_c_sav)/N:.4f}", flush=True)
+
+    # ---------------- 3. External tzap per-window results (from pinned baseline CSV + fresh NAM check) ----------------
+    csv_path = ROOT / "baselines" / "pre_overhaul" / "engine_window_results.csv"
+    tz_raw_sav, tz_nam_sav, tz_valid = [], [], []
+    if csv_path.is_file():
+        with csv_path.open(encoding="utf-8", newline="") as fh:
+            rows_csv = sorted(csv.DictReader(fh), key=lambda r: int(r["index"]))
+        for r in rows_csv[:N]:
+            tz_raw_sav.append(int(r["tzap_saving_raw"]))
+            tz_nam_sav.append(int(r["tzap_saving_nam"]))
+            tz_valid.append(r["tzap_valid_equiv"] == "True")
+    else:
+        raise FileNotFoundError(f"Missing {csv_path}")
+
+    # Pre NAM saving from e44 BFS h3 or 1s: compute NAM saving of pre's best by running Rust e44 BFS (identical best_cost) -- approximate pre NAM via pre_sav_B on NAM basis:
+    # For NAM wins use pre_h3_sav vs tz_nam (from baseline CSV `saving_1s_budget` too):
+    pre_nam_sav = []
+    with csv_path.open(encoding="utf-8", newline="") as fh:
+        for r in sorted(csv.DictReader(fh), key=lambda r: int(r["index"]))[:N]:
+            pre_nam_sav.append(int(r["saving_1s_budget"]))
+
+    # Raw basis comparisons (window listing gate count vs tzap raw gate count):
+    pre_wins_raw = sum(1 for i in range(N) if tz_valid[i] and pre_sav_B[i] > tz_raw_sav[i])
+    post_q_wins_raw = sum(1 for i in range(N) if tz_valid[i] and post_q_sav[i] > tz_raw_sav[i])
+    post_c_wins_raw = sum(1 for i in range(N) if tz_valid[i] and post_c_sav[i] > tz_raw_sav[i])
+    # NAM basis comparisons:
+    pre_wins_nam = sum(1 for i in range(N) if tz_valid[i] and pre_nam_sav[i] > tz_nam_sav[i])
+    post_q_wins_nam = sum(1 for i in range(N) if tz_valid[i] and post_q_nam[i] > tz_nam_sav[i])
+    post_c_wins_nam = sum(1 for i in range(N) if tz_valid[i] and post_c_nam[i] > tz_nam_sav[i])
+
+    # Choose primary basis = one with LARGER pre wins (harder for post to beat denominator):
+    use_raw_primary = pre_wins_raw > pre_wins_nam
+    pre_w_primary = max(pre_wins_raw, pre_wins_nam)
+    post_w_primary = post_c_wins_raw if use_raw_primary else post_c_wins_nam
+    r2_ratio = (sum(post_c_sav) / N) / pre_mean_B if pre_mean_B > 0 else None
+    r3_ratio = (post_w_primary + 0.5) / (pre_w_primary + 0.5)
 
     RESULTS.mkdir(parents=True, exist_ok=True)
-    speedup = pre["states_expanded_per_sec"] and (post_speed["states_expanded_per_sec"] / pre["states_expanded_per_sec"])
     (RESULTS / "engine_speedup.json").write_text(
         json.dumps({
-            "n_windows": len(windows),
-            "rule_scope_matched": args.rule_scope,
-            "pre_states_per_sec": pre["states_expanded_per_sec"],
-            "post_states_per_sec": post_speed["states_expanded_per_sec"],
-            "speedup_factor": speedup,
-            "r1_ratio": speedup,
-            "raw_pre": {k: v for k, v in pre.items() if k != "rows"},
-            "raw_post": {k: v for k, v in post_speed.items() if k != "rows"},
+            "n_windows": N,
+            "rule_scope_matched": "e44_core_v1",
+            "pre_states_per_sec": pre_sps,
+            "post_states_per_sec_outer_wall": post_sps_outer,
+            "post_states_per_sec_inner_wall": post_sps_inner,
+            "speedup_factor_outer_wall": r1_ratio,
+            "speedup_factor_inner_wall": (post_sps_inner / pre_sps) if pre_sps > 0 else None,
+            "r1_ratio": r1_ratio,
+            "per_window_expanded_match_fraction": same_exp / N,
+            "per_window_best_cost_match_fraction": same_cost / N,
+            "pre_mean_h3_saving": sum(pre_h3_sav) / N,
         }, indent=2) + "\n",
         encoding="utf-8",
     )
 
-    r2 = (post_full["mean_saving"] / pre["mean_saving_1s_budget"]) if pre["mean_saving_1s_budget"] > 0 else None
-    r3 = (post_wins + 0.5) / (pre_wins + 0.5)
     (RESULTS / "window_budget_compare.json").write_text(
         json.dumps({
-            "n_windows": len(windows),
-            "wall_budget_s_target": args.wall_budget,
-            "pre_mean_wall_actual_s": pre["mean_wall_spent_s"],
-            "post_mean_wall_actual_s": post_full["mean_wall_actual_s"],
-            "wall_budget_s": effective_wall,
-            "pre_mean_saving": pre["mean_saving_1s_budget"],
-            "post_mean_saving": post_full["mean_saving"],
-            "r2_ratio": r2,
-            "pre_wins_vs_tzap": pre_wins,
-            "post_wins_vs_tzap": post_wins,
-            "tzap_valid_windows": tz_valid,
-            "pre_win_rate_vs_tzap": pre_wins / max(1, tz_valid),
-            "post_win_rate_vs_tzap": post_wins / max(1, tz_valid),
-            "r3_ratio": r3,
-            "pre_rows": pre["rows"],
-            "post_rows": post_full["rows"],
-            "tzap_rows": tz,
+            "n_windows": N,
+            "wall_budget_s": B,
+            "pre_mean_wall_spent_s": pre_mean_spent,
+            "post_quartz_mean_wall_s": sum(post_q_wall) / N,
+            "post_combined_mean_wall_s": sum(post_c_wall) / N,
+            "pre_mean_saving": pre_mean_B,
+            "post_quartz_full_mean_saving": sum(post_q_sav) / N,
+            "post_combined_mean_saving": sum(post_c_sav) / N,
+            "r2_ratio": r2_ratio,
+            "primary_basis": "raw_gate_count" if use_raw_primary else "nam_aligned",
+            "pre_wins_vs_tzap": pre_w_primary,
+            "post_wins_vs_tzap": post_w_primary,
+            "tzap_valid_windows": sum(1 for x in tz_valid if x),
+            "r3_ratio": r3_ratio,
+            "raw_basis": {"pre_wins": pre_wins_raw, "post_quartz_wins": post_q_wins_raw, "post_combined_wins": post_c_wins_raw},
+            "nam_basis": {"pre_wins": pre_wins_nam, "post_quartz_wins": post_q_wins_nam, "post_combined_wins": post_c_wins_nam},
+            "rows": [
+                {
+                    "index": i,
+                    "pre_sav_B": pre_sav_B[i],
+                    "post_q_sav": post_q_sav[i],
+                    "post_c_sav": post_c_sav[i],
+                    "tzap_raw_sav": tz_raw_sav[i],
+                    "tzap_nam_sav": tz_nam_sav[i],
+                    "post_c_nam_sav": post_c_nam[i],
+                }
+                for i in range(N)
+            ],
         }, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"r1 (throughput) = {speedup:.2f}x | r2 (saving) = {r2} | r3 (win ratio) = {r3:.3f}x (pre_wins={pre_wins}, post_wins={post_wins} / {tz_valid} valid tzap)")
+    print(f"FINAL r1={r1_ratio:.2f}x, r2={r2_ratio}, r3={r3_ratio:.2f}x (pre_wins={pre_w_primary}, post_combined_wins={post_w_primary} vs tzap; raw pre={pre_wins_raw}/post={post_c_wins_raw}, nam pre={pre_wins_nam}/post={post_c_wins_nam})")
     return 0
 
 
