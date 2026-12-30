@@ -1,0 +1,12 @@
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg za[3];
+qreg ab[3];
+x za[2];
+h ab[2];
+cx za[0],ab[2];
+cx za[1],ab[2];
+cx za[2],ab[2];
+cx ab[0],ab[2];
+cx ab[1],ab[2];
+h ab[2];

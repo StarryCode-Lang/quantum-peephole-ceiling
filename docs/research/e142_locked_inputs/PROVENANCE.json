@@ -1,0 +1,317 @@
+{
+  "candidate_filter": "static pure unitary kernel 3<=n<=10, 5<=cx_nam<=180, projective unitary SHA-256 fingerprint not in pre-lock pilot/probe touched fingerprints",
+  "name_pairs_cycle": [
+    [
+      "za",
+      "ab"
+    ],
+    [
+      "data",
+      "anc"
+    ],
+    [
+      "pa",
+      "qb"
+    ],
+    [
+      "tar",
+      "anc"
+    ],
+    [
+      "ra",
+      "sa"
+    ]
+  ],
+  "normalization": "strip strictly terminal measure/barrier, then qiskit.transpile(basis_gates=['h','x','rz','cx'], optimization_level=0, seed_transpiler=0); multi_split relabels positions i->i into two named QuantumRegisters without altering gates or unitary",
+  "order_salt": "e142_confirm_order_v1:",
+  "origins": [
+    {
+      "circuit_id": "c00",
+      "fingerprint": "b9f71ff9fc7d90f12a587f241bb2616ea3def91bd88998d75678c9a04f10b27f",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/basis_change_n3.qasm",
+      "origin_tag": "local:qasmbench_panel:basis_change_n3.qasm"
+    },
+    {
+      "circuit_id": "c01",
+      "fingerprint": "e6bb63fa9945dc8033022ff1c18aec7b8fc9e1a15f9aea14e6d17d6aa245cfaf",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/error_correctiond3_n5.qasm",
+      "origin_tag": "local:qasmbench_panel:error_correctiond3_n5.qasm"
+    },
+    {
+      "circuit_id": "c02",
+      "fingerprint": "f36fff8a79dc43e901356ef3f5a44d0dd804d8b46314b7d991577409a70bc044",
+      "origin_path": "runs/probe_label_contract/qasmbench_external/all_small_med/small__qaoa_n6__qaoa_n6.qasm",
+      "origin_tag": "qb:small/qaoa_n6/qaoa_n6.qasm"
+    },
+    {
+      "circuit_id": "c03",
+      "fingerprint": "aee9cff89e3df8eee70a7b74cc960912333ded49e562f1e9886b46fb09d3a700",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/fredkin_n3.qasm",
+      "origin_tag": "local:qasmbench_panel:fredkin_n3.qasm"
+    },
+    {
+      "circuit_id": "c04",
+      "fingerprint": "a6a00fd2cab7e2df33af50eb2e222c368504d1afef4cfa7ae3e298f161a56aaa",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0072_e39_surface_code_8_a833c7851b21.qasm",
+      "origin_tag": "local:development_grid_qasm:0072_e39_surface_code_8_a833c7851b21.qasm"
+    },
+    {
+      "circuit_id": "c05",
+      "fingerprint": "fa0c7fad500dfa35f89f3f91024ec64a3a6d5183d0a60331a933247cfd544016",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0091_e39_vqe_twolocal_4_bb387f41faa4.qasm",
+      "origin_tag": "local:development_grid_qasm:0091_e39_vqe_twolocal_4_bb387f41faa4.qasm"
+    },
+    {
+      "circuit_id": "c06",
+      "fingerprint": "ecf2c2944d2bce2766d03c72b58ba7f7f424ee98e6742ae6bddcdd5914bc203f",
+      "origin_path": "runs/probe_label_contract/qasmbench_external/all_small_med/small__basis_trotter_n4__basis_test_n4.qasm",
+      "origin_tag": "qb:small/basis_trotter_n4/basis_test_n4.qasm"
+    },
+    {
+      "circuit_id": "c07",
+      "fingerprint": "c068a38d0b33ba588bbaff84bca091458e7d8d5c6c29bb187db40a1984dc5f60",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0094_e39_vqe_twolocal_8_9789e4636b0b.qasm",
+      "origin_tag": "local:development_grid_qasm:0094_e39_vqe_twolocal_8_9789e4636b0b.qasm"
+    },
+    {
+      "circuit_id": "c08",
+      "fingerprint": "3fd73f4a3c7fa1622f82e6e1ed3fcbe4044255f3cd71f716736d354001e2b424",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0095_e39_vqe_twolocal_6_a47521d0b49e.qasm",
+      "origin_tag": "local:development_grid_qasm:0095_e39_vqe_twolocal_6_a47521d0b49e.qasm"
+    },
+    {
+      "circuit_id": "c09",
+      "fingerprint": "89d19db93addc289c2723f58b9c4ba5564a3e20c93cbaa810453bdd247905ecd",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/toffoli_n3.qasm",
+      "origin_tag": "local:qasmbench_panel:toffoli_n3.qasm"
+    },
+    {
+      "circuit_id": "c10",
+      "fingerprint": "146bb908cde0f7d0bef9a3ec031def7a974b3a49d6c531d9dd24f4df98521853",
+      "origin_path": "data/benchmarks/mqt_panel/instances/qft_n4.qasm",
+      "origin_tag": "local:mqt_panel:qft_n4.qasm"
+    },
+    {
+      "circuit_id": "c11",
+      "fingerprint": "d678ba34408aa74f4fbc1d3a89bde48774255c647fc3a4abad9732e36c2105d2",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0071_e39_surface_code_5_2f21f4d84788.qasm",
+      "origin_tag": "local:development_grid_qasm:0071_e39_surface_code_5_2f21f4d84788.qasm"
+    },
+    {
+      "circuit_id": "c12",
+      "fingerprint": "068ee697cfdf0f33a26cc3721fc4bef002d38e53e8ddb39d00199533d50c575a",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0089_e39_vqe_twolocal_8_fdec9e9cc007.qasm",
+      "origin_tag": "local:development_grid_qasm:0089_e39_vqe_twolocal_8_fdec9e9cc007.qasm"
+    },
+    {
+      "circuit_id": "c13",
+      "fingerprint": "268330ec59b77ecb5fb30ff7676454b3c3e8d1f225808f3e243d38f8d85bcb7a",
+      "origin_path": "runs/probe_label_contract/qasmbench_external/all_small_med/small__ising_n10__ising_n10.qasm",
+      "origin_tag": "qb:small/ising_n10/ising_n10.qasm"
+    },
+    {
+      "circuit_id": "c14",
+      "fingerprint": "b452a8eed192c39953589dfde98452d4f405cc5fa0fbf6f58caf1990d5e4bb46",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/bell_n4.qasm",
+      "origin_tag": "local:qasmbench_panel:bell_n4.qasm"
+    },
+    {
+      "circuit_id": "c15",
+      "fingerprint": "46c7c224c020f51c65fd735abb9f98c92c2287bc478dd5554871ea92d605cdfa",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0066_e39_clifford_8_039ffe9cae31.qasm",
+      "origin_tag": "local:development_grid_qasm:0066_e39_clifford_8_039ffe9cae31.qasm"
+    },
+    {
+      "circuit_id": "c16",
+      "fingerprint": "a3186de8d13d087e981def314327ea4e26b4a5ed7bec0b10bf1343452dd9e0b7",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0080_e39_uccsd_8_999880f8c163.qasm",
+      "origin_tag": "local:development_grid_qasm:0080_e39_uccsd_8_999880f8c163.qasm"
+    },
+    {
+      "circuit_id": "c17",
+      "fingerprint": "095536310668aee7d633a0bc0d2a36e3b0d849ce19d82365c53f77a930b627ae",
+      "origin_path": "runs/probe_label_contract/qasmbench_external/all_small_med/small__simon_n6__simon_n6.qasm",
+      "origin_tag": "qb:small/simon_n6/simon_n6.qasm"
+    },
+    {
+      "circuit_id": "c18",
+      "fingerprint": "d8a2c06c082655f6c835af58ec44cb78cace546133e05a64f0f0260e17522a9f",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0082_e39_uccsd_4_ca402f6428ca.qasm",
+      "origin_tag": "local:development_grid_qasm:0082_e39_uccsd_4_ca402f6428ca.qasm"
+    },
+    {
+      "circuit_id": "c19",
+      "fingerprint": "d124d975f4e916ffb1464fe6efc579ce1edf04d02b46342107614e6011d45989",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0093_e39_vqe_twolocal_6_ae856b7fd92e.qasm",
+      "origin_tag": "local:development_grid_qasm:0093_e39_vqe_twolocal_6_ae856b7fd92e.qasm"
+    },
+    {
+      "circuit_id": "c20",
+      "fingerprint": "a6b09a21ea92199d985163e18b1123cb9f7e75c65a9a9b4d3616e932e5af9844",
+      "origin_path": "data/benchmarks/mqt_panel/instances/dj_n8.qasm",
+      "origin_tag": "local:mqt_panel:dj_n8.qasm"
+    },
+    {
+      "circuit_id": "c21",
+      "fingerprint": "dff415e7bbaf4825bbadec23bc366730fceb9b8e2d4ada12e71942ad070f36a4",
+      "origin_path": "data/benchmarks/mqt_panel/instances/qftentangled_n8.qasm",
+      "origin_tag": "local:mqt_panel:qftentangled_n8.qasm"
+    },
+    {
+      "circuit_id": "c22",
+      "fingerprint": "7de5441ce4e6832ca8df523cfa71111d2ea729acf2772efd6e4cde01eab909e8",
+      "origin_path": "data/benchmarks/mqt_panel/instances/ghz_n10.qasm",
+      "origin_tag": "local:mqt_panel:ghz_n10.qasm"
+    },
+    {
+      "circuit_id": "c23",
+      "fingerprint": "e3b502ca9929e6975fb1fffe448546a78f9c961eca179d6578a31b172bd4d91c",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0074_e39_surface_code_8_ee09f34691da.qasm",
+      "origin_tag": "local:development_grid_qasm:0074_e39_surface_code_8_ee09f34691da.qasm"
+    },
+    {
+      "circuit_id": "c24",
+      "fingerprint": "8c4e4fcabd2a904837347da42b0249c2197ac4b4a91e49f4eeb7d3ea45301c74",
+      "origin_path": "data/benchmarks/mqt_panel/instances/qaoa_n4.qasm",
+      "origin_tag": "local:mqt_panel:qaoa_n4.qasm"
+    },
+    {
+      "circuit_id": "c25",
+      "fingerprint": "bcf7421a28a0dc71ab379d4bc15b8031b08e90d84b28ed2cac03f50d913ddefa",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0085_e39_uccsd_6_a05f8001b689.qasm",
+      "origin_tag": "local:development_grid_qasm:0085_e39_uccsd_6_a05f8001b689.qasm"
+    },
+    {
+      "circuit_id": "c26",
+      "fingerprint": "245ed793228f36e8699ea2e8041121a1d9aaa279ab9a6234094d44e32c8ac3df",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0081_e39_uccsd_8_74f3b71bcda4.qasm",
+      "origin_tag": "local:development_grid_qasm:0081_e39_uccsd_8_74f3b71bcda4.qasm"
+    },
+    {
+      "circuit_id": "c27",
+      "fingerprint": "bd9826ad4b87315896c65ec4e95dd7d12fd7c5aac29f4b79938f11e03599642d",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/pea_n5.qasm",
+      "origin_tag": "local:qasmbench_panel:pea_n5.qasm"
+    },
+    {
+      "circuit_id": "c28",
+      "fingerprint": "7db4af729532d08b189086a54100736ecedb0052552683115fd40e2fe4ed233c",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/adder_n4.qasm",
+      "origin_tag": "local:qasmbench_panel:adder_n4.qasm"
+    },
+    {
+      "circuit_id": "c29",
+      "fingerprint": "be41d70150eaa445ad2f83b68ac55072eeabc6ad3a799d7ef0270b8786ba1415",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0065_e39_clifford_6_41c513b51161.qasm",
+      "origin_tag": "local:development_grid_qasm:0065_e39_clifford_6_41c513b51161.qasm"
+    },
+    {
+      "circuit_id": "c30",
+      "fingerprint": "a1ecbe6f8a99508f97d30254304a27d83986b174be140a0823a1285caea6261e",
+      "origin_path": "data/benchmarks/qasmbench_panel/instances/qft_n4.qasm",
+      "origin_tag": "local:qasmbench_panel:qft_n4.qasm"
+    },
+    {
+      "circuit_id": "c31",
+      "fingerprint": "2682c441f3d8c3dd692e6e592b50102e76e01bf6e6621bfa04f0983b5ce71dba",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0083_e39_uccsd_4_c99d0492b877.qasm",
+      "origin_tag": "local:development_grid_qasm:0083_e39_uccsd_4_c99d0492b877.qasm"
+    },
+    {
+      "circuit_id": "c32",
+      "fingerprint": "8eb05c871e2ec1fb87d663c86f1936e2ddc5b7609b5c6262639d00a0e36f7978",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0068_e39_clifford_4_bb328d3e0afe.qasm",
+      "origin_tag": "local:development_grid_qasm:0068_e39_clifford_4_bb328d3e0afe.qasm"
+    },
+    {
+      "circuit_id": "c33",
+      "fingerprint": "f6c64a25848567f47a8bba75ed07dd782a5f316fa265e23de948647cf2ec0efb",
+      "origin_path": "data/benchmarks/mqt_panel/instances/graphstate_n8.qasm",
+      "origin_tag": "local:mqt_panel:graphstate_n8.qasm"
+    },
+    {
+      "circuit_id": "c34",
+      "fingerprint": "d7220baca53febf6d9a602f998110e89d2efcd90459d58d60268791c2f6afc39",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0090_e39_vqe_twolocal_8_0709abd39c8c.qasm",
+      "origin_tag": "local:development_grid_qasm:0090_e39_vqe_twolocal_8_0709abd39c8c.qasm"
+    },
+    {
+      "circuit_id": "c35",
+      "fingerprint": "8805e8e1f1b6dc7701b3844bf63352ea8e59901a662f000930ef25336ac3ce69",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0096_e39_vqe_twolocal_4_2b3064af5a52.qasm",
+      "origin_tag": "local:development_grid_qasm:0096_e39_vqe_twolocal_4_2b3064af5a52.qasm"
+    },
+    {
+      "circuit_id": "c36",
+      "fingerprint": "178c60f341cd864adb92dcc890c66013a433ecae745a73e6d718699d73e3bf7e",
+      "origin_path": "data/benchmarks/mqt_panel/instances/vqe_su2_n4.qasm",
+      "origin_tag": "local:mqt_panel:vqe_su2_n4.qasm"
+    },
+    {
+      "circuit_id": "c37",
+      "fingerprint": "3e5c691baf7a99bbf13cca7309129e131d72c63cd8ccac6fd535116f895b956b",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0084_e39_uccsd_8_8e984f701a4b.qasm",
+      "origin_tag": "local:development_grid_qasm:0084_e39_uccsd_8_8e984f701a4b.qasm"
+    },
+    {
+      "circuit_id": "c38",
+      "fingerprint": "1667ea0adfe5a0d34b9381777369c1b420b44753a955de011d66841bc1e5c1be",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0079_e39_uccsd_6_6dd3b2e4dec4.qasm",
+      "origin_tag": "local:development_grid_qasm:0079_e39_uccsd_6_6dd3b2e4dec4.qasm"
+    },
+    {
+      "circuit_id": "c39",
+      "fingerprint": "476cd1c674925d50ce1882b6a8c2f5684332f241f203b6c0f29996ee1d2b6f57",
+      "origin_path": "data/benchmarks/mqt_panel/instances/wstate_n8.qasm",
+      "origin_tag": "local:mqt_panel:wstate_n8.qasm"
+    },
+    {
+      "circuit_id": "c40",
+      "fingerprint": "f0e1dddc87a6f15a4f02cadb8ba20f5ba2ec333d6017f6997dd6485b5f881fe6",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0078_e39_surface_code_8_b9ba63deb08a.qasm",
+      "origin_tag": "local:development_grid_qasm:0078_e39_surface_code_8_b9ba63deb08a.qasm"
+    },
+    {
+      "circuit_id": "c41",
+      "fingerprint": "f3818fd2577b9c9dcdaad8b3b1d616bf7cf512718e32d51901b3df9fd567b0db",
+      "origin_path": "data/benchmarks/mqt_panel/instances/qnn_n8.qasm",
+      "origin_tag": "local:mqt_panel:qnn_n8.qasm"
+    },
+    {
+      "circuit_id": "c42",
+      "fingerprint": "7a210a1abf4fe1dce2159ee721c3f2159cc6cafdc78721205fbd64d768ef4e79",
+      "origin_path": "data/benchmarks/mqt_panel/instances/vqe_real_amp_n4.qasm",
+      "origin_tag": "local:mqt_panel:vqe_real_amp_n4.qasm"
+    },
+    {
+      "circuit_id": "c43",
+      "fingerprint": "8d3d4e6b2c38d85f9ce3f52afe4767e6930c2449c14cd6656af15949a9749b4e",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0076_e39_surface_code_8_0b4a3d0d3159.qasm",
+      "origin_tag": "local:development_grid_qasm:0076_e39_surface_code_8_0b4a3d0d3159.qasm"
+    },
+    {
+      "circuit_id": "c44",
+      "fingerprint": "45df1acbd241d1d9a300b4a377980370342f4a424ac315182e7dc559e1dff113",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0088_e39_vqe_twolocal_4_92fb0cf51cf3.qasm",
+      "origin_tag": "local:development_grid_qasm:0088_e39_vqe_twolocal_4_92fb0cf51cf3.qasm"
+    },
+    {
+      "circuit_id": "c45",
+      "fingerprint": "dbc869d377ac6e41f6268b7569f6bbcbf45c886fe8c9e8d9e07b56e7b3fe0f7c",
+      "origin_path": "data/benchmarks/mqt_panel/instances/qaoa_n8.qasm",
+      "origin_tag": "local:mqt_panel:qaoa_n8.qasm"
+    },
+    {
+      "circuit_id": "c46",
+      "fingerprint": "3e1e74940078065f4beb5647de05b48348c3d2b1138864322840dcdbac32c2e9",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0069_e39_clifford_4_7eb26d4633da.qasm",
+      "origin_tag": "local:development_grid_qasm:0069_e39_clifford_4_7eb26d4633da.qasm"
+    },
+    {
+      "circuit_id": "c47",
+      "fingerprint": "aadba877ec8ddf720fb834ea00c07df802d4c4580274dd4ea074f9b75197bab8",
+      "origin_path": "data/benchmarks/development_grid_qasm/instances/0087_e39_vqe_twolocal_8_93a688f1bc9e.qasm",
+      "origin_tag": "local:development_grid_qasm:0087_e39_vqe_twolocal_8_93a688f1bc9e.qasm"
+    }
+  ]
+}
