@@ -9,8 +9,7 @@ authors = [
     { name = "Q-research contributors" },
 ]
 
-# Single source of truth for dependency pins is requirements.txt
-# (transitive lock with hashes: requirements-lock.txt).
+# Direct dependency pins are declared in requirements.txt.
 dynamic = ["dependencies"]
 
 [project.scripts]
