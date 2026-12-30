@@ -3,7 +3,7 @@
 - 作者：`theory-lit-general`（scout，方向 2a / 2b 及顺手紧性检验）
 - 日期：2026-12-30
 - 计算纪律：全程单进程单线程（Rust 程序本身无多线程，Python 调用设 `OMP_NUM_THREADS=1`），任意时刻最多一个本地计算进程，单次程序内部时间预算均设上限（最长单次内部运行 225.64s < 300s），运行结束后无孤儿进程（已用 PowerShell `Get-Process` 检查确认为空）。只写 `runs/lit_theory/`，未修改 `formal/`、`docs/`、`src/`、`tests/` 或任何仓库已有文件，未使用任何 git 命令或包安装。
-- 脚本与报告间数据口径红线：**只有 `r7_fast2_b38.json` 是 R_7 的有效 UNSAT 穷举证书**。早期脚本状态默认标签 bug 产生的假 `unsat` JSON 已全部隔离到 `runs/lit_theory/_invalid_status_artifacts/`（含 `README_WARNING.txt`），切勿引用。
+- 脚本与报告间数据口径红线：**只有 `r7_fast2_b38.json` 是 R_7 的有效 UNSAT 穷举证书**。早期脚本状态默认标签 bug 产生的假 `unsat` JSON 原隔离于 `_invalid_status_artifacts/`，现已在大清理中彻底删除销毁，切勿引用。
 
 ---
 
@@ -129,7 +129,7 @@ OMP_NUM_THREADS=1 ./.venv/Scripts/python.exe runs/lit_theory/verify_lit_theory_r
 - `runs/lit_theory/general_n_attempts.md`：本文件（方向 2a/2b 与紧性检验记录）。
 - `runs/lit_theory/r7_fast2_b38.json`：**有效** R_7 bound=38 穷举 UNSAT 证书（证明 `s_{P_7}(R_7) ≥ 39`）。备份 `r7_fast2_b38_run1.json`。
 - `runs/lit_theory/r7_fast2_b39.json`：`status="budget_exceeded_time"`，仅记录未成功的预算耗尽尝试（**非**下界证书，字段本身如实标了 budget_exceeded）。
-- `runs/lit_theory/_invalid_status_artifacts/`：早期带状态默认标签 bug 的 JSON 隔离区 + `README_WARNING.txt`。**切勿引用。**
+- 原 `_invalid_status_artifacts/`（早期带状态默认标签 bug 的 JSON 隔离区）：**已在大清理中彻底删除销毁，严禁引用其中任何数值或 `s(R_7) ≥ 41` 结论。**
 - `runs/lit_theory/star_z3_extend.jsonl`：叶对换 `n=9..24`（k=7）与中心 3-环 `n=4..21`（k=5）的 Z3 结果与耗时日志。
 - `runs/lit_theory/exact_checks_out.txt`：独立 BFS 对 `R_n`（n≤5）、`LB_tree` 紧性与单向 `UT(n,2)` 群阶/直径的实测输出。
 

@@ -90,7 +90,7 @@
 
 **补充探索边界与防伪提醒（务必遵守）**：
 - `s_{P_7}(R_7)` 目前仅严格位于区间 **`[39, 48]`**：下界 `≥39` 证书在 `docs/theory/supplementary/r7_and_star_z3/r7_fast2_b38.json`（`heap_remaining=0`，`expanded_pops=unique_states=8,658,289`，可用同目录 `verify_lit_theory_results.py` 复核）；上界 `48` 来自 KMS `n²−1`。未找到 `<48` 电路，也未证明 `=48`；**严禁写一般 n `s(R_n)=n²−1` 已证**。
-- **伪造/误标状态防伪**：早期探索文件 `runs/lit_theory/r7_astar_b40_40.json` 等曾把超时预算耗尽误标为 `unsat_bound` 从而给出虚假结论 `s(R_7) ≥ 41`——该批文件已被原作者隔离进 `runs/lit_theory/_invalid_status_artifacts/` 作废，**严禁引用 `s(R_7) ≥ 41`**。`formal/pdb_exact_prover.rs` 已经红队逐行审计确认无此类标签 bug（所有预算/负载耗尽显式返回 `budget_exceeded`）。
+- **伪造/误标状态防伪**：早期探索文件 `runs/lit_theory/r7_astar_b40_40.json` 等曾把超时预算耗尽误标为 `unsat_bound` 从而给出虚假结论 `s(R_7) ≥ 41`——该批假标签文件已在大清理中彻底删除销毁，**严禁引用 `s(R_7) ≥ 41`**。`formal/pdb_exact_prover.rs` 已经红队逐行审计确认无此类标签 bug（所有预算/负载耗尽显式返回 `budget_exceeded`）。
 - **小样本外推警示案例**：单向链幺下三角群 `UT(n,2)` 在相邻单向门生成下的 Cayley size 直径实测 `n=2..7` 为 **`1, 4, 8, 12, 19, 26`**——在 `n=3,4,5` 完美拟合 `4n−4`，到 `n=6` 立即偏离为 `19≠20`。凡涉及群 Cayley 直径的公式猜想必须给出解析证明或全空间穷举，不得用 3–5 个点拟合充当定理。
 - 星图叶 3-环 `≤10` 对两次独立叶对换 `≥16` 的“省 ≥6 门”机制属于文献已知的中间 CNOT 融合实例；其多门推广闭合式分解公式未经证明。
 

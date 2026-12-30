@@ -7,7 +7,7 @@
   2. **Layer B（PDF / HTML 正文定理层核对）**：读取仓库既有本地 PDF 提取文本 `runs/theory_prover/{kms,wu,kvdg,bu,ai_perm,vandaele,kang}.txt`（由前序 agent 下载的真实 PDF 转出），并辅以 WebSearch/WebFetch 返回的 arXiv HTML/PDF 正文片段，核对定理编号、精确公式与证明表述。
   3. **Layer C（标准教材/论文书目记录与引用链核对）**：教科书、非 arXiv 期刊论文或专利书目，通过出版社页面、DBLP、zbMATH、DOI 页面、ACM/Wiley 摘要或其他已核实论文参考文献交叉核对（标明具体来源）。
 
-> **重要更正提示（先读）**：本目录早期脚本 `r7_prover.rs` / 第一版 `r7_astar_fast.rs` 存在循环默认 `status` 标签 bug，在超时/超状态时误写 `"unsat_bound"`。相关 JSON 已全部移入 `runs/lit_theory/_invalid_status_artifacts/`（内有 `README_WARNING.txt`），**不可作为下界证书**。`R_7` 唯一干净落盘的穷举 UNSAT 证书是 `runs/lit_theory/r7_fast2_b38.json`（`heap_remaining: 0`、`expanded_pops == unique_states == 8,658,289`），严格证明 `s_{P_7}(R_7) ≥ 39`；与 KMS 上界 `48` 合并得 `39 ≤ s_{P_7}(R_7) ≤ 48`。切勿引用任何 `s(R_7) ≥ 41` 的说法。该 bound=38 穷举运行已用同一确定性二进制**完整重跑复现**：两次 `unique_states` 均为 `8,658,289`、`checksum_xor = 174cd834e7af5380`、`checksum_sum = bf998630a2ccaace`（仅墙钟时间分别为 76.87s 与 80.21s）。
+> **重要更正提示（先读）**：本目录早期脚本 `r7_prover.rs` / 第一版 `r7_astar_fast.rs` 存在循环默认 `status` 标签 bug，在超时/超状态时误写 `"unsat_bound"`。相关 JSON 原隔离于 `_invalid_status_artifacts/`，现已在大清理中彻底删除销毁，**不可作为下界证书**。`R_7` 唯一干净落盘的穷举 UNSAT 证书（已归档至本仓库 `docs/theory/supplementary/r7_and_star_z3/r7_fast2_b38.json`，原路径 `runs/lit_theory/r7_fast2_b38.json`）（`heap_remaining: 0`、`expanded_pops == unique_states == 8,658,289`），严格证明 `s_{P_7}(R_7) ≥ 39`；与 KMS 上界 `48` 合并得 `39 ≤ s_{P_7}(R_7) ≤ 48`。切勿引用任何 `s(R_7) ≥ 41` 的说法。该 bound=38 穷举运行已用同一确定性二进制**完整重跑复现**：两次 `unique_states` 均为 `8,658,289`、`checksum_xor = 174cd834e7af5380`、`checksum_sum = bf998630a2ccaace`（仅墙钟时间分别为 76.87s 与 80.21s）。
 
 ---
 
