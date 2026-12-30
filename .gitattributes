@@ -3,3 +3,8 @@
 *.png binary
 *.pdf binary
 *.jpg binary
+
+# Hash-pinned certificates, fixtures and pre-overhaul baseline JSONs must keep exact bytes across checkouts.
+formal/certificates/*.json -text
+baselines/pre_overhaul/*.json -text
+baselines/benchmark_suite_v1.json -text
