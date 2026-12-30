@@ -1,0 +1,55 @@
+{
+  "fuzz_so_far_pairs": 1600,
+  "fuzz_stats_so_far": {
+    "total_comparisons": 3200,
+    "indep": {
+      "FP": 0,
+      "FN": 0,
+      "abstain": 0,
+      "correct": 3200
+    },
+    "bench": {
+      "FP": 0,
+      "FN": 0,
+      "abstain_unsupported": 0,
+      "correct": 3200
+    },
+    "per_mode": {
+      "mod_true": {
+        "total": 1600,
+        "indep_FP": 0,
+        "indep_FN": 0,
+        "bench_FP": 0,
+        "bench_FN": 0
+      },
+      "mod_false": {
+        "total": 1600,
+        "indep_FP": 0,
+        "indep_FN": 0,
+        "bench_FP": 0,
+        "bench_FN": 0
+      }
+    },
+    "fp_details": [],
+    "fn_details": []
+  },
+  "fuzz_breakdown": {
+    "positive_mid_LLinv": 160,
+    "positive_commute_LDLinv": 160,
+    "positive_commute_reorder": 160,
+    "positive_rz_p_id": 160,
+    "positive_composite": 160,
+    "neg_perturb_1e6": 80,
+    "neg_perturb_1e9": 80,
+    "neg_perturb_1e15": 80,
+    "neg_perturb_1ulp": 80,
+    "neg_global_phase_0p3": 80,
+    "neg_global_phase_pi2": 80,
+    "neg_independent_random": 160,
+    "neg_irr_cancel_1ulp_mismatch": 80,
+    "neg_noncommuting_x_rz_order": 80
+  },
+  "fp_by_kind": {},
+  "fn_by_kind": {},
+  "wall_so_far_s": 51.837164600001415
+}

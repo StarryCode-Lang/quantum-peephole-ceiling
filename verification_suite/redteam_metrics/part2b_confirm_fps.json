@@ -1,0 +1,34 @@
+{
+  "fp_sqrt2_vs_e": {
+    "indep": {
+      "supported": true,
+      "equivalent": true,
+      "mod_global_phase": true,
+      "same_output_linear_map": true,
+      "same_phase_coefficients": true,
+      "same_global_phase": true,
+      "num_phase_terms": 1,
+      "n": 1
+    },
+    "bench": false,
+    "max_abs_unitary_diff_after_global_phase_align": 0.6068044929402945
+  },
+  "p07_vs_rz07_exact_mode": {
+    "indep_mod_false": true,
+    "max_abs_exact_matrix_diff": 0.34821627518719184
+  },
+  "global_phase_pi2_mod_false": {
+    "indep_mod_false": true,
+    "max_abs_exact_matrix_diff": 1.414213562373095
+  },
+  "rz_pi_plus_1e9_vs_pi": {
+    "indep": false,
+    "bench": true,
+    "max_abs_unitary_diff_after_global_phase_align": 5.000000413701855e-10
+  },
+  "rational_only_midcircuit_identity_pass": {
+    "16": "5/5 positive L*L^-1 mid-circuit pass with rational-only angles",
+    "128": "5/5 positive L*L^-1 mid-circuit pass with rational-only angles",
+    "256": "5/5 positive L*L^-1 mid-circuit pass with rational-only angles"
+  }
+}

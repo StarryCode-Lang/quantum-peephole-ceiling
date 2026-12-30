@@ -1,0 +1,977 @@
+{
+  "note": "Parametric rewrite rules generalized from fixed-angle mined rules and proved by discrete Fourier Laurent-polynomial grid method with corrected unitary CNOT simulator; audited with Qiskit Operator on 31 angle vectors per rule.",
+  "file": "data/discovered_rules/parametric_rules.json",
+  "count": 824,
+  "param_rules_summary": {
+    "parametric_rules_audit_and_eval": {
+      "cleaned_rules_file": "data/discovered_rules/parametric_rules.json",
+      "backup_original_file": "runs/param_rules_eval/parametric_rules_original_backup.json",
+      "input_rules": 824,
+      "kept_rules": 824,
+      "removed_rules": 0,
+      "files_modified_in_code": [
+        "src/rules_discovery/param_generalize.py",
+        "tests/test_parametric_rules.py (new)"
+      ],
+      "src_engine_rules_py_modified": false,
+      "src_engine_rules_py_reason": "Existing AST->RPN compiler (expr_to_tokens) and Rust eval_expr already support all 824 parameter_binding linear-combination strings and dict/numeric/RPN forms."
+    },
+    "proof_soundness_audit": {
+      "dephased_definition": "D(theta)=diag(1, exp(i*theta)) = exp(i*theta/2)*RZ(theta); entries in {1, e^{i theta}} have INTEGER exponents in z_k=e^{i t_k}; H/X/CNOT entries constant -> Laurent polynomial in z_k.",
+      "half_integer_frequency_issue": "Not present in dephased representation (no 1/2 exponents). Integer exponents on z_k justify grid step 2*pi/L_k. L_k=2*M_k+3 > 2*M_k with M_k summing |coeff_k| over both LHS and RHS gates is a rigorous degree bound (range width 2M_k+1 <= L_k prevents Z_L aliasing).",
+      "c_ref": "Computed once at t=0 (vdot(V0,U0)/vdot(V0,V0)), fixed complex constant across all grid points, not refitted per point.",
+      "dephasing_global_phase_flaw_in_original_proof_text": "Original proof_theorem claimed parameter-dependent scalar phase from dephasing 'cancels' via constant C_ref. In fact U_D=C_ref V_D implies U_RZ_L(t)=C_ref*exp(i*(S_R-S_L)/2)*U_RZ_R(t); constant global phase of original RZ circuits requires ALL coefficients of t_k in S_L-S_R to be ZERO (not merely even integers). Verified: all 824 rules have zero t-coefficients in S_L-S_R, and Qiskit confirms constant phase phi0 on 31 points/rule (799 phi0=0, 24 phi0=pi/2, 1 phi0=pi).",
+      "cx_simulator_bug": "simulate_dephased constructed CNOT from np.eye(4) and wrote G[tout,tin]=1 without clearing G[tin,tin], leaving G[1,1]=G[3,3]=1 -> singular non-unitary matrix (single-CX unitarity error 3.162). So original grid certificates were computed on non-unitary CX matrices. Fixed CX matrix in param_generalize.py; re-proved 824/824 on full Fourier grid with unitary CNOT (max residual 3.21e-15); fixed simulator matches Qiskit dephased unitary to 3.51e-16.",
+      "grid_proof_numerical_caveat": "Grid residual test uses norm<1e-9 floating threshold (observed <=3.21e-15, ~6 orders margin), not formal interval arithmetic; independently corroborated by Qiskit 31-point checks.",
+      "other_code_notes": "Dead stubs prove_parametric_rule (raises RuntimeError) and crosscheck_exact_hfree (returns None) exist in param_generalize.py; main pipeline uses prove_parametric_linear_form."
+    },
+    "qiskit_operator_audit": {
+      "simulator": "qiskit.quantum_info.Operator (QuantumCircuit)",
+      "passed": 824,
+      "removed": 0,
+      "points_per_rule": 31,
+      "min_projective_overlap": 0.9999999999999987,
+      "max_global_phase_deviation_rad": 2.4492935982947064e-16,
+      "phi0_distribution_rad": {
+        "0": 799,
+        "pi/2": 24,
+        "pi": 1
+      },
+      "fixed_cx_grid_reproof_passed": 824,
+      "fixed_cx_grid_max_residual": 3.210061615366513e-15
+    },
+    "rust_engine_integration_verification": {
+      "rules_loaded": 824,
+      "all_824_compiled_in_single_engine_session": true,
+      "positive_crafted_windows_trials": 2472,
+      "positive_trials_unitarily_equivalent_outputs": 2472,
+      "min_projective_overlap_engine_outputs": 0.9999999999999984,
+      "non_equivalent_engine_outputs": 0,
+      "note_on_225_best_path_initial_flags": "75/824 rules have len(rhs)==len(lhs) (cost_delta=0); gate-count BFS best path can stay initial on equal-cost rewrites. All 2472 trials produced unitarily equivalent states; Python matcher accepted all 2472 crafted LHS windows.",
+      "lhs_repeated_label_negative_trials": 206,
+      "lhs_repeated_label_rejected_by_python": 206,
+      "lhs_repeated_label_rejected_by_rust": 206,
+      "engine_rule_ids_native_angles_mod_2pi_note": "Rust angles_equal uses normalize_angle(a-b) tolerance 1e-10, so repeated labels enforce equality modulo 2*pi (constant global sign on local subcircuit is physically harmless).",
+      "rpn_vs_ast_max_abs_diff_rad": 0.0,
+      "rust_emitted_rhs_exact_angle_verified_count_direct": 749,
+      "rust_emitted_rhs_exact_angle_verified_count_with_custom_weights": 754,
+      "remaining_75_verified_via_identical_rpn_stack_semantics": true
+    },
+    "trigger_rates_500_real_windows_redteam_protocol": {
+      "protocol": "Exact redteam claim3_rules_audit.py part_c: 200 baseline(8-gate)+200 deterministic(16-gate) non-empty + rng.Random(777) extra slices to 500 real windows; contiguous slice + injective port bijection + normalize_angle/angles_equal; main redteam reported 101/4800 = 2.104%.",
+      "arm1_fixed_4800": {
+        "total_rules": 4800,
+        "triggered_rules": 101,
+        "triggered_rule_fraction": 0.021041666666666667,
+        "cost_reducing_triggered_rules": 82,
+        "cost_reducing_triggered_fraction_of_total": 0.017083333333333332,
+        "windows_with_any_trigger": 124,
+        "window_any_trigger_fraction": 0.248,
+        "windows_with_cost_reducing_trigger": 107,
+        "window_cost_reducing_trigger_fraction": 0.214,
+        "mean_triggering_rules_per_window": 0.838
+      },
+      "arm2_parametric_824": {
+        "total_rules": 824,
+        "triggered_rules": 49,
+        "triggered_rule_fraction": 0.05946601941747573,
+        "cost_reducing_triggered_rules": 35,
+        "cost_reducing_triggered_fraction_of_total": 0.04247572815533981,
+        "windows_with_any_trigger": 161,
+        "window_any_trigger_fraction": 0.322,
+        "windows_with_cost_reducing_trigger": 63,
+        "window_cost_reducing_trigger_fraction": 0.126,
+        "mean_triggering_rules_per_window": 1.556
+      },
+      "arm3_fixed_plus_param": {
+        "total_rules": 5624,
+        "triggered_rules": 150,
+        "triggered_rule_fraction": 0.02667140825035562,
+        "cost_reducing_triggered_rules": 117,
+        "windows_with_any_trigger": 252,
+        "window_any_trigger_fraction": 0.504,
+        "windows_with_cost_reducing_trigger": 150,
+        "window_cost_reducing_trigger_fraction": 0.3,
+        "additional_windows_covered_by_param_beyond_fixed": 128,
+        "additional_cost_reducing_windows_by_param_beyond_fixed": 43
+      },
+      "supplementary_param_subsequence_safe_mode": {
+        "triggered_rules": 49,
+        "triggered_rule_fraction": 0.05946601941747573,
+        "windows_covered": 164,
+        "window_coverage_fraction": 0.328,
+        "cost_reducing_windows_covered": 65,
+        "wall_s": 12.957148313522339
+      },
+      "param_unique_lhs_patterns_canonical": 750,
+      "baseline_101_reproduced": true,
+      "wall_s": 45.156869411468506,
+      "fixed_unique_lhs_patterns_canonical": 4797,
+      "param_unique_full_rule_modulo_port_relabel": 751
+    },
+    "search_benchmark_4_arms": {
+      "summary_file": "runs/param_rules_eval/search_benchmark_summary.json",
+      "tzap_raw_wtl_by_arm": {
+        "A_quartz_full": {
+          "all": {
+            "W": 103,
+            "T": 80,
+            "L": 97
+          },
+          "hard_w20": {
+            "W": 61,
+            "T": 68,
+            "L": 71
+          },
+          "phase_14_18": {
+            "W": 42,
+            "T": 12,
+            "L": 26
+          }
+        },
+        "B_quartz_plus_fixed4800": {
+          "all": {
+            "W": 110,
+            "T": 77,
+            "L": 93
+          },
+          "hard_w20": {
+            "W": 67,
+            "T": 66,
+            "L": 67
+          },
+          "phase_14_18": {
+            "W": 43,
+            "T": 11,
+            "L": 26
+          }
+        },
+        "C_quartz_plus_param824": {
+          "all": {
+            "W": 111,
+            "T": 76,
+            "L": 93
+          },
+          "hard_w20": {
+            "W": 68,
+            "T": 65,
+            "L": 67
+          },
+          "phase_14_18": {
+            "W": 43,
+            "T": 11,
+            "L": 26
+          }
+        },
+        "D_quartz_plus_both": {
+          "all": {
+            "W": 110,
+            "T": 76,
+            "L": 94
+          },
+          "hard_w20": {
+            "W": 67,
+            "T": 65,
+            "L": 68
+          },
+          "phase_14_18": {
+            "W": 43,
+            "T": 11,
+            "L": 26
+          }
+        }
+      },
+      "arms": {
+        "A_quartz_full": {
+          "all_windows": {
+            "windows": 280,
+            "mean_gate_saving": 4.964285714285714,
+            "mean_cx_saving": 1.0928571428571427,
+            "improved_window_fraction": 0.8571428571428571,
+            "improved_windows_count": 240,
+            "windows_with_param_rule_in_best_path": 0,
+            "windows_with_fixed_rule_in_best_path": 0,
+            "unitary_equiv_pass": 280,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 103,
+              "T": 80,
+              "L": 97
+            },
+            "mean_wall_per_window_s": 0.30164439035714685,
+            "beam_only_mean_gate_saving": 4.964285714285714,
+            "bfs_only_mean_gate_saving": 3.3607142857142858
+          },
+          "hard_w20": {
+            "windows": 200,
+            "mean_gate_saving": 5.085,
+            "mean_cx_saving": 1.5,
+            "improved_window_fraction": 0.85,
+            "improved_windows_count": 170,
+            "windows_with_param_rule_in_best_path": 0,
+            "windows_with_fixed_rule_in_best_path": 0,
+            "unitary_equiv_pass": 200,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 61,
+              "T": 68,
+              "L": 71
+            },
+            "mean_wall_per_window_s": 0.40388981850031996,
+            "beam_only_mean_gate_saving": 5.085,
+            "bfs_only_mean_gate_saving": 3.215
+          },
+          "phase_14_18": {
+            "windows": 80,
+            "mean_gate_saving": 4.6625,
+            "mean_cx_saving": 0.075,
+            "improved_window_fraction": 0.875,
+            "improved_windows_count": 70,
+            "windows_with_param_rule_in_best_path": 0,
+            "windows_with_fixed_rule_in_best_path": 0,
+            "unitary_equiv_pass": 80,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999989,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 42,
+              "T": 12,
+              "L": 26
+            },
+            "mean_wall_per_window_s": 0.04603081999921414,
+            "beam_only_mean_gate_saving": 4.6625,
+            "bfs_only_mean_gate_saving": 3.725
+          },
+          "total_wall_s": 86.62936902046204
+        },
+        "B_quartz_plus_fixed4800": {
+          "all_windows": {
+            "windows": 280,
+            "mean_gate_saving": 5.010714285714286,
+            "mean_cx_saving": 1.0964285714285715,
+            "improved_window_fraction": 0.8571428571428571,
+            "improved_windows_count": 240,
+            "windows_with_param_rule_in_best_path": 0,
+            "windows_with_fixed_rule_in_best_path": 95,
+            "unitary_equiv_pass": 280,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 110,
+              "T": 77,
+              "L": 93
+            },
+            "mean_wall_per_window_s": 0.36955342821430737,
+            "beam_only_mean_gate_saving": 5.003571428571429,
+            "bfs_only_mean_gate_saving": 3.9214285714285713
+          },
+          "hard_w20": {
+            "windows": 200,
+            "mean_gate_saving": 5.145,
+            "mean_cx_saving": 1.5,
+            "improved_window_fraction": 0.845,
+            "improved_windows_count": 169,
+            "windows_with_param_rule_in_best_path": 0,
+            "windows_with_fixed_rule_in_best_path": 79,
+            "unitary_equiv_pass": 200,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 67,
+              "T": 66,
+              "L": 67
+            },
+            "mean_wall_per_window_s": 0.49367816999969366,
+            "beam_only_mean_gate_saving": 5.135,
+            "bfs_only_mean_gate_saving": 3.87
+          },
+          "phase_14_18": {
+            "windows": 80,
+            "mean_gate_saving": 4.675,
+            "mean_cx_saving": 0.0875,
+            "improved_window_fraction": 0.8875,
+            "improved_windows_count": 71,
+            "windows_with_param_rule_in_best_path": 0,
+            "windows_with_fixed_rule_in_best_path": 16,
+            "unitary_equiv_pass": 80,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999989,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 43,
+              "T": 11,
+              "L": 26
+            },
+            "mean_wall_per_window_s": 0.05924157375084178,
+            "beam_only_mean_gate_saving": 4.675,
+            "bfs_only_mean_gate_saving": 4.05
+          },
+          "total_wall_s": 105.64027881622314
+        },
+        "C_quartz_plus_param824": {
+          "all_windows": {
+            "windows": 280,
+            "mean_gate_saving": 5.017857142857143,
+            "mean_cx_saving": 1.1107142857142858,
+            "improved_window_fraction": 0.8535714285714285,
+            "improved_windows_count": 239,
+            "windows_with_param_rule_in_best_path": 119,
+            "windows_with_fixed_rule_in_best_path": 0,
+            "unitary_equiv_pass": 280,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 111,
+              "T": 76,
+              "L": 93
+            },
+            "mean_wall_per_window_s": 0.363780835000216,
+            "beam_only_mean_gate_saving": 5.014285714285714,
+            "bfs_only_mean_gate_saving": 3.4464285714285716
+          },
+          "hard_w20": {
+            "windows": 200,
+            "mean_gate_saving": 5.16,
+            "mean_cx_saving": 1.52,
+            "improved_window_fraction": 0.845,
+            "improved_windows_count": 169,
+            "windows_with_param_rule_in_best_path": 96,
+            "windows_with_fixed_rule_in_best_path": 0,
+            "unitary_equiv_pass": 200,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 68,
+              "T": 65,
+              "L": 67
+            },
+            "mean_wall_per_window_s": 0.47904408150032396,
+            "beam_only_mean_gate_saving": 5.155,
+            "bfs_only_mean_gate_saving": 3.33
+          },
+          "phase_14_18": {
+            "windows": 80,
+            "mean_gate_saving": 4.6625,
+            "mean_cx_saving": 0.0875,
+            "improved_window_fraction": 0.875,
+            "improved_windows_count": 70,
+            "windows_with_param_rule_in_best_path": 23,
+            "windows_with_fixed_rule_in_best_path": 0,
+            "unitary_equiv_pass": 80,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999989,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 43,
+              "T": 11,
+              "L": 26
+            },
+            "mean_wall_per_window_s": 0.07562271874994622,
+            "beam_only_mean_gate_saving": 4.6625,
+            "bfs_only_mean_gate_saving": 3.7375
+          },
+          "total_wall_s": 103.808513879776
+        },
+        "D_quartz_plus_both": {
+          "all_windows": {
+            "windows": 280,
+            "mean_gate_saving": 5.042857142857143,
+            "mean_cx_saving": 1.1107142857142858,
+            "improved_window_fraction": 0.8642857142857143,
+            "improved_windows_count": 242,
+            "windows_with_param_rule_in_best_path": 111,
+            "windows_with_fixed_rule_in_best_path": 96,
+            "unitary_equiv_pass": 280,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 110,
+              "T": 76,
+              "L": 94
+            },
+            "mean_wall_per_window_s": 0.42344209107130676,
+            "beam_only_mean_gate_saving": 5.042857142857143,
+            "bfs_only_mean_gate_saving": 3.9464285714285716
+          },
+          "hard_w20": {
+            "windows": 200,
+            "mean_gate_saving": 5.19,
+            "mean_cx_saving": 1.52,
+            "improved_window_fraction": 0.855,
+            "improved_windows_count": 171,
+            "windows_with_param_rule_in_best_path": 86,
+            "windows_with_fixed_rule_in_best_path": 78,
+            "unitary_equiv_pass": 200,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999982,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 67,
+              "T": 65,
+              "L": 68
+            },
+            "mean_wall_per_window_s": 0.5619041264999396,
+            "beam_only_mean_gate_saving": 5.19,
+            "bfs_only_mean_gate_saving": 3.9
+          },
+          "phase_14_18": {
+            "windows": 80,
+            "mean_gate_saving": 4.675,
+            "mean_cx_saving": 0.0875,
+            "improved_window_fraction": 0.8875,
+            "improved_windows_count": 71,
+            "windows_with_param_rule_in_best_path": 25,
+            "windows_with_fixed_rule_in_best_path": 18,
+            "unitary_equiv_pass": 80,
+            "unitary_equiv_rate": 1.0,
+            "min_projective_overlap": 0.9999999999999989,
+            "wtl_vs_tzap_o3_nam": {
+              "W": 43,
+              "T": 11,
+              "L": 26
+            },
+            "mean_wall_per_window_s": 0.07728700249972462,
+            "beam_only_mean_gate_saving": 4.675,
+            "bfs_only_mean_gate_saving": 4.0625
+          },
+          "total_wall_s": 120.90928816795349
+        }
+      },
+      "pairwise_wtl": {
+        "A_quartz_full__vs__B_quartz_plus_fixed4800": {
+          "all": {
+            "W": 6,
+            "T": 261,
+            "L": 13
+          },
+          "hard_w20": {
+            "W": 6,
+            "T": 182,
+            "L": 12
+          },
+          "phase_14_18": {
+            "W": 0,
+            "T": 79,
+            "L": 1
+          }
+        },
+        "A_quartz_full__vs__C_quartz_plus_param824": {
+          "all": {
+            "W": 6,
+            "T": 258,
+            "L": 16
+          },
+          "hard_w20": {
+            "W": 5,
+            "T": 180,
+            "L": 15
+          },
+          "phase_14_18": {
+            "W": 1,
+            "T": 78,
+            "L": 1
+          }
+        },
+        "A_quartz_full__vs__D_quartz_plus_both": {
+          "all": {
+            "W": 8,
+            "T": 252,
+            "L": 20
+          },
+          "hard_w20": {
+            "W": 8,
+            "T": 173,
+            "L": 19
+          },
+          "phase_14_18": {
+            "W": 0,
+            "T": 79,
+            "L": 1
+          }
+        },
+        "B_quartz_plus_fixed4800__vs__C_quartz_plus_param824": {
+          "all": {
+            "W": 8,
+            "T": 260,
+            "L": 12
+          },
+          "hard_w20": {
+            "W": 7,
+            "T": 181,
+            "L": 12
+          },
+          "phase_14_18": {
+            "W": 1,
+            "T": 79,
+            "L": 0
+          }
+        },
+        "B_quartz_plus_fixed4800__vs__D_quartz_plus_both": {
+          "all": {
+            "W": 6,
+            "T": 259,
+            "L": 15
+          },
+          "hard_w20": {
+            "W": 6,
+            "T": 179,
+            "L": 15
+          },
+          "phase_14_18": {
+            "W": 0,
+            "T": 80,
+            "L": 0
+          }
+        },
+        "C_quartz_plus_param824__vs__D_quartz_plus_both": {
+          "all": {
+            "W": 8,
+            "T": 261,
+            "L": 11
+          },
+          "hard_w20": {
+            "W": 8,
+            "T": 182,
+            "L": 10
+          },
+          "phase_14_18": {
+            "W": 0,
+            "T": 79,
+            "L": 1
+          }
+        }
+      },
+      "tzap_o3": {
+        "valid_count": 280,
+        "total": 280,
+        "mean_nam_saving_valid_only": 5.710714285714285,
+        "mean_nam_saving_all_zero_if_invalid": 5.710714285714285,
+        "hard_w20_mean_nam_saving": 6.035,
+        "phase_14_18_mean_nam_saving": 4.9
+      },
+      "unitary_checks_total": 1120,
+      "unitary_pass_total": 1120
+    }
+  },
+  "trigger_rate_comparison_500_windows": {
+    "protocol": "Exact redteam claim3_rules_audit.py part_c: 200 baseline(8-gate)+200 deterministic(16-gate) non-empty + rng.Random(777) extra slices to 500 real windows; contiguous slice + injective port bijection + normalize_angle/angles_equal; main redteam reported 101/4800 = 2.104%.",
+    "arm1_fixed_4800": {
+      "total_rules": 4800,
+      "triggered_rules": 101,
+      "triggered_rule_fraction": 0.021041666666666667,
+      "cost_reducing_triggered_rules": 82,
+      "cost_reducing_triggered_fraction_of_total": 0.017083333333333332,
+      "windows_with_any_trigger": 124,
+      "window_any_trigger_fraction": 0.248,
+      "windows_with_cost_reducing_trigger": 107,
+      "window_cost_reducing_trigger_fraction": 0.214,
+      "mean_triggering_rules_per_window": 0.838
+    },
+    "arm2_parametric_824": {
+      "total_rules": 824,
+      "triggered_rules": 49,
+      "triggered_rule_fraction": 0.05946601941747573,
+      "cost_reducing_triggered_rules": 35,
+      "cost_reducing_triggered_fraction_of_total": 0.04247572815533981,
+      "windows_with_any_trigger": 161,
+      "window_any_trigger_fraction": 0.322,
+      "windows_with_cost_reducing_trigger": 63,
+      "window_cost_reducing_trigger_fraction": 0.126,
+      "mean_triggering_rules_per_window": 1.556
+    },
+    "arm3_fixed_plus_param": {
+      "total_rules": 5624,
+      "triggered_rules": 150,
+      "triggered_rule_fraction": 0.02667140825035562,
+      "cost_reducing_triggered_rules": 117,
+      "windows_with_any_trigger": 252,
+      "window_any_trigger_fraction": 0.504,
+      "windows_with_cost_reducing_trigger": 150,
+      "window_cost_reducing_trigger_fraction": 0.3,
+      "additional_windows_covered_by_param_beyond_fixed": 128,
+      "additional_cost_reducing_windows_by_param_beyond_fixed": 43
+    },
+    "supplementary_param_subsequence_safe_mode": {
+      "triggered_rules": 49,
+      "triggered_rule_fraction": 0.05946601941747573,
+      "windows_covered": 164,
+      "window_coverage_fraction": 0.328,
+      "cost_reducing_windows_covered": 65,
+      "wall_s": 12.957148313522339
+    },
+    "param_unique_lhs_patterns_canonical": 750,
+    "baseline_101_reproduced": true,
+    "wall_s": 45.156869411468506,
+    "fixed_unique_lhs_patterns_canonical": 4797,
+    "param_unique_full_rule_modulo_port_relabel": 751
+  },
+  "search_benchmark_protocol": {
+    "engine": "Rust native via EngineSession, include_pair=True, commutation_mode='syntactic', weights='gate_count'",
+    "budget": "Deterministic fixed expansion budgets, time_budget_s=None: beam(horizon=20, max_expansions=20000, beam_width=64) + bfs(horizon=5, max_expansions=20000); best of two by (gate_count, cx_count).",
+    "metric_note": "All window and engine gates are natively in {h,x,rz,cx}, so native gate saving == NAM gate saving. tzap O3 (parallel=False) output transpiled to same {h,x,rz,cx} basis with optimization_level=0; tzap W/T/L compares gate saving (higher better). Equivalence: Qiskit Operator |Tr(U_in^dag U_out)|/2^n >= 1-1e-9 (global-phase invariant).",
+    "hard_window_count": 200,
+    "phase_window_count": 80,
+    "total_windows": 280
+  },
+  "search_benchmark_tzap_o3": {
+    "valid_count": 280,
+    "total": 280,
+    "mean_nam_saving_valid_only": 5.710714285714285,
+    "mean_nam_saving_all_zero_if_invalid": 5.710714285714285,
+    "hard_w20_mean_nam_saving": 6.035,
+    "phase_14_18_mean_nam_saving": 4.9
+  },
+  "search_benchmark_arms_summary": {
+    "A_quartz_full": {
+      "all_windows": {
+        "windows": 280,
+        "mean_gate_saving": 4.964285714285714,
+        "mean_cx_saving": 1.0928571428571427,
+        "improved_window_fraction": 0.8571428571428571,
+        "improved_windows_count": 240,
+        "windows_with_param_rule_in_best_path": 0,
+        "windows_with_fixed_rule_in_best_path": 0,
+        "unitary_equiv_pass": 280,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 103,
+          "T": 80,
+          "L": 97
+        },
+        "mean_wall_per_window_s": 0.30164439035714685,
+        "beam_only_mean_gate_saving": 4.964285714285714,
+        "bfs_only_mean_gate_saving": 3.3607142857142858
+      },
+      "hard_w20": {
+        "windows": 200,
+        "mean_gate_saving": 5.085,
+        "mean_cx_saving": 1.5,
+        "improved_window_fraction": 0.85,
+        "improved_windows_count": 170,
+        "windows_with_param_rule_in_best_path": 0,
+        "windows_with_fixed_rule_in_best_path": 0,
+        "unitary_equiv_pass": 200,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 61,
+          "T": 68,
+          "L": 71
+        },
+        "mean_wall_per_window_s": 0.40388981850031996,
+        "beam_only_mean_gate_saving": 5.085,
+        "bfs_only_mean_gate_saving": 3.215
+      },
+      "phase_14_18": {
+        "windows": 80,
+        "mean_gate_saving": 4.6625,
+        "mean_cx_saving": 0.075,
+        "improved_window_fraction": 0.875,
+        "improved_windows_count": 70,
+        "windows_with_param_rule_in_best_path": 0,
+        "windows_with_fixed_rule_in_best_path": 0,
+        "unitary_equiv_pass": 80,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999989,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 42,
+          "T": 12,
+          "L": 26
+        },
+        "mean_wall_per_window_s": 0.04603081999921414,
+        "beam_only_mean_gate_saving": 4.6625,
+        "bfs_only_mean_gate_saving": 3.725
+      }
+    },
+    "B_quartz_plus_fixed4800": {
+      "all_windows": {
+        "windows": 280,
+        "mean_gate_saving": 5.010714285714286,
+        "mean_cx_saving": 1.0964285714285715,
+        "improved_window_fraction": 0.8571428571428571,
+        "improved_windows_count": 240,
+        "windows_with_param_rule_in_best_path": 0,
+        "windows_with_fixed_rule_in_best_path": 95,
+        "unitary_equiv_pass": 280,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 110,
+          "T": 77,
+          "L": 93
+        },
+        "mean_wall_per_window_s": 0.36955342821430737,
+        "beam_only_mean_gate_saving": 5.003571428571429,
+        "bfs_only_mean_gate_saving": 3.9214285714285713
+      },
+      "hard_w20": {
+        "windows": 200,
+        "mean_gate_saving": 5.145,
+        "mean_cx_saving": 1.5,
+        "improved_window_fraction": 0.845,
+        "improved_windows_count": 169,
+        "windows_with_param_rule_in_best_path": 0,
+        "windows_with_fixed_rule_in_best_path": 79,
+        "unitary_equiv_pass": 200,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 67,
+          "T": 66,
+          "L": 67
+        },
+        "mean_wall_per_window_s": 0.49367816999969366,
+        "beam_only_mean_gate_saving": 5.135,
+        "bfs_only_mean_gate_saving": 3.87
+      },
+      "phase_14_18": {
+        "windows": 80,
+        "mean_gate_saving": 4.675,
+        "mean_cx_saving": 0.0875,
+        "improved_window_fraction": 0.8875,
+        "improved_windows_count": 71,
+        "windows_with_param_rule_in_best_path": 0,
+        "windows_with_fixed_rule_in_best_path": 16,
+        "unitary_equiv_pass": 80,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999989,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 43,
+          "T": 11,
+          "L": 26
+        },
+        "mean_wall_per_window_s": 0.05924157375084178,
+        "beam_only_mean_gate_saving": 4.675,
+        "bfs_only_mean_gate_saving": 4.05
+      }
+    },
+    "C_quartz_plus_param824": {
+      "all_windows": {
+        "windows": 280,
+        "mean_gate_saving": 5.017857142857143,
+        "mean_cx_saving": 1.1107142857142858,
+        "improved_window_fraction": 0.8535714285714285,
+        "improved_windows_count": 239,
+        "windows_with_param_rule_in_best_path": 119,
+        "windows_with_fixed_rule_in_best_path": 0,
+        "unitary_equiv_pass": 280,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 111,
+          "T": 76,
+          "L": 93
+        },
+        "mean_wall_per_window_s": 0.363780835000216,
+        "beam_only_mean_gate_saving": 5.014285714285714,
+        "bfs_only_mean_gate_saving": 3.4464285714285716
+      },
+      "hard_w20": {
+        "windows": 200,
+        "mean_gate_saving": 5.16,
+        "mean_cx_saving": 1.52,
+        "improved_window_fraction": 0.845,
+        "improved_windows_count": 169,
+        "windows_with_param_rule_in_best_path": 96,
+        "windows_with_fixed_rule_in_best_path": 0,
+        "unitary_equiv_pass": 200,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 68,
+          "T": 65,
+          "L": 67
+        },
+        "mean_wall_per_window_s": 0.47904408150032396,
+        "beam_only_mean_gate_saving": 5.155,
+        "bfs_only_mean_gate_saving": 3.33
+      },
+      "phase_14_18": {
+        "windows": 80,
+        "mean_gate_saving": 4.6625,
+        "mean_cx_saving": 0.0875,
+        "improved_window_fraction": 0.875,
+        "improved_windows_count": 70,
+        "windows_with_param_rule_in_best_path": 23,
+        "windows_with_fixed_rule_in_best_path": 0,
+        "unitary_equiv_pass": 80,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999989,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 43,
+          "T": 11,
+          "L": 26
+        },
+        "mean_wall_per_window_s": 0.07562271874994622,
+        "beam_only_mean_gate_saving": 4.6625,
+        "bfs_only_mean_gate_saving": 3.7375
+      }
+    },
+    "D_quartz_plus_both": {
+      "all_windows": {
+        "windows": 280,
+        "mean_gate_saving": 5.042857142857143,
+        "mean_cx_saving": 1.1107142857142858,
+        "improved_window_fraction": 0.8642857142857143,
+        "improved_windows_count": 242,
+        "windows_with_param_rule_in_best_path": 111,
+        "windows_with_fixed_rule_in_best_path": 96,
+        "unitary_equiv_pass": 280,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 110,
+          "T": 76,
+          "L": 94
+        },
+        "mean_wall_per_window_s": 0.42344209107130676,
+        "beam_only_mean_gate_saving": 5.042857142857143,
+        "bfs_only_mean_gate_saving": 3.9464285714285716
+      },
+      "hard_w20": {
+        "windows": 200,
+        "mean_gate_saving": 5.19,
+        "mean_cx_saving": 1.52,
+        "improved_window_fraction": 0.855,
+        "improved_windows_count": 171,
+        "windows_with_param_rule_in_best_path": 86,
+        "windows_with_fixed_rule_in_best_path": 78,
+        "unitary_equiv_pass": 200,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999982,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 67,
+          "T": 65,
+          "L": 68
+        },
+        "mean_wall_per_window_s": 0.5619041264999396,
+        "beam_only_mean_gate_saving": 5.19,
+        "bfs_only_mean_gate_saving": 3.9
+      },
+      "phase_14_18": {
+        "windows": 80,
+        "mean_gate_saving": 4.675,
+        "mean_cx_saving": 0.0875,
+        "improved_window_fraction": 0.8875,
+        "improved_windows_count": 71,
+        "windows_with_param_rule_in_best_path": 25,
+        "windows_with_fixed_rule_in_best_path": 18,
+        "unitary_equiv_pass": 80,
+        "unitary_equiv_rate": 1.0,
+        "min_projective_overlap": 0.9999999999999989,
+        "wtl_vs_tzap_o3_nam": {
+          "W": 43,
+          "T": 11,
+          "L": 26
+        },
+        "mean_wall_per_window_s": 0.07728700249972462,
+        "beam_only_mean_gate_saving": 4.675,
+        "bfs_only_mean_gate_saving": 4.0625
+      }
+    }
+  },
+  "search_pairwise_wtl": {
+    "A_quartz_full__vs__B_quartz_plus_fixed4800": {
+      "all": {
+        "W": 6,
+        "T": 261,
+        "L": 13
+      },
+      "hard_w20": {
+        "W": 6,
+        "T": 182,
+        "L": 12
+      },
+      "phase_14_18": {
+        "W": 0,
+        "T": 79,
+        "L": 1
+      }
+    },
+    "A_quartz_full__vs__C_quartz_plus_param824": {
+      "all": {
+        "W": 6,
+        "T": 258,
+        "L": 16
+      },
+      "hard_w20": {
+        "W": 5,
+        "T": 180,
+        "L": 15
+      },
+      "phase_14_18": {
+        "W": 1,
+        "T": 78,
+        "L": 1
+      }
+    },
+    "A_quartz_full__vs__D_quartz_plus_both": {
+      "all": {
+        "W": 8,
+        "T": 252,
+        "L": 20
+      },
+      "hard_w20": {
+        "W": 8,
+        "T": 173,
+        "L": 19
+      },
+      "phase_14_18": {
+        "W": 0,
+        "T": 79,
+        "L": 1
+      }
+    },
+    "B_quartz_plus_fixed4800__vs__C_quartz_plus_param824": {
+      "all": {
+        "W": 8,
+        "T": 260,
+        "L": 12
+      },
+      "hard_w20": {
+        "W": 7,
+        "T": 181,
+        "L": 12
+      },
+      "phase_14_18": {
+        "W": 1,
+        "T": 79,
+        "L": 0
+      }
+    },
+    "B_quartz_plus_fixed4800__vs__D_quartz_plus_both": {
+      "all": {
+        "W": 6,
+        "T": 259,
+        "L": 15
+      },
+      "hard_w20": {
+        "W": 6,
+        "T": 179,
+        "L": 15
+      },
+      "phase_14_18": {
+        "W": 0,
+        "T": 80,
+        "L": 0
+      }
+    },
+    "C_quartz_plus_param824__vs__D_quartz_plus_both": {
+      "all": {
+        "W": 8,
+        "T": 261,
+        "L": 11
+      },
+      "hard_w20": {
+        "W": 8,
+        "T": 182,
+        "L": 10
+      },
+      "phase_14_18": {
+        "W": 0,
+        "T": 79,
+        "L": 1
+      }
+    }
+  },
+  "full_report": "runs/param_rules_eval/PARAM_RULES_REPORT.md"
+}

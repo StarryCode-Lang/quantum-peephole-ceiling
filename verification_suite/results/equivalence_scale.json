@@ -39,7 +39,51 @@
       "benchmarks_module_agreement": true
     }
   ],
+  "mixed_irrational_scale_extension": [
+    {
+      "n": 16,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    },
+    {
+      "n": 32,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    },
+    {
+      "n": 64,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    },
+    {
+      "n": 100,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    },
+    {
+      "n": 128,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    },
+    {
+      "n": 192,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    },
+    {
+      "n": 256,
+      "irrational_mid_circuit_positives_passed": "5/5",
+      "irrational_and_near_pi_negatives_rejected": "5/5",
+      "both_modules_agree": true
+    }
+  ],
   "max_exact_qubit_width": 256,
   "verified_by_script": true,
-  "exact_method": "Canonical Walsh-Hadamard phase-polynomial + affine GF(2) map with exact Fraction arithmetic (complete invariant, zero sampling)"
+  "exact_method": "Canonical phase-polynomial + affine GF(2) map with exact Fraction arithmetic (exact dyadic float angles via Fraction.from_float + exact pi units, complete invariant, zero sampling)"
 }

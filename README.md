@@ -27,7 +27,8 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv -r requirements.txt
 uv pip install --python .venv -e .
 
-# 构建 Rust 原生引擎（进入 native/ 后 cargo build --release，或按其说明用 rustc -O 构建）
+# 构建 Rust 原生引擎（纯 std、零第三方 crate，约 2 秒）
+.venv/Scripts/python.exe native/build.py
 ```
 
 ### 运行测试与工具
@@ -36,8 +37,9 @@ uv pip install --python .venv -e .
 # 运行科学正确性测试
 .venv/Scripts/python.exe -m pytest tests/ -q
 
-# 统一 CLI（开发中，入口见 src/cli.py；具体子命令以 --help 为准）
+# 统一 CLI（子命令：optimize / benchmark / verify-equiv / search-window）
 .venv/Scripts/python.exe -m src.cli --help
+.venv/Scripts/python.exe -m src.cli optimize --input <circuit.qasm> --methods qiskit_l3,tzap,hybrid,phase --topology ibm_heavy_hex
 ```
 
 离线环境可直接加载 IBM 69 个 `Fake*` 真机拓扑：
@@ -56,9 +58,11 @@ backend = FakeKyiv()  # 查看 backend.target 获取原生门集与耦合拓扑
 | `src/rules_discovery/` | 基于等价变换的规则自动发现与挖掘 |
 | `src/hybrid_opt/` | 拓扑混合超优化（结合基线编译器与局部/全局搜索） |
 | `src/phaseopt/` | 相位多项式（phase polynomial）与 CNOT 拓扑协同优化 |
+| `src/hybrid_pass/` | 自验证滑窗重写 pass（消融对照；一般电路上不如 `tzap`/`FPO` 前端） |
+| `verification_suite/` | 精确等价验证器、预登记记分牌规范与装配器、原生基评测脚本与独立红队报告 |
 | `src/benchmarks/` | 基准语料加载、硬件拓扑、线标签/布局等价与并行评测运行器 |
 | `src/wire_contract.py` | 跨工具线契约与布局推入工具，保证不同编译器输出可公平对齐 |
-| `src/cli.py` | 统一 CLI `qreach`（开发中） |
+| `src/cli.py` | 统一 CLI `qreach`（`optimize` / `benchmark` / `verify-equiv` / `search-window`） |
 | `formal/` | 新定理的形式化证明与机器验证证书 |
 | `docs/SCIENCE.md` | 唯一活科学叙事：当前最强结果、基线对比与开放问题 |
 | `docs/theory/` | 经核验成立的理论文档与 `THEOREM_REGISTRY.md` 定理索引 |

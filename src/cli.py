@@ -272,10 +272,12 @@ def cmd_optimize(args: argparse.Namespace) -> int:
     def record(method: str, tqc, wall_s: float, extra: dict[str, Any] | None = None):
         ops_raw = tqc.count_ops()
         native_two_q = sum(int(ops_raw.get(g, 0)) for g in two_q_gate_names)
+        all_2q_inst = sum(1 for inst in tqc.data if inst.operation.num_qubits >= 2)
         item = {
             "method": method,
             "wall_s": round(wall_s, 6),
             "two_q_output_basis": native_two_q,
+            "two_q_all_2q_ops": int(all_2q_inst),
             "ops": {k: int(v) for k, v in tqc.count_ops().items()},
             "depth": int(tqc.depth()),
             "total_gates": int(sum(tqc.count_ops().values())),
@@ -331,25 +333,45 @@ def cmd_optimize(args: argparse.Namespace) -> int:
         try:
             if m == "hybrid":
                 from src.hybrid_opt import optimize_circuit
+                from src.hybrid_opt.topologies import TopologySpec
 
-                res = optimize_circuit(qc, cm, budget_s=args.budget, seed=args.seed)
+                h_spec = TopologySpec(
+                    name=topo_name, n_phys=cm.size(), coupling_map=cm, basis_gates=list(basis)
+                )
+                res = optimize_circuit(qc, h_spec, budget_s=args.budget, seed=args.seed)
                 tqc = res.circuit
-                item_eq = verify_pair(qc, tqc)
-                if item_eq.get("equivalent") is not True:
-                    try:
-                        from src.hybrid_opt.equiv import verify_routed_equivalence
+                item_eq = None
+                try:
+                    from src.hybrid_opt.equiv import verify_routed_equivalence
 
-                        ok, meth, ov = verify_routed_equivalence(qc, res.circuit, res.initial_layout, res.final_layout)
-                        item_eq = {"equivalent": bool(ok), "method": meth, "overlap": ov}
-                    except Exception:
-                        pass
-                record("hybrid", tqc, time.perf_counter() - t0, {"equiv": item_eq, "winning_branch": getattr(res, "winning_branch", "")})
+                    ok, meth, ov = verify_routed_equivalence(qc, tqc, res.initial_layout, res.final_layout)
+                    item_eq = {"equivalent": bool(ok), "method": meth, "overlap": ov}
+                except Exception:
+                    item_eq = verify_pair(qc, tqc)
+                wall_h = time.perf_counter() - t0
+                record(
+                    "hybrid",
+                    tqc,
+                    wall_h,
+                    {
+                        "equiv": item_eq,
+                        "winning_branch": getattr(res, "winning_branch", ""),
+                        "budget_s_requested": float(args.budget),
+                        "budget_wall_exceeded": bool(wall_h > args.budget * 1.05),
+                    },
+                )
             elif m == "phase":
                 from src.phaseopt.pass_api import optimize_phase_blocks
 
                 cand = optimize_phase_blocks(qc, coupling_map=cm, seed=args.seed, budget_s=args.budget)
                 tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
-                record("phase", tqc, time.perf_counter() - t0)
+                wall_p = time.perf_counter() - t0
+                record(
+                    "phase",
+                    tqc,
+                    wall_p,
+                    {"budget_s_requested": float(args.budget), "budget_wall_exceeded": bool(wall_p > args.budget * 1.05)},
+                )
             else:
                 rows.append({"method": m, "error": f"unknown method {m}"})
         except Exception as exc:  # noqa: BLE001
@@ -480,6 +502,10 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                 "topology": topo_name,
                 "method": "qiskit_l3",
                 "two_q": base_two_q,
+                "two_q_all_2q_ops": sum(1 for inst in base_qc.data if inst.operation.num_qubits >= 2),
+                "equiv_ok": verify_pair(qc, base_qc).get("equivalent"),
+                "budget_s": None,
+                "budget_wall_exceeded": False,
                 "wall_s": round(base_wall, 4),
             })
             for m in [x.strip() for x in args.methods.split(",") if x.strip()]:
@@ -487,16 +513,51 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                 try:
                     if m == "hybrid":
                         from src.hybrid_opt import optimize_circuit
+                        from src.hybrid_opt.topologies import TopologySpec
 
-                        res = optimize_circuit(qc, coupling_map=cm, budget_s=args.budget, seed=args.seed)
-                        cand = res.circuit if hasattr(res, "circuit") else res
+                        h_spec = TopologySpec(
+                            name=topo_name, n_phys=cm.size(), coupling_map=cm, basis_gates=list(basis)
+                        )
+                        res = optimize_circuit(qc, h_spec, budget_s=args.budget, seed=args.seed)
+                        # optimize_circuit already returns a routed circuit on h_spec; never re-route blindly.
+                        tqc = res.circuit
                     elif m == "phase":
                         from src.phaseopt.pass_api import optimize_phase_blocks
 
                         cand = optimize_phase_blocks(qc, coupling_map=cm, seed=args.seed, budget_s=args.budget)
+                        tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
+                    elif m == "tzap":
+                        import tzap
+                        from qiskit import qasm2
+
+                        flat = transpile(qc, basis_gates=["cx", "x", "h", "s", "t", "tdg", "rz"], optimization_level=1)
+                        res_t = tzap.optimize_qasm(qasm2.dumps(flat))
+                        qtxt = res_t if isinstance(res_t, str) else res_t.qasm
+                        tqc = transpile(qasm2.loads(qtxt), coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
                     else:
                         raise ValueError(f"unknown method {m}")
-                    tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
+                    wall_m = time.perf_counter() - t1
+                    eq_val = None
+                    if m == "hybrid":
+                        try:
+                            from src.hybrid_opt.equiv import verify_routed_equivalence
+
+                            ok, _, _ = verify_routed_equivalence(qc, tqc, res.initial_layout, res.final_layout)
+                            eq_val = bool(ok)
+                        except Exception:
+                            eq_val = None
+                    if eq_val is None:
+                        eq_val = verify_pair(qc, tqc).get("equivalent")
+                    if eq_val is None:
+                        try:
+                            from src.hybrid_opt.equiv import verify_routed_equivalence
+                            from src.hybrid_opt.baselines import layout_indices
+
+                            ip, fp = layout_indices(tqc, qc.num_qubits)
+                            ok, _, _ = verify_routed_equivalence(qc, tqc, ip, fp)
+                            eq_val = bool(ok)
+                        except Exception:
+                            eq_val = None
                     results.append({
                         "index": i,
                         "family": entry.get("family", ""),
@@ -504,7 +565,11 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                         "topology": topo_name,
                         "method": m,
                         "two_q": sum(int(tqc.count_ops().get(g, 0)) for g in two_q_gate_names),
-                        "wall_s": round(time.perf_counter() - t1, 4),
+                        "two_q_all_2q_ops": sum(1 for inst in tqc.data if inst.operation.num_qubits >= 2),
+                        "equiv_ok": eq_val,
+                        "budget_s": float(args.budget),
+                        "budget_wall_exceeded": bool(wall_m > args.budget * 1.05),
+                        "wall_s": round(wall_m, 4),
                     })
                 except Exception as exc:  # noqa: BLE001
                     results.append({"index": i, "topology": topo_name, "method": m, "error": f"{type(exc).__name__}: {exc}"})
@@ -512,11 +577,40 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
             print(f"[benchmark] {i + 1}/{len(entries)} circuits done", flush=True)
 
     keys = sorted({k for r in results for k in r.keys()})
-    with rows_path.open("w", newline="", encoding="utf-8", lineterminator="\n") as fh:
-        w = csv.DictWriter(fh, fieldnames=keys)
+    with rows_path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys, lineterminator="\n")
         w.writeheader()
         w.writerows(results)
+    # Verified paired W/T/L summary against qiskit_l3 on same (index, topology)
+    ref_map = {(r["index"], r["topology"]): r["two_q"] for r in results if r.get("method") == "qiskit_l3" and r.get("equiv_ok") is True and "two_q" in r}
+    comp_summary: dict[str, Any] = {}
+    for r in results:
+        if r.get("method") in (None, "qiskit_l3") or "error" in r:
+            continue
+        key = (r["index"], r["topology"])
+        if r.get("equiv_ok") is not True or key not in ref_map:
+            continue
+        mname = r["method"]
+        slot = comp_summary.setdefault(mname, {"n_equiv_ok_paired": 0, "W": 0, "T": 0, "L": 0, "sum_diff_cand_minus_qiskit_l3": 0})
+        slot["n_equiv_ok_paired"] += 1
+        diff = r["two_q"] - ref_map[key]
+        slot["sum_diff_cand_minus_qiskit_l3"] += diff
+        if diff < 0:
+            slot["W"] += 1
+        elif diff > 0:
+            slot["L"] += 1
+        else:
+            slot["T"] += 1
+    summary_out = {
+        "suite": str(suite_path),
+        "n_entries": len(entries),
+        "equiv_ok_rows": sum(1 for r in results if r.get("equiv_ok") is True),
+        "total_rows": len(results),
+        "vs_qiskit_l3_verified_paired": comp_summary,
+    }
+    (out_dir / "benchmark_summary.json").write_text(json.dumps(summary_out, indent=2, default=str) + "\n", encoding="utf-8")
     print(f"[benchmark] wrote {len(results)} rows -> {rows_path}")
+    print(json.dumps(summary_out, indent=2, default=str))
     return 0
 
 

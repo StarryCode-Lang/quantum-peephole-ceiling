@@ -1,0 +1,198 @@
+{
+  "fuzz_small_n_200_pairs": {
+    "true_equivalent_total_operator_confirmed": 109,
+    "true_non_equivalent_total_operator_confirmed": 91,
+    "mutations_that_turned_out_equivalent_discarded_from_neg": 9,
+    "unsupported_count": 0,
+    "independent_equiv_false_negatives": 76,
+    "independent_equiv_false_positives": 0,
+    "benchmarks_phasepoly_false_negatives": 0,
+    "benchmarks_phasepoly_false_positives": 0,
+    "fn_examples": [
+      {
+        "t": 6,
+        "n": 4,
+        "reason": {
+          "supported": true,
+          "equivalent": false,
+          "mod_global_phase": true,
+          "same_output_linear_map": true,
+          "same_phase_coefficients": false,
+          "same_global_phase": false,
+          "num_phase_terms": 8,
+          "n": 4
+        }
+      },
+      {
+        "t": 7,
+        "n": 6,
+        "reason": {
+          "supported": true,
+          "equivalent": false,
+          "mod_global_phase": true,
+          "same_output_linear_map": true,
+          "same_phase_coefficients": false,
+          "same_global_phase": true,
+          "num_phase_terms": 7,
+          "n": 6
+        }
+      },
+      {
+        "t": 8,
+        "n": 7,
+        "reason": {
+          "supported": true,
+          "equivalent": false,
+          "mod_global_phase": true,
+          "same_output_linear_map": true,
+          "same_phase_coefficients": false,
+          "same_global_phase": false,
+          "num_phase_terms": 5,
+          "n": 7
+        }
+      },
+      {
+        "t": 10,
+        "n": 3,
+        "reason": {
+          "supported": true,
+          "equivalent": false,
+          "mod_global_phase": true,
+          "same_output_linear_map": true,
+          "same_phase_coefficients": false,
+          "same_global_phase": true,
+          "num_phase_terms": 6,
+          "n": 3
+        }
+      },
+      {
+        "t": 12,
+        "n": 4,
+        "reason": {
+          "supported": true,
+          "equivalent": false,
+          "mod_global_phase": true,
+          "same_output_linear_map": true,
+          "same_phase_coefficients": false,
+          "same_global_phase": false,
+          "num_phase_terms": 4,
+          "n": 4
+        }
+      }
+    ],
+    "fp_examples": []
+  },
+  "targeted_probes": [
+    {
+      "label": "single rz(sqrt2) vs rz(e) on same wire",
+      "operator_equiv_mod_global_phase": false,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": true,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": true,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "cx-rz(irr1)-cx vs cx-rz(irr2)-cx",
+      "operator_equiv_mod_global_phase": false,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": true,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": true,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "two irrational angles swapped values",
+      "operator_equiv_mod_global_phase": false,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": false,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "global phase 0 vs 0.3 with mod_phase=False",
+      "operator_equiv_mod_global_phase": true,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": true,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "global phase 0 vs pi/2 (90 deg) with mod_phase=False",
+      "operator_equiv_mod_global_phase": true,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": true,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "p(0.7) vs rz(0.7) mod_phase=True",
+      "operator_equiv_mod_global_phase": true,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": true,
+      "benchmarks_phasepoly_verdict": true,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "p(0.7) vs rz(0.7) mod_phase=False",
+      "operator_equiv_mod_global_phase": true,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": true,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "noncommuting rz(target) across cx control vs target order",
+      "operator_equiv_mod_global_phase": false,
+      "operator_equiv_exact_matrix": false,
+      "independent_equiv_verdict": false,
+      "benchmarks_phasepoly_verdict": false,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    },
+    {
+      "label": "rz(pi+1e-9) vs rz(pi) benchmarks rational rounding",
+      "operator_equiv_mod_global_phase": true,
+      "operator_equiv_exact_matrix": true,
+      "independent_equiv_verdict": false,
+      "benchmarks_phasepoly_verdict": true,
+      "false_positive_mod_phase_independent": false,
+      "false_positive_mod_phase_benchmarks": false
+    }
+  ],
+  "large_n_tests": [
+    {
+      "n": 128,
+      "positive_pairs": 5,
+      "independent_equiv_pos_ok": 0,
+      "benchmarks_phasepoly_pos_ok": 5,
+      "proven_nonequivalent_negatives": 5,
+      "bitstring_proven_nonequiv": 5,
+      "independent_equiv_neg_detected": 5,
+      "benchmarks_phasepoly_neg_detected": 5,
+      "irrational_angle_swap_verifier_indep_says_equiv": true,
+      "irrational_angle_swap_benchmarks_says_equiv": false,
+      "rz_pi_plus_1e_9_verifier_indep_says_equiv": false,
+      "rz_pi_plus_1e_9_benchmarks_says_equiv": true
+    },
+    {
+      "n": 256,
+      "positive_pairs": 5,
+      "independent_equiv_pos_ok": 1,
+      "benchmarks_phasepoly_pos_ok": 5,
+      "proven_nonequivalent_negatives": 5,
+      "bitstring_proven_nonequiv": 5,
+      "independent_equiv_neg_detected": 5,
+      "benchmarks_phasepoly_neg_detected": 5,
+      "irrational_angle_swap_verifier_indep_says_equiv": true,
+      "irrational_angle_swap_benchmarks_says_equiv": false,
+      "rz_pi_plus_1e_9_verifier_indep_says_equiv": false,
+      "rz_pi_plus_1e_9_benchmarks_says_equiv": true
+    }
+  ]
+}

@@ -1,0 +1,1816 @@
+{
+  "oracle_self_test_symbolic_vs_brute_ket": {
+    "pairs_tested": 300,
+    "mode_comparisons": 600,
+    "mismatches": 0,
+    "examples": []
+  },
+  "bench_default_raise_on_H_behavior": "raised UnsupportedGateError: unsupported gate for exact phase polynomial simulation: u",
+  "targeted": {
+    "stats": {
+      "total_comparisons": 76,
+      "indep": {
+        "FP": 8,
+        "FN": 0,
+        "abstain": 6,
+        "correct": 62
+      },
+      "bench": {
+        "FP": 0,
+        "FN": 0,
+        "abstain_unsupported": 28,
+        "correct": 48
+      },
+      "per_mode": {
+        "mod_true": {
+          "total": 38,
+          "indep_FP": 4,
+          "indep_FN": 0,
+          "bench_FP": 0,
+          "bench_FN": 0
+        },
+        "mod_false": {
+          "total": 38,
+          "indep_FP": 4,
+          "indep_FN": 0,
+          "bench_FP": 0,
+          "bench_FN": 0
+        }
+      },
+      "fp_details": [
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-12_on_H",
+          "verifier": "independent",
+          "mod_phase": true,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327374e-13
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-12_on_H",
+          "verifier": "independent",
+          "mod_phase": false,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327374e-13
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-13_on_H",
+          "verifier": "independent",
+          "mod_phase": true,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327376e-14
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-13_on_H",
+          "verifier": "independent",
+          "mod_phase": false,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327376e-14
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-14_on_H",
+          "verifier": "independent",
+          "mod_phase": true,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327375e-15
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-14_on_H",
+          "verifier": "independent",
+          "mod_phase": false,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327375e-15
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-15_on_H",
+          "verifier": "independent",
+          "mod_phase": true,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327377e-16
+          }
+        },
+        {
+          "name": "H_domain_dense_fallback_rz_eps_1e-15_on_H",
+          "verifier": "independent",
+          "mod_phase": false,
+          "n": 3,
+          "indep_raw": {
+            "equivalent": true,
+            "method": "dense_operator_exact_fallback",
+            "max_abs_resid": 3.5355339059327377e-16
+          }
+        }
+      ],
+      "fn_details": []
+    },
+    "rows": [
+      {
+        "name": "rz_sqrt2_vs_rz_e_N1",
+        "n": 1,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 0.6405448887367255,
+        "mpmath_max_abs_resid_mod_false": 0.6405448887367255,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "rz_sqrt2_vs_rz_e_N64",
+        "n": 64,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 64,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 64,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "rz_sqrt2_vs_rz_e_N256",
+        "n": 256,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 256,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 256,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "two_irrational_swapped_wires",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 3,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 2,
+          "sample_mismatch_masks": [
+            1,
+            2
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 2,
+          "terms_b": 2
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 3,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 2,
+          "sample_mismatch_masks": [
+            1,
+            2
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 2,
+          "terms_b": 2
+        },
+        "mpmath_max_abs_resid_mod_true": 1.213608985880589,
+        "mpmath_max_abs_resid_mod_false": 1.213608985880589,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "rz_pi_vs_pi_plus_1e9_N2",
+        "n": 2,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 5.000000413701855e-10,
+        "mpmath_max_abs_resid_mod_false": 5.000000413701855e-10,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "p_pi_vs_p_pi_plus_1e9_N2",
+        "n": 2,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "rz_pi_vs_pi_plus_1e9_N64",
+        "n": 64,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 64,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 64,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "p_pi_vs_p_pi_plus_1e9_N64",
+        "n": 64,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 64,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 64,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "rz_pi_vs_pi_plus_1e9_N256",
+        "n": 256,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 256,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 256,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "p_pi_vs_p_pi_plus_1e9_N256",
+        "n": 256,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 256,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 256,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        }
+      },
+      {
+        "name": "rz_pi_over_4_vs_nextafter_ulp",
+        "n": 1,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 5.551115123125783e-17,
+        "mpmath_max_abs_resid_mod_false": 5.551115123125783e-17,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "rz_pi_over_4_plus_literal_1e16_float_eq_False",
+        "n": 1,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 5.551115123125783e-17,
+        "mpmath_max_abs_resid_mod_false": 5.551115123125783e-17,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "rz_pi4_vs_pi4_plus_1e15",
+        "n": 1,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 4.996003610813204e-16,
+        "mpmath_max_abs_resid_mod_false": 4.996003610813204e-16,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "rz_pi4_vs_pi4_plus_1e9",
+        "n": 1,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 4.999999858590343e-10,
+        "mpmath_max_abs_resid_mod_false": 4.999999858590343e-10,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "p07_vs_rz07",
+        "n": 1,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 4.9515265406532573e-82,
+        "mpmath_max_abs_resid_mod_false": 0.3482162751871919,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "gp_0_vs_0p3_empty_True",
+        "n": 2,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 0.29887626494719843,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "gp_0_vs_pi2_empty_True",
+        "n": 2,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 1.414213562373095,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "gp_0_vs_float_2pi_exact_check_empty_True",
+        "n": 2,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": true,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "bench_mod_false": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 0.0,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "gp_0_vs_0p3_empty_False",
+        "n": 2,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 0.29887626494719843,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "gp_0_vs_pi2_empty_False",
+        "n": 2,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 1.414213562373095,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "gp_0_vs_float_2pi_exact_check_empty_False",
+        "n": 2,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": true,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "bench_mod_false": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 2,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 0,
+          "terms_b": 0
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 0.0,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "z_vs_ss_exact_pi_identity",
+        "n": 1,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": true,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": true,
+          "unsupported": false,
+          "num_qubits": 1,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 0,
+          "sample_mismatch_masks": [],
+          "global_phase_equal_mod_2pi": true,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 0.0,
+        "mpmath_max_abs_resid_mod_false": 0.0,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "h_p07_vs_h_rz07_monomial_outside_domain_due_H",
+        "n": 1,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "mpmath_max_abs_resid_mod_true": 5.271098971615262e-82,
+        "mpmath_max_abs_resid_mod_false": 0.24622608950438432,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "h_identity_positive_N3",
+        "n": 3,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": true,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_circuit_vs_rz_sqrt2_negative_N3",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_circuit_gp_0p3_mod_check_N3",
+        "n": 3,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_identity_positive_N10",
+        "n": 10,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": true,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_circuit_vs_rz_sqrt2_negative_N10",
+        "n": 10,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_circuit_gp_0p3_mod_check_N10",
+        "n": 10,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_identity_positive_N12",
+        "n": 12,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": true,
+        "indep_mod_true": null,
+        "indep_mod_false": null,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_circuit_vs_rz_sqrt2_negative_N12",
+        "n": 12,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": null,
+        "indep_mod_false": null,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "h_circuit_gp_0p3_mod_check_N12",
+        "n": 12,
+        "oracle_exact_mod_true": true,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": null,
+        "indep_mod_false": null,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        }
+      },
+      {
+        "name": "H_domain_dense_fallback_rz_eps_1e-12_on_H",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "mpmath_max_abs_resid_mod_true": 3.5355339059327374e-13,
+        "mpmath_max_abs_resid_mod_false": 3.5355339059327374e-13,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "H_domain_dense_fallback_rz_eps_1e-13_on_H",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "mpmath_max_abs_resid_mod_true": 3.5355339059327376e-14,
+        "mpmath_max_abs_resid_mod_false": 3.5355339059327376e-14,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "H_domain_dense_fallback_rz_eps_1e-14_on_H",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "mpmath_max_abs_resid_mod_true": 3.5355339059327375e-15,
+        "mpmath_max_abs_resid_mod_false": 3.5355339059327375e-15,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "H_domain_dense_fallback_rz_eps_1e-15_on_H",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": true,
+        "indep_mod_false": true,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": true,
+          "reason": "unsupported gate for exact phase polynomial simulation: u"
+        },
+        "mpmath_max_abs_resid_mod_true": 3.5355339059327377e-16,
+        "mpmath_max_abs_resid_mod_false": 3.5355339059327377e-16,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "symbolic_domain_rz_eps_1e-09_perturbation",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 3,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 3,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 4.999999858590343e-10,
+        "mpmath_max_abs_resid_mod_false": 4.999999858590343e-10,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      },
+      {
+        "name": "symbolic_domain_rz_eps_1e-15_perturbation",
+        "n": 3,
+        "oracle_exact_mod_true": false,
+        "oracle_exact_mod_false": false,
+        "indep_mod_true": false,
+        "indep_mod_false": false,
+        "bench_mod_true": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 3,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": true,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "bench_mod_false": {
+          "equivalent": false,
+          "unsupported": false,
+          "num_qubits": 3,
+          "linear_map_equal": true,
+          "num_linear_diff_wires": 0,
+          "num_parity_term_mismatches": 1,
+          "sample_mismatch_masks": [
+            1
+          ],
+          "global_phase_equal_mod_2pi": false,
+          "mod_phase": false,
+          "terms_a": 1,
+          "terms_b": 1
+        },
+        "mpmath_max_abs_resid_mod_true": 4.996003610813204e-16,
+        "mpmath_max_abs_resid_mod_false": 4.996003610813204e-16,
+        "mpmath_oracle_agrees_mod_true": true,
+        "mpmath_oracle_agrees_mod_false": true
+      }
+    ]
+  },
+  "fuzz": {
+    "n_pairs": 2000,
+    "total_comparisons_per_verifier_incl_two_mod_modes": 4000,
+    "stats": {
+      "total_comparisons": 4000,
+      "indep": {
+        "FP": 0,
+        "FN": 0,
+        "abstain": 0,
+        "correct": 4000
+      },
+      "bench": {
+        "FP": 0,
+        "FN": 0,
+        "abstain_unsupported": 794,
+        "correct": 3206
+      },
+      "per_mode": {
+        "mod_true": {
+          "total": 2000,
+          "indep_FP": 0,
+          "indep_FN": 0,
+          "bench_FP": 0,
+          "bench_FN": 0
+        },
+        "mod_false": {
+          "total": 2000,
+          "indep_FP": 0,
+          "indep_FN": 0,
+          "bench_FP": 0,
+          "bench_FN": 0
+        }
+      },
+      "fp_details": [],
+      "fn_details": []
+    },
+    "breakdown_by_kind": {
+      "positive_mid_LLinv": 160,
+      "positive_commute_LDLinv": 160,
+      "positive_commute_reorder": 160,
+      "positive_rz_p_id": 160,
+      "positive_composite": 160,
+      "neg_perturb_1e6": 80,
+      "neg_perturb_1e9": 80,
+      "neg_perturb_1e15": 80,
+      "neg_perturb_1ulp": 80,
+      "neg_global_phase_0p3": 80,
+      "neg_global_phase_pi2": 80,
+      "neg_independent_random": 160,
+      "neg_irr_cancel_1ulp_mismatch": 80,
+      "neg_noncommuting_x_rz_order": 80,
+      "mixed_pos_mid_LLinv_with_H": 200,
+      "mixed_neg_perturb_1e9": 50,
+      "mixed_neg_gp_0p3": 50,
+      "mixed_neg_independent": 100
+    },
+    "fp_by_kind": {},
+    "fn_by_kind": {},
+    "oracle_vs_operator_1e11_disagreements_count": 0,
+    "oracle_vs_operator_disagreements_sample": [],
+    "mpmath_80digit_truth_cross_validation": {
+      "checked": 50,
+      "oracle_agreements": 50,
+      "details": [
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 1.2441195332930194e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.29887626494719843,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 3.206284331803479e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.29887626494719843,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 1,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 1,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 2.357307123332192e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": true,
+          "mpmath_resid": 2.357307123332192e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 2.173329782305435e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": true,
+          "mpmath_resid": 2.173329782305435e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 1,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 1,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 2.357307123332192e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": true,
+          "mpmath_resid": 2.357307123332192e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 1.4908919308538355e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": true,
+          "mpmath_resid": 1.4908919308538355e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 1,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 1,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 2,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 0.0,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 2,
+          "mod_phase": false,
+          "oracle_eq": true,
+          "mpmath_resid": 0.0,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 3,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": true,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 3,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.6924671875610717,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 4,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 2.357307123332192e-81,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 4,
+          "mod_phase": false,
+          "oracle_eq": false,
+          "mpmath_resid": 0.29887626494719843,
+          "mpmath_eq_1e60": false
+        },
+        {
+          "n": 1,
+          "mod_phase": true,
+          "oracle_eq": true,
+          "mpmath_resid": 0.0,
+          "mpmath_eq_1e60": true
+        },
+        {
+          "n": 1,
+          "mod_phase": false,
+          "oracle_eq": true,
+          "mpmath_resid": 0.0,
+          "mpmath_eq_1e60": true
+        }
+      ]
+    }
+  },
+  "large_n_scale_checks": [
+    {
+      "n": 16,
+      "positive_10_trials": {
+        "indep_pass": 10,
+        "bench_pass": 10
+      },
+      "negative_10_trials_proven_by_oracle": {
+        "indep_rejected": 10,
+        "bench_rejected": 10
+      },
+      "sqrt2_vs_e_indep_says": false,
+      "sqrt2_vs_e_bench_says": false
+    },
+    {
+      "n": 64,
+      "positive_10_trials": {
+        "indep_pass": 10,
+        "bench_pass": 10
+      },
+      "negative_10_trials_proven_by_oracle": {
+        "indep_rejected": 10,
+        "bench_rejected": 10
+      },
+      "sqrt2_vs_e_indep_says": false,
+      "sqrt2_vs_e_bench_says": false
+    },
+    {
+      "n": 256,
+      "positive_10_trials": {
+        "indep_pass": 10,
+        "bench_pass": 10
+      },
+      "negative_10_trials_proven_by_oracle": {
+        "indep_rejected": 10,
+        "bench_rejected": 10
+      },
+      "sqrt2_vs_e_indep_says": false,
+      "sqrt2_vs_e_bench_says": false
+    }
+  ],
+  "wall_time_s": 296.72799870000745
+}

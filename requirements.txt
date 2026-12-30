@@ -11,14 +11,13 @@ psutil==7.2.2
 tqdm==4.66.4
 seaborn==0.13.2
 scikit-learn==1.8.0
-# E20: Multi-compiler comparison (Cirq + t|ket>)
+# Multi-compiler baselines (Cirq, pytket/t|ket>, BQSKit, tzap/MURM)
 cirq-core==1.6.1
 pytket==2.18.0
 pytket-qiskit==0.77.0
-# E53/E55/E58: external falsifier adapters (BQSKit + TZAP)
 bqskit==1.2.1
 tzap==0.8.0
-# Hardware-surrogate and real-QPU protocol dependencies
+# Statevector simulation and offline real-device topologies
 qiskit-aer==0.17.2
 qiskit-ibm-runtime==0.47.0
 # Solvers & formats

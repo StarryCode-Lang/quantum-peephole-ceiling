@@ -19,6 +19,11 @@
 - **容器**：本机无 Docker 可执行环境，不要声称做过容器验证。
 - **离线拓扑**：可通过 `qiskit_ibm_runtime.fake_provider` 离线使用 IBM 69 个 `Fake*` 真机拓扑。注意 Eagle/Heron 的原生 2q 门常为 `ecr` 而非理想 `cx`，比较门数时须对齐基与方向。
 
+- **已实测确认的工具正确性陷阱（防重踩）**：
+  - `qiskit_aer==0.17.2` 的 `sim.run(circ, initial_statevector=...)` **会静默忽略 `initial_statevector`**（实际只从真空 `|0>` 演化，多探针核验会退化成重复测真空而对真空不变的线置换失明）。正确做法：把 `initialize(psi)` 或 Aer 原生 `SetStatevector` 指令直接 prepend/append 到**已完全分解的基础门电路**上，不要对初态制备指令做 `transpile` 分解（n=20 随机态 `StatePreparation` 会炸成上百万 CNOT），再 `save_statevector()` 后批量 `sim.run` 并用整数下标取态。
+  - 给 `AerSimulator` 或 `pytket` `qiskit_to_tk` 的电路若含未分解的 `qft`、`rccx`、`CircBox` 等复合指令，前者抛 `AerError: unknown instruction`，后者抛 `NotImplementedError` 转换失败；跨工具前先用 `optimization_level=0` 分解到基础门，或对转换失败如实记为错误而不是丢弃。
+  - Qiskit 2.4 `optimization_level≥2` 即使在完全图上也可能产生非恒等 `final_layout`（零 SWAP 线重标号），跨工具比较必须按 `ip`/`fp` 或线标签对齐酉等价，位置盲 `Operator` 比对会出 `overlap=0.5` 假阴性。
+
 ## 3. 已验证共存的依赖版本（事实快照，非永久锁定教条）
 
 当前已验证可共存的版本：`numpy==1.26.4`、`qiskit==2.4.1`、`pytket==2.18.0`、`pytket-qiskit==0.77.0`、`tzap==0.8.0`、`bqskit==1.2.1`、`pyzx==0.10.5`、`scipy==1.13.1`；新增可用 `z3-solver`、`qiskit-qasm3-import==0.5.0`。
@@ -32,9 +37,11 @@
 - `src/rules_discovery/`：规则自动挖掘
 - `src/hybrid_opt/`：拓扑混合超优化
 - `src/phaseopt/`：相位多项式 / CNOT 拓扑优化
+- `src/hybrid_pass/`：自验证滑窗重写 pass（实测一般电路不如 `tzap`/`FPO` 前端，仅作消融对照）
+- `verification_suite/`：等价验证器、预登记 `metrics_spec.json` 与 `verify_claims.py` 记分牌装配器、基线评测脚本与历次独立红队报告（历史红队报告只增不改，新复审写新目录）
 - `src/benchmarks/`：基准语料、拓扑、标签等价与并行运行器
 - `src/wire_contract.py`：跨工具线契约 / 布局推入工具
-- `src/cli.py`：统一 CLI `qreach`（开发中）
+- `src/cli.py`：统一 CLI `qreach`（子命令：`optimize`、`benchmark`、`verify-equiv`、`search-window`；运行 `.venv/Scripts/python.exe -m src.cli --help`）
 - `formal/`：新定理证明与机器验证证书
 - `docs/SCIENCE.md`：唯一活科学叙事（由主控维护）
 - `docs/theory/`：仅保留成立的理论，索引见 `THEOREM_REGISTRY.md`

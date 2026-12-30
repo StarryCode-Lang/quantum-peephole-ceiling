@@ -68,6 +68,34 @@
 
 ---
 
+## 7. 拓扑受限纯 CNOT 精确直径、最优代价与下界定理（`formal/` 新定理组，2026-12-30 独立红队审计通过）
+
+> **模型契约**：耦合图 `G` 每条无向边上允许双向 `CX(c,t)` 与 `CX(t,c)`（无 ancilla、固定线标签、精确 `GF(2)` 线性矩阵相等）；`LNN` 为链 `P_n`，`star` 为中心 `0` 的 `K_{1,n−1}`；距离均指 **CNOT size（门数）Cayley 距离**，**不是并行深度（depth）**。
+> **机器证书与复现**：一键脚本 `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/Scripts/python.exe formal/verifiers/verify_all.py`（全部 `require()` 检查，抗 `python -O`），证书 `formal/certificates/verification_summary.json`（`all_passed: true`，运行耗时约 236 s，日志 `runs/theory_finish/verify_all_green.log`）。
+> **独立红队裁决**：干净上下文独立理论红队裁决 **`theory_gate.json` `passed: true`、`overall_rating: "sound_with_caveats"`、`fatal_findings: []`**（详报 `verification_suite/rt_theory/RT_THEORY_AUDIT.md`，机器证据 `verification_suite/rt_theory/rt_theory_audit_report.json`）。红队用自写全空间 BFS（含局部最短路径证书，`local_cert_bad=0`）独立复现 `LNN-D5` 与 `S-DIAM5`；用独立重写的第二套 PDB bounded-A* 证明全部 **39/39** 个 n=6 `unsat_bound` 下界，其中 **15/39** 另有 Z3 `QF_BV` 跨范式 `unsat@cost−1`/`sat@cost` 证明；182 个 `bound=d` 负向对照 0 假 `unsat`；全 16 棵标号 n=4 树 × 全 20,160 矩阵共 322,560 次割秩检验 0 违例。
+> **文献核查**：全部引用 arXiv 编号经独立文献审计与红队双重 WebFetch/PDF 核对真实存在、零捏造（`docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md`）。
+
+| 标签 | 精确陈述（含全部前提与有限范围） | 文献新颖性与诚实边界（经独立审计校准） | 证明/证书位置 |
+|---|---|---|---|
+| `LNN-D5` | 对 `n=2,3,4,5`，双向链 `P_n` 上 `GL(n,2)` 的 CNOT **size** 直径恰为 **`n²−1`**（`3, 8, 15, 24`），唯一达到直径的矩阵为完全反转矩阵 `R_n`（在 `S_n` 置换中也唯一最大），完整距离直方图精确已知 | **有限 n 精确计算定理，`likely_new`**：KMS（`quant-ph/0701194`）Table 2 给的是最大 **depth** `3,8,10,13`（`n=4,5` 处 `10≠15`、`13≠24` 铁证区分）；KMS size 下界仅 `⌊n²/2⌋+n`。红队自写全群 BFS（群阶 `6,168,20160,9999360`）独立复现 | `formal/proofs/lnn_diameter_reversal.md` §2；两套独立 Rust 全群 BFS（`full_bfs_hash.rs` / `full_bfs_rank.rs`）+ `verify_all.py` + 红队独立 BFS |
+| `LNN-REV6`（含另 20 个 n=6 特定矩阵精确 size） | 链 `P_6` 上完全反转矩阵精确 CNOT size **`s_{P_6}(R_6) = 35`**（35 门 witness + 34 步 bounded-A* `unsat_bound`），故全群 `D_CNOT(P_6) ≥ 35`（**不声称 `D_CNOT(P_6)=35`**）；另有 21 个 LNN n=6 目标（15 置换 + 5 一般矩阵 + 反转共 21 类覆盖范围以 `formal/README.md` 为准）的精确 size 证明 | **有限精确 size 机器证明，`likely_new`**；KMS 解析 size 下界在 n=6 仅 24；KMS §5.2 紧接深度猜想有一句 computer searches 歧义句（红队如实保留该 `likely_new` 限定）。39 个 n=6 下界红队第二套 PDB A* 全部复核一致，其中 15 个另有 Z3 跨范式证明（余 24 个跨范式复核列为 caveat） | `lnn_diameter_reversal.md` §3；`pdb_exact_prover.rs`（`bound=34` 扩展 `970,273` 态、确定性校验和可复现）+ `verify_all.py` Stage 4 |
+| `LNN-GEN-UB` | 对所有 `n≥2`，LNN `P_n` 上 `s_{P_n}(R_n) ≤ n²−1`（显式 `n+1` 交替块电路，机器模拟核对至 `n=300`） | **已知结果独立重证（`independent_rediscovery_of_known_result`）**：KMS `quant-ph/0701194` Theorem 5.1（size `n²−1`、depth `2n+2`）。严禁当原创上界宣传，严禁外推一般 n 精确最优 | `lnn_diameter_reversal.md` §1（文中明确署名 KMS Thm 5.1）+ `verify_all.py` |
+| `U-1` | 单向链仅允许 `CX(i,i+1)` 的可达群恰为幺下三角群 `UT(n,2)`（阶 `2^{n(n−1)/2}`），BFS 核对 `n≤5` 群阶 `2,8,64,1024` | **标准群论事实独立重证**（单根子群生成幂幺群，Steinberg 1967 / Carter 1972），非新群论定理；证明双向性前提不可去 | `lnn_diameter_reversal.md` §4.2 + `verify_all.py` |
+| `S-DIAM5` | 星图 `K_{1,n−1}` 全 `GL(n,2)` CNOT size 直径在 `n=2,3,4,5` 精确为 **`3, 8, 11, 16`**，极值个数为 `1, 1, 7, 3`（`n=6` 只证全群 `≥ 19`，`GL(6,2)` 共 `20,158,709,760` 个矩阵未全穷举） | **未见文献发表的有限精确计算定理，`likely_new`**；与全连接 transvection Cayley 图直径（Bataille `2009.13247` / Christensen et al. `2503.01467` 研究的模型）完全不同 | `star_permutation_cnot.md` §§2–3；`verify_all.py` + 红队自写 BFS 100% 复现 |
+| `S-PERM` 与 `S-1`/`S-2` | 星图上 `n≤6` 全部 `n!` 个置换矩阵的最优 CNOT size 精确已知（按共轭轨道 `(c0, λ)` 划分，`n≤6` 轨道数 `2,4,7,12,19`，`n=6` 最大置换代价 **19** 由 **15** 个置换达到；置换最大代价序列 `3,8,11,16,19`）。`S-1`/`S-2`（任意 n 共轭代价不变与轨道计数 `Σ p(k)`）全 n 解析成立 | **精确谱表有限 n 新结果，`likely_new`**；`S-1`/`S-2` 本身为初等轨道计数独立重证。红队对全部 720 个置换与 120 叶共轭做了显式独立划分核对 | `star_permutation_cnot.md` §§1–3；全 BFS（`n≤5`）+ PDB `unsat_bound`（`n=6` 全部 19 类）+ witness 模拟 |
+| `S-LT8` 与 `S-CENTER` | 中心-叶 `SWAP(0,i)` 精确代价 `3`（全 n）；含中心 r-环代价 `≤3(r−1)`（全 n 拼接上界）；叶对换 `SWAP(i,j)` 代价 `≤8`（全 n 显式 8 门块），精确下界 `=8` 在 **`3≤n≤8`** 由 `verify_all.py` Z3/BFS 证明（另在 `docs/theory/supplementary/` 外部 Z3 脚本证到 `3≤n≤24`，`n>24` 下界未证！） | 上界为已知构造：叶对换 `8` 即 Bosco et al. `2610.37045` Thm 3.1 在距离 `d=2` 处的 `6d−4=8`（其 `4Y` 表实测 8.00，明确只说上界未必最优）；增量为有限范围的**精确最优性下界证书** | `star_permutation_cnot.md` §4；`verify_all.py`；补充 Z3 证据 `docs/theory/supplementary/r7_and_star_z3/star_z3_extend.jsonl` |
+| 中间 CNOT 融合精确分离（`S-ISO` 等） | 纯叶 3-环精确最小代价在 **`4≤n≤6`** 等于 `10`；而 `4≤n≤8` 上两段独立最优叶对换串联总代价 `≥16`；`S-ISO`（置换矩阵集合在 CNOT Cayley 图中无相邻边）全 n 平凡成立 | **融合现象与命名来自 Bosco et al. `2610.37045`（已知，非本仓库发现）**；只声称 `10` vs `≥16` 的精确量化证书。循环代价加法分解 `f` 仍为**未证猜想**，严禁当定理引用 | `star_permutation_cnot.md` §§4–5；`verify_all.py` |
+| `TR-1`,`TR-2`,`TR-G`,`TR-GI` | 任意树 `T` 任意 `M∈GL(n,2)`，`s_T(M) ≥ LB_tree(T,M)`（沿有向树边割的方向性子块秩亏绝对值之和）；满足每边至多跨一个割的非重叠条件 `(D)` 的一般图上同公式可求和（含独立集隔离推论）；`C_4` 上相邻 `S={1,2}` 给出 `4 > d=3` 反例证明“非重叠/树”前提不可去 | **经典秩变化机制的推广与整理（`refines_known_bounds`），非紧下界**：单割机制见 KMS Lemma 5.2；`LB_tree(P_n,R_n)=2⌊n²/4⌋` **弱于** KMS 的 `⌊n²/2⌋+n`；n≤4 路径与星全群矩阵中**只有单位阵取等**。红队全 16 棵标号 n=4 树全群 322,560 次独立比较 0 违例 | `tree_cut_rank_bound.md`；`verify_all.py` + 红队 `RT_THEORY_AUDIT.md` 独立穷举 |
+| `P-1..P-4` | 列子集投影 PDB 抽象状态空间连通（秩 `s` 子空间数 `∏_{i=0}^{s−1}(2^n−2^i)`）、启发式 `h_max`（**只取 max 不求和**）可采纳且一致、有界 A* 返回 `unsat_bound` 即严格证明 `≤bound` 无解、预算/内存/负载耗尽显式返回 `budget_exceeded` | **经典 PDB/A* 方法的自包含实例化证明**（Culberson–Schaeffer 1998；SAT 最优编码已有 Shaik–van de Pol `2504.00634` 先行工作）；红队逐行审计确认无哈希碰撞误配、无 sum 重复计数、无预算耗尽误报 unsat 漏洞 | `column_pdb_exactness.md`；`pdb_exact_prover.rs` + 红队第二实现与 Z3 交叉 |
+
+**补充探索边界与防伪提醒（务必遵守）**：
+- `s_{P_7}(R_7)` 目前仅严格位于区间 **`[39, 48]`**：下界 `≥39` 证书在 `docs/theory/supplementary/r7_and_star_z3/r7_fast2_b38.json`（`heap_remaining=0`，`expanded_pops=unique_states=8,658,289`，可用同目录 `verify_lit_theory_results.py` 复核）；上界 `48` 来自 KMS `n²−1`。未找到 `<48` 电路，也未证明 `=48`；**严禁写一般 n `s(R_n)=n²−1` 已证**。
+- **伪造/误标状态防伪**：早期探索文件 `runs/lit_theory/r7_astar_b40_40.json` 等曾把超时预算耗尽误标为 `unsat_bound` 从而给出虚假结论 `s(R_7) ≥ 41`——该批文件已被原作者隔离进 `runs/lit_theory/_invalid_status_artifacts/` 作废，**严禁引用 `s(R_7) ≥ 41`**。`formal/pdb_exact_prover.rs` 已经红队逐行审计确认无此类标签 bug（所有预算/负载耗尽显式返回 `budget_exceeded`）。
+- **小样本外推警示案例**：单向链幺下三角群 `UT(n,2)` 在相邻单向门生成下的 Cayley size 直径实测 `n=2..7` 为 **`1, 4, 8, 12, 19, 26`**——在 `n=3,4,5` 完美拟合 `4n−4`，到 `n=6` 立即偏离为 `19≠20`。凡涉及群 Cayley 直径的公式猜想必须给出解析证明或全空间穷举，不得用 3–5 个点拟合充当定理。
+- 星图叶 3-环 `≤10` 对两次独立叶对换 `≥16` 的“省 ≥6 门”机制属于文献已知的中间 CNOT 融合实例；其多门推广闭合式分解公式未经证明。
+
+---
+
 ## 已撤回/已证伪结果（严禁引用，仅作防伪记录）
 
 以下旧主张已被证明撤回或证伪；对应旧文件已从 `docs/theory/` 删除，保留在本地 git 备份 tag `pre-overhaul-2026-12-30` 中仅作历史追溯。**模型在任何生成文本、注释或文档中都不得把它们当作成立结果引用。**

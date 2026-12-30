@@ -524,19 +524,51 @@ RZ_NAMES = {"rz", "p", "phase", "u1"}
 
 
 def _to_pi_fraction(angle_rad: Any, max_den: int = 2**24) -> Fraction:
-    val = float(angle_rad) / math.pi
-    return Fraction(val).limit_denominator(max_den)
+    """Strict bit-exact rational multiple of pi (in units of pi).
+
+    Never approximates with ``limit_denominator`` without residual check: returns ``p/q`` ONLY
+    when the float angle is bit-identical to a standard reconstruction ``(p*pi)/q`` etc. with
+    denominator <= max_den. Otherwise raises ``UnsupportedGateError`` (no silent merging of
+    angles such as pi + 1e-9 with pi). General float angles are handled exactly in radians via
+    ``Fraction.from_float`` by :class:`PhasePolyResult`.
+    """
+    a = float(angle_rad)
+    if not math.isfinite(a):
+        raise UnsupportedGateError(f"non-finite angle {angle_rad}")
+    if a == 0.0:
+        return Fraction(0)
+    bound = min(int(max_den), 100000)
+    val = a / math.pi
+    cand = Fraction(val).limit_denominator(bound)
+    for num, den in ((cand.numerator, cand.denominator), (round(val), 1)):
+        if den == 0 or den > bound:
+            continue
+        f = Fraction(num, den)
+        recon = ((num * math.pi) / den, math.pi * (num / den), (math.pi / den) * num)
+        if any(a == r for r in recon):
+            return f
+    raise UnsupportedGateError(
+        f"angle {angle_rad} is not bit-exactly a rational multiple of pi (use exact radian phase tracking)"
+    )
+
+
+def _exact_angle_rad(angle_rad: Any) -> Fraction:
+    """Exact binary64 angle value as a dyadic Fraction of radians (zero rounding/merging)."""
+    a = float(angle_rad)
+    if not math.isfinite(a):
+        raise UnsupportedGateError(f"non-finite angle {angle_rad}")
+    return Fraction.from_float(a)
 
 
 class PhasePolyResult:
     """Symbolic phase-polynomial + GF(2) affine representation of a Hadamard-free circuit.
 
-    Convention (units of pi, so angles are modulo 2):
-      For input basis integer ``x`` (bit ``i`` = input on logical wire ``i``):
-        * each wire ``i`` holds classical bit ``y_i = parity(rows[i], x) XOR offsets[i]``
-          (output basis integer has bit ``i`` equal to ``y_i``);
-        * phase angle in units of pi is ``const_pi + sum_{mask != 0} terms[mask] * parity(mask, x)``,
-          and unitary entry is ``exp(i * pi * angle_pi)`` (so global phase is included exactly).
+    Phase in radians for basis integer ``x`` is
+      ``pi * (const_pi + sum terms[m] * parity(m, x)) + (const_val + sum val_terms[m] * parity(m, x))``,
+    where ``terms``/``const_pi`` hold exact Fraction coefficients of mathematical pi (mod 2)
+    from fixed gates z/s/sdg/t/tdg, and ``val_terms``/``const_val`` hold exact dyadic rational
+    radian coefficients (``Fraction.from_float(angle)``) from rz/p/phase/u1 and global_phase.
+    Zero floating-point rounding or rational approximation is used in comparisons.
     """
 
     def __init__(self, n: int):
@@ -545,17 +577,27 @@ class PhasePolyResult:
         self.offsets: list[int] = [0] * self.n
         self.terms: dict[int, Fraction] = {}
         self.const_pi: Fraction = Fraction(0)
+        self.val_terms: dict[int, Fraction] = {}
+        self.const_val: Fraction = Fraction(0)
 
     def _add_phase(self, mask: int, r: Fraction) -> None:
-        # Add phase r * v where v = parity(mask, x) XOR b handled by caller via formula.
+        # Add phase r * pi * P(mask, x) (pi-units coefficient, mod 2).
         if mask == 0:
-            # parity(0, x) is 0 for all x, so an r coefficient on mask 0 adds nothing unless caller adds const.
             return
-        val = self.terms.get(mask, Fraction(0)) + r
+        val = (self.terms.get(mask, Fraction(0)) + r) % 2
         if val == 0:
             self.terms.pop(mask, None)
         else:
             self.terms[mask] = val
+
+    def _add_val_phase(self, mask: int, coeff: Fraction) -> None:
+        if mask == 0:
+            return
+        val = self.val_terms.get(mask, Fraction(0)) + coeff
+        if val == 0:
+            self.val_terms.pop(mask, None)
+        else:
+            self.val_terms[mask] = val
 
     def simulate_gate(self, name: str, qpos: list[int], params: Iterable[Any], max_den: int) -> None:
         nm = name
@@ -580,25 +622,23 @@ class PhasePolyResult:
         if nm in _ANGLE_PI_MAP:
             r = _ANGLE_PI_MAP[nm]
             mask, b = self.rows[qpos[0]], self.offsets[qpos[0]]
-            # angle(v) = r*v, v = mask·x XOR b -> const += r*b, parity term coeff = r*(1-2b)
-            self.const_pi += r * b
+            self.const_pi = (self.const_pi + r * b) % 2
             self._add_phase(mask, r if b == 0 else -r)
             return
         if nm in RZ_NAMES:
             plist = list(params)
             if not plist:
                 raise UnsupportedGateError(f"{nm} missing angle parameter")
-            r = _to_pi_fraction(plist[0], max_den)
+            theta = _exact_angle_rad(plist[0])
+            mask, b = self.rows[qpos[0]], self.offsets[qpos[0]]
             if nm in ("p", "phase", "u1"):
-                # P(theta) = diag(1, exp(i theta)) -> phase angle in pi units = r * v (like z/t family)
-                mask, b = self.rows[qpos[0]], self.offsets[qpos[0]]
-                self.const_pi += r * b
-                self._add_phase(mask, r if b == 0 else -r)
+                # P(theta) = diag(1, exp(i theta)): phase = theta * v, v = L_q(x)
+                self.const_val += theta * b
+                self._add_val_phase(mask, theta if b == 0 else -theta)
             else:
-                # rz(theta) = diag(e^{-i theta/2}, e^{+i theta/2}) -> angle(v) = r*v - r/2
-                mask, b = self.rows[qpos[0]], self.offsets[qpos[0]]
-                self.const_pi += r * (b - Fraction(1, 2))
-                self._add_phase(mask, r if b == 0 else -r)
+                # rz(theta) = diag(e^{-i theta/2}, e^{+i theta/2}) -> phase = theta*(v - 1/2)
+                self.const_val += theta * (b - Fraction(1, 2))
+                self._add_val_phase(mask, theta if b == 0 else -theta)
             return
         raise UnsupportedGateError(f"unsupported gate for exact phase polynomial simulation: {nm}")
 
@@ -619,7 +659,7 @@ def _simulate_instruction_recursive(res: PhasePolyResult, op: Any, qpos: list[in
     definition = getattr(op, "definition", None)
     if definition is not None and depth < 16:
         if definition.global_phase:
-            res.const_pi += _to_pi_fraction(definition.global_phase, max_den)
+            res.const_val += _exact_angle_rad(definition.global_phase)
         def_qubits = list(definition.qubits)
         for sub_inst in definition.data:
             sub_local = [definition.find_bit(q).index for q in sub_inst.qubits]
@@ -639,7 +679,8 @@ def simulate_phase_polynomial(qc: QuantumCircuit, max_den: int = 2**24) -> Phase
         raise EquivalenceInputError(f"circuit has unbound parameters: {list(qc.parameters)[:5]}")
     res = PhasePolyResult(qc.num_qubits)
     # Position order: qc.qubits positional index p corresponds to logical wire p (little-endian).
-    res.const_pi += _to_pi_fraction(qc.global_phase, max_den) if qc.global_phase else Fraction(0)
+    if qc.global_phase:
+        res.const_val += _exact_angle_rad(qc.global_phase)
     for inst in qc.data:
         qpos = [qc.find_bit(q).index for q in inst.qubits]
         _simulate_instruction_recursive(res, inst.operation, qpos, max_den, depth=0)
@@ -664,7 +705,11 @@ def phase_polynomial_unitary(res: PhasePolyResult) -> np.ndarray:
             if (m & x).bit_count() & 1:
                 phi_frac += c_frac
         phi_frac = phi_frac % 2
-        U[y, x] = np.exp(1j * math.pi * float(phi_frac))
+        phi_val = res.const_val
+        for m, c_val in res.val_terms.items():
+            if (m & x).bit_count() & 1:
+                phi_val += c_val
+        U[y, x] = np.exp(1j * (math.pi * float(phi_frac) + float(phi_val)))
     return U
 
 
@@ -677,16 +722,13 @@ def compare_phase_polynomial(
 ) -> dict[str, Any]:
     """Exact symbolic equivalence report via phase polynomial + GF(2) affine map.
 
-    Necessary and sufficient condition for exact operator equality:
-      1. Final affine maps identical: ``rows[i]`` and ``offsets[i]`` equal for every wire ``i``
-         (equivalently ``y_A(x) == y_B(x)`` for every basis input ``x``).
-      2. Phase coefficients on every non-trivial parity ``mask != 0`` equal modulo 2 (since angle
-         is modulo ``2pi = 2*pi_units``). By linear independence of parity characters over Z_2,
-         ``Φ_A(x) ≡ Φ_B(x) (mod 2)`` for all ``x`` iff all non-zero-mask coefficient differences
-         are ``0 mod 2``.
-      3. If ``mod_phase=False``, also constant term ``const_pi`` equal modulo 2. If ``mod_phase=True``,
-         global phase difference is ignored.
-    Zero floating-point arithmetic is used in the proof — all angles are exact ``Fraction``s.
+    Necessary and sufficient condition for exact operator equality on the supported domain:
+      1. Final affine maps identical: ``rows[i]`` and ``offsets[i]`` equal for every wire ``i``.
+      2. Fixed algebraic pi-part coefficients on every ``mask != 0`` equal mod 2, and exact
+         dyadic radian coefficients (``Fraction.from_float(angle)``) equal EXACTLY (no mod, no
+         rounding — since for rational a, b, ``pi*a + b = 2*pi*k`` iff ``b=0`` and ``a`` even).
+      3. If ``mod_phase=False``, also constant terms ``const_pi`` (mod 2) and ``const_val``
+         (exact) equal; if ``mod_phase=True``, global phase difference is ignored.
     """
     try:
         sa = simulate_phase_polynomial(qc_a, max_den=max_den)
@@ -706,21 +748,24 @@ def compare_phase_polynomial(
         diff = ((sa.terms.get(m, Fraction(0)) - sb.terms.get(m, Fraction(0))) % 2)
         if diff != 0:
             bad_parity_terms.append(m)
-    const_diff = (sa.const_pi - sb.const_pi) % 2
-    global_phase_mismatch = (const_diff != 0) and (not mod_phase)
-    equiv = (not linear_diff_wires) and (not bad_parity_terms) and (not global_phase_mismatch)
+    all_val_masks = set(sa.val_terms.keys()) | set(sb.val_terms.keys())
+    bad_val_terms = [m for m in sorted(all_val_masks) if sa.val_terms.get(m, Fraction(0)) != sb.val_terms.get(m, Fraction(0))]
+    const_pi_diff = (sa.const_pi - sb.const_pi) % 2
+    const_val_diff = sa.const_val - sb.const_val
+    global_phase_mismatch = (const_pi_diff != 0 or const_val_diff != 0) and (not mod_phase)
+    equiv = (not linear_diff_wires) and (not bad_parity_terms) and (not bad_val_terms) and (not global_phase_mismatch)
     return {
         "equivalent": bool(equiv),
         "unsupported": False,
         "num_qubits": sa.n,
         "linear_map_equal": len(linear_diff_wires) == 0,
         "num_linear_diff_wires": len(linear_diff_wires),
-        "num_parity_term_mismatches": len(bad_parity_terms),
-        "sample_mismatch_masks": bad_parity_terms[:10],
-        "global_phase_equal_mod_2pi": const_diff == 0,
+        "num_parity_term_mismatches": len(bad_parity_terms) + len(bad_val_terms),
+        "sample_mismatch_masks": (bad_parity_terms + bad_val_terms)[:10],
+        "global_phase_equal_mod_2pi": (const_pi_diff == 0 and const_val_diff == 0),
         "mod_phase": mod_phase,
-        "terms_a": len(sa.terms),
-        "terms_b": len(sb.terms),
+        "terms_a": len(sa.terms) + len(sa.val_terms),
+        "terms_b": len(sb.terms) + len(sb.val_terms),
     }
 
 
@@ -733,9 +778,9 @@ def check_phase_polynomial_equivalence(
 ) -> bool:
     """Boolean wrapper of :func:`compare_phase_polynomial`.
 
-    Supports gates ``x, cx, swap, rz(theta), s, sdg, z, t, tdg, p/phase`` (theta a rational multiple
-    of pi, converted with denominator bound ``max_den``). Complexity ``O(gates)`` big-int ops:
-    milliseconds for N=100 and 10,000 gates. ``mod_phase=True`` ignores global phase only.
+    Supports gates ``x, cx, swap, rz(theta), s, sdg, z, t, tdg, p/phase`` with arbitrary finite float
+    angles (tracked exactly as dyadic rationals via ``Fraction.from_float``). Complexity ``O(gates)``
+    big-rational ops: milliseconds for N=100 and 10,000 gates. ``mod_phase=True`` ignores global phase only.
     """
     return bool(
         compare_phase_polynomial(

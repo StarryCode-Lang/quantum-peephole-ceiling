@@ -1,0 +1,5817 @@
+[
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 172,
+    "cx_count_initial": 54,
+    "t_count": 0,
+    "depth_initial": 112,
+    "fingerprint": "canon:a4b999c934fe6b597eba00b13b13c55f1c2f5828b4e71f6f2e0ab80086b355b7",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 17,
+    "source_class": "mqtbench",
+    "family": "randomcircuit",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B000"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 404,
+    "cx_count_initial": 168,
+    "t_count": 0,
+    "depth_initial": 292,
+    "fingerprint": "canon:51ef1b0f7eaec1fad127630e39e463578dbe4d517707b6c8ac3c464cb043b168",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 57,
+    "source_class": "mqtbench",
+    "family": "qwalk",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "depth": 4,
+        "for_loop": false
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B001"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 105,
+    "cx_count_initial": 9,
+    "t_count": 0,
+    "depth_initial": 31,
+    "fingerprint": "canon:5802693a1e975b598b45e02dda217e5ab559ac4a2641fdd99db47b8b0e278d30",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 46,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B002"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 28,
+    "cx_count_initial": 8,
+    "t_count": 0,
+    "depth_initial": 13,
+    "fingerprint": "canon:6cdd8fa06298e8777f111835b0ec5259a1e22a5c7a39d451a9da0541f673ba28",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 17,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "repetitions": 1,
+        "seed": 42
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B003"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 66,
+    "cx_count_initial": 6,
+    "t_count": 0,
+    "depth_initial": 20,
+    "fingerprint": "canon:d32de43a02697cc5fa2daa466d63c7dde94147f318807efc7a203fcfc411f01f",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 23,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B004"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 22,
+    "cx_count_initial": 6,
+    "t_count": 0,
+    "depth_initial": 12,
+    "fingerprint": "canon:49d0c975b38bf1f0ac0d038447196dc29064777e4c59038c8c4f586ba11542eb",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 15,
+    "source_class": "mqtbench",
+    "family": "graphstate",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "degree": 3,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B005"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 22,
+    "cx_count_initial": 4,
+    "t_count": 0,
+    "depth_initial": 10,
+    "fingerprint": "canon:7222d488ca85531d071526323671633217f551cd8d7c0eaedcd3f8189f642ae4",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 15,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 4,
+      "kwargs": {
+        "repetitions": 1,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B006"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 66,
+    "cx_count_initial": 24,
+    "t_count": 0,
+    "depth_initial": 44,
+    "fingerprint": "canon:f70c61fb28093fe880ab82300df786718037bcf6bee39fffb1bc37f2e3c7951c",
+    "orig_num_clbits": 3,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 3,
+    "orig_num_ops_raw": 12,
+    "source_class": "mqtbench",
+    "family": "draper_qft_adder",
+    "params": {
+      "circuit_size": 6,
+      "kwargs": {
+        "kind": "fixed"
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B007"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 274,
+    "cx_count_initial": 69,
+    "t_count": 0,
+    "depth_initial": 111,
+    "fingerprint": "canon:d2083c96480a0ea1fb3ff4ad88887e69a4df44012a73ff59cc6277e883e0935c",
+    "orig_num_clbits": 6,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 6,
+    "orig_num_ops_raw": 44,
+    "source_class": "mqtbench",
+    "family": "randomcircuit",
+    "params": {
+      "circuit_size": 6,
+      "kwargs": {
+        "seed": 13
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B008"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 87,
+    "cx_count_initial": 34,
+    "t_count": 0,
+    "depth_initial": 50,
+    "fingerprint": "canon:f523ee874f4e6ad54526b151007b290d075a0ec31ec3a962840c78e8a21c26c6",
+    "orig_num_clbits": 5,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 5,
+    "orig_num_ops_raw": 33,
+    "source_class": "mqtbench",
+    "family": "qpeexact",
+    "params": {
+      "circuit_size": 6,
+      "kwargs": {
+        "seed": 11
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B009"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 45,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:46e37b42ef8a8a0822fecce0c775511150407dfeccb67a057634a1581b8ff0c6",
+    "orig_num_clbits": 6,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 6,
+    "orig_num_ops_raw": 26,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 6,
+      "kwargs": {
+        "repetitions": 1,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B010"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 135,
+    "cx_count_initial": 15,
+    "t_count": 0,
+    "depth_initial": 29,
+    "fingerprint": "canon:8530bbf376854051e6699e2f0eeaacd8afffa850033e04da1bf8ac2814bde42f",
+    "orig_num_clbits": 6,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 6,
+    "orig_num_ops_raw": 46,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 6,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B011"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 159,
+    "cx_count_initial": 15,
+    "t_count": 0,
+    "depth_initial": 33,
+    "fingerprint": "canon:5784014edc9bde30332b92391499d0daa309ccc9fe3aaceb6d7bc57604ff5853",
+    "orig_num_clbits": 6,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 6,
+    "orig_num_ops_raw": 70,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 6,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B012"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 158,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 27,
+    "fingerprint": "canon:38c33a68b7c2034b14aa52acac3279d193e030e21af5c3621f4fb446278b918e",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 71,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "entanglement": "linear",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B013"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 176,
+    "cx_count_initial": 56,
+    "t_count": 0,
+    "depth_initial": 36,
+    "fingerprint": "canon:d367ca50cec32a9151b5161a63cd80ded343bfa1896b3f5eff090199b816c4a7",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 89,
+    "source_class": "mqtbench",
+    "family": "vqe_two_local",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B014"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 213,
+    "cx_count_initial": 21,
+    "t_count": 0,
+    "depth_initial": 35,
+    "fingerprint": "canon:e24de3bcdc1fda031639cd5df5019b451e19692348583364c65d873fa358c202",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 94,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "entanglement": "linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B015"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 626,
+    "cx_count_initial": 222,
+    "t_count": 0,
+    "depth_initial": 272,
+    "fingerprint": "canon:337c14a46e8b2fd39f0b350f25004cbd80f8a3bc5f3cfbadcad0e3130f56556f",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 55,
+    "source_class": "mqtbench",
+    "family": "randomcircuit",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B016"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 206,
+    "cx_count_initial": 84,
+    "t_count": 0,
+    "depth_initial": 82,
+    "fingerprint": "canon:e84e5915a11f7fe91d1bd2c23d1f291b4e2e935ec27c0d9c7adc6b7c4efca888",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 83,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "repetitions": 3,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B017"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 200,
+    "cx_count_initial": 56,
+    "t_count": 0,
+    "depth_initial": 39,
+    "fingerprint": "canon:6a5d7e2bd8668aeb9c56ee01d25d86ffbca3bc377c5fbf3610ef86a9214c3f16",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 113,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B018"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 164,
+    "cx_count_initial": 65,
+    "t_count": 0,
+    "depth_initial": 78,
+    "fingerprint": "canon:379b7e8716c862fda870b4659dfa42f94a5c04fdc4c5563ab070c43fb4c47e16",
+    "orig_num_clbits": 7,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 7,
+    "orig_num_ops_raw": 54,
+    "source_class": "mqtbench",
+    "family": "qpeinexact",
+    "params": {
+      "circuit_size": 8,
+      "kwargs": {
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B019"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 334,
+    "cx_count_initial": 156,
+    "t_count": 0,
+    "depth_initial": 109,
+    "fingerprint": "canon:f2bc91d5898065b635a0ab9090f8135a274a4c08aa8e5fe3c6be7fe858626e6c",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 129,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "repetitions": 3,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B020"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 267,
+    "cx_count_initial": 27,
+    "t_count": 0,
+    "depth_initial": 37,
+    "fingerprint": "canon:a3c32c9cb03824661328617b8877bb9ea3273f06a853e1e44ed4dfe7f032118c",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 118,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "entanglement": "linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B021"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 335,
+    "cx_count_initial": 135,
+    "t_count": 0,
+    "depth_initial": 57,
+    "fingerprint": "canon:9e7e29eb5f47092efcfdb9524f41215c8ca22c5c41a113f0ffa83e325c6f3f33",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 186,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B022"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 227,
+    "cx_count_initial": 27,
+    "t_count": 0,
+    "depth_initial": 33,
+    "fingerprint": "canon:2b99fbf6f44ad0bfd72bda6db0212aa0a4a4c7fb394a37a6cbaedc5b0f5e3eb1",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 78,
+    "source_class": "mqtbench",
+    "family": "vqe_two_local",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "entanglement": "linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B023"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 256,
+    "cx_count_initial": 102,
+    "t_count": 0,
+    "depth_initial": 102,
+    "fingerprint": "canon:a5c37c3802c2687a9a8b3fcf4054dfbed4d8e2e10e4af5086883f9a6597443f2",
+    "orig_num_clbits": 9,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 9,
+    "orig_num_ops_raw": 78,
+    "source_class": "mqtbench",
+    "family": "qpeinexact",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "seed": 11
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B024"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 917,
+    "cx_count_initial": 315,
+    "t_count": 0,
+    "depth_initial": 280,
+    "fingerprint": "canon:5e404d38b71f4853ff73f04ff5f7caf01154bcdef2171bc350f3c7f7aa22a398",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 88,
+    "source_class": "mqtbench",
+    "family": "randomcircuit",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B025"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 198,
+    "cx_count_initial": 18,
+    "t_count": 0,
+    "depth_initial": 29,
+    "fingerprint": "canon:55e5f25cc5f33a9b2219c020cff007509be61b88f27c4cccdc6b26b44149f8a6",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 89,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 10,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B026"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 144,
+    "cx_count_initial": 64,
+    "t_count": 0,
+    "depth_initial": 49,
+    "fingerprint": "canon:7052fff7ae39d0893a0ca34ac3eebf2eb257990eccd10016eed8da77630f3431",
+    "orig_num_clbits": 12,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 12,
+    "orig_num_ops_raw": 69,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {
+        "repetitions": 1,
+        "seed": 21
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B027"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 273,
+    "cx_count_initial": 33,
+    "t_count": 0,
+    "depth_initial": 35,
+    "fingerprint": "canon:96994b82bbbe07d2f72d3f0ec5b489c09cb2fa336185716e4a622f07679e1abb",
+    "orig_num_clbits": 12,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 12,
+    "orig_num_ops_raw": 94,
+    "source_class": "mqtbench",
+    "family": "vqe_two_local",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {
+        "entanglement": "linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B028"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 155,
+    "cx_count_initial": 22,
+    "t_count": 0,
+    "depth_initial": 84,
+    "fingerprint": "canon:fdc1e86f865b51614d0d9b4a7d2cfc81a3d071961763307cd5bc036f3c0ea763",
+    "orig_num_clbits": 12,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 12,
+    "orig_num_ops_raw": 58,
+    "source_class": "mqtbench",
+    "family": "wstate",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {}
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B029"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 38,
+    "cx_count_initial": 5,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:4a7e23234df5286a90835aa58055f402e86c0f2bfb4c3a79d7439291f4dedfca",
+    "orig_num_clbits": 11,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 11,
+    "orig_num_ops_raw": 39,
+    "source_class": "mqtbench",
+    "family": "bv",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {
+        "dynamic": false
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B030"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 368,
+    "cx_count_initial": 147,
+    "t_count": 0,
+    "depth_initial": 126,
+    "fingerprint": "canon:98c44ca13d82c02813886e27f13b92d07eebb0ece29bd50fd4455fb029a45e22",
+    "orig_num_clbits": 11,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 11,
+    "orig_num_ops_raw": 106,
+    "source_class": "mqtbench",
+    "family": "qpeinexact",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {
+        "seed": 12
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B031"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 1156,
+    "cx_count_initial": 387,
+    "t_count": 0,
+    "depth_initial": 279,
+    "fingerprint": "canon:ee607bd5c84dfe93182bae4e939428041e4c114eaa9bfc93eb70bf7591cbc1a0",
+    "orig_num_clbits": 12,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 12,
+    "orig_num_ops_raw": 125,
+    "source_class": "mqtbench",
+    "family": "randomcircuit",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {
+        "seed": 11
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B032"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 368,
+    "cx_count_initial": 147,
+    "t_count": 0,
+    "depth_initial": 126,
+    "fingerprint": "canon:ae33f75b2e432fc4f83d2af7f18b9c6de6fd1a7d34f7c05d9f014fb04812c58e",
+    "orig_num_clbits": 11,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 11,
+    "orig_num_ops_raw": 106,
+    "source_class": "mqtbench",
+    "family": "qpeexact",
+    "params": {
+      "circuit_size": 12,
+      "kwargs": {
+        "seed": 12
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B033"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 680,
+    "cx_count_initial": 360,
+    "t_count": 0,
+    "depth_initial": 81,
+    "fingerprint": "canon:4765ebda9ad233ce9e2f319b49e7480549d0cecf77cf8ed61596f9967ff30763",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 441,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B034"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 318,
+    "cx_count_initial": 30,
+    "t_count": 0,
+    "depth_initial": 35,
+    "fingerprint": "canon:ac01fafd0fa752f1312fd74a94642115f1c9c947a09d14a5f10bb58ba8327b2a",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 143,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B035"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 52,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 22,
+    "fingerprint": "canon:8682b94941a39273be5d1d35eccb63a0ffcd19b4e3cff3112bef83f5e7373c24",
+    "orig_num_clbits": 15,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 15,
+    "orig_num_ops_raw": 53,
+    "source_class": "mqtbench",
+    "family": "bv",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {
+        "dynamic": false
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B036"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 1336,
+    "cx_count_initial": 592,
+    "t_count": 0,
+    "depth_initial": 898,
+    "fingerprint": "canon:f0d593dc14da9966e7ed38e2ea8f5fa16fe7fc17f98bcffdb3ae2aacb943b584",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 91,
+    "source_class": "mqtbench",
+    "family": "rg_qft_multiplier",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {}
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B037"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 88,
+    "cx_count_initial": 24,
+    "t_count": 0,
+    "depth_initial": 21,
+    "fingerprint": "canon:cda3e73e51dcd052463ca7ca026b438aac4559add4ad02e76390593e66fc1892",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 57,
+    "source_class": "mqtbench",
+    "family": "graphstate",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {
+        "degree": 3,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B038"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 745,
+    "cx_count_initial": 390,
+    "t_count": 0,
+    "depth_initial": 148,
+    "fingerprint": "canon:8635418f9eae20da3662a026a65c03238af337ef8ee77839a33c53f0672613c2",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 276,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {
+        "repetitions": 3,
+        "seed": 21
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B039"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 365,
+    "cx_count_initial": 45,
+    "t_count": 0,
+    "depth_initial": 39,
+    "fingerprint": "canon:2a10728ae6889aab0dbe94c36495b4a895311603dabaca2f4b10f644f78a3143",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 126,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 16,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B040"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 1016,
+    "cx_count_initial": 407,
+    "t_count": 0,
+    "depth_initial": 222,
+    "fingerprint": "canon:9dfdec5c5ef473d54a1293d300702dc476040024e89ce4c18696d78400e209a0",
+    "orig_num_clbits": 19,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 19,
+    "orig_num_ops_raw": 258,
+    "source_class": "mqtbench",
+    "family": "qpeexact",
+    "params": {
+      "circuit_size": 20,
+      "kwargs": {
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B041"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 368,
+    "cx_count_initial": 192,
+    "t_count": 0,
+    "depth_initial": 88,
+    "fingerprint": "canon:fad0052773806e98f8ca881b6a2a6f34aeba93bce324014ed64a5f40c5d0f7a4",
+    "orig_num_clbits": 20,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 20,
+    "orig_num_ops_raw": 157,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 20,
+      "kwargs": {
+        "repetitions": 1,
+        "seed": 42
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B042"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 1016,
+    "cx_count_initial": 407,
+    "t_count": 0,
+    "depth_initial": 222,
+    "fingerprint": "canon:0a3b6d9ec25902d3047deee5d932a184525b1ea9d6cf6967ccae1e796b14273f",
+    "orig_num_clbits": 19,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 19,
+    "orig_num_ops_raw": 258,
+    "source_class": "mqtbench",
+    "family": "qpeexact",
+    "params": {
+      "circuit_size": 20,
+      "kwargs": {
+        "seed": 11
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B043"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 1050,
+    "cx_count_initial": 570,
+    "t_count": 0,
+    "depth_initial": 101,
+    "fingerprint": "canon:7a96d525ebdc169cd222577bcac1d54c2bbdac6c3e2b6e39d00cce41c4a48ff8",
+    "orig_num_clbits": 20,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 20,
+    "orig_num_ops_raw": 751,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 20,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B044"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 680,
+    "cx_count_initial": 380,
+    "t_count": 0,
+    "depth_initial": 72,
+    "fingerprint": "canon:cbcbbd2a5ce18abae6d00ebff89922a6af10ee1d149b4b73087e1e29894e708d",
+    "orig_num_clbits": 20,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 20,
+    "orig_num_ops_raw": 461,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 20,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B045"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 66,
+    "cx_count_initial": 9,
+    "t_count": 0,
+    "depth_initial": 28,
+    "fingerprint": "canon:b1354cb06d134a0f4288563fab40400f37350c0b99d5f1c1d92d9dae790bdf1a",
+    "orig_num_clbits": 19,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 19,
+    "orig_num_ops_raw": 67,
+    "source_class": "mqtbench",
+    "family": "bv",
+    "params": {
+      "circuit_size": 20,
+      "kwargs": {
+        "dynamic": false
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B046"
+  },
+  {
+    "num_qubits": 24,
+    "num_gates_initial": 549,
+    "cx_count_initial": 69,
+    "t_count": 0,
+    "depth_initial": 47,
+    "fingerprint": "canon:cc0da0558544c5597eb62e1eccea8ccb76bd1f2c3f1f11fa0cbf1e65f1152157",
+    "orig_num_clbits": 24,
+    "orig_num_qubits": 24,
+    "orig_measure_count": 24,
+    "orig_num_ops_raw": 190,
+    "source_class": "mqtbench",
+    "family": "vqe_two_local",
+    "params": {
+      "circuit_size": 24,
+      "kwargs": {
+        "entanglement": "linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B047"
+  },
+  {
+    "num_qubits": 24,
+    "num_gates_initial": 96,
+    "cx_count_initial": 24,
+    "t_count": 0,
+    "depth_initial": 12,
+    "fingerprint": "canon:d02506e86900eb531ab6090c0e3813ed96dc01bdd1fb29dd2fcc2eb9b236e3eb",
+    "orig_num_clbits": 24,
+    "orig_num_qubits": 24,
+    "orig_measure_count": 24,
+    "orig_num_ops_raw": 73,
+    "source_class": "mqtbench",
+    "family": "graphstate",
+    "params": {
+      "circuit_size": 24,
+      "kwargs": {
+        "degree": 2,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B048"
+  },
+  {
+    "num_qubits": 24,
+    "num_gates_initial": 984,
+    "cx_count_initial": 552,
+    "t_count": 0,
+    "depth_initial": 87,
+    "fingerprint": "canon:2224a56fcdd8881729f2e2082a47471e3bafb425c799c7cc4c5b98b158ada368",
+    "orig_num_clbits": 24,
+    "orig_num_qubits": 24,
+    "orig_measure_count": 24,
+    "orig_num_ops_raw": 721,
+    "source_class": "mqtbench",
+    "family": "vqe_su2",
+    "params": {
+      "circuit_size": 24,
+      "kwargs": {
+        "entanglement": "full",
+        "reps": 2
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B049"
+  },
+  {
+    "num_qubits": 24,
+    "num_gates_initial": 1455,
+    "cx_count_initial": 583,
+    "t_count": 0,
+    "depth_initial": 266,
+    "fingerprint": "canon:e2d8c97b12c3a2ad4251b5b7518ac286d837b090254dd437de150bae7a4c3692",
+    "orig_num_clbits": 23,
+    "orig_num_qubits": 24,
+    "orig_measure_count": 23,
+    "orig_num_ops_raw": 357,
+    "source_class": "mqtbench",
+    "family": "qpeexact",
+    "params": {
+      "circuit_size": 24,
+      "kwargs": {
+        "seed": 11
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B050"
+  },
+  {
+    "num_qubits": 24,
+    "num_gates_initial": 549,
+    "cx_count_initial": 69,
+    "t_count": 0,
+    "depth_initial": 47,
+    "fingerprint": "canon:454ab1dc4e86d7ad9566ae93d886d0337feb17879cf502870e2f96b907c48f0c",
+    "orig_num_clbits": 24,
+    "orig_num_qubits": 24,
+    "orig_measure_count": 24,
+    "orig_num_ops_raw": 190,
+    "source_class": "mqtbench",
+    "family": "vqe_real_amp",
+    "params": {
+      "circuit_size": 24,
+      "kwargs": {
+        "entanglement": "reverse_linear",
+        "reps": 3
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B051"
+  },
+  {
+    "num_qubits": 24,
+    "num_gates_initial": 1437,
+    "cx_count_initial": 798,
+    "t_count": 0,
+    "depth_initial": 235,
+    "fingerprint": "canon:ff51e4b00fe9d553b5f8a6b3701db2d634f81350bcc932696d0fea9067c5e618",
+    "orig_num_clbits": 24,
+    "orig_num_qubits": 24,
+    "orig_measure_count": 24,
+    "orig_num_ops_raw": 520,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 24,
+      "kwargs": {
+        "repetitions": 3,
+        "seed": 21
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B052"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 1682,
+    "cx_count_initial": 972,
+    "t_count": 0,
+    "depth_initial": 232,
+    "fingerprint": "canon:cb3f921f170e8230efa0df6651d8bdb682fac0120e3f3e9ed695455aed0b39c3",
+    "orig_num_clbits": 32,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 32,
+    "orig_num_ops_raw": 615,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "repetitions": 2,
+        "seed": 21
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B053"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 108,
+    "cx_count_initial": 15,
+    "t_count": 0,
+    "depth_initial": 46,
+    "fingerprint": "canon:e205dd9ce376ba1ef9f95726f61bb79fc009f00b46b8d18244b6ceea21e97d8c",
+    "orig_num_clbits": 31,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 31,
+    "orig_num_ops_raw": 109,
+    "source_class": "mqtbench",
+    "family": "bv",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "dynamic": false
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B054"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 2588,
+    "cx_count_initial": 1037,
+    "t_count": 0,
+    "depth_initial": 366,
+    "fingerprint": "canon:25914cc7f970bd5955af54b43119a88d51af0b9ea3af2140d119300b70a4cac2",
+    "orig_num_clbits": 31,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 31,
+    "orig_num_ops_raw": 606,
+    "source_class": "mqtbench",
+    "family": "qpeexact",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B055"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 791,
+    "cx_count_initial": 442,
+    "t_count": 0,
+    "depth_initial": 136,
+    "fingerprint": "canon:0a2ee8021a9939d4bca6b859b6dbc0586b8b431f22e4452061ec57931bd08599",
+    "orig_num_clbits": 32,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 32,
+    "orig_num_ops_raw": 318,
+    "source_class": "mqtbench",
+    "family": "qaoa",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "repetitions": 1,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B056"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 176,
+    "cx_count_initial": 48,
+    "t_count": 0,
+    "depth_initial": 23,
+    "fingerprint": "canon:a6f88b74dead96a3029b96490b5fa81319c9f634db38dfd8c3aa58844be8a866",
+    "orig_num_clbits": 32,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 32,
+    "orig_num_ops_raw": 113,
+    "source_class": "mqtbench",
+    "family": "graphstate",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "degree": 3,
+        "seed": 10
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B057"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 1912,
+    "cx_count_initial": 752,
+    "t_count": 0,
+    "depth_initial": 304,
+    "fingerprint": "canon:10b30d15b3a25e0b87748f0882150c9df0674b13b1e51b3717377e2d0232ed88",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 155,
+    "source_class": "mqtbench",
+    "family": "draper_qft_adder",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "kind": "fixed"
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B058"
+  },
+  {
+    "num_qubits": 32,
+    "num_gates_initial": 2588,
+    "cx_count_initial": 1037,
+    "t_count": 0,
+    "depth_initial": 366,
+    "fingerprint": "canon:a7b0d532713c57a4964cfeedc036da89e20613b9a65789dacefd2621df4a5937",
+    "orig_num_clbits": 31,
+    "orig_num_qubits": 32,
+    "orig_measure_count": 31,
+    "orig_num_ops_raw": 606,
+    "source_class": "mqtbench",
+    "family": "qpeinexact",
+    "params": {
+      "circuit_size": 32,
+      "kwargs": {
+        "seed": 12
+      }
+    },
+    "param_seed": 20261230,
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B059"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 23,
+    "cx_count_initial": 10,
+    "t_count": 8,
+    "depth_initial": 11,
+    "fingerprint": "canon:706e175d29fca371418c448e55ad611b798f9ed51f7249f72020b6c43e72990d",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 27,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/adder_n4/adder_n4.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__adder_n4.qasm",
+    "bench_id": "B060"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 113,
+    "cx_count_initial": 46,
+    "t_count": 0,
+    "depth_initial": 73,
+    "fingerprint": "canon:98f3caf8d9169ddb55d0cb5938c47d75cea743f2017083b78abf16f3afc78c4a",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 117,
+    "source_class": "qasmbench",
+    "family": "basis_test",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/basis_trotter_n4/basis_test_n4_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__basis_test_n4_transpiled.qasm",
+    "bench_id": "B061"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 2353,
+    "cx_count_initial": 582,
+    "t_count": 0,
+    "depth_initial": 1267,
+    "fingerprint": "canon:30f33a6380e0735a28a7edf039d5552d1e078f8cb515ee816649625748a7c1a6",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 2357,
+    "source_class": "qasmbench",
+    "family": "basis_trotter",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/basis_trotter_n4/basis_trotter_n4_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__basis_trotter_n4_transpiled.qasm",
+    "bench_id": "B062"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 65,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 21,
+    "fingerprint": "canon:f9e6fb7cf61a1c09ea698d2fb518b6d900861167cece44ed4f99e4b40632f43e",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 37,
+    "source_class": "qasmbench",
+    "family": "bell",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/bell_n4/bell_n4.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__bell_n4.qasm",
+    "bench_id": "B063"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 4,
+    "cx_count_initial": 3,
+    "t_count": 0,
+    "depth_initial": 4,
+    "fingerprint": "canon:5b28563d9c4d9d9125c6c2d176ea3994ba840229efcc794525fbf7b814c23f93",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 8,
+    "source_class": "qasmbench",
+    "family": "cat_state",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/cat_state_n4/cat_state_n4.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__cat_state_n4.qasm",
+    "bench_id": "B064"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 118,
+    "cx_count_initial": 49,
+    "t_count": 0,
+    "depth_initial": 81,
+    "fingerprint": "canon:0acd54f1618d8f6f191c1bef9a09e4d62cfacab733c6ecca16262c6769c1297f",
+    "orig_num_clbits": 5,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 5,
+    "orig_num_ops_raw": 119,
+    "source_class": "qasmbench",
+    "family": "error_correctiond3",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/error_correctiond3_n5/error_correctiond3_n5.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__error_correctiond3_n5.qasm",
+    "bench_id": "B065"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 28,
+    "cx_count_initial": 4,
+    "t_count": 0,
+    "depth_initial": 9,
+    "fingerprint": "canon:2420a0bee9c3dc3d73e08a83895696592e288563560847c7949212c3fe776d60",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 32,
+    "source_class": "qasmbench",
+    "family": "hs4",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/hs4_n4/hs4_n4.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__hs4_n4.qasm",
+    "bench_id": "B066"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 11,
+    "cx_count_initial": 2,
+    "t_count": 0,
+    "depth_initial": 4,
+    "fingerprint": "canon:55c24d4d2aae783552b84694da8b2f94372ae4a31686cf64377f76ec6cc69a81",
+    "orig_num_clbits": 5,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 5,
+    "orig_num_ops_raw": 16,
+    "source_class": "qasmbench",
+    "family": "lpn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/lpn_n5/lpn_n5.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__lpn_n5.qasm",
+    "bench_id": "B067"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 98,
+    "cx_count_initial": 42,
+    "t_count": 0,
+    "depth_initial": 83,
+    "fingerprint": "canon:b767b4f7ad2a6abb80cbfaf5bb571efc718f209337a9706ac31f0bf68b295f9e",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 33,
+    "source_class": "qasmbench",
+    "family": "pea",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/pea_n5/pea_n5.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__pea_n5.qasm",
+    "bench_id": "B068"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 558,
+    "cx_count_initial": 54,
+    "t_count": 0,
+    "depth_initial": 197,
+    "fingerprint": "canon:ba990e74628cea1d788c40c9784e997f24ec1655a867a871853e153bef264a4c",
+    "orig_num_clbits": 6,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 6,
+    "orig_num_ops_raw": 276,
+    "source_class": "qasmbench",
+    "family": "qaoa",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/qaoa_n6/qaoa_n6.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__qaoa_n6.qasm",
+    "bench_id": "B069"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 25,
+    "cx_count_initial": 10,
+    "t_count": 1,
+    "depth_initial": 17,
+    "fingerprint": "canon:af31549024cdaa94cd04ecbae459d887acf9dbf23a5460b8e8d07ff9e8eca758",
+    "orig_num_clbits": 5,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 5,
+    "orig_num_ops_raw": 30,
+    "source_class": "qasmbench",
+    "family": "qec_en",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/qec_en_n5/qec_en_n5.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__qec_en_n5.qasm",
+    "bench_id": "B070"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 36,
+    "cx_count_initial": 12,
+    "t_count": 0,
+    "depth_initial": 22,
+    "fingerprint": "canon:7a435862a39ac48c7d2948363ddd2b8bdee4d54e140295b617c33a8e17403e17",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 17,
+    "source_class": "qasmbench",
+    "family": "qft",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/qft_n4/qft_n4.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__qft_n4.qasm",
+    "bench_id": "B071"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 142,
+    "cx_count_initial": 65,
+    "t_count": 56,
+    "depth_initial": 99,
+    "fingerprint": "canon:b2c1bc20243962df2edda198b9f3daa4ed58d61f6a56bcf683c4bc0ea243e6ff",
+    "orig_num_clbits": 5,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 5,
+    "orig_num_ops_raw": 19,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/adder_n10/adder_n10.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__adder_n10.qasm",
+    "bench_id": "B072"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 2032,
+    "cx_count_initial": 192,
+    "t_count": 0,
+    "depth_initial": 300,
+    "fingerprint": "canon:03fb2f2b1308d0f7cb92a2f6bc91937710d0c974afd37eafecf267ad76d81ca3",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 1016,
+    "source_class": "qasmbench",
+    "family": "dnn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/dnn_n8/dnn_n8.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__dnn_n8.qasm",
+    "bench_id": "B073"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 689,
+    "cx_count_initial": 196,
+    "t_count": 0,
+    "depth_initial": 550,
+    "fingerprint": "canon:8eb48c283ca646438bf842f75cbec7d5d36a34a01949712f1a674ff1a7bd2c2f",
+    "orig_num_clbits": 7,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 7,
+    "orig_num_ops_raw": 697,
+    "source_class": "qasmbench",
+    "family": "hhl",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/hhl_n7/hhl_n7.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__hhl_n7.qasm",
+    "bench_id": "B074"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 480,
+    "cx_count_initial": 90,
+    "t_count": 0,
+    "depth_initial": 70,
+    "fingerprint": "canon:e425d1e63cf04bbbd592dd281a41ad9cf7ef855d44d0dbceee498ed4d2506752",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 490,
+    "source_class": "qasmbench",
+    "family": "ising",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/ising_n10/ising_n10.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__ising_n10.qasm",
+    "bench_id": "B075"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 153,
+    "cx_count_initial": 43,
+    "t_count": 0,
+    "depth_initial": 92,
+    "fingerprint": "canon:c264b4ed5a139e1127dc2c1ed63b2d753955394c520db3f37412c59b6d62b38f",
+    "orig_num_clbits": 6,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 6,
+    "orig_num_ops_raw": 162,
+    "source_class": "qasmbench",
+    "family": "qpe",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/qpe_n9/qpe_n9_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__qpe_n9_transpiled.qasm",
+    "bench_id": "B076"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 180,
+    "cx_count_initial": 60,
+    "t_count": 70,
+    "depth_initial": 89,
+    "fingerprint": "canon:324bbc4bc31baa685171342224c7e33f69b0c77d0d7c81fbe9f1751637c9e8fd",
+    "orig_num_clbits": 2,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 2,
+    "orig_num_ops_raw": 42,
+    "source_class": "qasmbench",
+    "family": "sat",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/sat_n7/sat_n7.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__sat_n7.qasm",
+    "bench_id": "B077"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 166,
+    "cx_count_initial": 65,
+    "t_count": 0,
+    "depth_initial": 119,
+    "fingerprint": "canon:d8ce0dfe2a0ac486936fc0752ad4585aff98669da96491c8fe0b0be0a9628966",
+    "orig_num_clbits": 5,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 5,
+    "orig_num_ops_raw": 171,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/adder_n10/adder_n10_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__adder_n10_transpiled.qasm",
+    "bench_id": "B078"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 1416,
+    "cx_count_initial": 192,
+    "t_count": 0,
+    "depth_initial": 245,
+    "fingerprint": "canon:32c5b203a05ec22b1c321296dad4e3d71faff063f900b7495ec1262c85940c1a",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 1424,
+    "source_class": "qasmbench",
+    "family": "dnn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/dnn_n8/dnn_n8_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__dnn_n8_transpiled.qasm",
+    "bench_id": "B079"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 990,
+    "cx_count_initial": 196,
+    "t_count": 0,
+    "depth_initial": 827,
+    "fingerprint": "canon:48a7402754c688547c7a64c3fd5688704b3a5d15145b8ccc3f3eb7fa4c28a456",
+    "orig_num_clbits": 7,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 7,
+    "orig_num_ops_raw": 998,
+    "source_class": "qasmbench",
+    "family": "hhl",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/hhl_n7/hhl_n7_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__hhl_n7_transpiled.qasm",
+    "bench_id": "B080"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 415,
+    "cx_count_initial": 90,
+    "t_count": 0,
+    "depth_initial": 59,
+    "fingerprint": "canon:255644701ff018c7526f330976ccb6327ad253bb21349bc6ded07bb7ce05dd5d",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 10,
+    "orig_num_ops_raw": 425,
+    "source_class": "qasmbench",
+    "family": "ising",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/ising_n10/ising_n10_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__ising_n10_transpiled.qasm",
+    "bench_id": "B081"
+  },
+  {
+    "num_qubits": 14,
+    "num_gates_initial": 41,
+    "cx_count_initial": 13,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:00172fbaf8dcfd005813c12e1291e36fe61692c4146034645ec74ab8fe43885d",
+    "orig_num_clbits": 13,
+    "orig_num_qubits": 14,
+    "orig_measure_count": 13,
+    "orig_num_ops_raw": 56,
+    "source_class": "qasmbench",
+    "family": "bv",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/bv_n14/bv_n14.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__bv_n14.qasm",
+    "bench_id": "B082"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 4064,
+    "cx_count_initial": 384,
+    "t_count": 0,
+    "depth_initial": 300,
+    "fingerprint": "canon:c3387f96cf48c787904a136e3c5e9f912e334cfefcab3a71021f2f99a22eb047",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 2032,
+    "source_class": "qasmbench",
+    "family": "dnn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/dnn_n16/dnn_n16.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__dnn_n16.qasm",
+    "bench_id": "B083"
+  },
+  {
+    "num_qubits": 15,
+    "num_gates_initial": 574,
+    "cx_count_initial": 246,
+    "t_count": 252,
+    "depth_initial": 255,
+    "fingerprint": "canon:3c84b43b738f2908181e4aeed1a0f06517b2a087befc4d0f50d5e00ad9a00ba9",
+    "orig_num_clbits": 3,
+    "orig_num_qubits": 15,
+    "orig_measure_count": 3,
+    "orig_num_ops_raw": 73,
+    "source_class": "qasmbench",
+    "family": "multiplier",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/multiplier_n15/multiplier_n15.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__multiplier_n15.qasm",
+    "bench_id": "B084"
+  },
+  {
+    "num_qubits": 13,
+    "num_gates_initial": 98,
+    "cx_count_initial": 40,
+    "t_count": 42,
+    "depth_initial": 39,
+    "fingerprint": "canon:0c25cf0f3b3e8a06b4691f63d1994edcfac71c4b8fe444f29d09a03b9a8afba1",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 13,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 21,
+    "source_class": "qasmbench",
+    "family": "multiply",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/multiply_n13/multiply_n13.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__multiply_n13.qasm",
+    "bench_id": "B085"
+  },
+  {
+    "num_qubits": 15,
+    "num_gates_initial": 359,
+    "cx_count_initial": 115,
+    "t_count": 0,
+    "depth_initial": 235,
+    "fingerprint": "canon:9aac684723cca839c26e65ec018d0dfa189d73e6bf62418104cb0f19d4e4877f",
+    "orig_num_clbits": 10,
+    "orig_num_qubits": 15,
+    "orig_measure_count": 3,
+    "orig_num_ops_raw": 365,
+    "source_class": "qasmbench",
+    "family": "qf21",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/qf21_n15/qf21_n15_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__qf21_n15_transpiled.qasm",
+    "bench_id": "B086"
+  },
+  {
+    "num_qubits": 11,
+    "num_gates_initial": 679,
+    "cx_count_initial": 252,
+    "t_count": 294,
+    "depth_initial": 409,
+    "fingerprint": "canon:a41392c219901e480c16fd35b54d48afa3709b8e1d71666305ffd6ce572cc923",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 11,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 95,
+    "source_class": "qasmbench",
+    "family": "sat",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/sat_n11/sat_n11.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__sat_n11.qasm",
+    "bench_id": "B087"
+  },
+  {
+    "num_qubits": 14,
+    "num_gates_initial": 94,
+    "cx_count_initial": 13,
+    "t_count": 0,
+    "depth_initial": 19,
+    "fingerprint": "canon:9cb60b6f2c2abdca78abdaae93cf3eecd1f9af40daea0193d151f96a2ac396da",
+    "orig_num_clbits": 13,
+    "orig_num_qubits": 14,
+    "orig_measure_count": 13,
+    "orig_num_ops_raw": 109,
+    "source_class": "qasmbench",
+    "family": "bv",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/bv_n14/bv_n14_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__bv_n14_transpiled.qasm",
+    "bench_id": "B088"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 2832,
+    "cx_count_initial": 384,
+    "t_count": 0,
+    "depth_initial": 245,
+    "fingerprint": "canon:1dd052a590abe303c9cd2fa9adb127bc7f826ef7451f57268f29098782c74c33",
+    "orig_num_clbits": 16,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 16,
+    "orig_num_ops_raw": 2848,
+    "source_class": "qasmbench",
+    "family": "dnn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/dnn_n16/dnn_n16_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__dnn_n16_transpiled.qasm",
+    "bench_id": "B089"
+  },
+  {
+    "num_qubits": 15,
+    "num_gates_initial": 560,
+    "cx_count_initial": 222,
+    "t_count": 0,
+    "depth_initial": 256,
+    "fingerprint": "canon:ff953cc01df27c257628a0eb5b6c625efc2496b7307a77c65be2d0c4ba395e66",
+    "orig_num_clbits": 3,
+    "orig_num_qubits": 15,
+    "orig_measure_count": 3,
+    "orig_num_ops_raw": 563,
+    "source_class": "qasmbench",
+    "family": "multiplier",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/multiplier_n15/multiplier_n15_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__multiplier_n15_transpiled.qasm",
+    "bench_id": "B090"
+  },
+  {
+    "num_qubits": 13,
+    "num_gates_initial": 116,
+    "cx_count_initial": 40,
+    "t_count": 0,
+    "depth_initial": 41,
+    "fingerprint": "canon:95f899f7b2702adcdd03e38438bbddcf0b7e25e57fba916d1b7d5b116daa6f92",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 13,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 123,
+    "source_class": "qasmbench",
+    "family": "multiply",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/multiply_n13/multiply_n13_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__multiply_n13_transpiled.qasm",
+    "bench_id": "B091"
+  },
+  {
+    "num_qubits": 18,
+    "num_gates_initial": 284,
+    "cx_count_initial": 130,
+    "t_count": 112,
+    "depth_initial": 152,
+    "fingerprint": "canon:c7514140ca2d25ec9fc0fc7b51744cc9ad97aefeb2e04d71c0bf0b11916c15cc",
+    "orig_num_clbits": 9,
+    "orig_num_qubits": 18,
+    "orig_measure_count": 9,
+    "orig_num_ops_raw": 21,
+    "source_class": "qasmbench",
+    "family": "bigadder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/bigadder_n18/bigadder_n18.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__bigadder_n18.qasm",
+    "bench_id": "B092"
+  },
+  {
+    "num_qubits": 19,
+    "num_gates_initial": 56,
+    "cx_count_initial": 18,
+    "t_count": 0,
+    "depth_initial": 21,
+    "fingerprint": "canon:bf2ad63dabb680bc3df1605e400c053e229914f82bf6b3ede0bbe15e130ec0c4",
+    "orig_num_clbits": 18,
+    "orig_num_qubits": 19,
+    "orig_measure_count": 18,
+    "orig_num_ops_raw": 76,
+    "source_class": "qasmbench",
+    "family": "bv",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/bv_n19/bv_n19.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__bv_n19.qasm",
+    "bench_id": "B093"
+  },
+  {
+    "num_qubits": 22,
+    "num_gates_initial": 22,
+    "cx_count_initial": 21,
+    "t_count": 0,
+    "depth_initial": 22,
+    "fingerprint": "canon:ac3c7acee5ab4d2b5694c51a34e8cd28fa3c32ac3c4dbfd7255b0d5730b254ca",
+    "orig_num_clbits": 44,
+    "orig_num_qubits": 22,
+    "orig_measure_count": 22,
+    "orig_num_ops_raw": 45,
+    "source_class": "qasmbench",
+    "family": "cat_state",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/cat_state_n22/cat_state_n22.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__cat_state_n22.qasm",
+    "bench_id": "B094"
+  },
+  {
+    "num_qubits": 23,
+    "num_gates_initial": 23,
+    "cx_count_initial": 22,
+    "t_count": 0,
+    "depth_initial": 23,
+    "fingerprint": "canon:f2fad9c4dcd5d74069f62afc1c4c4d5b63c4745ea65dde6eef50da72e5bbb68e",
+    "orig_num_clbits": 46,
+    "orig_num_qubits": 23,
+    "orig_measure_count": 23,
+    "orig_num_ops_raw": 47,
+    "source_class": "qasmbench",
+    "family": "ghz_state",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/ghz_state_n23/ghz_state_n23.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__ghz_state_n23.qasm",
+    "bench_id": "B095"
+  },
+  {
+    "num_qubits": 17,
+    "num_gates_initial": 95,
+    "cx_count_initial": 32,
+    "t_count": 0,
+    "depth_initial": 24,
+    "fingerprint": "canon:e3270831a8e94d61e8a53b26515fc939d2a59e822fa1023e621b00192a3d0e11",
+    "orig_num_clbits": 8,
+    "orig_num_qubits": 17,
+    "orig_measure_count": 8,
+    "orig_num_ops_raw": 103,
+    "source_class": "qasmbench",
+    "family": "qec9xz",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/qec9xz_n17/qec9xz_n17_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__qec9xz_n17_transpiled.qasm",
+    "bench_id": "B096"
+  },
+  {
+    "num_qubits": 18,
+    "num_gates_initial": 783,
+    "cx_count_initial": 306,
+    "t_count": 0,
+    "depth_initial": 133,
+    "fingerprint": "canon:fdd389490a67103247c011515d21dd17e8bac16c9217dbe388d84f219329b4ac",
+    "orig_num_clbits": 36,
+    "orig_num_qubits": 18,
+    "orig_measure_count": 18,
+    "orig_num_ops_raw": 802,
+    "source_class": "qasmbench",
+    "family": "qft",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/qft_n18/qft_n18.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__qft_n18.qasm",
+    "bench_id": "B097"
+  },
+  {
+    "num_qubits": 20,
+    "num_gates_initial": 321,
+    "cx_count_initial": 136,
+    "t_count": 140,
+    "depth_initial": 152,
+    "fingerprint": "canon:f920deaf2fae98d006a2b9cf6c9553df77a28aaa466c22567a16012b884ecd9b",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 20,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 45,
+    "source_class": "qasmbench",
+    "family": "qram",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/qram_n20/qram_n20.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__qram_n20.qasm",
+    "bench_id": "B098"
+  },
+  {
+    "num_qubits": 18,
+    "num_gates_initial": 330,
+    "cx_count_initial": 130,
+    "t_count": 0,
+    "depth_initial": 180,
+    "fingerprint": "canon:ae4e67a57153653f4f09945d7edd44baa34939ecb3778a5ae9a8c63b92f3a29a",
+    "orig_num_clbits": 9,
+    "orig_num_qubits": 18,
+    "orig_measure_count": 9,
+    "orig_num_ops_raw": 339,
+    "source_class": "qasmbench",
+    "family": "bigadder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/bigadder_n18/bigadder_n18_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__bigadder_n18_transpiled.qasm",
+    "bench_id": "B099"
+  },
+  {
+    "num_qubits": 19,
+    "num_gates_initial": 129,
+    "cx_count_initial": 18,
+    "t_count": 0,
+    "depth_initial": 24,
+    "fingerprint": "canon:9457b31fd9fcf1e78142da95bb077a2cfb1bf207fe8a413af7610d35376e0c6b",
+    "orig_num_clbits": 18,
+    "orig_num_qubits": 19,
+    "orig_measure_count": 18,
+    "orig_num_ops_raw": 149,
+    "source_class": "qasmbench",
+    "family": "bv",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/bv_n19/bv_n19_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__bv_n19_transpiled.qasm",
+    "bench_id": "B100"
+  },
+  {
+    "num_qubits": 22,
+    "num_gates_initial": 24,
+    "cx_count_initial": 21,
+    "t_count": 0,
+    "depth_initial": 24,
+    "fingerprint": "canon:eb9e718e9b3b62b86dd01e53e4823db95eb65cc75b087282ff3288086bfc87a8",
+    "orig_num_clbits": 44,
+    "orig_num_qubits": 22,
+    "orig_measure_count": 22,
+    "orig_num_ops_raw": 47,
+    "source_class": "qasmbench",
+    "family": "cat_state",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/cat_state_n22/cat_state_n22_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__cat_state_n22_transpiled.qasm",
+    "bench_id": "B101"
+  },
+  {
+    "num_qubits": 28,
+    "num_gates_initial": 424,
+    "cx_count_initial": 195,
+    "t_count": 168,
+    "depth_initial": 189,
+    "fingerprint": "canon:1fbde23bd00238b99209f64dc0acf3108ceb0fceb4b724305d4cecadc74b0536",
+    "orig_num_clbits": 56,
+    "orig_num_qubits": 28,
+    "orig_measure_count": 28,
+    "orig_num_ops_raw": 117,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/adder_n28/adder_n28.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__adder_n28.qasm",
+    "bench_id": "B102"
+  },
+  {
+    "num_qubits": 30,
+    "num_gates_initial": 78,
+    "cx_count_initial": 18,
+    "t_count": 0,
+    "depth_initial": 21,
+    "fingerprint": "canon:3b6dd7f972f3287b6c3b9b6bf728afc1d76000e1d43ecb7de9fa2744ec8403be",
+    "orig_num_clbits": 30,
+    "orig_num_qubits": 30,
+    "orig_measure_count": 29,
+    "orig_num_ops_raw": 109,
+    "source_class": "qasmbench",
+    "family": "bv",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/bv_n30/bv_n30.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__bv_n30.qasm",
+    "bench_id": "B103"
+  },
+  {
+    "num_qubits": 35,
+    "num_gates_initial": 35,
+    "cx_count_initial": 34,
+    "t_count": 0,
+    "depth_initial": 35,
+    "fingerprint": "canon:10b431b9bd87b593c9a6205ada69bd61b5291b78384e38a752c35adcdd5d2f1e",
+    "orig_num_clbits": 70,
+    "orig_num_qubits": 35,
+    "orig_measure_count": 35,
+    "orig_num_ops_raw": 71,
+    "source_class": "qasmbench",
+    "family": "cat",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/cat_n35/cat_n35.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__cat_n35.qasm",
+    "bench_id": "B104"
+  },
+  {
+    "num_qubits": 33,
+    "num_gates_initial": 874,
+    "cx_count_initial": 248,
+    "t_count": 0,
+    "depth_initial": 203,
+    "fingerprint": "canon:b66516178c1cb021ad6ccb007b769c3dc3947e7f7158827101bf6020a6a7af5b",
+    "orig_num_clbits": 66,
+    "orig_num_qubits": 33,
+    "orig_measure_count": 33,
+    "orig_num_ops_raw": 908,
+    "source_class": "qasmbench",
+    "family": "dnn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/dnn_n33/dnn_n33_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__dnn_n33_transpiled.qasm",
+    "bench_id": "B105"
+  },
+  {
+    "num_qubits": 40,
+    "num_gates_initial": 40,
+    "cx_count_initial": 39,
+    "t_count": 0,
+    "depth_initial": 40,
+    "fingerprint": "canon:a30c90c62a7ae21a54912cef4fa0e9462f9c8e46fe4c26f9ff04f24a12f8b608",
+    "orig_num_clbits": 80,
+    "orig_num_qubits": 40,
+    "orig_measure_count": 40,
+    "orig_num_ops_raw": 81,
+    "source_class": "qasmbench",
+    "family": "ghz",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/ghz_n40/ghz_n40.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__ghz_n40.qasm",
+    "bench_id": "B106"
+  },
+  {
+    "num_qubits": 26,
+    "num_gates_initial": 280,
+    "cx_count_initial": 50,
+    "t_count": 0,
+    "depth_initial": 15,
+    "fingerprint": "canon:ada67d30949d60b95a4fd39c28c94b207f0e9bf6fd78a500aacd1375f476714f",
+    "orig_num_clbits": 52,
+    "orig_num_qubits": 26,
+    "orig_measure_count": 26,
+    "orig_num_ops_raw": 307,
+    "source_class": "qasmbench",
+    "family": "ising",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/ising_n26/ising_n26.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__ising_n26.qasm",
+    "bench_id": "B107"
+  },
+  {
+    "num_qubits": 25,
+    "num_gates_initial": 342,
+    "cx_count_initial": 96,
+    "t_count": 0,
+    "depth_initial": 109,
+    "fingerprint": "canon:2c4c58f05440b3ef87bc5b337c05c6174a0bc4da98af0967c268b85cf2185194",
+    "orig_num_clbits": 1,
+    "orig_num_qubits": 25,
+    "orig_measure_count": 1,
+    "orig_num_ops_raw": 343,
+    "source_class": "qasmbench",
+    "family": "knn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/knn_n25/knn_n25_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__knn_n25_transpiled.qasm",
+    "bench_id": "B108"
+  },
+  {
+    "num_qubits": 29,
+    "num_gates_initial": 2059,
+    "cx_count_initial": 812,
+    "t_count": 0,
+    "depth_initial": 221,
+    "fingerprint": "canon:61c45f07225905bb5465c06d5fdd5851e8132810590ddaacad4be4278f0bd325",
+    "orig_num_clbits": 58,
+    "orig_num_qubits": 29,
+    "orig_measure_count": 29,
+    "orig_num_ops_raw": 2089,
+    "source_class": "qasmbench",
+    "family": "qft",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/qft_n29/qft_n29.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__qft_n29.qasm",
+    "bench_id": "B109"
+  },
+  {
+    "num_qubits": 39,
+    "num_gates_initial": 1036,
+    "cx_count_initial": 296,
+    "t_count": 0,
+    "depth_initial": 260,
+    "fingerprint": "canon:c8899ce6f2156694d98e7b48d51ee838b6984964103db17d981a6eaa08421d62",
+    "orig_num_clbits": 19,
+    "orig_num_qubits": 39,
+    "orig_measure_count": 19,
+    "orig_num_ops_raw": 1055,
+    "source_class": "qasmbench",
+    "family": "qugan",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/qugan_n39/qugan_n39_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__qugan_n39_transpiled.qasm",
+    "bench_id": "B110"
+  },
+  {
+    "num_qubits": 25,
+    "num_gates_initial": 366,
+    "cx_count_initial": 96,
+    "t_count": 0,
+    "depth_initial": 110,
+    "fingerprint": "canon:0c618cee4462f4236879f82b6eb388153d4bb7c18e5b1ec57c57d4b07d0f12ec",
+    "orig_num_clbits": 1,
+    "orig_num_qubits": 25,
+    "orig_measure_count": 1,
+    "orig_num_ops_raw": 367,
+    "source_class": "qasmbench",
+    "family": "swap_test",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/medium/swap_test_n25/swap_test_n25_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_medium__swap_test_n25_transpiled.qasm",
+    "bench_id": "B111"
+  },
+  {
+    "num_qubits": 64,
+    "num_gates_initial": 988,
+    "cx_count_initial": 455,
+    "t_count": 392,
+    "depth_initial": 369,
+    "fingerprint": "canon:df69870cd2ac8947873d86760127d45ac38958bcb2180590a9799dec2fece70d",
+    "orig_num_clbits": 128,
+    "orig_num_qubits": 64,
+    "orig_measure_count": 64,
+    "orig_num_ops_raw": 269,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/adder_n64/adder_n64.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__adder_n64.qasm",
+    "bench_id": "B112"
+  },
+  {
+    "num_qubits": 51,
+    "num_gates_initial": 1378,
+    "cx_count_initial": 392,
+    "t_count": 0,
+    "depth_initial": 293,
+    "fingerprint": "canon:f67c9e591f34b6a4d54878447e3fba6fef1b20971548b5aa4b9feafdcedab89d",
+    "orig_num_clbits": 102,
+    "orig_num_qubits": 51,
+    "orig_measure_count": 51,
+    "orig_num_ops_raw": 1430,
+    "source_class": "qasmbench",
+    "family": "dnn",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/dnn_n51/dnn_n51_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__dnn_n51_transpiled.qasm",
+    "bench_id": "B113"
+  },
+  {
+    "num_qubits": 42,
+    "num_gates_initial": 456,
+    "cx_count_initial": 82,
+    "t_count": 0,
+    "depth_initial": 15,
+    "fingerprint": "canon:70a04d09cb5edd3dd2b9f8eb3470617bb8a493cfa3bc97977410f0d1cc4e431b",
+    "orig_num_clbits": 84,
+    "orig_num_qubits": 42,
+    "orig_measure_count": 42,
+    "orig_num_ops_raw": 499,
+    "source_class": "qasmbench",
+    "family": "ising",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/ising_n42/ising_n42.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__ising_n42.qasm",
+    "bench_id": "B114"
+  },
+  {
+    "num_qubits": 45,
+    "num_gates_initial": 5981,
+    "cx_count_initial": 2574,
+    "t_count": 2646,
+    "depth_initial": 2397,
+    "fingerprint": "canon:5a510827b02a27ab06ffd7bc6ea5f94816432e1b691c69c73825d556b99a1dae",
+    "orig_num_clbits": 9,
+    "orig_num_qubits": 45,
+    "orig_measure_count": 9,
+    "orig_num_ops_raw": 698,
+    "source_class": "qasmbench",
+    "family": "multiplier",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/multiplier_n45/multiplier_n45.qasm",
+    "qasm_augmentation": "none",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__multiplier_n45.qasm",
+    "bench_id": "B115"
+  },
+  {
+    "num_qubits": 41,
+    "num_gates_initial": 606,
+    "cx_count_initial": 160,
+    "t_count": 0,
+    "depth_initial": 174,
+    "fingerprint": "canon:1e364c52154171abf9250fa78e345e0845e4f796eae8b4293cf7a0ce24c14774",
+    "orig_num_clbits": 1,
+    "orig_num_qubits": 41,
+    "orig_measure_count": 1,
+    "orig_num_ops_raw": 607,
+    "source_class": "qasmbench",
+    "family": "swap_test",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/swap_test_n41/swap_test_n41_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__swap_test_n41_transpiled.qasm",
+    "bench_id": "B116"
+  },
+  {
+    "num_qubits": 64,
+    "num_gates_initial": 1156,
+    "cx_count_initial": 455,
+    "t_count": 0,
+    "depth_initial": 461,
+    "fingerprint": "canon:61ceb2233644f6a3467ed45c52566ee21af05644b6e94a175ce56ff1ccbd8be6",
+    "orig_num_clbits": 128,
+    "orig_num_qubits": 64,
+    "orig_measure_count": 64,
+    "orig_num_ops_raw": 1221,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/adder_n64/adder_n64_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__adder_n64_transpiled.qasm",
+    "bench_id": "B117"
+  },
+  {
+    "num_qubits": 28,
+    "num_gates_initial": 496,
+    "cx_count_initial": 195,
+    "t_count": 0,
+    "depth_initial": 233,
+    "fingerprint": "canon:ddad278e1026fc8ec8b10b836d6dcd4758b0af49b29906bbe676619c06af5f47",
+    "orig_num_clbits": 56,
+    "orig_num_qubits": 28,
+    "orig_measure_count": 28,
+    "orig_num_ops_raw": 525,
+    "source_class": "qasmbench",
+    "family": "adder",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/large/adder_n28/adder_n28_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_large__adder_n28_transpiled.qasm",
+    "bench_id": "B118"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 53,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 23,
+    "fingerprint": "canon:43152768b043b031aa32a409974a66472df33b28852a447332a1d39875ce8fa3",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 57,
+    "source_class": "qasmbench",
+    "family": "bell",
+    "qasm_source_relpath": "runs/corpus_raw/qasmbench/small/bell_n4/bell_n4_transpiled.qasm",
+    "qasm_augmentation": "inline_sx_gate_hsh_s_h",
+    "suite_version": "qreach_suite_v1",
+    "qasm_file": "baselines/suite_qasms/qasmbench_small__bell_n4_transpiled.qasm",
+    "bench_id": "B119"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 90,
+    "cx_count_initial": 28,
+    "t_count": 0,
+    "depth_initial": 61,
+    "fingerprint": "canon:29bec4f6e8402ba4bcc87d306665865f8f802c97bce09a77ff3b25cab6ebbf87",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 90,
+    "source_class": "repo_local",
+    "family": "0010_e39_grover_4_95f6bf516e8a",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0010_e39_grover_4_95f6bf516e8a.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0010_e39_grover_4_95f6bf516e8a.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B120"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 1059,
+    "cx_count_initial": 95,
+    "t_count": 0,
+    "depth_initial": 581,
+    "fingerprint": "canon:3e23f27e59fa5508f88446f0df2f92c1011b1d6315892867c3f9b0d0af00ddc7",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 1059,
+    "source_class": "repo_local",
+    "family": "0012_e39_haar_4_fd553fd37de3",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0012_e39_haar_4_fd553fd37de3.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0012_e39_haar_4_fd553fd37de3.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B121"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 1059,
+    "cx_count_initial": 95,
+    "t_count": 0,
+    "depth_initial": 581,
+    "fingerprint": "canon:d10bbd5c9db3a7dd85ba03f024743b7f177110376a97360f7d5395c76f2d2ac2",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 1059,
+    "source_class": "repo_local",
+    "family": "0013_e39_haar_4_65e46f880d48",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0013_e39_haar_4_65e46f880d48.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0013_e39_haar_4_65e46f880d48.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B122"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 1059,
+    "cx_count_initial": 95,
+    "t_count": 0,
+    "depth_initial": 581,
+    "fingerprint": "canon:ca2cfe971b8cc82d0025ef07eb0344d5addb13c355c732181c98d4d34daeb232",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 1059,
+    "source_class": "repo_local",
+    "family": "0014_e39_haar_4_9cbc5515ccef",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0014_e39_haar_4_9cbc5515ccef.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0014_e39_haar_4_9cbc5515ccef.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B123"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 54,
+    "cx_count_initial": 6,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:495cfeba5ff26869b918c6241508beb14e6e976c044528ab59f4e9a67fa396eb",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 54,
+    "source_class": "repo_local",
+    "family": "0019_e39_hardware_eff_4_1b0b97e1db67",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0019_e39_hardware_eff_4_1b0b97e1db67.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0019_e39_hardware_eff_4_1b0b97e1db67.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B124"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 15,
+    "cx_count_initial": 0,
+    "t_count": 0,
+    "depth_initial": 4,
+    "fingerprint": "canon:479d0a97eaead0e092078904c641dcdc43898d36d0e2c7bcd963fa7e49c4f1f6",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 15,
+    "source_class": "repo_local",
+    "family": "0027_e39_iqp_4_4ef02010c376",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0027_e39_iqp_4_4ef02010c376.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0027_e39_iqp_4_4ef02010c376.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B125"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 29,
+    "cx_count_initial": 4,
+    "t_count": 0,
+    "depth_initial": 13,
+    "fingerprint": "canon:c9fd4104e2b2b48ddd24497edcc7df7f2e3bada6679eb02995272a4499bb202a",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 29,
+    "source_class": "repo_local",
+    "family": "0028_e39_iqp_4_881bf85de4fc",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0028_e39_iqp_4_881bf85de4fc.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0028_e39_iqp_4_881bf85de4fc.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B126"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 11,
+    "cx_count_initial": 1,
+    "t_count": 0,
+    "depth_initial": 5,
+    "fingerprint": "canon:57c542d6a4d9ef0f054c09d7a8d3b483f738b4fd1677783e941ae31da6c3a366",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 11,
+    "source_class": "repo_local",
+    "family": "0030_e39_bv_3_4c405ac711fb",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0030_e39_bv_3_4c405ac711fb.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0030_e39_bv_3_4c405ac711fb.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B127"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 13,
+    "cx_count_initial": 3,
+    "t_count": 0,
+    "depth_initial": 7,
+    "fingerprint": "canon:0619f3d7b8e206f8af1468458dfe6e878c9393f6c7118306381e3114920e75cd",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 13,
+    "source_class": "repo_local",
+    "family": "0033_e39_bv_3_c8aad8d46fc8",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0033_e39_bv_3_c8aad8d46fc8.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0033_e39_bv_3_c8aad8d46fc8.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B128"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 174,
+    "cx_count_initial": 12,
+    "t_count": 0,
+    "depth_initial": 82,
+    "fingerprint": "canon:d78a92f0a7f3dfd860304dbadd4117ab47eaa7957f1bf93d19afbb9d4fedce98",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 174,
+    "source_class": "repo_local",
+    "family": "0048_e39_qaoa_line_4_e7729a9d88ec",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0048_e39_qaoa_line_4_e7729a9d88ec.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0048_e39_qaoa_line_4_e7729a9d88ec.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B129"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 174,
+    "cx_count_initial": 12,
+    "t_count": 0,
+    "depth_initial": 82,
+    "fingerprint": "canon:d7868cf273ee59aca753f63b4bdae4468cd1b266bdc5b5f1bf6c2db7df529361",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 174,
+    "source_class": "repo_local",
+    "family": "0049_e39_qaoa_line_4_67922bb5a40c",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0049_e39_qaoa_line_4_67922bb5a40c.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0049_e39_qaoa_line_4_67922bb5a40c.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B130"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 174,
+    "cx_count_initial": 12,
+    "t_count": 0,
+    "depth_initial": 82,
+    "fingerprint": "canon:dca4341c1c982710052186192d80b36ec92a34df78415ebeedf9b44bb8bebc51",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 174,
+    "source_class": "repo_local",
+    "family": "0052_e39_qaoa_line_4_ed6acf434e92",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0052_e39_qaoa_line_4_ed6acf434e92.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0052_e39_qaoa_line_4_ed6acf434e92.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B131"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 14,
+    "cx_count_initial": 2,
+    "t_count": 0,
+    "depth_initial": 6,
+    "fingerprint": "canon:5f6dba1476d80edb617226f1b3e0008716a69e374ac5abb09b382cbc97f7fb45",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 14,
+    "source_class": "repo_local",
+    "family": "0042_e39_bv_4_6939fbbe72fd",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0042_e39_bv_4_6939fbbe72fd.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0042_e39_bv_4_6939fbbe72fd.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B132"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 14,
+    "cx_count_initial": 2,
+    "t_count": 0,
+    "depth_initial": 6,
+    "fingerprint": "canon:b48a9caaec93b63787e16708426405de2a994101bca94646dc0d35af3672f28d",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 14,
+    "source_class": "repo_local",
+    "family": "0043_e39_bv_4_92826c76249a",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0043_e39_bv_4_92826c76249a.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0043_e39_bv_4_92826c76249a.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B133"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 15,
+    "cx_count_initial": 3,
+    "t_count": 0,
+    "depth_initial": 7,
+    "fingerprint": "canon:b45149be397710ccba7ab9ea16179db5e7ea62f1c90497303020c639ed7adb9c",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 15,
+    "source_class": "repo_local",
+    "family": "0044_e39_bv_4_557e50e7d273",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0044_e39_bv_4_557e50e7d273.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0044_e39_bv_4_557e50e7d273.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B134"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 950,
+    "cx_count_initial": 342,
+    "t_count": 0,
+    "depth_initial": 638,
+    "fingerprint": "canon:ddd606c6693cd87961c6da84f7b3bb5cbd453c5166ce9e542a4d46267b89ae56",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 950,
+    "source_class": "repo_local",
+    "family": "0055_e39_qwalk_4_205823bbdc93",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0055_e39_qwalk_4_205823bbdc93.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0055_e39_qwalk_4_205823bbdc93.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B135"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 950,
+    "cx_count_initial": 342,
+    "t_count": 0,
+    "depth_initial": 638,
+    "fingerprint": "canon:fb1ff4367b1b857f02c514b50265aca877432b6f544f824d68da10dda9f27196",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 950,
+    "source_class": "repo_local",
+    "family": "0058_e39_qwalk_4_1d88d468806d",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0058_e39_qwalk_4_1d88d468806d.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0058_e39_qwalk_4_1d88d468806d.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B136"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 5,
+    "cx_count_initial": 4,
+    "t_count": 0,
+    "depth_initial": 5,
+    "fingerprint": "canon:8764a8136f86314807d49e36754bbba24e2a56642effa86ece4bd111c654503e",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 5,
+    "source_class": "repo_local",
+    "family": "ghz",
+    "qasm_source_relpath": "data/benchmarks/mqt_panel/instances/ghz_n5.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/mqt_panel__ghz_n5.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B137"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 40,
+    "cx_count_initial": 40,
+    "t_count": 0,
+    "depth_initial": 22,
+    "fingerprint": "canon:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 40,
+    "source_class": "repo_local",
+    "family": "0004_e39_cnot_chain_6_47af6617602d",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0004_e39_cnot_chain_6_47af6617602d.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0004_e39_cnot_chain_6_47af6617602d.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B138"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 464,
+    "cx_count_initial": 168,
+    "t_count": 0,
+    "depth_initial": 307,
+    "fingerprint": "canon:ee58c53fd66cd15db12dccb96ded8054e368b56673598ed426bc90b028539b42",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 464,
+    "source_class": "repo_local",
+    "family": "0008_e39_grover_6_406b5ca28320",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0008_e39_grover_6_406b5ca28320.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0008_e39_grover_6_406b5ca28320.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B139"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 464,
+    "cx_count_initial": 168,
+    "t_count": 0,
+    "depth_initial": 307,
+    "fingerprint": "canon:0d890c65ef89d7d225a4b7fc531cf3561910d852d62364f4126648666f4acd0e",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 464,
+    "source_class": "repo_local",
+    "family": "0009_e39_grover_6_f03e4e03815e",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0009_e39_grover_6_f03e4e03815e.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0009_e39_grover_6_f03e4e03815e.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B140"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 468,
+    "cx_count_initial": 168,
+    "t_count": 0,
+    "depth_initial": 307,
+    "fingerprint": "canon:a3d9bd2794823724ac7e6a62585a5fc5ed1b6cccf88d9927493fcaed01d433fe",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 468,
+    "source_class": "repo_local",
+    "family": "0011_e39_grover_6_8c3630b63780",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0011_e39_grover_6_8c3630b63780.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0011_e39_grover_6_8c3630b63780.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B141"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 82,
+    "cx_count_initial": 10,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:c523db215cf725ede2747da122d3dc4d67ce5a429d29beaf145812580bbe193c",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 82,
+    "source_class": "repo_local",
+    "family": "0018_e39_hardware_eff_6_6448b78878bb",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0018_e39_hardware_eff_6_6448b78878bb.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0018_e39_hardware_eff_6_6448b78878bb.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B142"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 82,
+    "cx_count_initial": 10,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:354fb29ebe2e762fdadb8b6856faa9cc19e72752d99ce2a2bbf0c604e6647937",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 82,
+    "source_class": "repo_local",
+    "family": "0020_e39_hardware_eff_6_0319f8d24eda",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0020_e39_hardware_eff_6_0319f8d24eda.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0020_e39_hardware_eff_6_0319f8d24eda.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B143"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 46,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 19,
+    "fingerprint": "canon:35ceef0afe0dadf88e44da417c9df78213d4281639f6c9a3b960852b0d2dbb8c",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 46,
+    "source_class": "repo_local",
+    "family": "0022_e39_iqp_6_ae447a4eb656",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0022_e39_iqp_6_ae447a4eb656.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0022_e39_iqp_6_ae447a4eb656.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B144"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 41,
+    "cx_count_initial": 6,
+    "t_count": 0,
+    "depth_initial": 14,
+    "fingerprint": "canon:f5bbb84f7b5f1672dac8308a3954829a2a9b2adf240fa07777f39fedc054742f",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 41,
+    "source_class": "repo_local",
+    "family": "0024_e39_iqp_6_4eae831bf780",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0024_e39_iqp_6_4eae831bf780.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0024_e39_iqp_6_4eae831bf780.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B145"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 48,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 14,
+    "fingerprint": "canon:9c22d3952721c43a6f4318fda6a61011bf88d423af4576b980acd1f1aa72c0ae",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 48,
+    "source_class": "repo_local",
+    "family": "0026_e39_iqp_6_375db1d63c3d",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0026_e39_iqp_6_375db1d63c3d.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0026_e39_iqp_6_375db1d63c3d.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B146"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 16,
+    "cx_count_initial": 2,
+    "t_count": 0,
+    "depth_initial": 6,
+    "fingerprint": "canon:833ab9a3bf61597e10c6b67fa7bfec169a62130f9c0a67760bed6e53683a2cca",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 16,
+    "source_class": "repo_local",
+    "family": "0037_e39_bv_5_e929a51a254d",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0037_e39_bv_5_e929a51a254d.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0037_e39_bv_5_e929a51a254d.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B147"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 18,
+    "cx_count_initial": 4,
+    "t_count": 0,
+    "depth_initial": 8,
+    "fingerprint": "canon:fefa79e2a9bd82f785e0b7cf4729baa9fe8bafe4d32b849656e2c7b70f449703",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 18,
+    "source_class": "repo_local",
+    "family": "0039_e39_bv_5_88ec51aae092",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0039_e39_bv_5_88ec51aae092.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0039_e39_bv_5_88ec51aae092.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B148"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 272,
+    "cx_count_initial": 20,
+    "t_count": 0,
+    "depth_initial": 104,
+    "fingerprint": "canon:332081f5ed7e85087f59d56ea78c8cf03f97ea9d44c0f10fb82f6456f5942474",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 272,
+    "source_class": "repo_local",
+    "family": "0050_e39_qaoa_line_6_61d1e7ce8c81",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0050_e39_qaoa_line_6_61d1e7ce8c81.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0050_e39_qaoa_line_6_61d1e7ce8c81.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B149"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 94,
+    "cx_count_initial": 40,
+    "t_count": 0,
+    "depth_initial": 50,
+    "fingerprint": "canon:66585f55cf982ae2d0a7c63d4429020660f8c304d2f4eb21f2c49bd5cac871f6",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 94,
+    "source_class": "repo_local",
+    "family": "0001_e39_adder_6_a960e9c7c2f2",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0001_e39_adder_6_a960e9c7c2f2.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0001_e39_adder_6_a960e9c7c2f2.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B150"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 18,
+    "cx_count_initial": 2,
+    "t_count": 0,
+    "depth_initial": 6,
+    "fingerprint": "canon:6ea084b7d3dd28dacab119b5ec90f5d7caabf67605208b886c2bd8c78c66591e",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 18,
+    "source_class": "repo_local",
+    "family": "0031_e39_bv_6_b0a1ea185f0b",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0031_e39_bv_6_b0a1ea185f0b.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0031_e39_bv_6_b0a1ea185f0b.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B151"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 19,
+    "cx_count_initial": 3,
+    "t_count": 0,
+    "depth_initial": 7,
+    "fingerprint": "canon:8578abc2269ac11c07c74609db9d34771d872d9e2bda941afc0a27f3df2dbcbd",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 19,
+    "source_class": "repo_local",
+    "family": "0036_e39_bv_6_209539c86035",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0036_e39_bv_6_209539c86035.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0036_e39_bv_6_209539c86035.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B152"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 8,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 8,
+    "fingerprint": "canon:894e31a0e44570a74a9b2ad7fd088c52c1e6b7bcdfa30de673c41b2bef1b2146",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 8,
+    "source_class": "repo_local",
+    "family": "0005_e39_ghz_8_6ee6a73cfbec",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0005_e39_ghz_8_6ee6a73cfbec.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0005_e39_ghz_8_6ee6a73cfbec.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B153"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 1136,
+    "cx_count_initial": 440,
+    "t_count": 0,
+    "depth_initial": 761,
+    "fingerprint": "canon:9fa7b25c8c052b4f8cf3aec84d49e230bf134e901d07e1eac0429b215b5d0d72",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 1136,
+    "source_class": "repo_local",
+    "family": "0006_e39_grover_8_88d223ad0980",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0006_e39_grover_8_88d223ad0980.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0006_e39_grover_8_88d223ad0980.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B154"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 1132,
+    "cx_count_initial": 440,
+    "t_count": 0,
+    "depth_initial": 760,
+    "fingerprint": "canon:748718b838f3d42ef353be79c61ce0e9055c1fba46d1e18117e1019b110ec846",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 1132,
+    "source_class": "repo_local",
+    "family": "0007_e39_grover_8_0b71d0b5d7a5",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0007_e39_grover_8_0b71d0b5d7a5.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0007_e39_grover_8_0b71d0b5d7a5.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B155"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 110,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:cdcc09f00b5cb48d79d80edc999eb9f21debf61ce39fc5c8fabd448dda393883",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 110,
+    "source_class": "repo_local",
+    "family": "0015_e39_hardware_eff_8_4ccf9035c72e",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0015_e39_hardware_eff_8_4ccf9035c72e.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0015_e39_hardware_eff_8_4ccf9035c72e.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B156"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 110,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:a8da916134a2f6a0d635a20343c7fdfbf5d1466befbe8a39d4ad5ac78b0708cc",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 110,
+    "source_class": "repo_local",
+    "family": "0016_e39_hardware_eff_8_5e5c8e417694",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0016_e39_hardware_eff_8_5e5c8e417694.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0016_e39_hardware_eff_8_5e5c8e417694.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B157"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 110,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:40ce398c09da652963360fe6e301fc2e2b18f066d76ed38dcfc8de1541f2bd87",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 110,
+    "source_class": "repo_local",
+    "family": "0017_e39_hardware_eff_8_56691723b4a4",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0017_e39_hardware_eff_8_56691723b4a4.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0017_e39_hardware_eff_8_56691723b4a4.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B158"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 110,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 16,
+    "fingerprint": "canon:52e12144e74dcfbf5964e94fea8587427f69adb75062340ea730c47c005b9459",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 110,
+    "source_class": "repo_local",
+    "family": "0021_e39_hardware_eff_8_a868f82df36d",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0021_e39_hardware_eff_8_a868f82df36d.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0021_e39_hardware_eff_8_a868f82df36d.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B159"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 73,
+    "cx_count_initial": 14,
+    "t_count": 0,
+    "depth_initial": 27,
+    "fingerprint": "canon:1ba69e20634df9378eda904a2bc6e1e3cf4e6ed9b050ebd9960f2dd46d7f1577",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 73,
+    "source_class": "repo_local",
+    "family": "0023_e39_iqp_8_3bc5d0a8dc0d",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0023_e39_iqp_8_3bc5d0a8dc0d.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0023_e39_iqp_8_3bc5d0a8dc0d.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B160"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 55,
+    "cx_count_initial": 7,
+    "t_count": 0,
+    "depth_initial": 14,
+    "fingerprint": "canon:565f25c4261e197f7b7e2ebc59b92f703181d64b4968023a24912764cd7ec798",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 55,
+    "source_class": "repo_local",
+    "family": "0025_e39_iqp_8_2526a2bd8bb7",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0025_e39_iqp_8_2526a2bd8bb7.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0025_e39_iqp_8_2526a2bd8bb7.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B161"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 64,
+    "cx_count_initial": 11,
+    "t_count": 0,
+    "depth_initial": 18,
+    "fingerprint": "canon:d4f54b2d3e780fdccf54557aefdc5d7ab66328fb7dc041aa07e4dbb44e151149",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 64,
+    "source_class": "repo_local",
+    "family": "0029_e39_iqp_8_809905ef420e",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0029_e39_iqp_8_809905ef420e.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0029_e39_iqp_8_809905ef420e.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B162"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 23,
+    "cx_count_initial": 5,
+    "t_count": 0,
+    "depth_initial": 9,
+    "fingerprint": "canon:467592c75a2a32046a59223cc422faa9e6251b583154d7a2e5d74928e292e029",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 23,
+    "source_class": "repo_local",
+    "family": "0034_e39_bv_7_68f28e824784",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0034_e39_bv_7_68f28e824784.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0034_e39_bv_7_68f28e824784.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B163"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 20,
+    "cx_count_initial": 2,
+    "t_count": 0,
+    "depth_initial": 6,
+    "fingerprint": "canon:0d24637d2f9dba388846be52418c3ec0bcbab7de66140a2bdbbfb32dc3bbd48e",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 20,
+    "source_class": "repo_local",
+    "family": "0035_e39_bv_7_947c4ca56515",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0035_e39_bv_7_947c4ca56515.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0035_e39_bv_7_947c4ca56515.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B164"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 25,
+    "cx_count_initial": 5,
+    "t_count": 0,
+    "depth_initial": 9,
+    "fingerprint": "canon:55441490ee1621db895987b7e16df944e0715db18167b92f519b3167236d54b4",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 25,
+    "source_class": "repo_local",
+    "family": "0032_e39_bv_8_f2e2878f3b19",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0032_e39_bv_8_f2e2878f3b19.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0032_e39_bv_8_f2e2878f3b19.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B165"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 24,
+    "cx_count_initial": 4,
+    "t_count": 0,
+    "depth_initial": 8,
+    "fingerprint": "canon:9aede1f66a2932b79e5865bedae56c0c7befd8e2a1a46dc4968bbd493942f480",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 24,
+    "source_class": "repo_local",
+    "family": "0045_e39_bv_8_f33ae9261af3",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0045_e39_bv_8_f33ae9261af3.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0045_e39_bv_8_f33ae9261af3.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B166"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 23,
+    "cx_count_initial": 3,
+    "t_count": 0,
+    "depth_initial": 7,
+    "fingerprint": "canon:6b72a0f182803944fc8683ff88ef7c672c301d828f8279fa8cdb6fbd485867f4",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 23,
+    "source_class": "repo_local",
+    "family": "0046_e39_bv_8_a50ca1a55c89",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0046_e39_bv_8_a50ca1a55c89.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0046_e39_bv_8_a50ca1a55c89.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B167"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 10,
+    "cx_count_initial": 8,
+    "t_count": 0,
+    "depth_initial": 10,
+    "fingerprint": "canon:f5feb741e2d8916b1077365ad39a98efd457ece52c2ab8b8b75b7a390d69d8ad",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 10,
+    "source_class": "repo_local",
+    "family": "0072_e39_surface_code_8_a833c7851b21",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0072_e39_surface_code_8_a833c7851b21.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0072_e39_surface_code_8_a833c7851b21.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B168"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 11,
+    "cx_count_initial": 8,
+    "t_count": 0,
+    "depth_initial": 10,
+    "fingerprint": "canon:68ab7f3e4a6e0d1e8955a0630d4bc0c353a03efde646d8be7350790d115bab70",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 11,
+    "source_class": "repo_local",
+    "family": "0074_e39_surface_code_8_ee09f34691da",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0074_e39_surface_code_8_ee09f34691da.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0074_e39_surface_code_8_ee09f34691da.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B169"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 144,
+    "cx_count_initial": 60,
+    "t_count": 0,
+    "depth_initial": 67,
+    "fingerprint": "canon:49266b3234b2166403fff21696291a1006c287ced6fa6e6cd1ea3f5c988d6ed8",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 144,
+    "source_class": "repo_local",
+    "family": "0002_e39_adder_8_ca5360735bf6",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0002_e39_adder_8_ca5360735bf6.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0002_e39_adder_8_ca5360735bf6.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B170"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 144,
+    "cx_count_initial": 60,
+    "t_count": 0,
+    "depth_initial": 67,
+    "fingerprint": "canon:406e077faa720a7dcfed4fe99de6d59bb190c96e03fc519dd605a56d67505be2",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 144,
+    "source_class": "repo_local",
+    "family": "0003_e39_adder_8_edbcf1375865",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0003_e39_adder_8_edbcf1375865.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0003_e39_adder_8_edbcf1375865.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B171"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 10,
+    "cx_count_initial": 9,
+    "t_count": 0,
+    "depth_initial": 10,
+    "fingerprint": "canon:307ea195fd046301cd4bbb318c5bec23ca8245ae03f3acc9808676a3a0edf7a7",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 10,
+    "source_class": "repo_local",
+    "family": "ghz",
+    "qasm_source_relpath": "data/benchmarks/mqt_panel/instances/ghz_n10.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/mqt_panel__ghz_n10.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B172"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 8,
+    "cx_count_initial": 0,
+    "t_count": 0,
+    "depth_initial": 2,
+    "fingerprint": "canon:01490ca4af8b097cf9b9b12492e4c35efbef2820fe4d937811055f23802b4fcb",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 8,
+    "source_class": "repo_local",
+    "family": "0100_e44_neutral_exposure_003_c48ea7d9c36b",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0100_e44_neutral_exposure_003_c48ea7d9c36b.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0100_e44_neutral_exposure_003_c48ea7d9c36b.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B173"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 46,
+    "cx_count_initial": 3,
+    "t_count": 0,
+    "depth_initial": 9,
+    "fingerprint": "canon:2f5b6e4d0cdff73f39cd5612cb3b991abc3350f46fab1d0b38f0a0bbd6fdee2d",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 46,
+    "source_class": "repo_local",
+    "family": "0070_e39_clifford_6_d0ccf145acbe",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0070_e39_clifford_6_d0ccf145acbe.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0070_e39_clifford_6_d0ccf145acbe.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B174"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 370,
+    "cx_count_initial": 28,
+    "t_count": 0,
+    "depth_initial": 126,
+    "fingerprint": "canon:078580e18d2a7ba4bf0c8489813ac934f3515793c724e992b7fdcd365df834b9",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 370,
+    "source_class": "repo_local",
+    "family": "0047_e39_qaoa_line_8_4a30d8975576",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0047_e39_qaoa_line_8_4a30d8975576.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0047_e39_qaoa_line_8_4a30d8975576.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B175"
+  },
+  {
+    "num_qubits": 9,
+    "num_gates_initial": 13,
+    "cx_count_initial": 8,
+    "t_count": 0,
+    "depth_initial": 10,
+    "fingerprint": "canon:07c797c9cb537c3a4a203a1844116dfafa3d2fd84fa5b6f3ce2fbc8d7635e17b",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 9,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 13,
+    "source_class": "repo_local",
+    "family": "0076_e39_surface_code_8_0b4a3d0d3159",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0076_e39_surface_code_8_0b4a3d0d3159.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0076_e39_surface_code_8_0b4a3d0d3159.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B176"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 4,
+    "cx_count_initial": 0,
+    "t_count": 0,
+    "depth_initial": 1,
+    "fingerprint": "canon:06f0a84807bce35cfa980ea28ecbb6405cbf9baeac50e2cd8c17277c9b907054",
+    "orig_num_clbits": 4,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 4,
+    "orig_num_ops_raw": 8,
+    "source_class": "repo_local",
+    "family": "qrng",
+    "qasm_source_relpath": "data/benchmarks/qasmbench_panel/instances/qrng_n4.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/qasmbench_panel__qrng_n4.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B177"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 334,
+    "cx_count_initial": 10,
+    "t_count": 0,
+    "depth_initial": 61,
+    "fingerprint": "canon:33aa974c42e91e32d0f03ead0d8f4bc0a94afe9e79b79d5bcd41db4cd72c10c9",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 334,
+    "source_class": "repo_local",
+    "family": "0092_e39_vqe_twolocal_6_f2d33ae03130",
+    "qasm_source_relpath": "data/benchmarks/development_grid_qasm/instances/0092_e39_vqe_twolocal_6_f2d33ae03130.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/development_grid_qasm__0092_e39_vqe_twolocal_6_f2d33ae03130.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B178"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 32,
+    "cx_count_initial": 8,
+    "t_count": 0,
+    "depth_initial": 9,
+    "fingerprint": "canon:2cecbe03443aa4539b2569b4e9407c7482664084074ce869da091b3453f77a7a",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 32,
+    "source_class": "repo_local",
+    "family": "graphstate",
+    "qasm_source_relpath": "data/benchmarks/mqt_panel/instances/graphstate_n8.qasm",
+    "qasm_augmentation": "none",
+    "qasm_file": "baselines/suite_qasms/local/mqt_panel__graphstate_n8.qasm",
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B179"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 116,
+    "cx_count_initial": 45,
+    "t_count": 23,
+    "depth_initial": 66,
+    "fingerprint": "canon:993a4b060025c7437522d43e248dc33f365a3fc8119c9086832a069f81ba2c21",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 116,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_000.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "target_gates": 116,
+      "seed": 1000
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B180"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 242,
+    "cx_count_initial": 78,
+    "t_count": 39,
+    "depth_initial": 107,
+    "fingerprint": "canon:47c76682b722daf2118d787a5fc6a10983aabd1d13f87cd6660e3fd3ea142e93",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 242,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_001.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 5,
+      "target_gates": 242,
+      "seed": 1001
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B181"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 188,
+    "cx_count_initial": 78,
+    "t_count": 30,
+    "depth_initial": 82,
+    "fingerprint": "canon:e77723199294609bef24f60acad111692d9689fa9c6d5c3e2b9efee223bf498a",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 188,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_002.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "target_gates": 188,
+      "seed": 1002
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B182"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 133,
+    "cx_count_initial": 40,
+    "t_count": 27,
+    "depth_initial": 47,
+    "fingerprint": "canon:81c6f058ca56dcaaf70f7d6b6a5c8adfcf7318dd30be2433e9d31a73c29c18d9",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 133,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_003.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 7,
+      "target_gates": 133,
+      "seed": 1003
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B183"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 210,
+    "cx_count_initial": 67,
+    "t_count": 46,
+    "depth_initial": 54,
+    "fingerprint": "canon:2fd98928ef332d50bb3871de5004e8ca4f61921bb72c5d6d8b559ead9d810741",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 210,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_004.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "target_gates": 210,
+      "seed": 1004
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B184"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 157,
+    "cx_count_initial": 52,
+    "t_count": 31,
+    "depth_initial": 38,
+    "fingerprint": "canon:fcf95d666d9ae77f9c35c93dd8d23a2114232e19b13e7db6246ea2f1e33065aa",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 157,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_005.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "target_gates": 157,
+      "seed": 1005
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B185"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 173,
+    "cx_count_initial": 70,
+    "t_count": 31,
+    "depth_initial": 39,
+    "fingerprint": "canon:2a786ee95f602f4c233ac147dc301e6c79f2eb6728342c46a7764e3b541f181a",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 173,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_006.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "target_gates": 173,
+      "seed": 1006
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B186"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 89,
+    "cx_count_initial": 36,
+    "t_count": 17,
+    "depth_initial": 19,
+    "fingerprint": "canon:4da70c9288bbde166416a877b16a94cd0fa05c83c97429d4a4a5adb2aa2197fc",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 89,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_007.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "target_gates": 89,
+      "seed": 1007
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B187"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 144,
+    "cx_count_initial": 49,
+    "t_count": 20,
+    "depth_initial": 75,
+    "fingerprint": "canon:e7b2f2128c5bdb62bb0c38960545bce614701fea76eb956f26f0b99b02fbcf4b",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 144,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_008.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "target_gates": 144,
+      "seed": 1008
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B188"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 211,
+    "cx_count_initial": 84,
+    "t_count": 39,
+    "depth_initial": 99,
+    "fingerprint": "canon:e8d4e544133f5767e26d083887ce56f5ee9f3d93808af89d3fd7b4e0f0caa27c",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 211,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_009.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 5,
+      "target_gates": 211,
+      "seed": 1009
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B189"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 204,
+    "cx_count_initial": 86,
+    "t_count": 42,
+    "depth_initial": 92,
+    "fingerprint": "canon:dbe9c0cbea85b30238889854f9747758dcc6ea7ded72a35356ca3b0f0feb78e1",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 204,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_010.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "target_gates": 204,
+      "seed": 1010
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B190"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 131,
+    "cx_count_initial": 44,
+    "t_count": 30,
+    "depth_initial": 47,
+    "fingerprint": "canon:d5df5cfb2c985fd708dc39c8b0da4d38dda2fe3f0164b9e474b04d890e76aed1",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 131,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_011.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 7,
+      "target_gates": 131,
+      "seed": 1011
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B191"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 213,
+    "cx_count_initial": 89,
+    "t_count": 31,
+    "depth_initial": 67,
+    "fingerprint": "canon:7cd72fc2b2ec7ac6afe7cbc704a3965612674f21e8ea9adb04920c37af6d0284",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 213,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_012.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "target_gates": 213,
+      "seed": 1012
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B192"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 105,
+    "cx_count_initial": 44,
+    "t_count": 18,
+    "depth_initial": 31,
+    "fingerprint": "canon:c99f500fd344ddb06fb0dec68020f2d26d990d92c170cb4b65f931712abb9894",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 105,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_013.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "target_gates": 105,
+      "seed": 1013
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B193"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 186,
+    "cx_count_initial": 71,
+    "t_count": 39,
+    "depth_initial": 42,
+    "fingerprint": "canon:77cecb976bc9f3f92bd064f2f34bdde31509974a4eb67aa06f1a07824da03632",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 186,
+    "source_class": "synthetic",
+    "family": "random_clifford_t",
+    "qasm_file": "baselines/suite_qasms/synth_random_clifford_t_014.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "target_gates": 186,
+      "seed": 1014
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B194"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 117,
+    "cx_count_initial": 64,
+    "t_count": 0,
+    "depth_initial": 72,
+    "fingerprint": "canon:10c764d02a797e562b381cbffdae21b641bfb1c1a7cbb73c03411eb2afea8e94",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 117,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_015.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "seed": 2000
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B195"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 83,
+    "cx_count_initial": 35,
+    "t_count": 0,
+    "depth_initial": 32,
+    "fingerprint": "canon:696f163eb02772495a6eb61482e38aeebdcdb02078f123db9df9c3ac1a39d113",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 83,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_016.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 7,
+      "seed": 2001
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B196"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 215,
+    "cx_count_initial": 99,
+    "t_count": 0,
+    "depth_initial": 56,
+    "fingerprint": "canon:2e3cbcef6f4e0e47673dabbd85d0030ed1dc7e933d3159bf24556cfb35f9b778",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 215,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_017.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "seed": 2002
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B197"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 207,
+    "cx_count_initial": 109,
+    "t_count": 0,
+    "depth_initial": 109,
+    "fingerprint": "canon:04b7897ea9458898f1a4e1000736fb36aa9d4dce7a549538d0428ed4ab0afba2",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 207,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_018.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 5,
+      "seed": 2003
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B198"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 193,
+    "cx_count_initial": 112,
+    "t_count": 0,
+    "depth_initial": 76,
+    "fingerprint": "canon:b5fdc29cba976d4a5cc9b825127bccc8a80e819bf8e4a8d8d636cc2b4dc1429f",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 193,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_019.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "seed": 2004
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B199"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 129,
+    "cx_count_initial": 56,
+    "t_count": 0,
+    "depth_initial": 26,
+    "fingerprint": "canon:f11e316705542370fa7e9ae24239bb259e666f3112c3190eb8b90ebaeb81fde4",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 129,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_020.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "seed": 2005
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B200"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 104,
+    "cx_count_initial": 49,
+    "t_count": 0,
+    "depth_initial": 46,
+    "fingerprint": "canon:0eacced4b493ca12e68dcf25b1d5e051b1f7b53a44f37ab38adebab31436fe85",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 104,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_021.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "seed": 2006
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B201"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 142,
+    "cx_count_initial": 76,
+    "t_count": 0,
+    "depth_initial": 40,
+    "fingerprint": "canon:258f75a33308b29ad1300935beff5e9a3485c01b4360e08875775c128ec59831",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 142,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_022.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "seed": 2007
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B202"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 187,
+    "cx_count_initial": 102,
+    "t_count": 0,
+    "depth_initial": 121,
+    "fingerprint": "canon:0676a3f27b30e07162878c2a8310499bc869e799876e700d0a0ba2da4c7147d0",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 187,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_023.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "seed": 2008
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B203"
+  },
+  {
+    "num_qubits": 7,
+    "num_gates_initial": 224,
+    "cx_count_initial": 129,
+    "t_count": 0,
+    "depth_initial": 99,
+    "fingerprint": "canon:23658ab09531d0129019938f972dae8272dce4ef1b9578246e0bdf13899b59cb",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 7,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 224,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_024.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 7,
+      "seed": 2009
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B204"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 202,
+    "cx_count_initial": 89,
+    "t_count": 0,
+    "depth_initial": 51,
+    "fingerprint": "canon:c3a273d49c69d77a2bdcecbfcb62fcc3732f91e99896270962e092eeb9943719",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 202,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_025.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "seed": 2010
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B205"
+  },
+  {
+    "num_qubits": 5,
+    "num_gates_initial": 193,
+    "cx_count_initial": 100,
+    "t_count": 0,
+    "depth_initial": 97,
+    "fingerprint": "canon:41c8c99de8cc410a16b375f7cea50d232caa62067265386d963ae44bf2542bbf",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 5,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 193,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_026.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 5,
+      "seed": 2011
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B206"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 218,
+    "cx_count_initial": 115,
+    "t_count": 0,
+    "depth_initial": 89,
+    "fingerprint": "canon:bc8f646683312f6cdbdca6dd356c35fedea0fdedf2428388cf6c06d2b3ea0b90",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 218,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_027.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "seed": 2012
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B207"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 156,
+    "cx_count_initial": 81,
+    "t_count": 0,
+    "depth_initial": 37,
+    "fingerprint": "canon:747fc02c24f21d32d301a85852bcd7000ecdb5a36ea096a3d4630c25f571713a",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 156,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_028.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "seed": 2013
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B208"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 140,
+    "cx_count_initial": 65,
+    "t_count": 0,
+    "depth_initial": 62,
+    "fingerprint": "canon:a7651f1514e9697ad8c3b77cdc9bdaaa5b43b571508ed12c9e5f7f8d19449431",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 140,
+    "source_class": "synthetic",
+    "family": "cnot_dihedral",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_dihedral_029.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "seed": 2014
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B209"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 80,
+    "cx_count_initial": 56,
+    "t_count": 0,
+    "depth_initial": 80,
+    "fingerprint": "canon:ea72c9a4beb550392fde4c27fbf24061f0dbf1f0a6ad2208d714be5e39911907",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 80,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_030.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            0,
+            1
+          ],
+          -0.7
+        ],
+        [
+          [
+            0,
+            2
+          ],
+          0.85
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          -0.4
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          0.85
+        ],
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          0.2
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          0.3
+        ]
+      ],
+      "seed": 3000
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B210"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 70,
+    "cx_count_initial": 52,
+    "t_count": 0,
+    "depth_initial": 57,
+    "fingerprint": "canon:675efa4d3833bdc524d9022b150065ef9bd166578834d6190315a393eee993b1",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 70,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_031.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "steps": 2,
+      "terms": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          0.3
+        ],
+        [
+          [
+            1,
+            3
+          ],
+          0.78539816
+        ],
+        [
+          [
+            0,
+            2
+          ],
+          0.6205
+        ],
+        [
+          [
+            1,
+            4,
+            5
+          ],
+          0.2
+        ],
+        [
+          [
+            1,
+            2,
+            5
+          ],
+          0.2
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          -0.511
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          0.2
+        ],
+        [
+          [
+            0,
+            1,
+            4
+          ],
+          -0.511
+        ],
+        [
+          [
+            2,
+            5
+          ],
+          -0.4
+        ]
+      ],
+      "seed": 3001
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B211"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 42,
+    "cx_count_initial": 30,
+    "t_count": 0,
+    "depth_initial": 35,
+    "fingerprint": "canon:0fa61a513b213ec9234c05721f28b04b00ed315388cdec5e6699fe17933225e1",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 42,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_032.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "steps": 3,
+      "terms": [
+        [
+          [
+            4,
+            6
+          ],
+          0.2
+        ],
+        [
+          [
+            1,
+            4,
+            5
+          ],
+          0.146
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          0.57334066
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          -0.7
+        ]
+      ],
+      "seed": 3002
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B212"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 56,
+    "cx_count_initial": 40,
+    "t_count": 0,
+    "depth_initial": 25,
+    "fingerprint": "canon:720dbd1f5c92e4619fa5b26f46c07a7d75483925d76528fc0af8db22cdd974c3",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 56,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_033.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            3,
+            5,
+            8
+          ],
+          -0.7
+        ],
+        [
+          [
+            1,
+            5
+          ],
+          0.146
+        ],
+        [
+          [
+            6,
+            7
+          ],
+          -0.4
+        ],
+        [
+          [
+            0,
+            7
+          ],
+          -0.511
+        ]
+      ],
+      "seed": 3003
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B213"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 66,
+    "cx_count_initial": 48,
+    "t_count": 0,
+    "depth_initial": 32,
+    "fingerprint": "canon:87c6e1959742c5d60aea69cbdc1fdd3b529a66e9c6624fddd7f8aa4f22e8afb6",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 66,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_034.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "steps": 2,
+      "terms": [
+        [
+          [
+            2,
+            5,
+            9
+          ],
+          0.78539816
+        ],
+        [
+          [
+            1,
+            6,
+            11
+          ],
+          -0.292
+        ],
+        [
+          [
+            4,
+            6
+          ],
+          0.803
+        ],
+        [
+          [
+            9,
+            10
+          ],
+          0.2
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          0.78539816
+        ],
+        [
+          [
+            7,
+            11
+          ],
+          0.803
+        ],
+        [
+          [
+            3,
+            5
+          ],
+          0.6205
+        ],
+        [
+          [
+            9,
+            11
+          ],
+          -0.4
+        ],
+        [
+          [
+            2,
+            7,
+            9
+          ],
+          0.3
+        ]
+      ],
+      "seed": 3004
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B214"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 54,
+    "cx_count_initial": 42,
+    "t_count": 0,
+    "depth_initial": 33,
+    "fingerprint": "canon:8be9a736e0c78db6d118cc7628b4669c1ebe83c9661ed684a855ede386f24dec",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 54,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_035.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "steps": 3,
+      "terms": [
+        [
+          [
+            0,
+            3,
+            5
+          ],
+          -0.292
+        ],
+        [
+          [
+            1,
+            2,
+            6
+          ],
+          -0.4
+        ],
+        [
+          [
+            5,
+            11,
+            15
+          ],
+          1.57079633
+        ],
+        [
+          [
+            2,
+            15
+          ],
+          0.78539816
+        ]
+      ],
+      "seed": 3005
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B215"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 32,
+    "cx_count_initial": 24,
+    "t_count": 0,
+    "depth_initial": 31,
+    "fingerprint": "canon:1fe9e259307576557a4fdf1e45d6957bd704eda8d280656c4c02bdf05cdc999d",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 32,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_036.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "steps": 2,
+      "terms": [
+        [
+          [
+            1,
+            2
+          ],
+          0.78539816
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          -0.4
+        ],
+        [
+          [
+            0,
+            1,
+            3
+          ],
+          1.1
+        ],
+        [
+          [
+            0,
+            1,
+            3
+          ],
+          0.78539816
+        ]
+      ],
+      "seed": 3006
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B216"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 80,
+    "cx_count_initial": 56,
+    "t_count": 0,
+    "depth_initial": 59,
+    "fingerprint": "canon:1a4f5d629268f2a771bb7d1bb5c15c801cf261604bef6cf86a9962fc68dac7bc",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 80,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_037.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            0,
+            2,
+            4
+          ],
+          0.78539816
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          0.85
+        ],
+        [
+          [
+            2,
+            4
+          ],
+          0.3
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          0.3
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          0.57334066
+        ],
+        [
+          [
+            1,
+            5
+          ],
+          0.3
+        ]
+      ],
+      "seed": 3007
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B217"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 112,
+    "cx_count_initial": 80,
+    "t_count": 0,
+    "depth_initial": 60,
+    "fingerprint": "canon:6b42ded2a33a1a5dd7b746cf535a3b54d02c7be8e66b4b11395e8f9b30c2ddf7",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 112,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_038.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            2,
+            4,
+            7
+          ],
+          0.3
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          -0.4
+        ],
+        [
+          [
+            1,
+            5
+          ],
+          0.2
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          0.803
+        ],
+        [
+          [
+            4,
+            5
+          ],
+          0.3
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          -0.511
+        ],
+        [
+          [
+            2,
+            5
+          ],
+          0.2
+        ],
+        [
+          [
+            0,
+            1,
+            7
+          ],
+          0.85
+        ]
+      ],
+      "seed": 3008
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B218"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 68,
+    "cx_count_initial": 52,
+    "t_count": 0,
+    "depth_initial": 50,
+    "fingerprint": "canon:4b4c57c490bf9882ac4124fd166c0c99add6f884ae6618e402584d69d2c7657f",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 68,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_039.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "steps": 2,
+      "terms": [
+        [
+          [
+            6,
+            7
+          ],
+          0.3
+        ],
+        [
+          [
+            1,
+            2,
+            7
+          ],
+          0.219
+        ],
+        [
+          [
+            1,
+            5
+          ],
+          -0.292
+        ],
+        [
+          [
+            5,
+            8,
+            9
+          ],
+          1.1
+        ],
+        [
+          [
+            1,
+            2,
+            5
+          ],
+          0.3
+        ],
+        [
+          [
+            4,
+            5,
+            6
+          ],
+          0.85
+        ],
+        [
+          [
+            0,
+            7,
+            9
+          ],
+          0.85
+        ],
+        [
+          [
+            2,
+            7
+          ],
+          -0.7
+        ]
+      ],
+      "seed": 3009
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B219"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 64,
+    "cx_count_initial": 48,
+    "t_count": 0,
+    "depth_initial": 40,
+    "fingerprint": "canon:a8f224dbb7959ff94d75c9e69f99e798aac48b6674d4f4aa92a151d20aeb1b9b",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 64,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_040.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            0,
+            5
+          ],
+          0.3
+        ],
+        [
+          [
+            2,
+            5
+          ],
+          -0.292
+        ],
+        [
+          [
+            0,
+            2,
+            8
+          ],
+          1.14668132
+        ],
+        [
+          [
+            4,
+            9,
+            11
+          ],
+          0.803
+        ]
+      ],
+      "seed": 3010
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B220"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 108,
+    "cx_count_initial": 72,
+    "t_count": 0,
+    "depth_initial": 36,
+    "fingerprint": "canon:db079f0022f2f221ec33bc626429468360d59606f9185eb61653c4480d1abcf4",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 108,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_041.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            2,
+            10
+          ],
+          1.1
+        ],
+        [
+          [
+            1,
+            11
+          ],
+          0.6205
+        ],
+        [
+          [
+            4,
+            13
+          ],
+          0.2
+        ],
+        [
+          [
+            1,
+            10
+          ],
+          -0.4
+        ],
+        [
+          [
+            6,
+            12
+          ],
+          1.57079633
+        ],
+        [
+          [
+            1,
+            10
+          ],
+          1.57079633
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          0.78539816
+        ],
+        [
+          [
+            2,
+            6
+          ],
+          -0.4
+        ],
+        [
+          [
+            3,
+            9
+          ],
+          1.1
+        ]
+      ],
+      "seed": 3011
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B221"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 63,
+    "cx_count_initial": 48,
+    "t_count": 0,
+    "depth_initial": 60,
+    "fingerprint": "canon:6787061da02e4ed944888cc919cfb1d820b4a592598ae5129944b88ebefd09ee",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 63,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_042.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "steps": 3,
+      "terms": [
+        [
+          [
+            0,
+            3
+          ],
+          0.2
+        ],
+        [
+          [
+            0,
+            1,
+            3
+          ],
+          -0.4
+        ],
+        [
+          [
+            0,
+            1,
+            2
+          ],
+          0.85
+        ],
+        [
+          [
+            1,
+            3
+          ],
+          -0.4
+        ],
+        [
+          [
+            0,
+            1,
+            3
+          ],
+          0.85
+        ]
+      ],
+      "seed": 3012
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B222"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 48,
+    "cx_count_initial": 32,
+    "t_count": 0,
+    "depth_initial": 24,
+    "fingerprint": "canon:11511db3b0d27031357a8c01ca51c7a905d4e86632116ed31c400921b76e875d",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 48,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_043.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "steps": 4,
+      "terms": [
+        [
+          [
+            3,
+            5
+          ],
+          -0.7
+        ],
+        [
+          [
+            0,
+            2
+          ],
+          -0.7
+        ],
+        [
+          [
+            1,
+            4
+          ],
+          0.78539816
+        ],
+        [
+          [
+            0,
+            3
+          ],
+          0.2
+        ]
+      ],
+      "seed": 3013
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B223"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 50,
+    "cx_count_initial": 36,
+    "t_count": 0,
+    "depth_initial": 35,
+    "fingerprint": "canon:0a3df96cd8ced5db35197a92bbbdfcee577e6d62e3336a347bdabaeb20ba9a2d",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 50,
+    "source_class": "synthetic",
+    "family": "pauli_zz_zzz_trotter",
+    "qasm_file": "baselines/suite_qasms/synth_pauli_zz_zzz_trotter_044.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "steps": 2,
+      "terms": [
+        [
+          [
+            3,
+            6
+          ],
+          0.85
+        ],
+        [
+          [
+            0,
+            1,
+            6
+          ],
+          1.57079633
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          -0.7
+        ],
+        [
+          [
+            3,
+            6
+          ],
+          0.78539816
+        ],
+        [
+          [
+            5,
+            6
+          ],
+          0.803
+        ],
+        [
+          [
+            0,
+            5,
+            7
+          ],
+          1.57079633
+        ],
+        [
+          [
+            2,
+            6
+          ],
+          0.78539816
+        ]
+      ],
+      "seed": 3014
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B224"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 184,
+    "cx_count_initial": 184,
+    "t_count": 0,
+    "depth_initial": 161,
+    "fingerprint": "canon:9f685ac4f1938cfb4e2b7d1ace853f3324b25b8521d86fccc41fe2b80f3e9601",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 184,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_045.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "overlap_density": 0.0,
+      "seed": 4000
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B225"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 194,
+    "cx_count_initial": 194,
+    "t_count": 0,
+    "depth_initial": 143,
+    "fingerprint": "canon:dbea891470b3fe5b327ae8c9b55d944fd901e5f553bb2ba8e0f47e003347bb72",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 194,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_046.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "overlap_density": 0.15,
+      "seed": 4001
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B226"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 93,
+    "cx_count_initial": 93,
+    "t_count": 0,
+    "depth_initial": 56,
+    "fingerprint": "canon:22fa06c3a0b7dc564d275276dea7c9471919faeac1a63ea54ee56cc4912f0bcd",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 93,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_047.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "overlap_density": 0.3,
+      "seed": 4002
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B227"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 95,
+    "cx_count_initial": 95,
+    "t_count": 0,
+    "depth_initial": 56,
+    "fingerprint": "canon:73f3dc3138cdc30d5767c77f04669202df0a8c86ff4a7421f54543abd2e31b81",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 95,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_048.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "overlap_density": 0.45,
+      "seed": 4003
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B228"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 172,
+    "cx_count_initial": 172,
+    "t_count": 0,
+    "depth_initial": 104,
+    "fingerprint": "canon:e1808862b8d7f867bd2cf723af06d369773ea7b52c55382189267c356b3cd515",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 172,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_049.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "overlap_density": 0.6,
+      "seed": 4004
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B229"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 187,
+    "cx_count_initial": 187,
+    "t_count": 0,
+    "depth_initial": 133,
+    "fingerprint": "canon:4c916f23adfadd8abb5257897db3c8769f5feec83e5ce941a4d7e318d842a12e",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 187,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_050.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "overlap_density": 0.75,
+      "seed": 4005
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B230"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 100,
+    "cx_count_initial": 100,
+    "t_count": 0,
+    "depth_initial": 100,
+    "fingerprint": "canon:e9d06327f8737b23782d9b6cb54b3d1cde6b5250e1907aca1a1498a2b633c5d6",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 100,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_051.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "overlap_density": 0.9,
+      "seed": 4006
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B231"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 162,
+    "cx_count_initial": 162,
+    "t_count": 0,
+    "depth_initial": 162,
+    "fingerprint": "canon:cb415f89033c260858842f93293f89ac3c00b5bcb94d2de81dd6bea600f51e9a",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 162,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_052.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "overlap_density": 1.0,
+      "seed": 4007
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B232"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 153,
+    "cx_count_initial": 153,
+    "t_count": 0,
+    "depth_initial": 90,
+    "fingerprint": "canon:7d951eac73bde4011ca83000645a506d98b2a09f1d422b0718d21c41df3b9a84",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 153,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_053.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "overlap_density": 0.0,
+      "seed": 4008
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B233"
+  },
+  {
+    "num_qubits": 10,
+    "num_gates_initial": 173,
+    "cx_count_initial": 173,
+    "t_count": 0,
+    "depth_initial": 91,
+    "fingerprint": "canon:5411d8301381a70aed1dba49d00c0b540667c400a420c1ec0f8bc2116477fe52",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 10,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 173,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_054.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 10,
+      "overlap_density": 0.15,
+      "seed": 4009
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B234"
+  },
+  {
+    "num_qubits": 12,
+    "num_gates_initial": 132,
+    "cx_count_initial": 132,
+    "t_count": 0,
+    "depth_initial": 64,
+    "fingerprint": "canon:66790c19174de4075d2579caab255b7fd1f3482e0542158f5946a1866aaa330e",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 12,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 132,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_055.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 12,
+      "overlap_density": 0.3,
+      "seed": 4010
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B235"
+  },
+  {
+    "num_qubits": 16,
+    "num_gates_initial": 137,
+    "cx_count_initial": 137,
+    "t_count": 0,
+    "depth_initial": 57,
+    "fingerprint": "canon:2fed4b2264a37f7f6f1f770d91479be2d377f10a9ae6122421736a37b69423d8",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 16,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 137,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_056.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 16,
+      "overlap_density": 0.45,
+      "seed": 4011
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B236"
+  },
+  {
+    "num_qubits": 4,
+    "num_gates_initial": 188,
+    "cx_count_initial": 188,
+    "t_count": 0,
+    "depth_initial": 168,
+    "fingerprint": "canon:63d28c889c5c1010a5f996d9c9b6c96ea048e92ab6bf79dbe890957c3a19340d",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 4,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 188,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_057.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 4,
+      "overlap_density": 0.6,
+      "seed": 4012
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B237"
+  },
+  {
+    "num_qubits": 6,
+    "num_gates_initial": 132,
+    "cx_count_initial": 132,
+    "t_count": 0,
+    "depth_initial": 109,
+    "fingerprint": "canon:97c95eb471f95032ce5f39ba0b91906bcab49d19913b7c9a3521301305e980de",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 6,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 132,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_058.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 6,
+      "overlap_density": 0.75,
+      "seed": 4013
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B238"
+  },
+  {
+    "num_qubits": 8,
+    "num_gates_initial": 85,
+    "cx_count_initial": 85,
+    "t_count": 0,
+    "depth_initial": 73,
+    "fingerprint": "canon:a923cdfd3d5b592f3c007f4babfef822bdaf468ea9e7eac559d28c973df73975",
+    "orig_num_clbits": 0,
+    "orig_num_qubits": 8,
+    "orig_measure_count": 0,
+    "orig_num_ops_raw": 85,
+    "source_class": "synthetic",
+    "family": "cnot_overlap_block",
+    "qasm_file": "baselines/suite_qasms/synth_cnot_overlap_block_059.qasm",
+    "qasm_source_relpath": null,
+    "qasm_augmentation": "none",
+    "synth_params": {
+      "n": 8,
+      "overlap_density": 0.9,
+      "seed": 4014
+    },
+    "suite_version": "qreach_suite_v1",
+    "bench_id": "B239"
+  }
+]

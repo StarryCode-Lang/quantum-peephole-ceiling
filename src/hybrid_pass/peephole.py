@@ -1,5 +1,11 @@
 """Circuit-level sliding-window superoptimization pass with per-window Operator proof.
 
+Ablation baseline only (NOT the primary recommended optimizer):
+empirically on general circuits routed to hardware topologies this pass underperforms
+the `tzap` O3 front end (`runs/peephole_pass_eval/summary.json`: win rate vs `tzap_o3`
+is 10/32 on `line` and 9/32 on `ibm_heavy_hex`, with negative mean relative 2q change).
+It is retained as a unitary-verified ablation control for comparison with strong baselines.
+
 Every proposed window replacement is verified BEFORE substitution using Qiskit's dense
 ``Operator`` on the active local wires (k <= max_local_qubits, default 5 -> <=32x32 matrices):
 overlap ``|Tr(U_orig^dag U_new)| / 2^k >= 1 - tol`` must hold in canonical local wire order

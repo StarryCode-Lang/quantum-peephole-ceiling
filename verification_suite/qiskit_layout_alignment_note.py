@@ -1,6 +1,10 @@
 import json
 import os
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -22,7 +26,7 @@ print("Layout-aligned verify_pair:", res)
 assert res["equivalent"] is True and res["overlap"] > 1.0 - 1e-12
 
 # Also check the original 3 witnesses from rule-miner under proper layout-aligned comparison:
-data = json.loads(Path("runs/rule_mining/non_equivalent_witnesses.json").read_text(encoding="utf-8"))
+data = json.loads((ROOT / "runs/rule_mining/non_equivalent_witnesses.json").read_text(encoding="utf-8"))
 basis = ["h", "x", "rz", "cx", "s", "t", "cz"]
 out = []
 for w in data["witnesses"]:

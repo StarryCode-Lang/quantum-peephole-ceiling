@@ -62,15 +62,18 @@ Thumbs.db
 nul
 *.swp
 
-# Native build outputs (rebuild via native/build.py)
+# Native build outputs (rebuild via native/build.py or phaseopt auto-rustc on import)
 /native/bin/
 /native/target/
 **/native/bin/
 *.pyd
+*.dll
+*.lib
+*.exp
+*.pdb
 
 # Node (unused by core project)
 node_modules/
 
 # Verification scratch checkpoints
 verification_suite/results/ckpt_*.jsonl
-verification_suite/results/deterministic_windows_200.json

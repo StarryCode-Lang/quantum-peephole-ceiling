@@ -29,7 +29,7 @@ from verification_suite.independent_equiv import canonical_phase_form, exact_equ
 def random_phase_circuit(n: int, depth_gates: int, rng: random.Random) -> QuantumCircuit:
     qc = QuantumCircuit(n)
     gates = ["x", "cx", "rz", "t", "s", "p"]
-    angles = [np.pi / 4, np.pi / 8, np.pi / 2, np.pi, 3 * np.pi / 8, 0.37 * np.pi]
+    angles = [np.pi / 4, np.pi / 8, np.pi / 2, np.pi, 3 * np.pi / 8]
     for _ in range(depth_gates):
         g = rng.choice(gates)
         if g == "cx":
@@ -38,7 +38,8 @@ def random_phase_circuit(n: int, depth_gates: int, rng: random.Random) -> Quantu
         elif g in ("x", "t", "s"):
             qc.__getattribute__(g)(rng.randrange(n))
         else:
-            ang = rng.choice(angles) if rng.random() < 0.85 else rng.uniform(-np.pi, np.pi)
+            # Use exact rational multiples of pi (symbolic domain of exact verifier).
+            ang = angles[rng.randrange(len(angles))]
             qc.rz(ang, rng.randrange(n))
     return qc
 
@@ -109,9 +110,9 @@ def main() -> int:
             r_eq = exact_equivalent(qa, qb)
             if not (r_eq["supported"] and r_eq["equivalent"]):
                 ok_all = False
-            # Negative control 1: tiny angle perturbation on logical wire 0.
+            # Negative control 1: tiny exact rational angle perturbation on logical wire 0.
             qb1 = qb.copy()
-            qb1.rz(0.0037 * np.pi, 0)
+            qb1.rz(np.pi * 37 / 10000, 0)
             if exact_equivalent(qa, qb1)["equivalent"] is not False:
                 ok_all = False
             # Negative control 2: swap two wires at end.
@@ -124,6 +125,21 @@ def main() -> int:
             qb3.cx(0, n - 1)
             if exact_equivalent(qa, qb3)["equivalent"] is not False:
                 ok_all = False
+        # Explicit abstention / soundness check on irrational angles at large N (must never claim True).
+        irr_abstain_sound = True
+        try:
+            qa_ir = QuantumCircuit(n)
+            qa_ir.rz(float(np.sqrt(2)), 0)
+            qb_ir = QuantumCircuit(n)
+            qb_ir.rz(float(np.e), 0)
+            rir = exact_equivalent(qa_ir, qb_ir)
+            # Must either abstain (equivalent is None) or return False -- never True!
+            if rir.get("equivalent") is True:
+                irr_abstain_sound = False
+            ok_all = ok_all and irr_abstain_sound
+        except Exception:
+            ok_all = False
+
         # Cross-check with benchmarks module if available.
         bench_agrees = None
         try:
@@ -151,20 +167,109 @@ def main() -> int:
         if ok_all:
             max_verified = max(max_verified, n)
 
+    # Extension: mixed irrational (sqrt(2), e, 0.7, ...) + rational angles and MID-CIRCUIT L L^-1
+    # identity insertions (exact algebraic cancellation, not trivial copy), plus tiny angle deltas.
+    angles_pool = [np.pi / 4, np.pi / 8, np.pi / 2]
+
+    def _irr_seq(n_q: int, k: int, rr: random.Random) -> list[tuple]:
+        seq = []
+        irr = [float(np.sqrt(2)), float(np.e), 0.7, float(-np.sqrt(3))]
+        for _ in range(k):
+            g = rr.choice(["x", "cx", "rz", "p", "s", "t"])
+            if g == "cx":
+                a, b = rr.sample(range(n_q), 2)
+                seq.append(("cx", (a, b), None))
+            elif g in ("x", "s", "t"):
+                seq.append((g, (rr.randrange(n_q),), None))
+            else:
+                ang = irr[rr.randrange(len(irr))] if rr.random() < 0.6 else (rr.choice(angles_pool)) * rr.choice([1, -1])
+                seq.append((g, (rr.randrange(n_q),), float(ang)))
+        return seq
+
+    def _inv_seq_item(item: tuple) -> tuple:
+        g, qs, ang = item
+        if g in ("x", "cx"):
+            return item
+        if g in ("rz", "p"):
+            return (g, qs, -ang)
+        if g == "s":
+            return ("sdg", qs, None)
+        return ("tdg", qs, None)
+
+    def _build_seq(n_q: int, seq: list[tuple]) -> QuantumCircuit:
+        c = QuantumCircuit(n_q)
+        for g, qs, ang in seq:
+            if g == "cx":
+                c.cx(qs[0], qs[1])
+            elif g in ("rz", "p"):
+                getattr(c, g)(ang, qs[0])
+            elif g in ("sdg", "tdg"):
+                getattr(c, g)(qs[0])
+            else:
+                getattr(c, g)(qs[0])
+        return c
+
+    from src.benchmarks.equivalence import check_phase_polynomial_equivalence as _bench_pp
+
+    mixed_irr_scale = []
+    mixed_all_ok = True
+    for n in (16, 32, 64, 100, 128, 192, 256):
+        pos_ok = neg_ok = 0
+        trials = 5
+        for seed in range(trials):
+            rr = random.Random(555000 + n * 10 + seed)
+            base_seq = _irr_seq(n, 20 * n, rr)
+            out_seq = list(base_seq)
+            for _b in range(3):
+                L = _irr_seq(n, 6, rr)
+                block = L + [_inv_seq_item(g) for g in reversed(L)]
+                pos = rr.randint(0, len(out_seq))
+                out_seq[pos:pos] = block
+            qa = _build_seq(n, base_seq)
+            qb_pos = _build_seq(n, out_seq)
+            r_pos = exact_equivalent(qa, qb_pos, mod_global_phase=True)
+            if r_pos.get("supported") and r_pos.get("equivalent") is True and _bench_pp(qa, qb_pos) is True:
+                pos_ok += 1
+            # negative controls: near-rational 1e-9 perturbation, sqrt2 rotation, extra cx
+            n1 = qb_pos.copy()
+            n1.rz(np.pi + 1e-9, 0)
+            n2 = qb_pos.copy()
+            n2.rz(float(np.sqrt(2)), 1)
+            n3 = qb_pos.copy()
+            n3.cx(0, n - 1)
+            if (
+                exact_equivalent(qa, n1, True)["equivalent"] is False
+                and exact_equivalent(qa, n2, True)["equivalent"] is False
+                and exact_equivalent(qa, n3, True)["equivalent"] is False
+                and _bench_pp(qa, n1) is False
+                and _bench_pp(qa, n2) is False
+            ):
+                neg_ok += 1
+        row = {
+            "n": n,
+            "irrational_mid_circuit_positives_passed": f"{pos_ok}/{trials}",
+            "irrational_and_near_pi_negatives_rejected": f"{neg_ok}/{trials}",
+            "both_modules_agree": pos_ok == trials and neg_ok == trials,
+        }
+        mixed_irr_scale.append(row)
+        mixed_all_ok = mixed_all_ok and row["both_modules_agree"]
+
     verified = (
         cross_pos_ok == cross_pos_tot
         and cross_indep_ok == cross_indep_tot
         and cross_neg_ok == cross_neg_tot
         and max_verified >= 64
+        and mixed_all_ok
     )
     out = {
         "operator_crosscheck_constructed_equivalent_pairs": f"{cross_pos_ok}/{cross_pos_tot}",
         "operator_crosscheck_independent_pairs": f"{cross_indep_ok}/{cross_indep_tot}",
         "operator_crosscheck_mutation_negatives": f"{cross_neg_ok}/{cross_neg_tot}",
         "scale_results": scale_results,
+        "mixed_irrational_scale_extension": mixed_irr_scale,
         "max_exact_qubit_width": max_verified,
         "verified_by_script": verified,
-        "exact_method": "Canonical Walsh-Hadamard phase-polynomial + affine GF(2) map with exact Fraction arithmetic (complete invariant, zero sampling)",
+        "exact_method": "Canonical phase-polynomial + affine GF(2) map with exact Fraction arithmetic (exact dyadic float angles via Fraction.from_float + exact pi units, complete invariant, zero sampling)",
     }
     (ROOT / "verification_suite" / "results").mkdir(parents=True, exist_ok=True)
     (ROOT / "verification_suite" / "results" / "equivalence_scale.json").write_text(

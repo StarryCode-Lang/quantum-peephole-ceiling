@@ -276,12 +276,7 @@ def front_end_logical(name: str, qc, cm, seed: int, timeout_s: float = 25.0):
         res, to = run_in_daemon_with_timeout(go, timeout_s)
         if to or res is None:
             raise TimeoutError("tzap_o3 timeout")
-        cand = res
-        # Ensure pure logical labels (no TranspileLayout or identity on logical labels).
-        if hasattr(cand, "layout") and cand.layout is not None:
-            # tzap.qiskit rebuilds on dag.qubits without layout; guard anyway
-            cand.layout = None
-        return cand
+        return res
     if name == "pytket_fpo":
         from pytket import passes as tkpasses
         from src.wire_contract import SafeTketPass
@@ -292,9 +287,7 @@ def front_end_logical(name: str, qc, cm, seed: int, timeout_s: float = 25.0):
         from qiskit.transpiler import PassManager
 
         pm = PassManager([dag_pass])
-        out = pm.run(tqc)
-        out.layout = None
-        return out
+        return pm.run(tqc)
     if name == "phase_topo":
         from src.phaseopt.pass_api import optimize_phase_blocks
 
@@ -484,7 +477,7 @@ def eval_circuit_task(task: dict[str, Any]) -> list[dict[str, Any]]:
                     best = None
                     seed_i = 0
                     t_start = time.perf_counter()
-                    while time.perf_counter() - t_start < base_budget and seed_i < 300:
+                    while time.perf_counter() - t_start < base_budget:
                         c_r = transpile(qc, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=seed_i)
                         val = native_2q(c_r)
                         if best is None or val < best[0]:
@@ -503,14 +496,14 @@ def eval_circuit_task(task: dict[str, Any]) -> list[dict[str, Any]]:
                     t_start = time.perf_counter()
                     c_tk = None
                     try:
-                        c_tk = front_end_logical("tzap_o3", qc, cm, 0, timeout_s=min(base_budget, 30.0))
+                        c_tk = front_end_logical("tzap_o3", qc, cm, 0, timeout_s=base_budget)
                     except Exception:
                         c_tk = None
                     if c_tk is None:
                         return None, 0
                     best = None
                     seed_i = 0
-                    while time.perf_counter() - t_start < base_budget and seed_i < 300:
+                    while time.perf_counter() - t_start < base_budget:
                         c_r = transpile(c_tk, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=seed_i)
                         val = native_2q(c_r)
                         if best is None or val < best[0]:
@@ -550,7 +543,6 @@ def paired_stats(diffs: list[float], wins: int, ties: int, losses: int, n_boot: 
     return {
         "n": n,
         "mean_diff_cand_minus_base": float(arr.mean()),
-        "mean_rel_improvement_pct": float(np.mean(-arr / np.maximum(1.0, np.asarray([max(1.0, x) for x in np.abs(arr)]))) * 100) if False else None,
         "ci95_mean_diff": [ci_lo, ci_hi],
         "wins_ties_losses": [int(wins), int(ties), int(losses)],
         "win_rate": float(wins / n),
@@ -570,8 +562,6 @@ def summarize_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
     by_ta = {}
     for r in a_rows:
         by_ta.setdefault((r["topology"], r["arm"]), {})[r["bench_id"]] = r
-    if ("A",) == ("A",):
-        pass
     topologies_a = sorted({r["topology"] for r in a_rows})
     arms_a = sorted({r["arm"] for r in a_rows})
     for topo in topologies_a:
@@ -641,7 +631,7 @@ def main() -> int:
     ap.add_argument("--hybrid-pipelines", default="H_full_orchestra")
     ap.add_argument("--budget-b", type=float, default=20.0, help="Equal wall budget per method in Protocol B (s)")
     ap.add_argument("--seeds", type=int, default=5)
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--out", default="runs/end_to_end_eval/run1")
     ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
@@ -654,9 +644,6 @@ def main() -> int:
     (out_dir / "heldout_specs.json").write_text(json.dumps(specs, indent=2) + "\n", encoding="utf-8")
 
     tasks = []
-    for sp in specs:
-        for topo in [t.strip() for t in args.topologies.split(",") if t.strip()]:
-            pass
     # One task per circuit (loops topologies inside worker for circuit reuse).
     for sp in specs:
         tasks.append({

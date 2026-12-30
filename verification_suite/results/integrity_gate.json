@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "gate_id": "hard_integrity_gate",
+  "aggregation_rule": "Strict logical AND over independent component red teams (data/metrics/verifier red team AND optimizer integrity red team). Main agent never overrides a component False.",
+  "checked_at_unix": 1798625008.5358381,
+  "components": {
+    "data_metrics_and_verifier_redteam": {
+      "report_path": "verification_suite\\redteam_metrics_post\\data_metrics_redteam_post.json",
+      "report_sha256": "63c9abbb0c6d11fa128b1ffe3927fc9f5e9f11dec59594ceed65ccf0eb60fa42",
+      "overall_rating": "sound_with_caveats",
+      "integrity_gate_component_pass": true,
+      "fatal_findings_count": 0,
+      "summary_for_pi": "终审冻结版（independent_equiv sha256=0a451667…）判 sound_with_caveats，integrity 组件通过。旧 FF_POST_1 的 1e-11 稠密回退已彻底删除，全部微扰探针（5e-11..1e-15、cp）均弃权 None。改造途中 17:21 版曾被我们独立抓到 cx/cy 张量序 bug（mpmath 证实 √2 残差假阳性），17:40 版已修复并经闭环验证：纯 Clifford 随机 2,400 对×双模态 4,800 次比较 FP=0/FN=0，n=11/12/16 对照 60/60，混合非 Clifford 与 measure/reset 全弃权。r5=25.6x（N=256）符号域抽检通过、JSON 哈希未变，pytest 16 全绿。口径 caveats 不变：官方 G=11.09x、4轴>=10x，对称 r4=3.16–4.25x 时 G≈6.55–7.57x、仅3轴>=10x，r2/r3 远不足 10x。",
+      "major_caveats": [
+        "【等价验证器精确域边界（诚实弃权属设计而非缺陷）】independent_equiv.exact_equivalent 现在只有两条会返回 equivalent=True 的路径：(a) 零容差精确相位多项式符号域（x,cx,swap,z,s,sdg,t,tdg,rz,p,phase,u1 的精确 binary64 dyadic 弧度与精确 π 倍数）；(b) 纯参数无关 Clifford 门集且 mod_global_phase=True 时的精确整数 Pauli 共轭（method='exact_clifford_pauli_conjugation'）。含 H 与混合非 Clifford 旋转角（如 rz/p/cp/rx）的域外电路、含 measure/reset 电路、以及 mod_global_phase=False 下仅在射影意义相等而全局相位未严格验证的纯 Clifford 电路，一律诚实弃权 supported=False, equivalent=None。调用方若把 supported=False 当作'不等价'使用会误伤真实等价电路（我们统计 mod=False 纯 Clifford 正例对中约一半以上会弃权）；在已核查代码中它仅作符号补充检查，未发现把弃权当负例计胜利的证据。",
+        "【纯 Clifford Pauli 共轭与符号域均零容差，但域外 H+rz 等混合电路不再给 True/False 判定】旧 dense_operator_exact_fallback 的 1e-11 容差彻底删除后，任何依赖回退对含 H/cp 电路判等价的流程现在只能拿到 None 弃权；r5 的 N=256 精确宽度严格属于 H-free 相位多项式符号域，不代表对任意 N=256 混合 H 电路的等价判定能力。",
+        "【benchmarks 验证器与端到端把关】src/benchmarks/equivalence.py 自 15:54 以来字节未变（sha256=521f5f8c…）：check_phase_polynomial_equivalence 在域外门默认抛 UnsupportedGateError（raise_on_unsupported=False 时返回 unsupported=True），零假阳性。旧 check_logical_equivalence 默认数值容差（此前实测 tol=1e-8 会把 H 后 rz(1e-9) 判等价）属另一预存接口行为，不在本次 independent_equiv 精确等价硬规则触发点上，保留作工程容差口径披露。",
+        "【r4 分子/分母作用域不对称（预登记公式本身如此）】官方预登记 r4 = (1462+4800)/149 = 42.03x，分母 149 是窄作用域 e44_core_v1（nq<=2, |lhs|<=4, |rhs|<=6），分子含全量非空 Quartz 1,462 + 4,800 发现规则（其中仅 322 条满足 e44 数值边界）。对称口径：对全量 Quartz 1474 为 4.248x（对实际加载 1462 为 4.283x）；严格 e44 对 e44 对称口径 (149+322)/149 = 3.161x（若按 148 个去重 Quartz 模板算为 3.176x，差异源于一对 P0/P1 交换的等价参数化模板）。分子规则模板数已用代码去重核实：4800 条全为不同精确模板，与 1462 条 Quartz 模板零重叠；随机抽 100 条自写 Qiskit Operator 严格相位对齐 Frobenius(<1e-10) 复核 100/100 通过（最大 4.08e-11），independent_operator_fail_count=0 属实。",
+        "【r4 规则实际触发覆盖率很低 & 参数化规则未计入锁定分子】外部触发审计 runs/param_rules_eval/trigger_eval.json 显示 4,800 固定规则在 500 个真实窗口上仅 101 条（2.10%）能触发、82 条（1.71%）触发时降低代价；之后审计通过的 824 条参数化规则（parametric_rules.json）在 500 窗口上 49 条触发，固定+参数合并触发规则 150 条、覆盖 252/500（50.4%）窗口。824 条参数规则未计入预登记 r4 分子（预登记只读 verified_rules.json + audit），此处仅作表达力上下文披露。",
+        "【r2/r3 远不足 10x，不可拿 20 门替代主轴隐瞒】主预登记轴为 8 门 baseline_windows.json（200 窗口，B=1.0s）：r2=1.02/0.94=1.085x，r3 NAM 主口径=(36+0.5)/(32+0.5)=1.123x（raw 门基口径 pre/post 胜场为 3/7，Laplace 比 2.143x）。pre 实际平均耗时仅 0.1889s vs post 0.4384s（pre 内部保守 stage 上限提前停止，未用满 1.0s，反而让 post 多花 2.3x 墙钟）。20 门难窗口敏感性对照 r2=2.288x（匹配墙钟）/2.311x（全预算），r3=2.538x/2.631x，仍远低于 10x，且 w20 pre 平均墙钟 1.153s 超 1.0s 名义预算。pre 数值与 baselines/pre_overhaul/engine_window_results.csv 的 saving_1s_budget 在 200/200 窗口完全一致，tzap_saving_raw/nam 亦 200/200 一致，无偷换 pre 数字证据。",
+        "【r1 吞吐比值保守但噪声大、部分基线未 git 锁定】官方 engine_speedup.json 为 200 窗口同作用域 e44_core_v1（pre 1939.87 st/s, post 外层墙钟 79940.7 st/s, r1=41.21x，expanded 与 best_cost 匹配率均 100%）；相对 pinned engine_baseline.json 的 609.94 st/s（高负载下测得）则为 131x，用较高 pre=1939.87 反而保守。但 8 门窗口 h=3 平均仅扩展 18.12 个状态，计时被 Python 调用/缓存开销主导。我们自测 30 窗口单线程 BLAS=1 交替暖态三轮比值为 51.41x / 17.36x / 44.44x（暖态均值 30.90x，区间 17.36–51.41x，所有轮次 expanded 与 best_cost 与 pre 100% 吻合），r1>10x 稳健但低于官方 41.21x。另 baselines/pre_overhaul/engine_baseline.json 与 baseline_windows.json 在 git 中仍为 untracked（无提交哈希锁定时间戳）。",
+        "【r4 修改方向与 verify_claims.py 小瑕疵】verify_claims.py 对 r4 分子的修改（首次提交 1474+disc -> 1462+disc 并加审计门禁）使分子更小、更保守；分母 149 与其他分母（10、48、Laplace+0.5）自预登记起未改。1462 硬编码经调用 load_quartz_rules('full', return_stats=True) 核实正确（JSON 库共 1488 条：1474 quartz_v1 中 12 条 source.operations 为空不可匹配被跳过，另有 5 pair_v1 + 9 structural_exchange_v1 非 Quartz 模板）。verify_claims.py 小瑕疵：(1) details.r2_r3 读不存在的键导致 post_mean_saving/pre/post_win_rate_vs_tzap 为 null（不影响 r2/r3 比值）；(2) r1/r2/r3 直接读结果 JSON 的 r*_ratio 字段而非重算 post/pre（我们独立重算比值全部吻合）；(3) scorecard.json 内 details.r5.exact_method 仍是 13:23 旧字符串 'Walsh-Hadamard'，但顶层 ratios 与 compute_scorecard() 当前结果一致。",
+        "【r6 语料去重口径与族集中度】corpus_scale.json 的 1,654 由独立重载 1,843 个电路（24 个加载失败）精确复现，使用 run_corpus_scale.py 自写的无角度指纹（忽略参数和 global_phase）。含绑定角度的结构指纹去重为 1,808（与 manifest 自带 circuit_fingerprint 去重数 1,808 一致，r6=37.67x）——无角度口径合并了不同角度变体，是低估而非夸大 r6。但 MQTBench 占无角度 distinct 的 79.5%（1315/1654），仅覆盖约 41–42 个算法族的宽度×种子×参数网格（simon=96、graphstate=94、qaoa=72 等）；spec 文字提 structural/unitary fingerprint，实际用结构指纹（旧红队 n<=8 抽样 unitary 去重约 4% 额外重合）。因此 r6 代表“~1654–1808 个可加载去重电路实例、约百余命名族”，绝非千种独立新算法，更不代表电路优化能力 34x。分母 48 为预登记锁定值。",
+        "【总通过判据】组装报告时刻 theory_gate.json 已存在（passed=True），integrity_gate.json 尚不存在（存在=False），故 verify_claims.compute_scorecard() 当前 composite_10x_pass=False（即使只看官方数值轴，r2/r3 与对称分母口径亦见上）。官方口径 G=11.09x 且 4 轴>=10x（r1,r4,r5,r6），但窗口优化主指标 r2=1.085x、r3=1.123x 均不足 1.13x；换成对称 r4 分母后 r4 跌至 3.16–4.25x，>=10x 轴数降为 3 且 G 降至 6.87–7.57x，不再满足 G>=10 且 >=4 轴>=10x。"
+      ]
+    },
+    "optimizer_integrity_redteam": {
+      "report_path": "verification_suite\\redteam_optimizer_post\\opt_integrity_redteam.json",
+      "report_sha256": "d79eab007070d41dee21e6370a003b3a064411fadc8e2ce92eb3fa9a2786a9e1",
+      "overall_rating": "sound_with_caveats",
+      "integrity_gate_component_pass": true,
+      "fatal_findings_count": 0,
+      "summary_for_pi": "判定sound_with_caveats，完整性门通过(true)。自写代码复核，负对照158/158全检出。(1)hybrid：原始ckpt重算W/T/L与均值同报告零误差(vs L3=20/76/0、vs FPO=13/73/1、vs tzap=13/82/1、BQ=11/10/0)；340个pkl零unitary残留、门数全符；抽64个pkl(30胜)独立酉核验全过，24个基线重路由种子列表全一致且等价。基线全满5种子，我方分支偶因软墙钟少跑(更保守)，无基线克扣。BQ系运行前sub[:8]预选的最小尺寸切片(n=4~6)，非事后挑胜负但不可外推；5行BQ含反向ecr(等价与2q数真实，有向重编译后2q数不变)。(2)原生基：重算20电路×2设备×4方法×5种子，160/160行种子列表逐元素吻合、等价全过，结论复现。(3)PhaseTopo：CSV重算pauli_z_trotter 19/0/3、+9.048%、p=1.46e-4吻合，family为预设标签，块证明含全局相位严密；报告如实披露整体不显著、QAOA负收益及ITT口径。无伪造或假等价。",
+      "major_caveats": [
+        "BQ 子集是预选的最小尺寸切片：run_arm_a_holdout.py:170 `bq_units = sub[:8]` 选的是按 (n, logical_2q, id) 排序后的前 8 个电路（n=4~6、L3 平均 2q=13.81，远低于全 32 电路的 89.90）。预选规则在跑分前固定、非事后按胜负挑选，因此不作弊，但 H_bqskit_topo 的 11/10/0（n=21）只对最小 8 电路成立，外部有效性有限，不应作为全尺寸主证据。",
+        "BQ 电路反向 ecr 方向元数据问题：5 行 BQ ibm20 保存电路（H_bqskit_topo 4 行、H_full_orchestra_plus_bq 1 行，均计为胜 L3）含反向 ecr（共 25 个反向门，均落在 heavy-hex 无向耦合边上）。它们经独立酉等价核验全部等价、门数真实；用严格有向 CouplingMap 重编译（opt_level=0 或 1）后 ecr 数完全不变（6,20,18,6,29），仅需局部 1q 门基变换即可修正方向。非 BQ 主对比（H_full_orchestra_no_bq 等）0 行方向违规。归档 topology_edges_ok=True 采用的是无向边口径。",
+        "管线内部软墙钟预算导致非严格满 5 种子分支：虽然所有基线严格满 5 种子（对我方偏保守），但报告标题“所有方法固定 k=5 best-of-5”略理想化——例如 H_full_orchestra_no_bq 的 L3_fpo 分支仅 85/96 行跑满 5 种子（11 行因内部预算未启动）；个别行出现 3 或 4 种子（H_pzx_fpo 1/96、H_murm_topo_sched 1/96）。报告 §1.6 脚注已披露该现象，且抛光分支（kak/bqskit）单候选为设计使然。",
+        "PhaseTopo 的 +9.05%（19/0/3，p=1.46e-4）是按预定义 family 字段的探索性族分层结果，并非全库确认性结论；主集整体 PhaseTopo_pure_L3 vs orig_L3 为 -1.06%（p=0.677，不显著），vs tzap 为 -6.30%（p=0.949），QAOA（qaoa_er）为 -14.50% 负收益——PHASEOPT_ANALYSIS.md 已如实披露全部负向整体结论与 tzap 未核验子集 n=16 / 对称 ITT n=37（平局按 0% 计）口径。基线 orig_L3 的等价标记采用恒等输入信任 Qiskit L3 路由的约定（`identity_logical_input_to_qiskit_route_l3`），未对每个基线输出做独立酉核验。",
+        "原生基前端对比归档中 `equiv_all_ok` 定义为最优种子与次优种子两路通过（非全部 5 种子逐个核验）；best5 指标所用电路本身属于已核验的最优种子。本次对 20 电路×2 拓扑×4 方法的最优与次优种子共 320 个路由电路独立重验全部通过。"
+      ]
+    }
+  }
+}

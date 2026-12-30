@@ -16,6 +16,8 @@
 | [rotation_gap.md](rotation_gap.md) | `RG-L1`、`RG-P1`、阻断机制、Hadamard 湮灭墙 | 相位多项式片段内绝对旋转下界与 `Σ` 非酉不变量证明 |
 | [projective_commutation.md](projective_commutation.md) | `PC-1`、`PC-2` | 全局相位下相邻交换的充要条件、迹等价判定与 `HXHX = -XHXH` 紧边界 |
 | [wire_contract_pushdown.md](wire_contract_pushdown.md) | `WC-1`–`WC-3`（初等排列矩阵引理与接口契约） | pytket ↔ Qiskit 隐式排列追踪与零门布局推入的消费者边界 |
+| [`../../formal/README.md`](../../formal/README.md)（证明稿在 `../../formal/proofs/`，本表登记见 [THEOREM_REGISTRY.md](THEOREM_REGISTRY.md) §7） | `LNN-D5`、`LNN-REV6`、`S-DIAM5`、`S-PERM`、`TR-*`、`P-1..P-4` 等 | 拓扑受限纯 CNOT 精确直径与最优代价定理（一键 `verify_all.py` 全绿证书 + 独立理论红队 `passed: true`） |
+| [supplementary/LITERATURE_AUDIT_CNOT.md](supplementary/LITERATURE_AUDIT_CNOT.md) 与 [supplementary/](supplementary/) | `formal/` 定理的独立文献新颖性审计、一般 n 探索记录与 `R_7∈[39,48]` / 星图 Z3 补充证书 | 文献边界与有限范围补充证据（不含未经证明的一般 n 外推） |
 
 相关外部文献核对结果（arXiv/DOI 与定理边界）汇总在 [../REFERENCES.md](../REFERENCES.md)。
 
