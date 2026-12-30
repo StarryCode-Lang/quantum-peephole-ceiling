@@ -218,7 +218,7 @@ fn run_bfs(
 
     let mut visited = VisitedTable::with_capacity(if max_exp > 0 { max_exp.min(500_000) as usize } else { 65_536 });
     let root_h = hash_gates(init);
-    visited.insert(root_h, 0, &core.nodes, &core.arena);
+    visited.insert(root_h, 0);
 
     let mut budget = ClockBudget::new(max_exp, time_ms);
     let mut estats = ExpandStats::default();
@@ -246,12 +246,11 @@ fn run_bfs(
         let cur = cur_buf.as_slice();
         let cur_cost = core.nodes[head].cost;
         let cur_depth = depth;
-        let mut stop_now = false;
 
         let env = ExpandEnv { rs, num_qubits, max_gates };
         expand(&env, interner, cur, cur_cost, &mut scratch, &mut estats, &mut |child, ccost, tag, loc| {
             let h = hash_gates(child);
-            visited.maybe_grow(&core.nodes, &core.arena);
+            visited.maybe_grow();
             let (slot_idx, existing) = visited.lookup(h, child, &core.nodes, &core.arena);
             if existing.is_some() {
                 core.pruned += 1;
@@ -267,12 +266,10 @@ fn run_bfs(
                 core.best_cost = ccost;
                 core.best_node = nid;
                 early_escape = true;
-                stop_now = true;
                 return false;
             }
             true
         });
-        let _ = stop_now;
         if early_escape { break; }
         head += 1;
     }
@@ -611,7 +608,7 @@ fn run_beam(
             let ccost = core.nodes[nid].cost;
             expand(&env, interner, &cur, ccost, &mut scratch, &mut estats, &mut |child, cc, tag, loc| {
                 let h = hash_gates(child);
-                layer_seen.maybe_grow(&core.nodes, &core.arena);
+                layer_seen.maybe_grow();
                 let (slot_idx, existing) = layer_seen.lookup(h, child, &core.nodes, &core.arena);
                 if existing.is_some() {
                     core.pruned += 1;
@@ -629,9 +626,7 @@ fn run_beam(
             }
         }
         if cand_ids.is_empty() { break; }
-        if core.best_cost >= initial_cost || core.best_node == 0 {
-            // Track global best across all generated candidates, not only surviving beam.
-        }
+        // Track global best across all generated candidates, not only surviving beam.
         for &cid in &cand_ids {
             let c = core.nodes[cid].cost;
             if c < core.best_cost || (c == core.best_cost && core.nodes[cid].depth < core.nodes[core.best_node].depth) {
@@ -651,9 +646,7 @@ fn run_beam(
         if truncated { break; }
     }
     core.generated = estats.generated;
-    let status = if truncated || completed_layers < max_depth as u64 && budget.time_ms > 0.0 && budget.time_hit {
-        STATUS_BEAM_BEST_AT_BUDGET
-    } else if truncated || budget.exp_hit || budget.time_hit {
+    let status = if truncated || budget.exp_hit || budget.time_hit {
         STATUS_BEAM_BEST_AT_BUDGET
     } else {
         STATUS_BEAM_COMPLETE

@@ -8,10 +8,13 @@ Supported rule representations
    Source string ``params`` entries bind source parameter labels from the matched
    actual gate angles; target ``params`` entries look up ``parameter_binding``
    expressions (linear ``{src_label: coeff}`` dicts, or math strings / RPN lists).
-   The 5 built-in ``pair_v1`` and 9 built-in ``structural_exchange_v1`` metadata
-   entries in the 1488-rule file are implemented procedurally in Rust and toggled
-   via ``include_pair`` and ``commutation_mode`` (matching
-   ``certified_landscape.legal_actions`` exactly).
+   The library has 1488 entries: 1474 ``quartz_v1`` pattern rules, 5 ``pair_v1``
+   metadata entries and 9 ``structural_exchange_v1`` metadata entries. The pair
+   simplifications and adjacent commuting exchanges are implemented procedurally
+   in Rust (toggled via ``include_pair`` and ``commutation_mode`` in
+   ``{"none", "syntactic", "syntactic_cx"}``), matching
+   ``certified_landscape.legal_actions`` for those modes. ``load_quartz_rules``
+   skips the 12 empty-source ``quartz_v1`` rules (1462 loaded under ``"full"``).
 
 2. **Discovered / miner format** (also ``{"schema": "qreach.rules.v1", ...}``)::
 
@@ -51,7 +54,7 @@ import math
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from src.optimisation.certified_landscape import filter_rule_scope
 
@@ -244,11 +247,11 @@ def load_quartz_rules(
     *,
     return_stats: bool = False,
 ) -> list[PatternRule] | tuple[list[PatternRule], dict[str, int]]:
-    """Load Quartz pattern rules using baseline ``filter_rule_scope`` semantics.
+    """Load Quartz pattern rules using ``certified_landscape.filter_rule_scope``.
 
-    ``rule_scope``: ``"full"`` (all 1474 Quartz rules) or ``"e44_core_v1"``
-    (num_qubits<=2, source<=4 ops, target<=6 ops), identical to baseline
-    ``certified_landscape.filter_rule_scope``.
+    ``rule_scope``: ``"full"`` (all 1474 ``quartz_v1`` entries; 12 empty-source
+    entries skipped -> 1462 loaded) or ``"e44_core_v1"`` (num_qubits<=2,
+    source<=4 ops, target<=6 ops). Any other scope raises ``ValueError``.
     """
     p = Path(path) if path is not None else DEFAULT_QUARTZ_PATH
     library = json.loads(p.read_text(encoding="utf-8"))
@@ -385,7 +388,7 @@ def expr_to_tokens(expr: Any, src_slots: Mapping[str, int]) -> list[tuple[int, i
             s = str(item).strip()
             if s in src_slots:
                 toks.append((TK_SRC, src_slots[s]))
-            elif s in ("+", "-", "*", "/", "neg", "u-") and s not in ("-",):
+            elif s in ("+", "*", "/", "neg", "u-"):
                 toks.append(({"+": TK_ADD, "*": TK_MUL, "/": TK_DIV, "neg": TK_NEG, "u-": TK_NEG}[s], 0))
             elif s in ("-", "sub"):
                 toks.append((TK_SUB, 0))
@@ -495,8 +498,8 @@ def build_config_blob(
     if len(weights) < len(encoder.names):
         weights = list(weights) + [1] * (len(encoder.names) - len(weights))
 
-    from .encoding import STANDARD_NAMES_FOR_STD_IDS
-    std_ids = [encoder.name_to_id[n] for n in STANDARD_NAMES_FOR_STD_IDS]
+    from .encoding import STANDARD_GATE_NAMES
+    std_ids = [encoder.name_to_id[n] for n in STANDARD_GATE_NAMES]
 
     rule_blobs = [r.to_binary(encoder) for r in rules]
     buf = bytearray()

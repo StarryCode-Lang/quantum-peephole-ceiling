@@ -30,11 +30,8 @@ from typing import Any, Iterable, Optional
 from qiskit import QuantumCircuit, transpile
 from qiskit.circuit.library import (
     CXGate,
-    CZGate,
-    ECRGate,
     HGate,
     IGate,
-    Measure,
     RZGate,
     SXGate,
     XGate,
@@ -152,8 +149,6 @@ class HardwareTopology:
             return t
 
         # Ideal topology: symmetric CX target + single-qubit Clifford/rotations.
-        from qiskit.circuit.library import SXGate, XGate, RZGate, IGate
-
         t = Target(num_qubits=self.num_qubits)
         t.add_instruction(IGate(), {(i,): None for i in range(self.num_qubits)})
         t.add_instruction(RZGate(0.1), {(i,): None for i in range(self.num_qubits)})

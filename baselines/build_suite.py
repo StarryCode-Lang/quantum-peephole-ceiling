@@ -4,6 +4,9 @@ Output:
   - baselines/benchmark_suite_v1.json : JSON list of 240 manifest dicts
   - baselines/suite_qasms/*.qasm       : copied/generated QASM for non-MQT entries
   - baselines/pre_overhaul/suite_build_report.json
+
+These outputs are locked pre-registered evidence: build_all() refuses to run unless
+called with force=True.
 """
 from __future__ import annotations
 
@@ -17,7 +20,6 @@ from pathlib import Path
 
 import numpy as np
 from qiskit import QuantumCircuit, qasm2
-from qiskit.quantum_info import Operator
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -36,50 +38,6 @@ SX_INLINE_BLOCK = "gate sx a { h a; s a; h a; }"
 
 def sha(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
-
-
-from functools import lru_cache
-
-
-@lru_cache(maxsize=512)
-def _gate_perm(n: int, qs: tuple[int, ...]) -> np.ndarray:
-    """1D permutation of row indices: row 'loc*R + r' in permuted matrix comes from basis state loc,qubits fixed."""
-    dim = 1 << n
-    k = len(qs)
-    perm = np.empty(dim, dtype=np.int64)
-    base_states = []
-    for b in range(dim):
-        if any((b >> q) & 1 for q in qs):
-            continue
-        base_states.append(b)
-    # base_states excludes gate qubit bits ==0? careful: 'b' loop above skipped bits set -> b has all gate bits 0 (since b iterates all ints without those bits)
-    pos = 0
-    for loc in range(1 << k):
-        for b in base_states:
-            full = b
-            for j, q in enumerate(qs):
-                if (loc >> j) & 1:
-                    full |= (1 << q)
-            perm[pos] = full
-            pos += 1
-    return perm
-
-
-def fast_unitary(qc: QuantumCircuit) -> np.ndarray:
-    n = qc.num_qubits
-    dim = 1 << n
-    u = np.eye(dim, dtype=complex)
-    qmap = {q: i for i, q in enumerate(qc.qubits)}
-    for inst in qc.data:
-        qs = tuple(qmap[q] for q in inst.qubits)
-        ug = np.asarray(inst.operation.to_matrix(), dtype=complex)
-        perm = _gate_perm(n, qs)
-        k = len(qs)
-        # permuted matrix shape (2^k, R*dim): row index = loc*R + r -> original row = perm[loc*R + r]
-        sub = u[perm].reshape(1 << k, -1)
-        out = (ug @ sub).reshape(dim, dim)
-        u[perm] = out
-    return u
 
 
 def fingerprint(qc: QuantumCircuit) -> str:
@@ -568,12 +526,9 @@ def _append_trotter_term(qc: QuantumCircuit, z_qubits: tuple[int, ...], theta: f
 
 
 def build_synthetic(used_fp: set[str], report: dict, target: int = 60) -> list[dict]:
-    rng = np.random.default_rng(20261230)
     entries = []
-    n_aug = 0
 
     def add_synth(qc: QuantumCircuit, fam: str, extra: dict):
-        nonlocal n_aug
         # dump QASM (all gates in QELIB1 subset) and save
         qasm_txt = qasm2.dumps(qc)
         dest_name = f"synth_{fam}_{len(entries):03d}.qasm"
@@ -705,7 +660,14 @@ def build_synthetic(used_fp: set[str], report: dict, target: int = 60) -> list[d
     return entries
 
 
-def build_all() -> list[dict]:
+def build_all(force: bool = False) -> list[dict]:
+    out_json_check = ROOT / "baselines" / "benchmark_suite_v1.json"
+    sq_dir_check = ROOT / "baselines" / "suite_qasms"
+    if not force and (out_json_check.is_file() or any(sq_dir_check.rglob("*.qasm"))):
+        raise RuntimeError(
+            f"{out_json_check} or suite_qasms QASMs already exist and are locked pre-registered evidence; "
+            "pass force=True to regenerate."
+        )
     used_fp: set[str] = set()
     report: dict = {}
 

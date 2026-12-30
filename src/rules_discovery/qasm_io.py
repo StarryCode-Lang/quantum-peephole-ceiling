@@ -43,43 +43,41 @@ def _split_operands(s: str) -> list[str]:
 @lru_cache(maxsize=32768)
 def _decomp_template(name: str, arity: int, params: tuple[float, ...]) -> tuple[Gate, ...]:
     qc = QuantumCircuit(arity)
-    if True:
-        inst_map = {
-            "s": lambda c, q: c.s(q[0]),
-            "sdg": lambda c, q: c.sdg(q[0]),
-            "t": lambda c, q: c.t(q[0]),
-            "tdg": lambda c, q: c.tdg(q[0]),
-            "y": lambda c, q: c.y(q[0]),
-            "z": lambda c, q: c.z(q[0]),
-            "sx": lambda c, q: c.sx(q[0]),
-            "sxdg": lambda c, q: c.sxdg(q[0]),
-            "rx": lambda c, q: c.rx(params[0], q[0]),
-            "ry": lambda c, q: c.ry(params[0], q[0]),
-            "u1": lambda c, q: c.p(params[0], q[0]),
-            "p": lambda c, q: c.p(params[0], q[0]),
-            "u2": lambda c, q: c.u2(params[0], params[1], q[0]) if hasattr(c, "u2") else None,
-            "cz": lambda c, q: c.cz(q[0], q[1]),
-            "cy": lambda c, q: c.cy(q[0], q[1]),
-            "ch": lambda c, q: c.ch(q[0], q[1]),
-            "swap": lambda c, q: c.swap(q[0], q[1]),
-            "ccx": lambda c, q: c.ccx(q[0], q[1], q[2]),
-            "cp": lambda c, q: c.cp(params[0], q[0], q[1]),
-            "cphase": lambda c, q: c.cp(params[0], q[0], q[1]),
-            "crz": lambda c, q: c.crz(params[0], q[0], q[1]),
-        }
-        if name == "u3":
-            from qiskit.circuit.library import U3Gate
-            qc.append(U3Gate(*params), [0])
-        elif name == "u":
-            from qiskit.circuit.library import UGate
-            qc.append(UGate(*params), [0])
-        elif name == "u2":
-            from qiskit.circuit.library import U2Gate
-            qc.append(U2Gate(*params), [0])
-        elif name in inst_map and inst_map[name] is not None:
-            inst_map[name](qc, list(range(arity)))
-        else:
-            raise ValueError(f"No template for gate {name}")
+    inst_map = {
+        "s": lambda c, q: c.s(q[0]),
+        "sdg": lambda c, q: c.sdg(q[0]),
+        "t": lambda c, q: c.t(q[0]),
+        "tdg": lambda c, q: c.tdg(q[0]),
+        "y": lambda c, q: c.y(q[0]),
+        "z": lambda c, q: c.z(q[0]),
+        "sx": lambda c, q: c.sx(q[0]),
+        "sxdg": lambda c, q: c.sxdg(q[0]),
+        "rx": lambda c, q: c.rx(params[0], q[0]),
+        "ry": lambda c, q: c.ry(params[0], q[0]),
+        "u1": lambda c, q: c.p(params[0], q[0]),
+        "p": lambda c, q: c.p(params[0], q[0]),
+        "cz": lambda c, q: c.cz(q[0], q[1]),
+        "cy": lambda c, q: c.cy(q[0], q[1]),
+        "ch": lambda c, q: c.ch(q[0], q[1]),
+        "swap": lambda c, q: c.swap(q[0], q[1]),
+        "ccx": lambda c, q: c.ccx(q[0], q[1], q[2]),
+        "cp": lambda c, q: c.cp(params[0], q[0], q[1]),
+        "cphase": lambda c, q: c.cp(params[0], q[0], q[1]),
+        "crz": lambda c, q: c.crz(params[0], q[0], q[1]),
+    }
+    if name == "u3":
+        from qiskit.circuit.library import U3Gate
+        qc.append(U3Gate(*params), [0])
+    elif name == "u":
+        from qiskit.circuit.library import UGate
+        qc.append(UGate(*params), [0])
+    elif name == "u2":
+        from qiskit.circuit.library import U2Gate
+        qc.append(U2Gate(*params), [0])
+    elif name in inst_map:
+        inst_map[name](qc, list(range(arity)))
+    else:
+        raise ValueError(f"No template for gate {name}")
     tqc = transpile(qc, basis_gates=["h", "x", "rz", "cx"], optimization_level=0)
     out = []
     for item in tqc.data:
@@ -90,11 +88,6 @@ def _decomp_template(name: str, arity: int, params: tuple[float, ...]) -> tuple[
         ang = float(item.operation.params[0]) if item.operation.params else None
         out.append(make_gate(iname, qs, ang))
     return tuple(out)
-
-
-def _u3_gate(params):
-    from qiskit.circuit.library import U3Gate
-    return U3Gate(*params)
 
 
 def to_core_gate(name: str, qubits: Sequence[int], angle: float | None = None, angles=None) -> tuple[Gate, ...]:
@@ -176,18 +169,11 @@ def parse_qasm_gates(text: str, decompose: bool = True, max_gates: int | None = 
         if bad or not op_lists:
             continue
         # Broadcast register-wide operations.
-        lists_to_zip = []
-        for lst in op_lists:
-            if len(lst) > 1 and len(op_lists) > 1:
-                lists_to_zip.append(lst)
-            else:
-                lists_to_zip.append(lst)
-        max_len = max(len(l) for l in lists_to_zip)
-        combos = []
+        max_len = max(len(l) for l in op_lists)
         if max_len == 1:
-            combos = [tuple(l[0] for l in lists_to_zip)]
+            combos = [tuple(l[0] for l in op_lists)]
         else:
-            combos = [tuple(l[i] if len(l) > 1 else l[0] for l in lists_to_zip) for i in range(max_len)]
+            combos = [tuple(l[i] if len(l) > 1 else l[0] for l in op_lists) for i in range(max_len)]
         for qs in combos:
             if len(set(qs)) != len(qs):
                 continue

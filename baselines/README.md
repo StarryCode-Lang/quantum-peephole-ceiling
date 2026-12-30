@@ -5,10 +5,12 @@ This directory holds the frozen pre-refactor baseline evidence.
 ## Locked denominator files (read-only)
 
 - `baseline_windows.json`, `engine_baseline.json`, `engine_window_results.csv`, `topology_edges.json` and `../benchmark_suite_v1.json` (+ `suite_qasms/`) are pre-registered evidence and must never be regenerated or overwritten. `run_circuits.py` loads `topology_edges.json` read-only.
+- To prevent accidental overwrite, `run_census.py --part suite` / `--part engine` and the underlying `build_all()`, `run_engine_baselines()`, `extract_windows()`, `build_topology_edges()` refuse to overwrite these files unless explicitly given `--force` / `force=True` (normal reproduction should NOT pass `--force`). `baselines/engine_baseline.py` defines its own local `gates_to_qasm` helper and imports `load_windows` from `verification_suite/run_window_verification.py`.
 
 ## 240-circuit end-to-end baselines
 
-- Entry point: `python baselines/run_census.py --part circuits --workers 2 --budget 240.0` (max 2 isolated worker processes, each single-threaded BLAS/OpenMP).
+- Entry point: `python baselines/run_census.py --part circuits --workers 2 --budget 240.0` (2 isolated worker processes recommended, each single-threaded BLAS/OpenMP). Resumes from `runs/baseline_census/circuit_ckpt.jsonl` and rewrites `circuit_baselines.csv` and `circuit_baselines_summary.json` from checkpoint rows; `run_census.py --part summarize` recomputes only the summary JSON.
+- The one-off `repair_pyzx.py` patch script was retired and deleted after PyZX rows were re-measured with the direct PyZX gate converter in `circuit_methods.py` (PyZX errors 22 -> 0 in re-verification); normal runs only need `run_circuits.py`.
 - Per circuit there are 50 rows: `orig` (logical), `Qiskit_L3_logical`, `tzap_O3_logical`, `pytket_FPO_logical`, `PyZX_full_reduce`, and Qiskit L3 routed on `{line, grid, ibm_heavy_hex}` (5 seeds each: `Qiskit_L3_routed` from `orig`, `tzap_O3_routed` from tzap O3 logical, `pytket_FPO_routed` from pytket FullPeepholeOptimise logical).
 - Basis is `{cx,h,x,rz}`. Timeout rows keep `status='timeout'` or `upstream_*_timeout` with blank `cx_count` and stay in the ITT denominator (`n_attempted=240`). Timeouts are never repeatedly re-run to force success.
 

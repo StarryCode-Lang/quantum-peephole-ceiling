@@ -47,23 +47,13 @@ def get_coords_lib():
         return None
 
 
-def commutes_cx_rz(op1, op2):
-    if op1[0] == "cx" and op2[0] == "cx":
-        return op1[2] != op2[1] and op2[2] != op1[1]
-    if op1[0] == "cx" and op2[0] == "rz":
-        return op1[2] != op2[1]
-    if op1[0] == "rz" and op2[0] == "cx":
-        return op2[2] != op1[1]
-    return True
-
-
 def peephole_cx_rz(ops, window: int = 60):
     """Fast bitset-accelerated CNOT cancellation over commuting CNOT/RZ gates.
 
-    cx(u,v) is blocked from crossing another op iff an intervening op has a control on v
-    (for cx) or target on v (for rz), or for cx an intervening control on v / target on u.
-    Precisely: cx(u,v) crosses cx(x,y) iff x != v and y != u; cx(u,v) crosses rz(w) iff w != v.
-    Maintain bitmask C_t of intervening target masks (for cx) and C_c of intervening controls.
+    cx(u,v) commutes with cx(x,y) iff x != v and y != u, and with rz(w) iff w != v.
+    Maintains OR-bitmasks ``bt`` of intervening CNOT targets / RZ wires and ``bc`` of
+    intervening CNOT controls, so a prior matching cx(u,v) can be popped iff
+    ``bt & (1<<u) == 0`` and ``bc & (1<<v) == 0``. Runs of non-cx/rz ops reset scanning.
     """
     stack = []
     for op in ops:
@@ -162,10 +152,6 @@ def _run_rust_coords_fast(n, pairs, target_dict, l_target, restarts, max_steps, 
     return ops
 
 
-def _run_rust_coords(n, pairs, target_dict, l_target, restarts, max_steps, seed):
-    return _run_rust_coords_fast(n, pairs, target_dict, l_target, restarts, max_steps, seed)
-
-
 def _finish_and_verify(orig_blk, prefix_ops, n, target_phase, L_target, flips, topo):
     """Simulate prefix, synthesize remaining phase targets from current basis, restore L_target, verify."""
     sim_prefix = _ops_to_gates(prefix_ops)
@@ -215,7 +201,7 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
 
     # Candidate A: commutation-aware CNOT peephole (always topology-preserving relative to input)
     p_gates = _peephole_block_gates(orig_gates)
-    ncx_p = sum(1 for g in p_g if False) if False else sum(1 for g in p_gates if g[0] == "cx")
+    ncx_p = sum(1 for g in p_gates if g[0] == "cx")
     sb = simulate_gates(p_gates, n)
     ok, _ = orig_blk.equivalent_to(sb, tol=1e-8)
     if ok and ncx_p <= orig_cx:
@@ -224,13 +210,11 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
     if n < 2 or n > 64 or not target_phase:
         return out
 
-    # Candidate B: topology-restricted coordinate reduction on G directed pairs (only for dense-CNOT blocks)
-    if n < 2 or n > 64 or orig_cx < 2.2 * max(1, len(target_phase)):
-        # Skip expensive from-scratch coordinate search on already compact weight-2 ladders
-        pass
-    else:
+    # Candidate B: topology-restricted coordinate reduction on G directed pairs (only for dense-CNOT blocks).
+    # Skip expensive coordinate search on already compact weight-2 ladders.
+    if orig_cx >= 2.2 * max(1, len(target_phase)):
         try:
-            raw = _run_rust_coords(n, topo.dir_pairs, target_phase, L_target, restarts=8, max_steps=max(40, min(250, 4 * len(target_phase))), seed=seed + 101)
+            raw = _run_rust_coords_fast(n, topo.dir_pairs, target_phase, L_target, restarts=8, max_steps=max(40, min(250, 4 * len(target_phase))), seed=seed + 101)
             if raw:
                 ops, dgp = _finish_and_verify(orig_blk, raw, n, target_phase, L_target, flips, topo)
                 ops_clean = _cleanup_ops(ops)
@@ -299,7 +283,7 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
                 if orig_blk.equivalent_to(sb, tol=1e-8)[0]:
                     ncx = sum(1 for g in g_u if g[0] == "cx")
                     if ncx <= orig_cx:
-                        out.append({"ops": g_u, "dgp": dgp, "cx": ncx, "label": f"uncomp_{s_idx}", "topo_legal": False})
+                        out.append({"ops": g_u, "dgp": dgp, "cx": ncx, "label": f"uncomp_{s_idx}", "topo_legal": _all_cx_on_topo(g_u, topo)})
             except Exception:
                 continue
 

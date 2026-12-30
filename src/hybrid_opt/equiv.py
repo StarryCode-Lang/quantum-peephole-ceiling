@@ -1,10 +1,12 @@
 """Equivalence verification and physical-to-logical alignment utilities.
 
-Never calls ``Operator`` on circuits with ``num_qubits > 10``.
-Every verification result carries an explicit ``equiv_method`` label:
-  * ``full_unitary``: exact ``|Tr(U1^dag U2)| / 2^n`` overlap for n <= 10.
-  * ``statevector_samples``: Aer statevector cross-check on computational basis and
-    random complex Gaussian initial states for n > 10.
+Never calls ``Operator`` on circuits with ``num_qubits > 10`` (in practice dense
+Operator is only used when physical ``num_qubits <= 8`` and non-barrier gate count
+<= 100). Every verification result carries an explicit ``equiv_method`` label:
+  * ``full_unitary``: exact global-phase-insensitive ``|Tr(U1^dag U2)| / 2^n`` overlap.
+  * ``statevector_samples``: batched Aer statevector cross-check on computational
+    basis and random complex Gaussian initial states injected via native
+    ``SetStatevector`` (never the ignored ``initial_statevector=`` kwarg).
 """
 from __future__ import annotations
 

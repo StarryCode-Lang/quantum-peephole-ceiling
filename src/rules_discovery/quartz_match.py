@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import json
-import math
-from collections import defaultdict, deque
+from collections import defaultdict
 from typing import Sequence
 
-from .gates import Gate, canon_angle, canonicalize_single, make_gate, norm_angle
-from .simulator import unitary_fingerprint, unitary, overlap
+from .gates import Gate, canon_angle, canonicalize_single, norm_angle
 
 QuartzRule = dict
 
@@ -67,10 +65,6 @@ def load_quartz(path: str = "data/rules/quartz_rule_library.json"):
             "cx_delta": sum(1 for g in cd if g[0] == "cx") - sum(1 for g in cs if g[0] == "cx"),
         }
         full.append(entry)
-    e44 = [
-        e for e in full
-        if _src_orig_nq(e) <= 2
-    ]
     # Use exact e44_core_v1 definition from original source metadata
     raw_by_id = {r.get("rule_id"): r for r in data["rules"] if "source" in r}
     e44 = []
@@ -80,10 +74,6 @@ def load_quartz(path: str = "data/rules/quartz_rule_library.json"):
         if int(orig["num_qubits"]) <= 2 and len(orig["operations"]) <= 4 and tlen <= 6:
             e44.append(e)
     return e44, full
-
-
-def _src_orig_nq(e: QuartzRule) -> int:
-    return max((q for g in e["lhs"] for q in g[1]), default=-1) + 1
 
 
 def _seg_canon(seg: Sequence[Gate]):

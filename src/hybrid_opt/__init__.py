@@ -1,4 +1,15 @@
-"""Topology-aware hybrid super-optimization package (hybrid-optimizer)."""
+"""Topology-aware hybrid circuit optimization portfolio.
+
+Combines logical pre-optimizers (tzap O1/O3, pytket FPO, PyZX), fixed-seed Qiskit
+routing, local 2q KAK consolidation and optional BQSKit 3q block resynthesis.
+Every candidate is gated on layout-contract equivalence and topology legality,
+with a fixed-seed Qiskit L3 anchor protected by `_Selector`.
+
+Public entry point: ``optimize_circuit`` (exposed via ``src.cli --methods hybrid``).
+Holdout finding: the orchestra branch without BQSKit beat plain L3 and FPO on
+paired wins but tied the best-of-portfolio oracle; BQSKit 3q polish is bounded
+and mainly useful on small structured slices (with hard process-tree timeouts).
+"""
 from .equiv import (
     native_twoq_count,
     operator_overlap,

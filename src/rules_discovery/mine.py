@@ -1,7 +1,7 @@
 """Parallel backend mining orchestrator with periodic checkpoints.
 
 Usage:
-    python -m src.rules_discovery.mine --workers 2 --n-mining 3400 --n-fpo-mining 1600
+    python -m src.rules_discovery.mine --workers 2 --n-mining 3400 --n-fpo-mining 1000
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ os.environ["MKL_NUM_THREADS"] = "1"
 
 import argparse
 import json
+import random
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -50,7 +51,6 @@ def process_window_task(item: dict) -> dict:
     candidates = []
     b_stats = {}
     nonequiv_examples = []
-    perm_aligned = Counter()
     for bname, r in res.items():
         st = b_stats.setdefault(bname, Counter())
         st["runs"] += 1
@@ -106,7 +106,7 @@ def _rule_key(r: dict):
     return (r["num_qubits"], lhs_t, rhs_t)
 
 
-def run_mining(n_mining=3400, n_fpo_mining=1600, n_holdout=240, workers=2, chunk_size=10, resume=True):
+def run_mining(n_mining=3400, n_fpo_mining=1000, n_holdout=240, workers=2, chunk_size=10, resume=True):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
     cache_path = OUT_DIR / "window_corpus_cache.json"
@@ -131,8 +131,7 @@ def run_mining(n_mining=3400, n_fpo_mining=1600, n_holdout=240, workers=2, chunk
         # Spread FPO runs evenly across shuffled window list
         item["do_fpo"] = False
         tasks.append(item)
-    # Assign do_fpo deterministically to exactly n_fpo_mining windows (stride sampling)
-    import random
+    # Assign do_fpo deterministically to n_fpo_mining mining windows via seeded sampling
     rng = random.Random(777)
     fpo_indices = set(rng.sample(range(len(tasks)), min(n_fpo_mining, len(tasks))))
     for i, t in enumerate(tasks):
@@ -230,7 +229,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--n-mining", type=int, default=3400)
-    ap.add_argument("--n-fpo-mining", type=int, default=1600)
+    ap.add_argument("--n-fpo-mining", type=int, default=1000)
     ap.add_argument("--n-holdout", type=int, default=240)
     ap.add_argument("--no-resume", action="store_true")
     args = ap.parse_args()
@@ -238,6 +237,6 @@ if __name__ == "__main__":
         n_mining=args.n_mining,
         n_fpo_mining=args.n_fpo_mining,
         n_holdout=args.n_holdout,
-        workers=min(2, args.workers),
+        workers=max(1, args.workers),
         resume=not args.no_resume,
     )

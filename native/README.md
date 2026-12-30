@@ -77,9 +77,13 @@ bind source labels (`P0`, `P1`) from matched gate angles using baseline `angles_
 
 The auxiliary `pair_v1` rules and `structural_exchange_v1` syntactic commutation
 rules from the 1488-entry JSON are implemented natively and toggled via
-`include_pair=True` and `commutation_mode="syntactic"` (options for commutation:
-`"none"`, `"syntactic"`, `"syntactic_cx"`), matching
-`certified_landscape.legal_actions` exactly.
+`include_pair=True` (default `True`) and `commutation_mode` (native options:
+`"none"` = no exchanges, `"syntactic"` = default baseline syntactic exchanges,
+`"syntactic_cx"` = syntactic plus CNOT shared-control/shared-target exchanges).
+`"none"` and `"syntactic"` match `certified_landscape.legal_actions` with the
+corresponding exchange setting; `"syntactic_cx"` matches
+`commutation_mode="syntactic_cx"` there. The Python-only modes
+`"semantic_exact"` and `"semantic_phase"` are **not** supported by the native engine.
 
 ### 3.2 Discovered / miner rules
 `load_discovered_rules(path_or_dict)` accepts:
@@ -204,7 +208,7 @@ sess = EngineSession(load_quartz_rules("full") + extra, weights="2q")
 - Arena safety caps (1,000,000 nodes / 24,000,000 arena words for BFS) prevent memory
   runaway; hitting them is reported as budget truncation (`EXACT_BEST_AT_BUDGET`),
   never as exact optimality.
-- Self-tests verify working-set growth is negligible (<1 MB over 3000 searches).
+- Self-tests assert working-set growth over 3000 searches is < 64 MB (measured ~0 MB).
 - All equivalence checks use only local-rule unitary preservation (no dense unitary
   matrices constructed inside the search engine).
 
@@ -235,22 +239,13 @@ and unbounded state budget (`state_budget=None`)**:
   key mismatch confirmed exactly equivalent by Qiskit `Operator` trace overlap
   (`1.0000000000000002`). **True unitary failures: 0.**
 
-### 8.2 Single-core states expanded/sec (`runs/rust_engine/benchmark_report.json`)
+### 8.2 Pre-overhaul baseline crosswalk (`runs/rust_engine/crosswalk_report.json`)
 
-120 harder real windows (length 12–40, active qubits 3–6), full-horizon BFS (`stop_on_escape=False`),
-comparing Python clean BFS loop over baseline `legal_actions` (same transition semantics)
-with persistent-session Rust BFS:
-
-| Rule scope & budget | Python expanded/s | Rust BFS expanded/s | Aggregate speedup | Per-window speedup (median / min) | Windows ≥100x |
-|---|---:|---:|---:|---:|---:|
-| Quartz `full`, state budget 120 (same budget) | 181.1 | 58,266 (min-wall) / 51,287 (median-wall) | **321.7x** (min) / **283.2x** (median) | 291.3x / **119.6x** | **120/120 (100%)** |
-| Quartz `full`, Rust budget 2000 (deeper budget) | 181.1 | 35,555 | **196.3x** | 188.0x / 62.2x | 114/120 (95%) |
-| `e44_core_v1`, state budget 120 (same budget) | 687.7 | 89,149 (min-wall) / 83,868 (median-wall) | **129.6x** / **122.0x** | 127.5x / 71.5x | 101/120 (84%) |
-
-Independent measurements by team-lead (60 random Clifford+T 16-gate windows, `e44_core_v1`, H=3):
-60/60 exact `expanded` and `best_cost` parity; 101.5x end-to-end / 147.5x inner-wall speedup.
-
-### 8.3 Pinned baseline crosswalk (`runs/rust_engine/crosswalk_report.json`)
+Official scorecard `r1` throughput uses `verification_suite/run_window_verification.py`
+(writing `verification_suite/results/engine_speedup.json`, checked by
+`verification_suite/verify_claims.py` against `baselines/pre_overhaul/engine_baseline.json`).
+The crosswalk below is an additional fixed-200-window comparison script,
+`native/crosswalk.py` (reproduces horizon-limit and crosswalk parity tables).
 
 200 standard windows from `baselines/pre_overhaul/baseline_windows.json` (`e44_core_v1`,
 `include_pair=True`, `commutation_mode="syntactic"`), aligned to pinned
@@ -271,49 +266,27 @@ Independent measurements by team-lead (60 random Clifford+T 16-gate windows, `e4
 | 0.5 s | H=4 / H=5 (baseline-census pinned) | **H=6 / H=8** |
 | 2.0 s | H=4 / H=6 (baseline-census pinned) | **H=6 / H=8** |
 
-- Fixed wall-budget quality on these width-8 pinned windows: Rust portfolio (Beam+SA)
+- Fixed wall-budget quality on these width-8 baseline windows: Rust portfolio (Beam+SA)
   reaches mean saving **0.94** at 0.5s, 1.0s, and 2.0s (100% unitary pass), matching the
   old engine's `0.94` escalation plateau and beating its H=3 default **0.89** saving, while
   exact search certifies two horizon levels deeper. On these already-tight 8-gate windows
   `tzap O3` mean raw saving is ~1.045 (its `NAM` metric saving is 0.315; see `engine_baseline.json`).
+  `native/crosswalk.py` also runs an external `tzap.optimize_qasm(level="O3")` reference pass
+  and therefore requires `tzap` to be installed.
 
-### 8.4 Same wall-budget quality on 120 harder windows (`benchmark_report.json`)
+## 9. Reproduce verification
 
-120 real windows (length 12–40, active qubits 3–6), `Quartz full` + pair + syntactic exchange,
-unit gate cost (`len(gates)`), old baseline = clean Python BFS over `legal_actions` with the
-same exact wall budget:
+All scripts below exist in this repository and run against the built native engine:
 
-| Wall budget / window | Old Python BFS mean saving (max, improved %) | Rust BFS mean saving | Rust Beam+SA portfolio mean saving (max, improved %) | Rust portfolio mean expanded / window | Unit pass (portfolio) |
-|---|---|---|---|---|---|
-| 0.1 s (120 windows) | 1.91 (8, 65.0%) | 3.09 (71.7%) | **6.23** (26, **76.7%**) | ~2,931 (90x Python's 32.4) | **100%** |
-| 1.0 s (120 windows) | 2.38 (8, 70.0%) | 3.47 (73.3%) | **6.46** (27, **78.3%**) | ~23,492 (**82x** Python's 286.5) | **100%** |
-| 5.0 s (20-window subset) | 1.95 (8, 50.0%) | — | **2.70** (10, **60.0%**) | 21,275 (vs Python 701) | **100%** |
-
-- Portfolio mean gate savings are **3.26x** and **2.72x** the old Python BFS at 0.1s and 1.0s.
-  Portfolio mean wall is close to budget (0.15s vs 0.1s from beam inner budget-check granularity
-  plus the two-stage call overhead, vs Python's 0.106s; 1.015s vs 1.0s).
-  The earlier 5.0s subset run's SA completed its then-default 200k-step cap at ~2.18s mean wall; the step-cap behavior for
-  `max_expansions=0` was subsequently fixed so `max_expansions=0` is now fully time-governed).
-- External `tzap.optimize_qasm(level="O3")` on the same 120 windows: mean saving **5.575**
-  (max 20, improved 82.5%, mean wall ~1.5–5 ms). Rust Beam+SA achieves **higher mean local
-  gate savings** (6.23 at 0.1s, 6.46 at 1.0s vs 5.575) than `tzap O3` on this window set,
-  while `tzap` improves a higher fraction of windows and is faster per call (different global
-  compiler domain).
-
-### 8.5 Discovered rules integration (`data/discovered_rules/verified_rules.json`)
-
-All **4,800** rules from `rule-miner` load via `load_discovered_rules` and run in Rust. On
-50 hard windows at 0.4s/arm Beam+SA budget (pair + syntactic exchange on all arms):
-- B (Quartz full only): mean saving **4.70**, improved 74%, unitary 100%.
-- C (`e44_core_v1` + 4,800 discovered): mean saving **4.84**, unitary 100%.
-- C-pure (discovered only): mean saving **4.04**, unitary 100%.
-- D (Quartz full + 4,800 discovered): mean saving **4.94** (max 21), unitary 100%.
-
-Reproduce with:
 ```bash
-python -m src.engine.selftest
-python -m src.engine.verify_crosscheck
-python native/benchmark.py --n-windows 120 --budgets 0.1,1.0 --extra-budgets 5.0 --skip-crosswalk
-python native/crosswalk.py
-python native/symbolic_check.py
+python native/build.py                 # or: python native/build.py --check
+python -m src.engine.selftest          # or: python src/engine/selftest.py
+python -m src.engine.verify_crosscheck # writes runs/rust_engine/crosscheck_report.json
+python native/crosswalk.py             # writes runs/rust_engine/crosswalk_report.json (needs baselines/pre_overhaul/ and tzap)
+python native/symbolic_check.py        # writes runs/rust_engine/symbolic_equiv_report.json
 ```
+
+`python -m src.engine.verify_crosscheck --help` lists window counts, worker count and
+output path options. `python native/build.py` rebuilds `native/bin/qreach_engine.{dll,so,dylib}`;
+`src.engine._native` also auto-builds on first use when the library is absent, or honors
+`QREACH_ENGINE_DLL` for a custom library path.

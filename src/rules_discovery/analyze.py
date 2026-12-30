@@ -222,8 +222,6 @@ def _renormalize_pool_angles(pool_rules: list[dict]) -> list[dict]:
         if oc is not None:
             lh_n = [[g[0], list(g[1]), g[2]] for g in lhs_c]
             rh_n = [[g[0], list(g[1]), g[2]] for g in rhs_c]
-            l_rec = [list(g) for g in (oc["L"] + oc["S_old"])]
-            r_rec = [list(g) for g in (oc["S_new"] + oc["R"])]
             # canonicalize via make_gate for consistent angle floats in oc too
             def oc_gates(lst):
                 return [[g[0], g[1], make_gate(g[0], g[1], g[2])[2]] for g in lst]
@@ -334,7 +332,7 @@ def run_analysis(max_rules: int = 4800, workers: int = 2):
     t_start = time.time()
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    workers = min(2, workers)
+    workers = max(1, int(workers))
 
     ckpt = json.loads((RUN_DIR / "pool_checkpoint.json").read_text(encoding="utf-8"))
     pool_rules = ckpt["pool_rules"]
@@ -452,7 +450,8 @@ def run_analysis(max_rules: int = 4800, workers: int = 2):
     hs_map = {r["pos"]: r["res"] for r in hs_res}
     print(f"Held-out search completed on {len(hs_map)} windows in {time.time()-t0:.1f}s", flush=True)
 
-    # Cross-verify searched gate sequences remain unitarily equivalent to initial window (sample all via short circuit check in analyze? lengths only returned; verify cost bounds instead)
+    # Unitary overlap of each searched sequence with the initial window is computed in
+    # _holdout_search_task and aggregated below as min_unitary_overlap_with_input_after_search.
     arm_names = ["A_e44_core_v1", "B_quartz_full", "C_e44_plus_discovered", "C_pure_discovered"]
     arm_agg = {}
     for arm in arm_names:

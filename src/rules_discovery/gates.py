@@ -1,7 +1,8 @@
 """Gate tuple helpers and local-port canonicalization.
 
 A gate is represented as a tuple ``(name, qubits_tuple, angle_or_None)`` where
-``angle`` is a canonical float in [-pi, pi) rounded to 10 decimals (or None).
+``angle`` is a canonical float in [-pi, pi) produced by ``canon_angle`` (near-rational
+multiples of pi snapped to exact float pi fractions, otherwise full precision; or None).
 Canonical port labels are assigned by order of first appearance in ``lhs``
 (shared mapping for ``lhs`` and ``rhs``), so any relabeling of wires that
 preserves first-appearance order matches identically.
@@ -10,12 +11,11 @@ preserves first-appearance order matches identically.
 from __future__ import annotations
 
 import math
-from typing import Iterable, Sequence
+from typing import Sequence
 
 Gate = tuple[str, tuple[int, ...], float | None]
 
 TWO_PI = 2.0 * math.pi
-ANGLE_TOL = 1e-9
 
 # Universal rule basis: matches Quartz (h, x, cx, rz).
 CORE_BASIS = ("h", "x", "rz", "cx")
@@ -52,21 +52,6 @@ def make_gate(name: str, qubits: Sequence[int], angle: float | None = None) -> G
     return (name, tuple(int(q) for q in qubits), None)
 
 
-def gate_key(g: Gate) -> tuple:
-    name, qs, ang = g
-    return (name, tuple(qs), None if ang is None else canon_angle(ang))
-
-
-def gates_equal(a: Gate, b: Gate, tol: float = 1e-9) -> bool:
-    if a[0] != b[0] or tuple(a[1]) != tuple(b[1]):
-        return False
-    aa, bb = a[2], b[2]
-    if aa is None or bb is None:
-        return aa is bb
-    d = norm_angle(aa - bb)
-    return abs(d) <= tol
-
-
 def canonicalize_ports(
     lhs: Sequence[Gate], rhs: Sequence[Gate] = ()
 ) -> tuple[list[Gate], list[Gate], int, tuple[int, ...]]:
@@ -94,22 +79,6 @@ def canonicalize_single(seq: Sequence[Gate]) -> list[Gate]:
                 mapping[q] = len(mapping)
             nq.append(mapping[q])
         out.append((g[0], tuple(nq), g[2]))
-    return out
-
-
-def gate_to_json(g: Gate) -> dict:
-    return {"name": g[0], "qubits": [int(q) for q in g[1]], "angle": None if g[2] is None else float(g[2])}
-
-
-def gates_from_json(items: Iterable[dict]) -> list[Gate]:
-    out = []
-    for d in items:
-        ang = d.get("angle", None)
-        if ang is None and d.get("params"):
-            p = d["params"][0]
-            if isinstance(p, (int, float)):
-                ang = float(p)
-        out.append(make_gate(d["name"], d["qubits"], ang))
     return out
 
 

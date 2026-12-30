@@ -1,9 +1,29 @@
-"""Core optimization result/optimizer interfaces and search modules."""
-from .base import BaseOptimizer, OptimizationResult, OptimizerType, MoveType
+"""Proof-carrying local rewrite landscape (reference Python pre-landscape baseline)."""
+
+from .certified_landscape import (
+    LandscapeAction,
+    LandscapeState,
+    StateGate,
+    angles_equal,
+    filter_rule_scope,
+    iter_legal_actions,
+    legal_actions,
+    load_rule_library,
+    normalize_angle,
+    replay_actions,
+    search_landscape,
+)
 
 __all__ = [
-    'BaseOptimizer',
-    'OptimizationResult',
-    'OptimizerType',
-    'MoveType',
+    "LandscapeAction",
+    "LandscapeState",
+    "StateGate",
+    "angles_equal",
+    "filter_rule_scope",
+    "iter_legal_actions",
+    "legal_actions",
+    "load_rule_library",
+    "normalize_angle",
+    "replay_actions",
+    "search_landscape",
 ]

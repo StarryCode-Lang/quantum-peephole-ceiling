@@ -2,20 +2,11 @@
 
 from __future__ import annotations
 
-import difflib
 from collections import Counter, defaultdict
 from typing import Sequence
 
 from .gates import Gate, canonicalize_ports, seq_str
 from .simulator import unitary, overlap, unitary_fingerprint
-
-BACKEND_NAME_MAP = {
-    "tzap_O1": "tzap_O1",
-    "tzap_O3": "tzap_O3",
-    "pytket_fpo": "pytket_fpo",
-    "qiskit_O3": "qiskit_O3",
-    "pyzx": "pyzx",
-}
 
 
 def _cx_count(seq: Sequence[Gate]) -> int:
@@ -123,7 +114,7 @@ def extract_candidates_from_pair(
         S_new = P[c_j1:c_j2]
         cand_sources.append((S_old, S_new, None))
         # Explicit conjugation context from L and R around the core
-        if c_i1 > 0 and (c_j2 < len(P) or True):
+        if c_i1 > 0:
             Lg = W[c_i1 - 1:c_i1]
             R_opts = [list(Lg)]
             if c_j2 < len(P):
@@ -213,7 +204,7 @@ def extract_candidates_from_pair(
             "cost_delta": cost_delta,
             "cx_delta": cx_delta,
             "family": family,
-            "source_backend": BACKEND_NAME_MAP.get(backend_name, backend_name),
+            "source_backend": backend_name,
             "proof_overlap": ov,
             "max_gate_overlap_check": "unitary_exact_up_to_global_phase",
             "non_adjacent": bool(non_adj),

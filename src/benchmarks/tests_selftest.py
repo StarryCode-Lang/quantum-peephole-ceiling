@@ -755,9 +755,8 @@ def test_parallel_runner_and_resume(tmp_dir: Path) -> dict[str, Any]:
     by_id1 = {r["task_id"]: r for r in out1}
     ok_timeout = by_id1["slow_timeout"]["status"] == "TIMEOUT" and dt1 < 8.0
     ok_err = by_id1["err_1"]["status"] == "ERROR"
-    ok_fast = all(by_id1[f"fast_{i}"]["status"] == "OK" and by_id1[f"fast_{i}"]["result"]["square"] == i * i for i in range(7))
     # fast_0 has scale 2.0 so square = 50
-    ok_fast = by_id1["fast_0"]["result"]["square"] == 50 and all(by_id1[f"fast_{i}"]["result"]["square"] == i * i for i in range(1, 7))
+    ok_fast = all(by_id1[f"fast_{i}"]["status"] == "OK" for i in range(7)) and by_id1["fast_0"]["result"]["square"] == 50 and all(by_id1[f"fast_{i}"]["result"]["square"] == i * i for i in range(1, 7))
 
     # Resume idempotency: run exact same task list again -> all skipped, identical checkpointed_at timestamps
     r2 = runner_mod.ParallelRunner(max_workers=2, task_timeout=20.0, checkpoint_path=ckpt)

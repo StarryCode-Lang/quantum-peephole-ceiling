@@ -1,4 +1,8 @@
-"""Low-level ctypes bindings for native/bin/qreach_engine.dll (pure std library)."""
+"""Low-level ctypes bindings for the native Rust engine shared library.
+
+Loads ``native/bin/qreach_engine.{dll,so,dylib}`` (override via ``QREACH_ENGINE_DLL``)
+and auto-builds with ``native/build.py`` if missing. Uses only Python's stdlib.
+"""
 from __future__ import annotations
 
 import ctypes

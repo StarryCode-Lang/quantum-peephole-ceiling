@@ -1,9 +1,8 @@
-"""Deterministic, read-only import of a pinned Quartz ECC set.
+"""Deterministic import and symbolic verification of a Quartz ECC rule set.
 
-The v13 landscape method treats an ECC as a finite rule library.  This module
-keeps the import deliberately independent from the historical Quartz build:
-it reads only the pinned JSON artifact, chooses anchors by a documented total
-ordering, derives parameter bindings, and proves every derived direction.
+Reads a Quartz equivalence-class-candidate (ECC) JSON export, orders anchor
+classes deterministically, derives parameter bindings, and proves every derived
+rewrite direction symbolically before emitting the rule-library JSON structure.
 
 Quartz's JSON operation format is ``[name, [Q...], [Q..., P...]]``.  The
 second list carries qubit operands and the final list carries the symbolic
@@ -662,31 +661,6 @@ def _template_from_dict(data: Mapping[str, Any]) -> QuartzTemplate:
     )
 
 
-def write_outputs(
-    ecc_path: Path,
-    source_metadata_path: Path,
-    output_root: Path,
-) -> dict[str, Any]:
-    library = generate_rule_library(ecc_path.resolve(), source_metadata_path.resolve())
-    output_root.mkdir(parents=True, exist_ok=True)
-    library_path = output_root / "rule_library.json"
-    summary_path = output_root / "summary.json"
-    receipt_path = output_root / "receipt.json"
-    library_path.write_text(json.dumps(library, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    summary_path.write_text(json.dumps(library["summary"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    receipt = {
-        "status": "PASS_STAGE_S2_E43",
-        "ecc_sha256": library["source"]["ecc_sha256"],
-        "source_metadata_sha256": library["source"]["source_metadata_sha256"],
-        "rule_library_sha256": sha256_bytes(library_path.read_bytes()),
-        "summary_sha256": sha256_bytes(summary_path.read_bytes()),
-        "summary": library["summary"],
-        "independent_generation_required": True,
-    }
-    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    return receipt
-
-
 __all__ = [
     "NUMERIC_CHECK_COUNT",
     "QuartzOperation",
@@ -696,5 +670,4 @@ __all__ = [
     "sha256_bytes",
     "sha256_json",
     "symbolic_equivalence",
-    "write_outputs",
 ]

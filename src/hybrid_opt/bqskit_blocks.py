@@ -17,7 +17,7 @@ import time
 from typing import Any
 
 from qiskit import QuantumCircuit, transpile
-from qiskit.transpiler import CouplingMap, PassManager
+from qiskit.transpiler import PassManager
 from qiskit.transpiler.passes import (
     Collect2qBlocks,
     ConsolidateBlocks,
@@ -26,11 +26,10 @@ from qiskit.transpiler.passes import (
 )
 
 from .equiv import SKIP_NAMES, canonical_circuit, native_twoq_count, operator_overlap
-from .logical import run_daemon_with_timeout
 from .topologies import TopologySpec
 
 _BQ_COMPILE_LOCK = threading.Lock()
-_BQ_SERVICE: dict[str, Any] = {"compiler_cm": None, "compiler": None}
+_BQ_SERVICE: dict[str, Any] = {"compiler": None}
 
 
 def _free_tcp_port() -> int:
@@ -65,7 +64,6 @@ def _get_bq_compiler():
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
         srv_popen = subprocess.Popen([sys.executable, "-c", code], creationflags=flags)
         cm = Compiler(ip="localhost", port=sp, num_workers=1, num_blas_threads=1)
-        _BQ_SERVICE["compiler_cm"] = None
         _BQ_SERVICE["compiler"] = cm
         _BQ_SERVICE["server_popen"] = srv_popen
     return _BQ_SERVICE["compiler"]
@@ -90,7 +88,6 @@ def close_bq_compiler() -> None:
         except Exception:
             pass
     _BQ_SERVICE["compiler"] = None
-    _BQ_SERVICE["compiler_cm"] = None
     sp = _BQ_SERVICE.get("server_popen")
     _BQ_SERVICE["server_popen"] = None
     if sp is not None:
@@ -107,8 +104,6 @@ def twoq_kak_cleanup(qc_phys: QuantumCircuit, topo: TopologySpec) -> QuantumCirc
     leave behind when `bg` lacks `u`/`u3`), because callers count native 2q gates by name and
     would otherwise score an un-decomposed unitary block as 0 native 2q gates.
     """
-    from qiskit import transpile
-
     bg = list(topo.basis_gates)
     pm = PassManager(
         [
@@ -159,7 +154,6 @@ def extract_3q_segments(
                 continue
             triples.add(tuple(sorted((u, v, w))))
 
-    und_set = set(topo.undirected_edges)
     candidates: list[dict[str, Any]] = []
     for st in sorted(triples):
         S = set(st)
@@ -181,18 +175,12 @@ def extract_3q_segments(
             S_sorted = sorted(S)
             loc = {p: j for j, p in enumerate(S_sorted)}
             seg_qc = QuantumCircuit(3)
-            internal_2q_edges = set()
             for i in seg_pos:
                 inst = data[i]
                 # Preserve exact instruction operand order (never iterate a set here!)
                 phys_operands = [qc_phys.find_bit(q).index for q in inst.qubits]
                 lp = [loc[p] for p in phys_operands]
                 seg_qc.append(inst.operation, lp, [])
-                if len(lp) == 2:
-                    internal_2q_edges.add(tuple(sorted(lp)))
-            if len(internal_2q_edges) < 2 and not _connected_local(internal_2q_edges):
-                # Keep only if 3-qubit support is linked through 2q chain or single central node
-                pass
             candidates.append(
                 {
                     "S": S_sorted,
@@ -214,22 +202,6 @@ def extract_3q_segments(
         if len(out) >= max_segments:
             break
     return out
-
-
-def _connected_local(edges: set[tuple[int, int]]) -> bool:
-    adj = {0: set(), 1: set(), 2: set()}
-    for a, b in edges:
-        adj[a].add(b)
-        adj[b].add(a)
-    seen = {0}
-    stack = [0]
-    while stack:
-        x = stack.pop()
-        for y in adj[x]:
-            if y not in seen:
-                seen.add(y)
-                stack.append(y)
-    return len(seen) == 3
 
 
 def apply_block_replacement(
@@ -267,9 +239,8 @@ def _synthesize_one_3q_inner(
     S_sorted: list[int],
     topo: TopologySpec,
     max_layer: int,
-    timeout_s: float,
     synth_kind: str = "qsearch",
-) -> tuple[QuantumCircuit, dict[str, Any]]:
+) -> tuple[QuantumCircuit | None, dict[str, Any]]:
     from bqskit.compiler import MachineModel
     from bqskit.ext.qiskit import bqskit_to_qiskit, qiskit_to_bqskit
     from bqskit.ir.gates import CNOTGate, U3Gate
@@ -345,81 +316,6 @@ def _synthesize_one_3q_inner(
     return block_local, info
 
 
-def polish_with_local_3q_l3(
-    qc_phys: QuantumCircuit,
-    topo: TopologySpec,
-    min_twoq: int = 3,
-    max_blocks: int = 25,
-    optimization_level: int = 3,
-) -> tuple[QuantumCircuit, dict[str, Any]]:
-    """Fast topology-preserving 3q segment polish using Qiskit L3 without routing moves.
-
-    Serves both as a cheap local block cleanup and as an ablation control against
-    expensive BQSKit QSearch synthesis.
-    """
-    t0 = time.perf_counter()
-    n_before = native_twoq_count(qc_phys)
-    cm_dir = set(topo.coupling_map.get_edges())
-    segs = extract_3q_segments(qc_phys, topo, min_twoq=min_twoq, max_segments=max_blocks * 3)
-    chosen: list[tuple[int, set[int], list[int], QuantumCircuit]] = []
-    used: set[int] = set()
-    for s in segs:
-        pos_list = s["positions"]
-        if len(chosen) >= max_blocks:
-            break
-        if any(p in used for p in pos_list):
-            continue
-        S = s["S"]
-        local_edges = [(i, j) for i in range(3) for j in range(3) if (S[i], S[j]) in cm_dir and i != j]
-        if not local_edges:
-            continue
-        try:
-            qb = transpile(
-                s["seg_qc"],
-                coupling_map=CouplingMap(local_edges),
-                basis_gates=list(topo.basis_gates),
-                optimization_level=optimization_level,
-                layout_method="trivial",
-                routing_method="none",
-            )
-        except Exception:
-            continue
-        qb_c = canonical_circuit(qb)
-        old_t = native_twoq_count(s["seg_qc"])
-        new_t = native_twoq_count(qb_c)
-        if new_t < old_t and operator_overlap(s["seg_qc"], qb_c) >= 1.0 - 1e-9:
-            chosen.append((min(pos_list), set(pos_list), S, qb_c))
-            used.update(pos_list)
-
-    if not chosen:
-        return qc_phys, {"twoq_before": n_before, "twoq_after": n_before, "accepted_blocks": 0, "wall_s": time.perf_counter() - t0}
-
-    drop_map = {it[0]: it for it in chosen}
-    all_drop = set().union(*(it[1] for it in chosen))
-    out = QuantumCircuit(qc_phys.num_qubits)
-    try:
-        out.global_phase = float(qc_phys.global_phase)
-    except (TypeError, ValueError):
-        out.global_phase = 0.0
-    for i, inst in enumerate(qc_phys.data):
-        if i in drop_map:
-            _, _, S, blk = drop_map[i]
-            for binst in blk.data:
-                if binst.operation.name in SKIP_NAMES:
-                    continue
-                lp = [blk.find_bit(q).index for q in binst.qubits]
-                out.append(binst.operation, [out.qubits[S[j]] for j in lp], [])
-        if i in all_drop:
-            continue
-        out.append(inst.operation, [out.qubits[qc_phys.find_bit(q).index] for q in inst.qubits], [])
-    return out, {
-        "twoq_before": n_before,
-        "twoq_after": native_twoq_count(out),
-        "accepted_blocks": len(chosen),
-        "wall_s": time.perf_counter() - t0,
-    }
-
-
 def polish_with_bqskit_3q(
     qc_phys: QuantumCircuit,
     topo: TopologySpec,
@@ -435,6 +331,11 @@ def polish_with_bqskit_3q(
     Returns (best_circuit, stats). Never returns a locally non-exact or topology-
     violating block replacement. Does NOT touch layout metadata (wire permutation
     is unchanged).
+
+    Note: each BQSKit compile is synchronous (no soft per-block interrupt). Callers
+    needing hard wall bounds must run this inside an externally supervised worker
+    (e.g. ``runner.TreeKillPool``); ``per_block_timeout_s`` is retained for call
+    compatibility and legacy signatures only.
     """
     t0 = time.perf_counter()
     current = qc_phys.copy()
@@ -466,9 +367,8 @@ def polish_with_bqskit_3q(
         if nxt is None:
             break
         stats["attempted"] += 1
-        tb = min(per_block_timeout_s, max(0.3, rem - 0.2))
         block_local, info = _synthesize_one_3q_inner(
-            nxt["seg_qc"], nxt["S"], topo, max_layer=max_layer, timeout_s=tb, synth_kind=synth_kind
+            nxt["seg_qc"], nxt["S"], topo, max_layer=max_layer, synth_kind=synth_kind
         )
         st = info.get("status", "error")
         if block_local is not None and st == "accepted":

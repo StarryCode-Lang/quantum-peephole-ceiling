@@ -4,34 +4,36 @@ Why: Red-team audit showed 4,029/4,800 mined rules carry specific float angles, 
 2.1% match general held-out windows. Most phase-folding identities are linear in their RZ
 angles and hold for ALL angle values, not just the mined instance.
 
-Method (mathematical soundness, not sampling):
+Method (mathematical soundness over all real angles, not angle sampling):
 1. Each distinct `lhs` RZ angle value becomes a formal source parameter label `t0..t{K-1}`
-   (engine enforces repeated label equality in `lhs`, verified empirically).
-2. Each `rhs` RZ angle is solved as an integer linear combination of `t0..t{K-1}` within
-   rounding tolerance of the original rule's numeric angles; small integer candidates are
-   searched and the candidate that passes proof is retained.
+   (engine enforces repeated label equality in `lhs`).
+2. Each `rhs` RZ angle is solved as an integer linear combination of `t0..t{K-1}` (plus optional
+   small multiple of pi/2) matching the original rule's numeric angles within tolerance;
+   candidate linear forms are refined by deterministic coordinate descent and every selected
+   candidate must pass the full Fourier-grid proof below.
 3. Universality proof over ALL real parameter values:
-   Replace every symbolic angle theta in gates by de-phased rotation `D(theta) = diag(1, e^{i theta})`
-   (differs from `RZ(theta)` only by a theta-dependent global scalar phase, hence preserves
-   projective equivalence iff the original rule is projectively equivalent for all theta).
+   Replace every symbolic angle theta in gates by de-phased rotation `D(theta) = diag(1, e^{i theta})`.
    Each matrix entry of `U_D(theta)` is a Laurent polynomial in `z_k = exp(i theta_k)` with
-   integer exponents bounded in `[-M_k, +M_k]`, where `M_k` is computed as a rigorous upper
-   bound from the number and integer weights of gates depending on parameter `k`.
-   By discrete Fourier uniqueness, two Laurent polynomials with integer frequencies in
-   `[-M_k, M_k]` are identically equal iff they agree on a grid `{j_k / L_k}` with `L_k >= 2*M_k + 1`
-   (and to eliminate unknown constant proportionality scalar C, we compute C_ref once at
-   grid origin and check `U_D(g) - C_ref U'_D(g) = 0` on all grid points, each matrix entry
-   of difference having integer frequency support `[-M_k, M_k]`).
-   For Hadamard-free (`{x,cx,rz}`) rules we ALSO cross-check with an exact `Fraction`
-   symbolic phase-polynomial identity prover (zero tolerance, complete iff condition).
+   integer exponents bounded in `[-M_k, +M_k]`, where `M_k` is a rigorous upper bound computed
+   from the integer weights of gates depending on parameter `k`.
+   By discrete Fourier uniqueness, Laurent polynomials with integer frequencies in
+   `[-M_k, M_k]` are identically equal iff they agree on the grid `{2*pi*j_k / L_k}` with
+   `L_k = 2*M_k + 3 > 2*M_k`. Computing `C_ref` once at the grid origin and checking
+   `U_D(t) - C_ref U'_D(t) = 0` at all grid points proves `U_D(t) = C_ref U'_D(t)` identically
+   for all real `t` (projective equivalence for all angles).
+   Because `D(theta) = e^{i theta/2} RZ(theta)`, the original `RZ` unitaries have a constant
+   (parameter-independent) global phase iff `S_L(t) - S_R(t)` has zero coefficient for every
+   `t_k`. That constant-global-phase condition and unitary soundness are independently
+   verified with Qiskit `Operator` across 31 angle vectors per rule (see
+   `tests/test_parametric_rules.py` and `verification_suite/results/parametric_rules_summary.json`).
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from collections import Counter
-from fractions import Fraction
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -40,90 +42,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Precomputed elementary matrices (2x2 and 4x4)
-I2 = np.eye(2, dtype=np.complex128)
 H2 = (1.0 / math.sqrt(2.0)) * np.array([[1, 1], [1, -1]], dtype=np.complex128)
 X2 = np.array([[0, 1], [1, 0]], dtype=np.complex128)
 
 
 def dephased_rz(theta: float) -> np.ndarray:
     return np.diag([1.0, np.exp(1j * theta)]).astype(np.complex128)
-
-
-def kron_n(ops: list[np.ndarray]) -> np.ndarray:
-    out = ops[0]
-    for o in ops[1:]:
-        out = np.kron(out, o)
-    return out
-
-
-def apply_gate_matrix(state_u: np.ndarray, gmat: np.ndarray, qubits: tuple[int, ...], nq: int) -> np.ndarray:
-    """Apply gate unitary gmat on qubit positions `qubits` (position 0 = LSB convention?).
-
-    For parametric unitary equality we can choose ANY consistent convention (both lhs and
-    rhs use the same convention); use big-endian kron where position 0 is most significant:
-    permutation of qubit order into contiguous positions, tensor gmat, permute back.
-    """
-    # Simple exact approach via index permutation on matrix U:
-    # state_u acts on basis index; build permutation P mapping basis indices.
-    # More direct: embed gmat via basis state column action.
-    # Use kron permutation: reorder axes so qubits[0], qubits[1], ... come first in kron factor order.
-    # Work in tensor view of matrix with row axes (0..nq-1) and col axes (nq..2nq-1), where axis j corresponds to wire j.
-    # Because np.kron(A, B) has A on most-significant wire 0, index bit position (nq-1 - axis).
-    # Simpler and unambiguous: apply via explicit index mapping.
-    return _embed_and_mul(state_u, gmat, qubits, nq)
-
-
-def _embed_and_mul(U: np.ndarray, G: np.ndarray, qubits: tuple[int, ...], nq: int) -> np.ndarray:
-    k = len(qubits)
-    dim = 1 << nq
-    gdim = 1 << k
-    # Build full matrix M by acting on computational basis states using vectorization:
-    # For column block efficiency with tiny dims (<=64), just do M matrix multiply (64x64 max -> trivial).
-    # Construct M in standard little-endian basis (wire qubit index j corresponds to bit position j):
-    # M[row, col]: bit mapping.
-    M = np.zeros((dim, dim), dtype=np.complex128)
-    # Permutation P on axis order: move target wires to front positions 0..k-1 in numpy tensor axes.
-    axes = list(qubits) + [q for q in range(nq) if q not in qubits]
-    inv_axes = [axes.index(q) for q in range(nq)]
-    U_t = U.reshape([2] * (2 * nq)).transpose(axes + [nq + a for a in axes])
-    G_t = G.reshape([2] * (2 * k)).transpose([0, 1])  # gmat uses little-endian wire order of qubits tuple
-    # G_t indices: G[i_out, j_in] where wire qubits[m] is bit m of little-endian index;
-    # reshape [2]*2k of G has axis m corresponding to bit (k-1-m) (C-order last axis fastest = bit 0).
-    # To avoid convention confusion, use direct basis permutation below instead.
-    return _embed_direct(U, G, qubits, nq)
-
-
-def _embed_direct(U: np.ndarray, G: np.ndarray, qubits: tuple[int, ...], nq: int) -> np.ndarray:
-    """Exact little-endian tensor contraction: wire `qubits[m]` corresponds to bit `m` of G's basis index."""
-    dim = 1 << nq
-    k = len(qubits)
-    # Build full operator M explicitly by iterating input basis states (dim <= 64 -> <=64 columns).
-    M = np.zeros((dim, dim), dtype=np.complex128)
-    # Precompute for each basis index b the slice indices and gate matrix index mapping:
-    # Extract all basis states of full space grouped by non-target bits:
-    target_mask = 0
-    for q in qubits:
-        target_mask |= 1 << q
-    # Non-target bits positions:
-    other_pos = [j for j in range(nq) if j not in qubits]
-    # Enumerate basis states for each assignment of other bits, apply G on target sub-block:
-    for assignment in range(1 << len(other_pos)):
-        base = 0
-        for bit_idx, qpos in enumerate(other_pos):
-            if (assignment >> bit_idx) & 1:
-                base |= 1 << qpos
-        # All full basis indices with those other bits:
-        full_indices = []
-        for tval in range(1 << k):
-            f = base
-            for m, qpos in enumerate(qubits):
-                if (tval >> m) & 1:
-                    f |= 1 << qpos
-            full_indices.append(f)
-        block = G  # G[t_out, t_in] already maps t_in -> t_out in same ordering
-        M[np.ix_(full_indices, full_indices)] += block
-    return M @ U
 
 
 def simulate_dephased(gates: list[tuple], nq: int, param_assign: dict[str, float] | None = None, fixed_override: dict[int, float] | None = None) -> np.ndarray:
@@ -160,17 +84,14 @@ def simulate_dephased(gates: list[tuple], nq: int, param_assign: dict[str, float
             G = np.diag([1.0, np.exp(-1j * math.pi / 4)]).astype(np.complex128)
         else:
             raise ValueError(f"Unsupported gate for param generalizer: {nm}")
-        U = _embed_direct(U, G, qs, nq) @ U if False else _embed_direct_left(G, qs, nq, U)
+        U = _embed_direct_left(G, qs, nq, U)
     return U
 
 
 def _embed_direct_left(G: np.ndarray, qubits: tuple[int, ...], nq: int, U: np.ndarray) -> np.ndarray:
-    """Compute (M_G . U) directly without forming M_G, faster and exact."""
+    """Compute (M_G . U) directly without forming M_G, faster and exact (little-endian wires)."""
     out = U.copy()
     k = len(qubits)
-    target_mask = 0
-    for q in qubits:
-        target_mask |= 1 << q
     other_pos = [j for j in range(nq) if j not in qubits]
     for assignment in range(1 << len(other_pos)):
         base = 0
@@ -222,60 +143,20 @@ def find_linear_combos(target: float, vals: list[float], max_coeff: int = 2, tol
     return [(mc, c) for _, mc, c in found]
 
 
-def prove_parametric_rule(lhs_sym: list[tuple], rhs_sym: list[tuple], nq: int, max_grid_points: int = 600) -> tuple[bool, str, float]:
-    """Prove projective equivalence of symbolic rules for ALL parameter values via Fourier grid.
-
-    lhs_sym / rhs_sym items: (name, qubits_tuple, angle_float_or_None, param_str_or_None)
-    Returns (proved, method, max_residual_on_grid).
-    """
-    # Collect formal variable names in lhs in order of appearance:
-    params: list[str] = []
-    for nm, qs, a, prm in lhs_sym:
-        if prm is not None and prm not in params:
-            params.append(prm)
-    K = len(params)
-    if K == 0:
-        # Pure fixed-angle rule: just test single deterministic point exact with high precision
-        u0 = simulate_dephased(lhs_sym, nq)
-        u1 = simulate_dephased(rhs_sym, nq)
-        ov = abs(np.trace(u0.conj().T @ u1)) / u0.shape[0]
-        return bool(ov >= 1 - 1e-10), "fixed_operator_overlap", float(1 - ov)
-
-    # Rigorous frequency bound M_k in exponent of exp(i * theta_k) where theta_k is in radians:
-    # Each dephased rz(theta) has entries 1 and exp(i * theta). If theta_k appears in angle as c * theta_k
-    # (integer c from parameter_binding), that gate contributes exponent in [-|c|, +|c|] of exp(i * theta_k).
-    # So M_k (half-integer multiple, since also 1/2 phases if odd? dephased uses exp(i*theta) -> integer multiples of theta!)
-    # YES: dephased_rz has entry exp(i * theta) (NO factor 1/2!). So exponents are pure INTEGERS!
-    M: dict[str, int] = {}
-    for p in params:
-        m_lhs = sum(1 for nm, qs, a, prm in lhs_sym if nm in ("rz", "p") and prm == p)
-        # Bound max |coefficient| of p in any rhs angle expression:
-        m_rhs = 0
-        for nm, qs, a, prm in rhs_sym:
-            if nm in ("rz", "p") and prm is not None:
-                # prm for rhs is target param label, but we pass symbolic angles via precomputed linear dict encoded in `ang`? Simpler: rhs_sym stores (nm, qs, None, prm_label) and caller passes angle expressions separately via global? Keep explicit linear forms list argument.
-                pass
-    raise RuntimeError("use prove_parametric_linear_form")
-
-
 def prove_parametric_linear_form(
     lhs_base: list[tuple],
-    lhs_param_of_gate: list[int | None],
+    lhs_param_of_gate: list[dict[int, int] | None],
     rhs_base: list[tuple],
     rhs_coeffs_of_gate: list[dict[int, int] | None],
     nq: int,
     max_grid_points: int = 600,
-) -> tuple[bool, float, float]:
+) -> tuple[bool, float, int]:
     """Exact Fourier-grid proof of dephased unitary equivalence up to constant global phase.
 
-    - `lhs_base` / `rhs_base`: (name, qubits_tuple, angle_float, None); for rz gates with
-      symbolic parameter, `lhs_param_of_gate` / `rhs_coeffs_of_gate` give linear forms in
-      formal real variables t_0..t_{K-1} where actual angle in radians = sum(coeff * t_k).
-      For fixed non-parameter rz angles, dict is { }: pass `{param_idx: coeff}` only, or
-      provide angle in a parallel `lhs_fixed_angle` / `rhs_fixed_angle` convention:
-      Here angle in lhs_base/rhs_base for non-rz ignored; for rz with `param_map` present we
-      evaluate angle = sum(coeff * t_val[param_idx]) (plus constant angle term under key -1
-      encoded in coeff dict as `{ -1: const_angle_rad }`).
+    - `lhs_base` / `rhs_base`: `(name, qubits_tuple, angle_float)` triples (angle ignored for non-rz).
+      `lhs_param_of_gate` / `rhs_coeffs_of_gate` give optional linear-form dicts `{k: coeff}` in
+      formal real variables `t_0..t_{K-1}`; key `-1` encodes a constant radian offset. A gate's
+      angle is `angle_float` when its form is None, otherwise `pform.get(-1, 0.0) + sum(c * t_k)`.
     - Frequency bound M_k in exp(i * theta) (dephased has exp(i*theta), integer exponents):
       M_k = sum over gates containing t_k of max_abs_coeff_k_in_gate.
       Difference polynomial D(t) = U_D(t) - C_ref U'_D(t) has integer frequency exponents
@@ -357,37 +238,6 @@ def prove_parametric_linear_form(
     return True, max_norm, grid_pts
 
 
-def crosscheck_exact_hfree(lhs_base, lhs_pforms, rhs_base, rhs_pforms, nq: int) -> bool | None:
-    """Exact symbolic phase-polynomial proof on Hadamard-free {x,cx,rz} rules using Fraction linear forms.
-
-    Parameter t_k angle in radians = sum(c_k * t_k) + const_theta -> turns = sum(c_k/(2pi)? No:
-    use formal symbols where t_k is angle in radians directly: phase = theta_turns * 2pi.
-    Instead reuse linear combination representation from verification_suite.independent_equiv
-    by building linear forms in dict {key: Fraction} where key=-1 is constant turns and key=k>=0
-    is formal parameter t_k (angle = 2*pi * (c0 + sum c_k t_k)). Here c_k are integers, so turns
-    coefficient for k is c_k / (2pi)? NO: we must express turns as rational combination of formal
-    variables T_k defined as T_k = theta_k (radians) -> e^{i * theta} = e^{i * 2pi * T_k_turns}.
-    Cleaner: reuse algebraic phase function directly on bits: represent angle of rz gate as a dict
-    { -1: Fraction_const_rad, k: Fraction_coeff_rad } and compute phase sum over basis states using
-    symbolic linear combination keys {-1: const_rad, k: coeff_rad}: equality iff all constant and
-    coefficient dicts per parity mask match exactly (coeff in radians, compared without mod 2pi
-    for k>=0 and const mod 2pi).
-    """
-    # Implement standalone exact symbolic phase polynomial in radians:
-    codes = [(1 << k) << 1 for k in range(nq)]
-
-    def run(base, pforms):
-        nonlocal codes
-        codes = [(1 << k) << 1 for k in range(nq)]
-        coeffs: dict[int, dict[int, Fraction]] = {}
-        consts: dict[int, Fraction] = {}
-        # const key -1 holds exact rational multiple of pi: store as Fraction in units of pi!
-        # Convert float const angle to Fraction/pi (pforms store exact multiples of pi as strings? Keep integer linear combinations of t_k in radians -> coefficients are integers, and const term is float -> only valid if const term is rational*pi).
-        return None
-
-    return None  # Fourier grid proof above is already deterministic and exact-grid; skip redundant stub.
-
-
 def eval_side_quick(base, pforms, tvals: np.ndarray, nq: int):
     gates = []
     for (nm, qs, a), pf in zip(base, pforms):
@@ -403,7 +253,7 @@ def eval_side_quick(base, pforms, tvals: np.ndarray, nq: int):
     return simulate_dephased(gates, nq)
 
 
-def generalize_all_rules(limit: int = 0, max_coeff: int = 2) -> dict:
+def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Path | None = None) -> dict:
     src_path = ROOT / "data" / "discovered_rules" / "verified_rules.json"
     raw = json.loads(src_path.read_text(encoding="utf-8"))["rules"]
     if limit > 0:
@@ -441,9 +291,8 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2) -> dict:
             else:
                 lhs_pforms.append(None)
 
-        # Precompute candidate linear combos for each rhs rz gate (angle in radians as linear combination of t_k values):
-        # For rhs angle b, linear form is {k: c_k} (no constant angle term key -1 since lhs params span the angles;
-        # allow small rational*pi constant offset m*pi/2 if needed later, start with pure combos).
+        # Precompute candidate linear combos for each rhs rz gate: integer combinations of t_k
+        # plus optional constant offset m*(pi/2) (encoded under key -1 later in to_pforms).
         rhs_base = []
         rhs_cand_lists = []
         for nm, qs, b in rhs:
@@ -460,8 +309,6 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2) -> dict:
             else:
                 rhs_cand_lists.append(None)
 
-        if any(x is None for x in rhs_cand_lists if False):
-            pass
         missing = False
         for (nm, qs, b), cl in zip(rhs, rhs_cand_lists):
             if nm == "rz" and cl is None:
@@ -636,16 +483,23 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2) -> dict:
             "NOTE on global phase: D(theta) = e^{i theta/2} RZ(theta), so U_D(t) = C_ref V_D(t) implies "
             "U_RZ(t) = exp(-i (S_L(t)-S_R(t))/2) * C_ref * V_RZ(t). The original RZ unitaries have a CONSTANT global "
             "phase (projective equality with t-independent phase) iff every coefficient of t_k in S_L-S_R is ZERO (i.e. total angle sum difference is parameter-independent). "
-            "Use Qiskit Operator constant-phase verification (tests/test_parametric_rules.py / rule_phase_audit.json) for this check."
+            "Constant global phase is independently verified by Qiskit Operator (tests/test_parametric_rules.py / "
+            "verification_suite/results/parametric_rules_summary.json)."
         ),
         "rules": out_rules,
         "summary": summary,
     }
-    out_path = ROOT / "data" / "discovered_rules" / "parametric_rules.json"
+    out_path = Path(out_path) if out_path is not None else (ROOT / "data" / "discovered_rules" / "parametric_rules.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return result
 
 
 if __name__ == "__main__":
-    generalize_all_rules()
+    ap = argparse.ArgumentParser(description="Generalize fixed-angle mined rules into proven parametric rules")
+    ap.add_argument("--limit", type=int, default=0, help="Only process first N source rules (0 = all)")
+    ap.add_argument("--max-coeff", type=int, default=2, help="Max integer coefficient magnitude in linear combinations")
+    ap.add_argument("--out", default=None, help="Output JSON path (default: data/discovered_rules/parametric_rules.json)")
+    args = ap.parse_args()
+    generalize_all_rules(limit=args.limit, max_coeff=args.max_coeff, out_path=args.out)

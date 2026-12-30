@@ -1,4 +1,10 @@
-"""QASM parsing and diverse circuit window sampling for verification and benchmarks."""
+"""OpenQASM 2 parsing and real/random circuit window sampling for engine verification.
+
+Supports the 14 standard gate names (``SUPPORTED_GATES``), ignores barriers, splits
+segments at ``measure``/``reset`` or unsupported gates, and compacts each sampled
+window onto consecutive active qubits ``0..k-1``. Used by ``verify_crosscheck``,
+``native/crosswalk.py`` and ``native/symbolic_check.py``.
+"""
 from __future__ import annotations
 
 import ast
@@ -167,7 +173,7 @@ def sample_real_windows(
             segs = load_qasm_segments(f)
         except Exception:
             continue
-        for _, (nq, gates) in enumerate(segs):
+        for nq, gates in segs:
             if len(gates) >= min_len and len(gates) >= min_gate_count:
                 segments.append((str(f.relative_to(REPO_ROOT)), nq, gates))
     if not segments:
@@ -232,12 +238,12 @@ def random_windows(
 
 
 def gates_to_qasm(num_qubits: int, gates: Sequence[StateGate]) -> str:
+    """Serialize gates to OpenQASM 2.0 with ``qreg q[num_qubits]``."""
     lines = ["OPENQASM 2.0;", 'include "qelib1.inc";', f"qreg q[{num_qubits}];"]
     for g in gates:
-        if g.angle is None or g.name not in ("rx", "ry", "rz"):
-            qs = ",".join(f"q[{q}]" for q in g.qubits)
-            lines.append(f"{g.name} {qs};")
-        else:
-            qs = ",".join(f"q[{q}]" for q in g.qubits)
+        qs = ",".join(f"q[{q}]" for q in g.qubits)
+        if g.angle is not None and g.name in ("rx", "ry", "rz"):
             lines.append(f"{g.name}({g.angle:.17g}) {qs};")
+        else:
+            lines.append(f"{g.name} {qs};")
     return "\n".join(lines) + "\n"

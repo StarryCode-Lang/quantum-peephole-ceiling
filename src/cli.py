@@ -46,20 +46,15 @@ def unitary_core(qc, strip_measurements: bool = True):
         return qc.copy(), has_measure
     out = qc.copy()
     out.remove_final_measurements()
-    # Also strip non-final measurements only if none exist; caller decides policy.
-    remaining_meas = sum(1 for inst in out.data if inst.operation.name == "measure")
-    if remaining_meas:
-        # Non-terminal measurements present: keep original circuit unchanged.
+    # Keep non-final measurements or classical control untouched (caller decides policy).
+    if any(inst.operation.name == "measure" or inst.clbits for inst in out.data):
         return qc.copy(), True
-    # Re-wrap on plain quantum circuit with identical qubits/registers.
-    clean = QuantumCircuit(*qc.qregs, name=qc.name)
-    mapping = {q: clean.qubits[qc.find_bit(q).index] for q in qc.qubits}
+    clean = QuantumCircuit(*out.qregs, name=out.name)
+    clean.global_phase = out.global_phase
     for inst in out.data:
-        clean.append(
-            inst.operation,
-            [mapping[q] for q in inst.qubits],
-            [clean.find_bit(c).index for c in inst.clbits] if inst.clbits else [],
-        )
+        if inst.operation.name in ("barrier", "delay"):
+            continue
+        clean.append(inst.operation, [out.find_bit(q).index for q in inst.qubits], [])
     return clean, True
 
 
@@ -133,9 +128,7 @@ def build_topology(spec: str, n_qubits: int):
                     for v in range(n_qubits):
                         if u != v and cm.graph.has_edge(u, v):
                             g_new.add_edge(u, v, None)
-                from qiskit.transpiler import CouplingMap as _CM
-
-                cm = _CM(cm.get_edges()) if False else _CM(list(g_new.edge_list()))
+                cm = CouplingMap(list(g_new.edge_list()))
         return cm, basis_native, f"{key}_n{n_qubits}"
     raise ValueError(f"Unknown topology spec: {spec}")
 
@@ -292,7 +285,6 @@ def cmd_optimize(args: argparse.Namespace) -> int:
             item["qasm_out"] = str(qasm_out)
         except Exception as exc:  # noqa: BLE001
             item["qasm_write_error"] = str(exc)
-        return tqc
 
     # Baselines: Qiskit L3 (always), tzap O3 and pytket FPO when requested/available.
     methods = [m.strip().lower() for m in args.methods.split(",") if m.strip()]

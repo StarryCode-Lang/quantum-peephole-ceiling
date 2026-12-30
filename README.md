@@ -57,10 +57,10 @@ backend = FakeKyiv()  # 查看 backend.target 获取原生门集与耦合拓扑
 | `src/engine/` | 搜索引擎 Python 封装与接口 |
 | `src/rules_discovery/` | 基于等价变换的规则自动发现与挖掘 |
 | `src/hybrid_opt/` | 拓扑混合超优化（结合基线编译器与局部/全局搜索） |
-| `src/phaseopt/` | 相位多项式（phase polynomial）与 CNOT 拓扑协同优化 |
-| `src/hybrid_pass/` | 自验证滑窗重写 pass（消融对照；一般电路上不如 `tzap`/`FPO` 前端） |
+| `src/phaseopt/` | 相位多项式（phase polynomial）块优化（受门控专科候选；主实验 Pauli-Z 阶梯族有效） |
+| `src/optimisation/` | 证明携带局部重写景观的 Python 参考实现（`certified_landscape.py`）与 Quartz 规则符号证明导入器 |
 | `verification_suite/` | 精确等价验证器、预登记记分牌规范与装配器、原生基评测脚本与独立红队报告 |
-| `src/benchmarks/` | 基准语料加载、硬件拓扑、线标签/布局等价与并行评测运行器 |
+| `src/benchmarks/` | 基准语料加载、硬件拓扑、线标签/布局等价检查与相位多项式等价模块 |
 | `src/wire_contract.py` | 跨工具线契约与布局推入工具，保证不同编译器输出可公平对齐 |
 | `src/cli.py` | 统一 CLI `qreach`（`optimize` / `benchmark` / `verify-equiv` / `search-window`） |
 | `formal/` | 新定理的形式化证明与机器验证证书 |

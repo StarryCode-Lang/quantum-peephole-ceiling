@@ -84,34 +84,6 @@ def build_width_windows(width: int, count: int) -> list[dict]:
     return windows
 
 
-def norm_bg(bg):
-    out = []
-    for g in bg:
-        if isinstance(g, dict):
-            out.append((g["name"], tuple(g["qubits"]), g.get("angle")))
-        elif hasattr(g, "name"):
-            out.append((g.name, tuple(g.qubits), g.angle))
-        else:
-            out.append((g[0], tuple(g[1]), g[2] if len(g) > 2 else None))
-    return out
-
-
-def gates_to_qc(gates, nq: int):
-    from qiskit import QuantumCircuit
-
-    qc = QuantumCircuit(nq)
-    for name, qs, ang in gates:
-        if name == "rz" and ang is not None:
-            qc.rz(float(ang), qs[0])
-        elif name in ("h", "x"):
-            qc.__getattribute__(name)(qs[0])
-        elif name == "cx":
-            qc.cx(*qs)
-        else:
-            raise ValueError(f"unexpected gate {name}")
-    return qc
-
-
 def run_legacy_B(windows, B: float):
     from src.optimisation.certified_landscape import LandscapeState, StateGate, search_landscape
 
@@ -128,7 +100,6 @@ def run_legacy_B(windows, B: float):
                 break
             rem = B * 0.92 - el
             sb_use = max(200, min(sb, int(rem * rate * 0.6)))
-            ts = time.perf_counter()
             c2 = search_landscape(st, QUARTZ, horizon=h, state_budget=sb_use, rule_scope="e44_core_v1")
             dt2 = time.perf_counter() - ts
             el = time.perf_counter() - t0

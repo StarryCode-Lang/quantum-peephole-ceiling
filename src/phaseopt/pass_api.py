@@ -1,10 +1,16 @@
-"""Whole-circuit pass API for phase polynomial / CNOT block optimization."""
+"""Whole-circuit pass API for phase polynomial / CNOT block optimization.
+
+Splits a circuit into maximal Hadamard-free phase blocks (flushed at any
+non-supported gate such as H/measurement/control), synthesizes candidate
+replacements via ``coords_engine.generate_block_candidates``, and only replaces
+a block when its logical CNOT count strictly decreases and symbolic phase-
+polynomial equivalence (masks, flips, phase coefficients, global phase) holds.
+"""
 
 from __future__ import annotations
 
 import math
 import time
-from pathlib import Path
 
 from qiskit import QuantumCircuit
 from qiskit.transpiler import CouplingMap
@@ -174,11 +180,20 @@ def optimize_phase_blocks(
 ) -> QuantumCircuit:
     """Optimize maximal {x,cx,swap,rz,p,z,s,sdg,t,tdg,cz,cp} blocks.
 
-    Never increases block logical CNOT count; every replacement block is verified by exact
-    symbolic phase-polynomial equivalence (masks, flips, phase dict, global phase).
-    `method`: 'auto', 'peephole', 'coords_topo', 'coords_full'.
+    Never increases block logical CNOT count (ties are left untouched); every
+    replacement block is verified by exact symbolic phase-polynomial equivalence
+    (masks, flips, phase dict, global phase).
+
+    `method`:
+      - 'auto' (default): consider all generated candidates (peephole, coords_*,
+        and uncompute ladder variants) and pick fewest CNOTs;
+      - 'peephole': only commutation-aware CNOT cancellation candidates;
+      - 'coords': only coordinate-reduction candidates (labels starting 'coords');
+      - any other string: exact candidate label match (e.g. 'coords_topo',
+        'coords_full', 'uncomp_0').
     `require_topology`: only accept block replacements whose CNOTs all lie on topology edges.
-    `push_h`: optional PyZX full_reduce preprocessing (best for Clifford+T circuits).
+    `push_h`: optional PyZX full_reduce preprocessing (best for Clifford+T circuits);
+        note `push_h` changes the whole circuit and is not restricted to per-block CNOTs.
     """
     from .coords_engine import generate_block_candidates
 
@@ -242,9 +257,10 @@ def optimize_phase_blocks(
         # Filter by method and topology requirement and never-regress on logical CX
         valid = []
         for c in cands:
-            if method not in ("auto", "peephole", "coords") and c["label"] != method:
-                continue
-            if method == "coords" and not c["label"].startswith("coords"):
+            if method == "coords":
+                if not c["label"].startswith("coords"):
+                    continue
+            elif method != "auto" and c["label"] != method:
                 continue
             if require_topology and not c["topo_legal"]:
                 continue

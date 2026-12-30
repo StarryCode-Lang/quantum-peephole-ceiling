@@ -81,8 +81,6 @@ pub struct RuleSet {
     pub std_ids: [u32; 14],
     pub exchange_mode: u32,
     pub enable_pair: bool,
-    #[allow(dead_code)]
-    pub gate_names: Vec<String>,
     pub sig_map: SigMap,
     pub canon_map: HashMap<CanonKey, Vec<u32>, BuildHasherDefault<MulHasher>>,
     pub has_long_rules: bool,
@@ -177,8 +175,9 @@ impl RuleSet {
         if n_names > 255 {
             return Err("too_many_gate_types".into());
         }
-        let mut gate_names = Vec::with_capacity(n_names);
-        for _ in 0..n_names { gate_names.push(r.string()?); }
+        // Gate names in the config are only needed to advance/validate the cursor;
+        // Rust matches and serializes by numeric gate_type_id.
+        for _ in 0..n_names { r.string()?; }
         let mut weights = Vec::with_capacity(n_names);
         for _ in 0..n_names { weights.push(r.i64()?); }
 
@@ -274,7 +273,7 @@ impl RuleSet {
 
         let has_long_rules = lhs_lens.iter().any(|&l| l > MAX_INDEXED_LHS);
         Ok(Self {
-            rules, weights, std_ids, exchange_mode, enable_pair, gate_names,
+            rules, weights, std_ids, exchange_mode, enable_pair,
             sig_map, canon_map, has_long_rules, lhs_lens, subseq_rules, max_step_len_inc, max_step_cost_drop,
         })
     }

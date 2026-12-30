@@ -285,7 +285,6 @@ def extract_unitary_core(qc: QuantumCircuit) -> QuantumCircuit:
         nm = inst.operation.name
         if nm in ("measure", "barrier", "delay"):
             continue
-        cpos = [qc.find_bit(c).index for c in inst.clbits]
         core.append(inst.operation, list(inst.qubits), inst.clbits)
     return core
 
@@ -699,8 +698,6 @@ def generate_mqt_corpus(
                     records.append(item)
                 else:
                     failures.append(item)
-                if len(running.get(fam, {}).get("received_idx", ())) == running.get(fam, {}).get("n_exp", -1):
-                    pass
         except queue_mod.Empty:
             pass
 
@@ -784,17 +781,13 @@ def _fast_qasm_header_and_gate_estimate(path: Path) -> tuple[int, int, int, int]
     c_total = 0
     stmts = 0
     depth = 0
-    in_comment = False
     in_gate_decl = False
-    line_buf: list[str] = []
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for raw_line in f:
             line = raw_line.split("//", 1)[0]
             s = line.strip()
             if not s:
                 continue
-            line_buf.append(s)
-            joined = " ".join(line_buf[-4:])
             mq = re.search(r"\bqreg\s+\w+\s*\[\s*(\d+)\s*\]", s)
             if mq:
                 max_q += int(mq.group(1))
@@ -807,13 +800,10 @@ def _fast_qasm_header_and_gate_estimate(path: Path) -> tuple[int, int, int, int]
                 depth += line.count("{") - line.count("}")
                 if "opaque" in s and ";" in s:
                     in_gate_decl = False
-                    stmts += 0
                 elif "{" in s and depth <= 0:
                     in_gate_decl = False
             else:
                 stmts += line.count(";")
-            if len(line_buf) > 8:
-                line_buf = line_buf[-4:]
     return max_q, c_total, stmts, size
 
 

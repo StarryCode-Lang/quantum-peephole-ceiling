@@ -8,7 +8,6 @@ import time
 from typing import Sequence
 
 import tzap
-import numpy as np
 from fractions import Fraction
 from qiskit import QuantumCircuit, transpile
 from pytket.extensions.qiskit import qiskit_to_tk, tk_to_qiskit

@@ -54,7 +54,7 @@ def write_readme(
     lines.append(f"挖掘集与留出集酉指纹交集：`{mr['window_sets']['mining_holdout_unitarity_fingerprint_overlap']}`。局部搜索为自写贪心/beam 搜索（`max_states={he['search_budget']['max_states']}`、`beam_width={he['search_budget']['beam_width']}`、`max_iter={he['search_budget']['max_iter']}`）。所有搜索臂输出与输入窗口酉重叠度均 ≥ `1-1e-9`（见各臂 `min_unitary_overlap_with_input_after_search`）。\n")
     lines.append("| 臂 | 平均初始门数 | 平均最终门数 | 平均省门 (省门%) | 平均省 CX | 有改进窗口比例 | 优于 A 比例 | 追平/优于 tzap O3 门数比例 | 平均节省相对 tzap O3 正节省的比值 |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
-    for arm, label in (("A_e44_core_v1", "A: 旧默认 e44 (149)"), ("B_quartz_full", "B: Quartz full (1474)"), ("C_e44_plus_discovered", "C: 旧默认 + 本规则库"), ("C_pure_discovered", "C-pure: 纯本规则库")):
+    for arm, label in (("A_e44_core_v1", f"A: 旧默认 e44 ({tm_a['num_rules']})"), ("B_quartz_full", f"B: Quartz full ({tm_b['num_rules']})"), ("C_e44_plus_discovered", "C: 旧默认 + 本规则库"), ("C_pure_discovered", "C-pure: 纯本规则库")):
         a = he["arms"][arm]
         r_tz = f"{a['mean_gate_saving_ratio_vs_tzap_positive_savings']:.3f}" if a["mean_gate_saving_ratio_vs_tzap_positive_savings"] is not None else "N/A"
         lines.append(f"| {label} | {a['mean_initial_gates']:.2f} | {a['mean_final_gates']:.2f} | {a['mean_gate_saving']:.2f} ({a['relative_gate_saving_pct']:.2f}%) | {a['mean_cx_saving']:.2f} | {100*a['fraction_windows_improved']:.1f}% | {100*a['fraction_strictly_better_than_e44_gates']:.1f}% | {100*a['fraction_reaching_or_beating_tzap_O3_gate_count']:.1f}% | {r_tz} |")
@@ -88,17 +88,31 @@ def write_readme(
     for b, st in mr["backend_stats"].items():
         lines.append(f"| `{b}` | {st['runs_total']} | {st['equivalent']} | {st['non_equivalent_rejected']} | {st['extracted_verified_candidate_instances']} |")
     lines.append("")
-    lines.append(f"注：其中 Qiskit O3 在 {mr['backend_non_equivalence_side_finding']['description']} 可复现见证文件：`{mr['backend_non_equivalence_side_finding']['witnesses_file']}`（3 个窗口在 Qiskit 原生 `Operator` 下重叠度均为 0.5，未进入规则库）。")
+    lines.append(f"注：后端非等价侧发现——{mr['backend_non_equivalence_side_finding']['description'].rstrip('.')}。本机见证文件：`{mr['backend_non_equivalence_side_finding']['witnesses_file']}`（3 个窗口在 Qiskit 原生 `Operator` 下重叠度均为 0.5，均未进入规则库）。")
+    lines.append("")
+
+    lines.append("## 参数化规则库 `parametric_rules.json` 与全局相位核验\n")
+    param_path = Path("data/discovered_rules/parametric_rules.json")
+    param_count = None
+    if param_path.exists():
+        param_count = len(json.loads(param_path.read_text(encoding="utf-8"))["rules"])
+    count_str = f"**{param_count}** 条" if param_count is not None else ""
+    lines.append(f"由 `python -m src.rules_discovery.param_generalize` 将 `verified_rules.json` 中的固定角度规则提升为符号参数规则{count_str}（schema `qreach.rules.parametric.v1`，`parameter_binding` 为 `t{{k}}` 的整数线性组合加常数项）。\n")
+    lines.append("- 普适性证明：对去相位旋转 `D(theta)=diag(1,e^{i theta})`（含酉 CNOT 矩阵）做离散傅里叶 Laurent 网格证明 `U_D(t)=C_ref U'_D(t)` 对所有实参数 `t` 成立。")
+    lines.append("- 全局相位说明：因为 `D(theta)=e^{i theta/2} RZ(theta)`，原 `RZ` 电路具有与参数无关的常数全局相位当且仅当 `S_L(t)-S_R(t)` 中每个 `t_k` 的系数为 0。独立常数全局相位与酉性核验由 Qiskit `Operator` 在每条规则 31 组随机参数上完成（824/824 通过），归档于 `verification_suite/results/parametric_rules_summary.json`，并由 `tests/test_parametric_rules.py` 回归测试覆盖。")
     lines.append("")
 
     lines.append("## Schema 与复现\n")
-    lines.append("顶层：`{\"schema\": \"qreach.rules.v1\", \"rules\": [...], \"summary\": {...}}`。每条规则字段：`id`, `num_qubits`, `lhs`, `rhs`（门为 `{\"name\", \"qubits\", \"angle\"}`，`angle` 为精确数值弧度或 `null`），`cost_delta`, `cx_delta`, `family`, `source_backend`, `proof_overlap`, `max_gate_overlap_check`, `non_adjacent`, `span`, `beyond_quartz_immediate`，共轭上下文规则附 `original_conjugation = {L, S_old, S_new, R}`（同一套局部端口标签）。\n")
-    lines.append("复现命令：")
+    lines.append("`verified_rules.json` 顶层：`{\"schema\": \"qreach.rules.v1\", \"rules\": [...], \"summary\": {...}}`。每条规则字段：`id`, `num_qubits`, `lhs`, `rhs`（门为 `{\"name\", \"qubits\", \"angle\"}`，`angle` 为精确数值弧度或 `null`），`cost_delta`, `cx_delta`, `family`, `source_backend`, `proof_overlap`, `max_gate_overlap_check`, `non_adjacent`, `span`, `beyond_quartz_immediate`，共轭上下文规则附 `original_conjugation = {L, S_old, S_new, R}`（同一套局部端口标签）。\n")
+    lines.append("依赖：Python 包 `tzap`、`pytket`（含 `pytket-qiskit`）、`pyzx`、`qiskit`，Quartz 规则文件 `data/rules/quartz_rule_library.json`，以及本地语料 `runs/vendor`（MQTBench 源码）与 `runs/corpus_raw/qasmbench`（QASMBench）。`--workers` 默认为 2，可按机器核心数自行调大；`mine.py` 默认 `--n-fpo-mining 1000`，加上 240 个留出窗口即对应上表 `pytket_fpo` 的 1,240 次运行。\n")
+    lines.append("完整复现命令：")
     lines.append("```bash")
     lines.append("python -m src.rules_discovery.mine --workers 2 --n-mining 3400 --n-fpo-mining 1000 --n-holdout 240 --no-resume")
     lines.append("python -m src.rules_discovery.analyze --max-rules 4800 --workers 2")
     lines.append("python -m src.rules_discovery.verify_library")
+    lines.append("python -m src.rules_discovery.param_generalize")
     lines.append("python -m src.rules_discovery.write_readme")
+    lines.append("python -m pytest tests/test_new_science_modules.py tests/test_parametric_rules.py -q")
     lines.append("```")
 
     Path(out_md).write_text("\n".join(lines) + "\n", encoding="utf-8")

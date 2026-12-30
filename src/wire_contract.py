@@ -19,7 +19,7 @@ Also provides `SafeTketPass`, a drop-in Qiskit `TransformationPass` that preserv
 fixing both defects observed in `pytket.extensions.qiskit.tket_pass.TketPass`.
 
 Scope: concrete (non-symbolic) pure-unitary circuits on singly-indexed registers
-`(reg_name, index)`. No engine search, rule library, or `_commutes` logic is modified here.
+`(reg_name, index)`.
 """
 
 from __future__ import annotations
@@ -49,14 +49,6 @@ def qubit_labels(qc: QuantumCircuit) -> list[Label]:
             labels.append((str(reg.name), int(idx)))
         else:
             labels.append(("__anon__", int(f.index)))
-    return labels
-
-
-def _map_labels_on_dag(dag: DAGCircuit) -> list[Label]:
-    # dag.qubits order is the canonical positional order of the DAG
-    qc = dag_to_circuit(dag)
-    labels = qubit_labels(qc)
-    assert list(qc.qubits) == list(dag.qubits)
     return labels
 
 
@@ -181,7 +173,7 @@ def run_pytket_adapter(
     """Explicit parameterized pytket pass adapter. Never mutates `qc_in`."""
     qc_copy = qc_in.copy()
     assert_pure_unitary_circuit(qc_copy)
-    if len(set(p.name for p in qc_copy.parameters)) > 0 or qc_copy.parameters:
+    if qc_copy.parameters:
         raise ValueError("wire_contract supports concrete (parameter-free) circuits only")
     tk = qiskit_to_tk(qc_copy)
     pass_obj = pass_factory()

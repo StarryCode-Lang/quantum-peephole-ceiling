@@ -33,8 +33,6 @@ os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "verification_suite" / "results"
 QUARTZ = ROOT / "data" / "rules" / "quartz_rule_library.json"
@@ -121,7 +119,7 @@ def main() -> int:
 
     # ---------------- 1. Throughput r1 on ALL N windows ----------------
     pre_exp_tot, pre_wall_tot = 0, 0.0
-    pre_h3_sav = []
+    pre_h3_sav, pre_exps, pre_costs = [], [], []
     for w in windows:
         st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
         t0 = time.perf_counter()
@@ -129,8 +127,9 @@ def main() -> int:
         dt = time.perf_counter() - t0
         pre_exp_tot += int(cert["expanded"])
         pre_wall_tot += dt
-        pre_h3_sav.append(w["baseline_cost"] if "baseline_cost" in w else len(w["gates"]) - int(cert["best_cost"]))
-        pre_h3_sav[-1] = len(w["gates"]) - int(cert["best_cost"])
+        pre_exps.append(int(cert["expanded"]))
+        pre_costs.append(int(cert["best_cost"]))
+        pre_h3_sav.append(len(w["gates"]) - int(cert["best_cost"]))
     pre_sps = pre_exp_tot / pre_wall_tot
 
     sess_e44 = EngineSession(rule_scope="e44_core_v1", include_pair=True, commutation_mode="syntactic")
@@ -138,26 +137,14 @@ def main() -> int:
     _ = search_window(w0["gates"], session=sess_e44, method="bfs", horizon=3, max_expansions=20000, time_budget_s=10.0)
 
     post_exp_tot, post_inner_wall_tot, post_outer_wall_tot = 0, 0.0, 0.0
-    same_exp, same_cost = 0, 0
+    post_exps, post_costs = [], []
     for w in windows:
-        st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
-        # Compare with pre cert from fresh recompute cheaply? Use saved lists from loop above to avoid recompute:
         t_out0 = time.perf_counter()
         r = search_window(w["gates"], session=sess_e44, method="bfs", horizon=3, max_expansions=20000, time_budget_s=30.0)
         dt_out = time.perf_counter() - t_out0
         post_exp_tot += int(r.expanded)
         post_inner_wall_tot += float(r.wall_time_s)
         post_outer_wall_tot += dt_out
-    # Recompute pre expanded list cheaply? We need per-window best_cost & expanded lists; run stored from first loop by re-running fast (5.9s).
-    pre_exps, pre_costs = [], []
-    for w in windows:
-        st = LandscapeState(w["num_qubits"], tuple(StateGate(*g) for g in w["gates"]))
-        c = search_landscape(st, QUARTZ, horizon=3, state_budget=20000, rule_scope="e44_core_v1")
-        pre_exps.append(int(c["expanded"]))
-        pre_costs.append(int(c["best_cost"]))
-    post_exps, post_costs = [], []
-    for w in windows:
-        r = search_window(w["gates"], session=sess_e44, method="bfs", horizon=3, max_expansions=20000, time_budget_s=30.0)
         post_exps.append(int(r.expanded))
         post_costs.append(int(r.best_cost))
     same_exp = sum(1 for a, b in zip(pre_exps, post_exps) if a == b)
@@ -254,8 +241,7 @@ def main() -> int:
     else:
         raise FileNotFoundError(f"Missing {csv_path}")
 
-    # Pre NAM saving from e44 BFS h3 or 1s: compute NAM saving of pre's best by running Rust e44 BFS (identical best_cost) -- approximate pre NAM via pre_sav_B on NAM basis:
-    # For NAM wins use pre_h3_sav vs tz_nam (from baseline CSV `saving_1s_budget` too):
+    # For NAM wins use pinned baseline CSV `saving_1s_budget` as pre's 1s-budget NAM-basis saving vs tzap `tzap_saving_nam`:
     pre_nam_sav = []
     with csv_path.open(encoding="utf-8", newline="") as fh:
         for r in sorted(csv.DictReader(fh), key=lambda r: int(r["index"]))[:N]:

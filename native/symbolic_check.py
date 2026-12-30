@@ -81,7 +81,9 @@ def main() -> int:
         "true_unitary_failures": failures,
         "matrix_tiebreak_details": notes,
     }
-    (ROOT / "runs" / "rust_engine" / "symbolic_equiv_report.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    out_path = ROOT / "runs" / "rust_engine" / "symbolic_equiv_report.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(json.dumps(out, indent=2))
     return 0 if (passed + matrix_tiebreak_pass) == supported and not failures else 1
 

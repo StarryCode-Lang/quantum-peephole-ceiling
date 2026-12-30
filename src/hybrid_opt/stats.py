@@ -1,7 +1,7 @@
 """Circuit-clustered statistical comparison utilities."""
 from __future__ import annotations
 
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 
@@ -63,19 +63,3 @@ def compare_paired_clusters(
         "wilcoxon_p_two_sided": p_wilcox,
         "sign_test_p_two_sided": p_sign,
     }
-
-
-def aggregate_rows_to_circuit_means(
-    rows: Iterable[dict[str, Any]],
-    value_field: str = "twoq_native",
-    group_field: str = "id",
-) -> dict[str, dict[str, list[float]]]:
-    """Group rows by circuit id then topology/method -> mean values."""
-    grouped: dict[str, dict[str, list[float]]] = {}
-    for r in rows:
-        if r.get(value_field) is None:
-            continue
-        cid = str(r[group_field])
-        key = f"{r.get('topo', 'all')}::{r.get('method', '')}"
-        grouped.setdefault(cid, {}).setdefault(key, []).append(float(r[value_field]))
-    return grouped

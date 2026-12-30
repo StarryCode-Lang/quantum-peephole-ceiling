@@ -1,4 +1,10 @@
-import json, time, os
+"""Supplementary Z3 QF_BV lower-bound certificates for star leaf-swap and 3-cycle costs."""
+
+import argparse
+import json
+import time
+import os
+from pathlib import Path
 import z3
 
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -54,40 +60,51 @@ def sim_rows(n, circ):
         rows[t] ^= rows[c]
     return rows
 
-out = open("runs/lit_theory/star_z3_extend.jsonl", "w", encoding="utf-8")
-t_all = time.time()
-for n in range(9, 25):
-    if time.time() - t_all > 200:
-        break
-    gates = [(0, i) for i in range(1, n)] + [(i, 0) for i in range(1, n)]
-    # SWAP leaves 1 and 2
-    target = [1 << i for i in range(n)]
-    target[1], target[2] = target[2], target[1]
-    r7 = z3_solve_cnot(n, target, gates, 7, timeout_ms=45000)
-    rec = {"target": "leaf_swap(1,2)", "n": n, "k": 7, "status": r7[0], "time_s": round(r7[1], 3)}
-    if r7[0] == "sat":
-        assert sim_rows(n, r7[2]) == target
-        rec["witness"] = r7[2]
-    out.write(json.dumps(rec) + "\n"); out.flush()
-    print(rec, flush=True)
-    if r7[0] != "unsat":
-        break
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    default_out = Path(__file__).resolve().with_name("star_z3_extend_repro.jsonl")
+    parser.add_argument("--out", default=str(default_out), help="Output JSONL path")
+    parser.add_argument("--budget-s", type=float, default=235.0, help="Overall time budget in seconds")
+    args = parser.parse_args()
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
-# Also test center-containing 3-cycle (0 1 2) exact cost 6 at k=5 (n up to 20)
-for n in range(4, 22):
-    if time.time() - t_all > 235:
-        break
-    gates = [(0, i) for i in range(1, n)] + [(i, 0) for i in range(1, n)]
-    # permutation (0 1 2): x0->? Row permutation matrix for cycle: row_0 = e_2? Use explicit basis mapping: operator rows r_k such that y = M x.
-    # Use permutation matrix of permutation p with p = mapping of positions: just test transposition-free target row_0=e_1, row_1=e_2, row_2=e_0 (cycle permutation)
-    target = [1 << i for i in range(n)]
-    target[0], target[1], target[2] = (1 << 1), (1 << 2), (1 << 0)
-    r5 = z3_solve_cnot(n, target, gates, 5, timeout_ms=30000)
-    rec = {"target": "center_3cycle", "n": n, "k": 5, "status": r5[0], "time_s": round(r5[1], 3)}
-    if r5[0] == "sat":
-        assert sim_rows(n, r5[2]) == target
-    out.write(json.dumps(rec) + "\n"); out.flush()
-    print(rec, flush=True)
-    if r5[0] != "unsat":
-        break
-out.close()
+    with out_path.open("w", encoding="utf-8") as out:
+        t_all = time.time()
+        for n in range(9, 25):
+            if time.time() - t_all > args.budget_s * 0.85:
+                break
+            gates = [(0, i) for i in range(1, n)] + [(i, 0) for i in range(1, n)]
+            target = [1 << i for i in range(n)]
+            target[1], target[2] = target[2], target[1]
+            r7 = z3_solve_cnot(n, target, gates, 7, timeout_ms=45000)
+            rec = {"target": "leaf_swap(1,2)", "n": n, "k": 7, "status": r7[0], "time_s": round(r7[1], 3)}
+            if r7[0] == "sat":
+                assert sim_rows(n, r7[2]) == target
+                rec["witness"] = r7[2]
+            out.write(json.dumps(rec) + "\n")
+            out.flush()
+            print(rec, flush=True)
+            if r7[0] != "unsat":
+                break
+
+        # Center-containing 3-cycle (0 1 2) exact cost 6 at k=5 for n = 4..20.
+        for n in range(4, 22):
+            if time.time() - t_all > args.budget_s:
+                break
+            gates = [(0, i) for i in range(1, n)] + [(i, 0) for i in range(1, n)]
+            target = [1 << i for i in range(n)]
+            target[0], target[1], target[2] = (1 << 1), (1 << 2), (1 << 0)
+            r5 = z3_solve_cnot(n, target, gates, 5, timeout_ms=30000)
+            rec = {"target": "center_3cycle", "n": n, "k": 5, "status": r5[0], "time_s": round(r5[1], 3)}
+            if r5[0] == "sat":
+                assert sim_rows(n, r5[2]) == target
+            out.write(json.dumps(rec) + "\n")
+            out.flush()
+            print(rec, flush=True)
+            if r5[0] != "unsat":
+                break
+
+
+if __name__ == "__main__":
+    main()

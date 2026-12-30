@@ -195,19 +195,20 @@ impl VisitedTable {
         self.count += 1;
     }
 
-    pub fn maybe_grow(&mut self, nodes: &[crate::Node], arena: &[u64]) {
+    pub fn maybe_grow(&mut self) {
         if (self.count + 1) * 10 >= (self.mask + 1) * 7 {
-            self.grow(nodes, arena);
+            self.grow();
         }
     }
 
-    pub fn insert(&mut self, hash: u64, node_id: usize, nodes: &[crate::Node], arena: &[u64]) {
-        self.maybe_grow(nodes, arena);
-        let (idx, _) = self.lookup(hash, &arena[nodes[node_id].start as usize..(nodes[node_id].start + nodes[node_id].len) as usize], nodes, arena);
+    pub fn insert(&mut self, hash: u64, node_id: usize) {
+        self.maybe_grow();
+        let mut idx = (hash as usize) & self.mask;
+        while self.hashes[idx] != 0 { idx = (idx + 1) & self.mask; }
         self.insert_at(idx, hash, node_id);
     }
 
-    fn grow(&mut self, nodes: &[crate::Node], arena: &[u64]) {
+    fn grow(&mut self) {
         let new_cap = (self.mask + 1) * 2;
         let old_hashes = std::mem::replace(&mut self.hashes, vec![0; new_cap]);
         let old_vals = std::mem::replace(&mut self.vals, vec![0; new_cap]);
@@ -216,10 +217,6 @@ impl VisitedTable {
         for i in 0..old_hashes.len() {
             let h = old_hashes[i];
             if h != 0 {
-                // Re-verify slice still at node (always true for append-only arena)
-                let node_id = old_vals[i] as usize;
-                let _ = &nodes[node_id];
-                let _ = arena;
                 let mut idx = (h as usize) & self.mask;
                 while self.hashes[idx] != 0 { idx = (idx + 1) & self.mask; }
                 self.hashes[idx] = h;

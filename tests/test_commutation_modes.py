@@ -1,8 +1,11 @@
-"""Tests for explicit ``commutation_mode`` in the certified landscape engine.
+"""Tests for explicit ``commutation_mode`` in ``certified_landscape``.
 
-Legacy default ``commutation_mode="syntactic"`` must remain unchanged.  Non-default
-modes add explicit, sound exchange rules with their own ``rule_id`` values (no
-``exchange.disjoint`` spoofing) and support ``replay_actions`` with the matching mode.
+Default ``commutation_mode="syntactic"`` is unchanged.  Other modes in
+``COMMUTATION_MODES`` add explicit, sound exchange rules with their own
+``rule_id`` values (no ``exchange.disjoint`` spoofing) and support
+``replay_actions`` with the matching mode.  These modes belong to the Python
+reference landscape; the native Rust engine supports its own subset
+(``none``, ``syntactic``, ``syntactic_cx``).
 """
 
 from __future__ import annotations
@@ -56,14 +59,14 @@ def _qiskit_pair_matrices(left: StateGate, right: StateGate) -> tuple[np.ndarray
     return np.asarray(Operator(qc_lr).data), np.asarray(Operator(qc_rl).data), n
 
 
-def test_syntactic_default_matches_legacy_and_rejects_unknown_mode() -> None:
+def test_syntactic_default_matches_explicit_and_rejects_unknown_mode() -> None:
     state = LandscapeState(3, (
         StateGate("cx", (0, 1)), StateGate("cx", (0, 2)),
         StateGate("x", (0,)), StateGate("z", (0,)),
     ))
     default_actions = list(iter_legal_actions(state, LIB, "e44_core_v1"))
-    explicit_legacy = list(iter_legal_actions(state, LIB, "e44_core_v1", commutation_mode="syntactic"))
-    assert [a.sort_key for a in default_actions] == [a.sort_key for a in explicit_legacy]
+    explicit_syntactic = list(iter_legal_actions(state, LIB, "e44_core_v1", commutation_mode="syntactic"))
+    assert [a.sort_key for a in default_actions] == [a.sort_key for a in explicit_syntactic]
     assert [a.sort_key for a in legal_actions(state, LIB, "e44_core_v1")] == sorted(a.sort_key for a in default_actions)
     assert _commutes(StateGate("cx", (0, 1)), StateGate("cx", (0, 2))) is None
     for fn in (
@@ -181,16 +184,9 @@ def test_semantic_pair_relation_matches_qiskit_operator_exhaustively() -> None:
         ("rx", (0,)), ("ry", (0,)), ("rz", (0,)),
         ("cx", (0, 1)), ("cx", (1, 0)), ("cz", (0, 1)), ("swap", (0, 1)),
     ]
-    gates: list[StateGate] = []
-    for name, q in templates:
-        if name in {"rx", "ry", "rz"}:
-            for a in angles:
-                gates.append(StateGate(name, q, float(a)))
-        else:
-            gates.append(StateGate(name, q))
-    # Also overlap layouts on 3 qubits.
+    # Overlap layouts on up to 3 qubits.
     layouts = [(0,), (1,), (2,), (0, 1), (0, 2), (1, 2)]
-    gates = []
+    gates: list[StateGate] = []
     for name, q in templates:
         for lq in layouts:
             if len(q) != len(lq):

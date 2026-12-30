@@ -2,9 +2,11 @@
 // Physical wire masks B[v] and target coordinate vectors c (t = XOR_{i in c} B[i]).
 // Physical CNOT (u -> v): B[v] ^= B[u]; for each target coord vector c: c[u] ^= c[v] (i.e.
 // if bit v of c set then flip bit u). Target t is realized on wire w iff c == (1<<w) (popcount 1).
-// This kernel is fast (u64 bitmasks) and supports:
-//   mode 0: complete graph (all pairs u != v allowed, 1 CNOT each)
-//   mode 1: topology restricted (only given directed edges allowed, 1 CNOT each)
+// This kernel is fast (u64 bitmasks). Allowed CNOT pairs (u -> v, meaning B[v] ^= B[u])
+// are passed explicitly by the caller (topology directed edges or complete graph).
+// Linear restoration to `l_target` is performed inside this kernel only when the
+// complete directed pair set (n*(n-1) pairs) is supplied; otherwise the Python caller
+// finishes the remaining parity targets and restores `l_target`.
 
 struct Rng(u64);
 impl Rng {

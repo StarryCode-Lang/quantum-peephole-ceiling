@@ -5,7 +5,6 @@ import json
 import math
 import random
 import sys
-from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -313,9 +312,6 @@ def main() -> None:
             if op_eq:
                 raw_neg_not_operator_confirmed += 1
             is_eq = op_eq
-            if not is_eq:
-                # double-check strict equality too? mod_global_phase=True is what verifier uses by default
-                pass
 
         ri = exact_equivalent(qa, qb, mod_global_phase=True)
         rb = compare_phase_polynomial(qa, qb, mod_phase=True)

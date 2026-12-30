@@ -7,6 +7,8 @@ Writes:
   - runs/baseline_census/engine_*_ckpt.jsonl       (incremental checkpoints)
 
 All engine timing runs are single-process serial with OMP/OPENBLAS/MKL = 1.
+The outputs in baselines/pre_overhaul/ are locked pre-registered evidence: functions
+refuse to overwrite them unless called with force=True (CLI: --force).
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import json
 import math
 import os
 import statistics
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -32,7 +35,6 @@ from qiskit.circuit.library import (
 from qiskit.quantum_info import Operator
 
 ROOT = Path(__file__).resolve().parent.parent
-import sys
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -42,7 +44,7 @@ from src.optimisation.certified_landscape import (  # noqa: E402
     search_landscape,
     search_landscape_horizons_compact,
 )
-from verification_suite.run_window_verification import gates_to_qasm, load_windows  # noqa: E402
+from verification_suite.run_window_verification import load_windows  # noqa: E402
 
 QUARTZ = ROOT / "data" / "rules" / "quartz_rule_library.json"
 RULE_SCOPE = "e44_core_v1"
@@ -75,6 +77,11 @@ def state_to_qc(gates: list[dict], num_qubits: int) -> QuantumCircuit:
         else:
             raise ValueError(f"unsupported window gate {nm}")
     return qc
+
+
+def gates_to_qasm(gates: list, num_qubits: int) -> str:
+    """Serialize window gates (dicts or (name, qubits, angle) tuples) to OpenQASM 2.0."""
+    return qasm2.dumps(state_to_qc(gates, num_qubits))
 
 
 def percentiles_ms(walls_s: list[float]) -> dict:
@@ -116,7 +123,10 @@ def wtl(engine_savings: list[int], ext_savings: list[int], valid_mask: list[bool
     }
 
 
-def extract_windows(target_n: int = 200) -> dict:
+def extract_windows(target_n: int = 200, *, force: bool = False) -> dict:
+    win_json = OUT_DIR / "baseline_windows.json"
+    if win_json.is_file() and not force:
+        raise RuntimeError(f"{win_json} is locked pre-registered evidence; pass force=True (--force) to regenerate.")
     entries = json.loads((ROOT / "baselines" / "benchmark_suite_v1.json").read_text(encoding="utf-8"))
     if isinstance(entries, dict):
         entries = entries["circuits"]
@@ -174,25 +184,21 @@ def extract_windows(target_n: int = 200) -> dict:
                     "orig_qubit_labels": qs_set,
                     "num_distinct_qubits": k,
                 })
-            if width == 8 and len(pool) > 4000:
-                # plenty of width-8 windows already; keep scanning others for provenance but cap work
-                pass
     # Deterministic spread selection across source classes and circuits: round-robin over source_class
     by_class: dict[str, list] = {}
     for it in pool:
         by_class.setdefault(it["source_class"], []).append(it)
-    selected = []
     # prefer width 8, then interleave source classes
     by_class_w8 = {sc: [x for x in lst if x["window_width"] == 8] for sc, lst in by_class.items()}
     sc_order = sorted(by_class.keys())
-    # Use interleaved round-robin across bench_ids within each source_class to cover many circuits
+
+    # Interleaved round-robin across bench_ids within each source_class to cover many circuits
     def round_robin_bench(items):
         by_b = {}
         for x in items:
             by_b.setdefault(x["bench_id"], []).append(x)
         bs = sorted(by_b)
         out = []
-        i = 0
         while any(by_b.values()):
             added = False
             for b in bs:
@@ -201,14 +207,8 @@ def extract_windows(target_n: int = 200) -> dict:
                     added = True
             if not added:
                 break
-            i += 1
         return out
 
-    w8_rr = []
-    for sc in sc_order:
-        if by_class_w8.get(sc):
-            w8_rr.extend(round_robin_bench(by_class_w8[sc]))
-    # interleave source classes of w8_rr round-robin
     by_sc_lists = {sc: round_robin_bench(by_class_w8.get(sc, [])) for sc in sc_order}
     inter = []
     while any(by_sc_lists.values()):
@@ -249,10 +249,13 @@ def extract_windows(target_n: int = 200) -> dict:
     return doc
 
 
-def run_engine_baselines() -> dict:
+def run_engine_baselines(force: bool = False) -> dict:
+    locked_existing = [p for p in (OUT_DIR / "engine_baseline.json", OUT_DIR / "engine_window_results.csv") if p.is_file()]
+    if locked_existing and not force:
+        raise RuntimeError(f"{[str(p) for p in locked_existing]} are locked pre-registered evidence; pass force=True (--force) to regenerate.")
     WIN_JSON = OUT_DIR / "baseline_windows.json"
     if not WIN_JSON.is_file():
-        extract_windows(200)
+        extract_windows(200, force=force)
     doc = json.loads(WIN_JSON.read_text(encoding="utf-8"))
     raw_wins = doc["windows"] if isinstance(doc, dict) else doc
     windows = load_windows(WIN_JSON)
@@ -416,10 +419,10 @@ def run_engine_baselines() -> dict:
             k = w["num_qubits"]
             base_n = len(gs)
             qasm_in = gates_to_qasm(gs, k)
+            qc_in = state_to_qc(gs, k)
             rec = {"index": i, "window_id": w["window_id"], "baseline_cost": base_n}
             # Qiskit L3 on NAM {h,x,rz,cx}
             try:
-                qc_in = state_to_qc(gs, k)
                 t0 = time.perf_counter()
                 q_l3 = transpile(qc_in, basis_gates=["h", "x", "rz", "cx"], optimization_level=3)
                 rec["qiskit_l3_wall_ms"] = (time.perf_counter() - t0) * 1000.0
@@ -532,8 +535,7 @@ def run_engine_baselines() -> dict:
                 ladder_records.append(rec)
                 done_pairs.add((rec["time_budget_s"], rec["horizon"]))
     # To avoid non-quiescent heavy batches during timing we run this last, serially.
-    import threading
-    # Note: serial loop below is uninterrupted; write per (tb,h) batch to JSONL incrementally.
+    # Serial loop below is uninterrupted; write per (tb,h) batch to JSONL incrementally.
     with open(ladder_ckpt, "a", encoding="utf-8", newline="\n") as f:
         for tb in (0.5, 2.0):
             for h in (2, 3, 4, 5, 6):

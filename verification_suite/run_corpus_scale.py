@@ -1,8 +1,10 @@
 """Independent corpus scale and loadability verification (metric r6).
 
 Finds the manifest under ``data/benchmark_corpus/`` (jsonl, csv, or json), loads circuits
-through the corpus loader (or directly from qasm_path), deduplicates by canonical gate
-structure signature, and verifies how many distinct real-source circuits actually load.
+through the corpus loader (or directly from qasm_path), deduplicates by an angle-free
+structural gate signature (gate name + qubit positions, skipping barrier/measure),
+and verifies how many distinct real-source circuits actually load. Angle-free dedup
+is an audited conservative convention; see redteam_metrics_post caveats.
 """
 
 from __future__ import annotations
@@ -42,7 +44,7 @@ def find_manifest() -> list[dict]:
 
 def structural_fingerprint(qc) -> str:
     n = qc.num_qubits
-    # Remove terminal measurements for pure unitary core signature.
+    # Angle-free signature: skip barrier/measure, hash only (gate_name, qubit_positions).
     items = []
     for inst in qc.data:
         nm = inst.operation.name

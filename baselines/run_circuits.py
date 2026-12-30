@@ -1,8 +1,9 @@
 """End-to-end circuit baseline census runner with hard-timeout isolated worker pool.
 
-Reuses persistent subprocess workers (max_workers<=2 enforced) for heavy methods
-(pytket FPO, tzap O3, PyZX full_reduce, Qiskit L3 logical/routed) so a runaway native
-call can be killed and replaced cleanly without contaminating denominators.
+Reuses persistent subprocess workers (2 workers recommended; spawned via
+IsolatedWorkerPool(n_workers=...)) for heavy methods (pytket FPO, tzap O3, PyZX
+full_reduce, Qiskit L3 logical/routed) so a runaway native call can be killed and
+replaced cleanly without contaminating denominators.
 """
 from __future__ import annotations
 
@@ -39,7 +40,10 @@ WORK_DIR = ROOT / "runs" / "baseline_census"
 BASIS = ["cx", "h", "x", "rz"]
 
 
-def build_topology_edges(ns: list[int]) -> dict:
+def build_topology_edges(ns: list[int], *, force: bool = False) -> dict:
+    path = OUT_DIR / "topology_edges.json"
+    if path.is_file() and not force:
+        raise RuntimeError(f"{path} is locked pre-registered evidence; pass force=True to regenerate.")
     fb = FakeBrisbane()
     fb_edges = list(fb.coupling_map.get_edges())
     # undirected adjacency on physical node labels
@@ -127,7 +131,6 @@ def build_topology_edges(ns: list[int]) -> dict:
     for n in sorted(set(int(x) for x in ns)):
         topo_meta[str(n)] = "edges verified connected via construction (BFS / line)"
     doc["note"] = topo_meta
-    path = OUT_DIR / "topology_edges.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
@@ -332,7 +335,6 @@ def run_circuit_task(entry: dict, topo_edges: dict, pool: IsolatedWorkerPool, ci
         res, err = pool.call("tzap_logical", {"qc_ref_b64": ref_b64, "entry": entry}, timeout_s=tz_cap)
     tz_flag = "tzap_timeout"
     if res is None:
-        is_to = True
         rows.extend(fail_rows_for_method("tzap_O3_logical", "timeout", err or "timeout", False, tz_flag))
         rows.extend(fail_rows_for_method("tzap_O3_routed", "upstream_tzap_timeout", "tzap timeout/budget", True, tz_flag))
     else:
@@ -355,7 +357,6 @@ def run_circuit_task(entry: dict, topo_edges: dict, pool: IsolatedWorkerPool, ci
     else:
         res, err = pool.call("pytket_logical", {"qc_ref_b64": ref_b64, "entry": entry}, timeout_s=fpo_cap)
     if res is None:
-        is_to = True
         rows.extend(fail_rows_for_method("pytket_FPO_logical", "timeout", err or "timeout", False, "fpo_timeout"))
         rows.extend(fail_rows_for_method("pytket_FPO_routed", "upstream_fpo_timeout", "fpo timeout/budget", True, "fpo_timeout"))
     else:

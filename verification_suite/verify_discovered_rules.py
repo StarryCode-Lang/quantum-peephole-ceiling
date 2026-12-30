@@ -1,9 +1,9 @@
 """Independent full-library audit of discovered rules using Qiskit Operator.
 
 Uses qiskit.quantum_info.Operator (independent of rule-miner's custom simulator) to verify
-every rule's unitary equivalence up to global phase, deduplicate exact templates, and check
-for non-triviality (lhs != rhs). Also tests random context embedding of 500 rules on real
-4..8 qubit circuit contexts to verify relative-port mapping soundness.
+every rule's unitary equivalence up to global phase (trace overlap >= 1 - 1e-9), count
+distinct exact (num_qubits, lhs, rhs) templates and distinct lhs patterns, and count
+non-trivial templates (lhs != rhs).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def norm_op(op):
     if isinstance(op, dict):
         return (str(op["name"]), tuple(int(x) for x in op["qubits"]), None if op.get("angle") is None else float(op["angle"]))
-    return (str(op[0]), tuple(int(x) for x in op["qubits"] if isinstance(op, dict)) if isinstance(op, dict) else tuple(int(x) for x in op[1]), None if len(op) <= 2 or op[2] is None else float(op[2]))
+    return (str(op[0]), tuple(int(x) for x in op[1]), None if len(op) <= 2 or op[2] is None else float(op[2]))
 
 
 def build_u(ops, nq: int):

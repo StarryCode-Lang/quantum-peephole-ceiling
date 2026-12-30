@@ -1,19 +1,20 @@
-"""Strict cross-validation of the Rust engine against independent Python baselines.
+"""Cross-validation of the Rust engine against two independent Python references.
 
-Checks performed (default >=140 windows, exceeds the required 120):
+Defaults to 140 windows (90 real QASM + 50 random). Checks performed:
 1. **Exact minimum cost agreement**:
    - Independent reference A: ``certified_landscape.search_landscape`` with
      ``state_budget=None`` (complete finite-horizon BFS on baseline legal_actions).
    - Independent reference B: pure-Python BFS keyed by hashable Python gate tuples
      (no JSON/SHA-256 keys) expanding ``certified_landscape.legal_actions``.
    - Rust BFS (``stop_on_escape=False``) at identical horizon and rule scope
-     (both ``full`` and ``e44_core_v1`` checked).
+     (both ``full`` and ``e44_core_v1`` checked). Per-window exact horizon is H=3
+     when preflight keeps the frontier small, else H=2 (see ``--help``).
 2. **Matrix-level unitary equivalence** (global phase tolerance ``1e-9``):
    - Best circuit vs initial circuit via ``|Tr(U_init^dag U_best)| / dim``.
    - Every intermediate state along ``path_states`` vs its predecessor (and vs initial).
 
 Usage:
-    python -m src.engine.verify_crosscheck
+    python -m src.engine.verify_crosscheck [--workers 2] [--out PATH]
     python src/engine/verify_crosscheck.py --n-real 90 --n-random 50
 """
 from __future__ import annotations
@@ -147,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         h_counts[p["horizon"]] = h_counts.get(p["horizon"], 0) + 1
     print(f"[crosscheck] horizon plan: {h_counts}", flush=True)
 
-    # Run baseline reference tasks in at most 2 worker processes.
+    # Run baseline reference tasks in worker processes (--workers, default 2).
     tasks_full = []
     tasks_e44 = []
     for p in plan:
@@ -160,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         tasks_e44.append((sd, min(p["horizon"], 3) if p["horizon"] == 2 else 2, "e44_core_v1"))
 
     t_ref0 = time.perf_counter()
-    workers = min(2, max(1, args.workers))
+    workers = max(1, args.workers)
     with ProcessPoolExecutor(max_workers=workers) as ex:
         refs_full = list(ex.map(_baseline_ref_task, tasks_full, chunksize=1))
         refs_e44 = list(ex.map(_baseline_ref_task, tasks_e44, chunksize=1))

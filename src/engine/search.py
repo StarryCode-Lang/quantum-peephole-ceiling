@@ -1,11 +1,16 @@
 """High-level Python API for the native Rust rewrite search engine.
 
-Example
--------
->>> from src.engine import search_window
->>> res = search_window(gates, num_qubits=3, method="bfs", horizon=3)
->>> res.best_cost, res.status, res.expanded
-(12, 'EXACT_ESCAPE', 140)
+Methods (``method``): ``"bfs"`` (exact frontier BFS, default horizon 4),
+``"ida"`` (exact-depth IDA* with admissible cost-drop bound, default horizon 8),
+``"beam"`` (layered beam search, default horizon 20) and ``"sa"`` (simulated
+annealing with plateau restarts; a few aliases such as ``"exact_bfs"`` and
+``"simulated_annealing"`` are also accepted in ``METHOD_CODES``).
+
+``commutation_mode`` selects the Rust adjacent-exchange action family:
+``"syntactic"`` (default, baseline ``structural_exchange_v1`` rules), ``"none"``
+(no exchange rules) or ``"syntactic_cx"`` (syntactic plus CNOT shared-control /
+shared-target exchanges). Note that the Python-only ``"semantic_exact"`` and
+``"semantic_phase"`` modes of ``certified_landscape`` are **not** native modes.
 
 For many searches on the same rule set, create one :class:`EngineSession` and call
 ``session.search(...)`` repeatedly to amortize rule compilation and FFI setup.
@@ -120,6 +125,11 @@ class SearchResult:
 class EngineSession:
     """Compiled rule set + persistent Rust engine handle, reusable across many windows.
 
+    ``weights`` may be ``None``/``"gate_count"`` (unit cost per gate, default),
+    ``"2q"`` (aliases ``"two_qubit"``, ``"two_qubit_10"``, ``"cx10"``: cx/cz/swap/ecr
+    cost 10, others 1), a ``{gate_name: weight}`` mapping, or a sequence of weights
+    ordered by gate-type ID.
+
     Thread-safety: calls on one session are serialized with an internal lock because
     the Rust engine shares a lossless angle intern table across calls.
     """
@@ -224,7 +234,7 @@ class EngineSession:
         inferred_nq = max((q for g in sg for q in g.qubits), default=-1) + 1
         nq = int(num_qubits) if num_qubits is not None else inferred_nq
         if nq < 1:
-            nq = 1 if sg else 1
+            nq = 1
         if nq > 254:
             raise ValueError(f"num_qubits_exceeds_encoding_capacity:{nq}")
         for g in sg:
@@ -417,10 +427,14 @@ def search_window(
 ) -> SearchResult:
     """One-call convenience wrapper around :meth:`EngineSession.search`.
 
-    Pass a prebuilt ``session`` for tight benchmark loops.  For default rule loads
-    (``rules=None``) an internal small LRU-like session pool is reused automatically
-    so repeated calls do not pay config serialization cost.  Default cost is
-    ``len(gates)`` (unit weight per gate), matching ``search_landscape``.
+    Pass a prebuilt ``session`` for tight loops.  For default rule loads
+    (``rules=None`` or ``"full"``/``"e44_core_v1"``) a small bounded session cache
+    (FIFO eviction, at most 8 sessions) is reused so repeated calls skip rule
+    compilation and config serialization.  Default cost is ``len(gates)`` (unit
+    weight per gate), matching ``search_landscape``.  Budget semantics: in Rust
+    ``max_expansions=0`` means unlimited expansions; ``horizon=0`` for BFS searches
+    only the root state.  ``commutation_mode`` is passed through to the native
+    config (``"none"``, ``"syntactic"``, ``"syntactic_cx"``).
     """
     owns_session = False
     if session is not None:
@@ -434,12 +448,12 @@ def search_window(
         owns_session = True
         sess = EngineSession(
             rules,
-        rule_scope=rule_scope,
-        rule_library_path=rule_library_path,
-        include_pair=include_pair,
-        commutation_mode=commutation_mode,
-        weights=weights,
-    )
+            rule_scope=rule_scope,
+            rule_library_path=rule_library_path,
+            include_pair=include_pair,
+            commutation_mode=commutation_mode,
+            weights=weights,
+        )
     try:
         return sess.search(
             gates,

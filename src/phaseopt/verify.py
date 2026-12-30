@@ -1,23 +1,17 @@
-"""Self-contained exact equivalence verification for phase-polynomial blocks and circuits."""
+"""Cross-check equivalence verifiers for phase-polynomial blocks and circuits.
+
+These helpers support dense small-n Operator comparison, unitary-matrix reconstruction
+from the symbolic affine+phase model, and random-statevector overlap cross-checks.
+The production symbolic block check in ``optimize_phase_blocks`` is
+``PhasePolyBlock.equivalent_to`` (float phase polynomial); the archived followup audit's
+exact rational (Fraction/dyadic) verifier lives in ``runs/phaseopt/followup/equiv_helpers.py``.
+"""
 
 from __future__ import annotations
 
 import math
 
 import numpy as np
-
-from .polynomial import PhasePolyBlock, simulate_gates, TWO_PI
-
-
-def verify_block_gates(orig_gates, synth_gates, n: int, tol: float = 1e-8):
-    """Exact symbolic equivalence check for two gate lists on n local qubits.
-
-    Each gate tuple is (name, params, qargs). Returns (ok, message, orig_blk, synth_blk).
-    """
-    orig = simulate_gates(orig_gates, n)
-    synth = simulate_gates(synth_gates, n)
-    ok, msg = orig.equivalent_to(synth, tol=tol)
-    return ok, msg, orig, synth
 
 
 def _strip_measurements(qc):
@@ -54,19 +48,7 @@ def verify_qiskit_unitary(qc1, qc2, atol: float = 1e-8, ignore_global_phase: boo
     return diff < atol, diff, trace_overlap
 
 
-def eval_phase_poly_angle(blk: PhasePolyBlock, x_int: int) -> float:
-    """Total phase Phi(x) in radians for computational basis input integer x_int (little-endian)."""
-    acc = blk.cleaned_global_phase(tol=0.0)  # keep unwrapped precision below
-    acc = blk.global_phase + blk.phase.get(0, 0.0)
-    for m, th in blk.phase.items():
-        if m == 0:
-            continue
-        if (m & x_int).bit_count() % 2:
-            acc += th
-    return acc
-
-
-def block_matrix_from_symbolic(blk: PhasePolyBlock) -> np.ndarray:
+def block_matrix_from_symbolic(blk) -> np.ndarray:
     """Construct the exact unitary matrix (for n <= 10) predicted by the symbolic model."""
     dim = 1 << blk.n
     u = np.zeros((dim, dim), dtype=complex)
@@ -85,12 +67,12 @@ def block_matrix_from_symbolic(blk: PhasePolyBlock) -> np.ndarray:
 
 
 def verify_statevector_overlap(qc1, qc2, n_trials: int = 3, seed: int = 0, tol: float = 1e-7) -> tuple[bool, float]:
-    """Random-statevector fidelity cross-check for n <= 22 (uses qiskit-aer).
+    """Random-statevector fidelity cross-check for n <= 23 (uses qiskit-aer).
 
-    FIXED (audit): earlier version computed psi0 but never passed it into the circuit, so every
-    trial actually simulated |0...0> from vacuum. Here each probe is explicitly prepended via
-    ``QuantumCircuit.initialize(psi0, range(n))`` and composed with a flattened basic-basis
-    circuit (never relying on Aer ``initial_statevector`` kwarg, which is ignored in 0.17.2).
+    Each probe initial state (one random computational basis state plus random
+    complex Gaussian superpositions) is explicitly prepended via
+    ``QuantumCircuit.initialize(psi0, range(n))`` on a circuit flattened to basic
+    gates, rather than Aer ``initial_statevector`` kwarg (ignored in Aer 0.17.2).
     """
     from qiskit import QuantumCircuit, transpile
     from qiskit_aer import AerSimulator

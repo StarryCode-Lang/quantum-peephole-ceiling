@@ -29,7 +29,7 @@ if str(ROOT) not in sys.path:
 
 import numpy as np
 from qiskit import QuantumCircuit, transpile, qasm2
-from qiskit.quantum_info import Operator, Statevector
+from qiskit.quantum_info import Statevector
 from qiskit_aer import AerSimulator
 from pytket.passes import FullPeepholeOptimise
 import tzap
@@ -98,6 +98,8 @@ def logical_variants(qc: QuantumCircuit) -> dict[str, QuantumCircuit]:
 
 
 def make_probes(n: int) -> list[np.ndarray]:
+    # Build 6 candidates: indices 0,1 fixed basis patterns; 2,3 random basis states (unused);
+    # 4,5 Gaussian states. verify_routed checks idx_use=[0,1,4,5] (2 basis + 2 Gaussian).
     rng = np.random.default_rng(1234 + n)
     states = []
     b_list = [0, sum(1 << i for i in range(0, n, 2)), int(rng.integers(0, 1 << n)), int(rng.integers(0, 1 << n))]

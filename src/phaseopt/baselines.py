@@ -72,7 +72,11 @@ def prepass_tzap(qc: QuantumCircuit, level: str = "O3", timeout_s: float = 15.0)
 
 
 def prepass_pytket(qc: QuantumCircuit, kind: str = "optpg", timeout_s: float | None = None):
-    """In-process pytket pre-pass. Returns (out_qc_or_None, info_dict)."""
+    """In-process pytket pre-pass. Returns (out_qc_or_None, info_dict).
+
+    `timeout_s` is accepted for caller compatibility only: pytket passes run
+    synchronously in-process without an interrupt timeout.
+    """
     t0 = time.perf_counter()
     info = {"method": f"pytket_{kind}", "timeout": False, "error": None, "wall_s": 0.0}
     try:
@@ -99,6 +103,7 @@ def prepass_pytket(qc: QuantumCircuit, kind: str = "optpg", timeout_s: float | N
 
 
 def prepass_pyzx(qc: QuantumCircuit, timeout_s: float | None = None):
+    """In-process PyZX full_reduce pre-pass (no interrupt timeout on `timeout_s`)."""
     t0 = time.perf_counter()
     info = {"method": "pyzx_fr", "timeout": False, "error": None, "wall_s": 0.0}
     try:

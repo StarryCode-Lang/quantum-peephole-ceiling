@@ -8,6 +8,7 @@ Usage (3 lines):
 from __future__ import annotations
 
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -74,9 +75,6 @@ def extract_pure_core(qc: QuantumCircuit, *, lower_basis: bool = True) -> Quantu
                 final.append(inst.operation, list(inst.qubits), list(inst.clbits))
         out = final
     return out
-
-
-from functools import lru_cache
 
 
 @lru_cache(maxsize=2048)

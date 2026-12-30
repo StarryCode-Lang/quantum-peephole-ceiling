@@ -1,34 +1,26 @@
-"""Reusable experiment job handlers and supervised non-daemon worker pool.
+"""Reusable experiment job handlers and hard-killable worker pool (``TreeKillPool``).
 
-Worker handlers never use BQSKit inside daemonic ProcessPoolExecutor processes;
-instead ``SupervisedPool`` uses non-daemon ``multiprocessing.Process`` workers
-(max 2 by default) with per-job heartbeat files and hang termination/requeue.
+Job handlers cover logical-variant precompute, fixed-seed baseline bundles,
+budget-matched L3 baselines, and pipeline execution with independent re-verification.
+``TreeKillPool`` runs non-daemon spawn workers (max 2) so hung BQSKit compilations can
+be terminated together with their BQSKit server subprocesses and checkpointed to JSONL.
 """
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 import json
 import multiprocessing as mp
 import os
-import queue
-import threading
 import time
 import traceback
-from typing import Any, Iterable
+from typing import Any
 
 from qiskit import QuantumCircuit
 
 from .baselines import layout_indices, route_qiskit, routed_metrics, set_route_cache_dir
 from .cache import LogicalCache
 from .equiv import native_twoq_count, verify_routed_equivalence
-from .logical import canonical_kernel, fpo_logical, pyzx_logical, tzap_logical
+from .logical import LogicalResult, canonical_kernel
 from .topologies import TopologySpec, resolve_topology
-
-
-def _logical_worker_init() -> None:
-    os.environ["OMP_NUM_THREADS"] = "1"
-    os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    os.environ["MKL_NUM_THREADS"] = "1"
 
 
 def _precompute_one(item: dict[str, Any], cache_dir: str, tzap_o3_timeout: float = 10.0) -> dict[str, Any]:
@@ -47,25 +39,6 @@ def _precompute_one(item: dict[str, Any], cache_dir: str, tzap_o3_timeout: float
         "id": item["id"],
         **{k: {"ok": bool(d[k].ok), "status": d[k].status, "wall_s": d[k].wall_s, "twoq": d[k].twoq_after} for k in d},
     }
-
-
-def precompute_logical_cache(
-    items: list[dict[str, Any]],
-    cache_dir: str,
-    max_workers: int = 2,
-    tzap_o3_timeout: float = 10.0,
-    progress_file: str | None = None,
-) -> None:
-    """Precompute tzap_O1/O3, FPO, PyZX logical variants once per circuit via <=2 procs."""
-    max_workers = max(1, min(2, max_workers))
-    # Pre-check which circuits lack any method by inspecting via main-process cache quickly
-    with ProcessPoolExecutor(max_workers=max_workers, initializer=_logical_worker_init) as ex:
-        futs = [ex.submit(_precompute_one, it, cache_dir, tzap_o3_timeout) for it in items]
-        for i, f in enumerate(futs):
-            res = f.result()
-            if progress_file:
-                with open(progress_file, "a", encoding="utf-8") as pf:
-                    pf.write(json.dumps(res) + "\n")
 
 
 def topology_edges_ok(qc_phys: QuantumCircuit, topo: TopologySpec) -> bool:
@@ -89,7 +62,6 @@ def independent_cross_check(qc_ref: QuantumCircuit, qc_phys: QuantumCircuit, ip:
         return {"cross_check_method": "not_run_bulk"}
     if qc_phys.num_qubits > 8:
         return {"cross_check_method": "skipped_n_phys_gt_8"}
-        return {"cross_check_method": "skipped_n_phys_gt_10"}
     try:
         from src.benchmarks.equivalence import check_routed_equivalence
 
@@ -126,14 +98,16 @@ def _route_branch_best(
     best_m = None
     best_key = None
     n_base = len(seeds)
-    for i in range(max(n_base, n_base + 200)):
+    i = 0
+    while True:
         if i < n_base:
             s = seeds[i]
         else:
-            s = start_seed + i
-            # Additional seeds only while wall budget allows and at least 5 ran
-            if time.perf_counter() - t0 >= max_extra_seeds_s:
+            # Additional seeds only while extra-seed wall budget allows
+            if max_extra_seeds_s <= 0 or time.perf_counter() - t0 >= max_extra_seeds_s:
                 break
+            s = start_seed + i
+        i += 1
         ts = time.perf_counter()
         try:
             qp, dt_r = route_qiskit(qc_log, topo, s, optimization_level=opt_level, timeout_s=per_route_timeout_s)
@@ -145,11 +119,6 @@ def _route_branch_best(
                 best_p, best_m = qp, m
         except Exception as exc:  # noqa: BLE001
             per_seed.append({"seed": s, "error": f"{type(exc).__name__}"[:40], "wall_s": time.perf_counter() - ts})
-        if i >= n_base - 1 and max_extra_seeds_s <= 0:
-            break
-        # Stop extra-seed loop if budget exceeded
-        if i >= n_base - 1 and (time.perf_counter() - t0) >= max_extra_seeds_s:
-            break
 
     vals = [d["twoq_native"] for d in per_seed if "twoq_native" in d]
     if best_p is None or best_m is None:
@@ -298,8 +267,6 @@ class _ReadOnlyLogicalCache:
         self._lc = LogicalCache(cache_dir)
 
     def get(self, qc: QuantumCircuit, methods: tuple[str, ...], **kwargs: Any) -> dict[str, Any]:
-        from .logical import LogicalResult
-
         d = self._lc.get(qc, methods, compute_missing=False)
         out = {}
         for m in methods:
@@ -380,8 +347,6 @@ def pipeline_job(job: dict[str, Any]) -> dict[str, Any]:
 
 def run_task_payload(payload: dict[str, Any]) -> Any:
     """Top-level task entry for TreeKillPool (payload contains job_type + args)."""
-    import pickle
-
     return JOB_DISPATCH[payload["job_type"]](payload)
 
 
@@ -637,152 +602,3 @@ JOB_DISPATCH = {
 }
 
 
-def pool_worker_entry(wid: int, hb_dir: str, q_in: mp.Queue, q_out: mp.Queue) -> None:
-    os.environ["OMP_NUM_THREADS"] = "1"
-    os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    os.environ["MKL_NUM_THREADS"] = "1"
-    hb_path = os.path.join(hb_dir, f"worker_{wid}.json")
-    from .bqskit_blocks import close_bq_compiler, _get_bq_compiler
-
-    # Warm BQSKit session server once outside timed circuit jobs (one-time startup
-    # overhead excluded and documented; per-circuit synthesis calls are timed).
-    if os.environ.get("HYBRID_OPT_WARM_BQ", "1") == "1":
-        try:
-            _get_bq_compiler()
-        except Exception:
-            pass
-
-    while True:
-        try:
-            msg = q_in.get()
-        except Exception:
-            break
-        if msg is None:
-            break
-        job_id, job = msg
-        t0 = time.time()
-        try:
-            tmp = hb_path + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as hf:
-                json.dump({"wid": wid, "job_id": job_id, "start_wall": t0, "pid": os.getpid()}, hf)
-            os.replace(tmp, hb_path)
-        except Exception:
-            pass
-        try:
-            kind = job["job_type"]
-            res = JOB_DISPATCH[kind](job)
-            q_out.put({"job_id": job_id, "ok": True, "result": res, "wid": wid})
-        except Exception as exc:  # noqa: BLE001
-            q_out.put({"job_id": job_id, "ok": False, "error": f"{type(exc).__name__}:{str(exc)[:300]}\n{traceback.format_exc()[-600:]}", "wid": wid})
-        try:
-            with open(hb_path, "w", encoding="utf-8") as hf:
-                json.dump({"wid": wid, "job_id": None, "idle_since": time.time(), "pid": os.getpid()}, hf)
-        except Exception:
-            pass
-    close_bq_compiler()
-
-
-class SupervisedPool:
-    """Non-daemon spawn Process pool with at most max_workers workers and watchdog."""
-
-    def __init__(self, max_workers: int = 2, hb_dir: str = "runs/hybrid_opt/hb", hard_timeout_s: float = 150.0) -> None:
-        self.max_workers = max(1, min(2, max_workers))
-        self.hb_dir = hb_dir
-        os.makedirs(hb_dir, exist_ok=True)
-        self.hard_timeout_s = hard_timeout_s
-        self.ctx = mp.get_context("spawn")
-        self.q_in = self.ctx.Queue()
-        self.q_out = self.ctx.Queue()
-        self.procs: dict[int, mp.Process] = {}
-        self.next_wid = 0
-
-    def _spawn_worker(self) -> None:
-        wid = self.next_wid
-        self.next_wid += 1
-        p = self.ctx.Process(target=pool_worker_entry, args=(wid, self.hb_dir, self.q_in, self.q_out), daemon=False)
-        p.start()
-        self.procs[wid] = p
-
-    def map_jobs(self, jobs: list[dict[str, Any]], on_result, checkpoint_every: int = 1) -> None:
-        """Execute jobs with at most max_workers concurrent workers; resume-safe via caller."""
-        for _ in range(self.max_workers):
-            self._spawn_worker()
-        pending = list(jobs)
-        inflight: dict[int, tuple[float, dict[str, Any], int]] = {}  # wid -> (t_submit, job, attempt)
-        job_attempts: dict[str, int] = {}
-        results_left = len(jobs)
-        completed_jids: set[str] = set()
-
-        for wid, p in list(self.procs.items()):
-            if pending and wid not in inflight:
-                job = pending.pop(0)
-                jid = job["_jid"]
-                job_attempts[jid] = job_attempts.get(jid, 0) + 1
-                self.q_in.put((jid, job))
-                inflight[wid] = (time.time(), job, 1)
-
-        while results_left > 0:
-            try:
-                msg = self.q_out.get(timeout=3.0)
-            except queue.Empty:
-                msg = None
-
-            if msg is not None:
-                jid = msg["job_id"]
-                # Find which worker produced this
-                wid_done = None
-                for wid, (_, jb, _) in list(inflight.items()):
-                    if jb["_jid"] == jid:
-                        wid_done = wid
-                        break
-                if wid_done is not None and jid not in completed_jids:
-                    del inflight[wid_done]
-                    completed_jids.add(jid)
-                    on_result(msg)
-                    results_left -= 1
-                # Feed next pending job to freed worker
-                if wid_done is not None and pending and wid_done in self.procs and self.procs[wid_done].is_alive():
-                    nj = pending.pop(0)
-                    self.q_in.put((nj["_jid"], nj))
-                    inflight[wid_done] = (time.time(), nj, 1)
-
-            # Watchdog: check dead workers and hung heartbeats
-            for wid, (t_sub, jb, _) in list(inflight.items()):
-                p = self.procs.get(wid)
-                age = time.time() - t_sub
-                if (p is not None and not p.is_alive()) or age > self.hard_timeout_s:
-                    # Kill and replace this worker
-                    try:
-                        if p is not None and p.is_alive():
-                            p.terminate()
-                            p.join(timeout=5.0)
-                    except Exception:
-                        pass
-                    self.procs.pop(wid, None)
-                    inflight.pop(wid, None)
-                    if age > self.hard_timeout_s and job_attempts.get(jb["_jid"], 0) >= 2:
-                        if jb["_jid"] not in completed_jids:
-                            completed_jids.add(jb["_jid"])
-                            on_result({"job_id": jb["_jid"], "ok": False, "error": f"hard_timeout_{age:.0f}s_twice"})
-                            results_left -= 1
-                    else:
-                        pending.append(jb)
-                    # spawn replacement
-                    self._spawn_worker()
-            # Ensure new workers get jobs
-            for wid, p in list(self.procs.items()):
-                if wid not in inflight and pending and p.is_alive():
-                    nj = pending.pop(0)
-                    self.q_in.put((nj["_jid"], nj))
-                    inflight[wid] = (time.time(), nj, 1)
-
-        for p in list(self.procs.values()):
-            if p.is_alive():
-                try:
-                    self.q_in.put(None)
-                except Exception:
-                    pass
-        for p in list(self.procs.values()):
-            p.join(timeout=20.0)
-            if p.is_alive():
-                p.terminate()

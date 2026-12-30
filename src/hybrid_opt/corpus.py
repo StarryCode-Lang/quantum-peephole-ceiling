@@ -76,7 +76,8 @@ def _load_qasm_safe(path: str, max_qreg: int = 20, max_bytes: int = 600_000) -> 
     except Exception as e1:  # noqa: BLE001
         # Retry with inline swap definition if only undefined swap is missing
         try:
-            txt = open(path, "r", encoding="utf-8", errors="replace").read()
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                txt = fh.read()
             if "swap" in txt and "gate swap" not in txt and "swap a,b" not in txt:
                 inject = "gate swap a,b { cx a,b; cx b,a; cx a,b; }\n"
                 if 'include "qelib1.inc";' in txt:
@@ -128,8 +129,7 @@ def build_corpus_pool(
             if all2q < min_logical_2q or all2q > max_logical_2q:
                 failures.append({"origin": origin, "reason": f"2q_out_of_range:{all2q}"})
                 return
-            digest = hashlib.sha256(qc_k.__str__().encode("utf-8") + repr(sorted(km.items())).encode("utf-8")).hexdigest()[:16]
-            # Also structural fingerprint from instruction names/positions to dedupe identical structure
+            # Structural fingerprint from instruction names/positions to dedupe identical structure
             fp_struct = repr([(i.operation.name, tuple(qc_k.find_bit(q).index for q in i.qubits)) for i in qc_k.data])
             sd = hashlib.sha256((fp_struct + repr(km.get("param_bound"))).encode("utf-8")).hexdigest()[:16]
             if sd in seen_hashes:

@@ -9,7 +9,9 @@ from typing import Any
 
 from qiskit import QuantumCircuit, transpile
 
-from .logical import run_daemon_with_timeout
+from .equiv import native_twoq_count
+from .logical import LogicalResult, canonical_kernel, fpo_logical, run_daemon_with_timeout, tzap_logical
+from .topologies import TopologySpec, resolve_topology
 
 _TQ_SEMA = threading.BoundedSemaphore(4)
 _ROUTE_CACHE_DIR: str | None = None
@@ -26,10 +28,6 @@ def set_route_cache_dir(path: str | None) -> None:
     _ROUTE_CACHE_DIR = path
     if path:
         os.makedirs(path, exist_ok=True)
-
-from .equiv import native_twoq_count
-from .logical import LogicalResult, canonical_kernel, fpo_logical, tzap_logical
-from .topologies import TopologySpec, resolve_topology
 
 
 def route_qiskit(
@@ -203,7 +201,6 @@ def baseline_fixed_seeds(
                 best_metrics = m
         except Exception as exc:  # noqa: BLE001
             per_seed.append({"seed": s, "error": f"{type(exc).__name__}:{exc}"[:160], "wall_s": time.perf_counter() - ts})
-            extra_wall += 0.0
 
     out: dict[str, Any] = {
         "method": method,
@@ -226,65 +223,4 @@ def baseline_fixed_seeds(
     # mean across seeds for paired per-seed comparisons
     vals = [r["twoq_native"] for r in per_seed if "twoq_native" in r]
     out["mean_seed_twoq_native"] = float(sum(vals) / len(vals)) if vals else None
-    return out
-
-
-def baseline_budget_matched(
-    qc: QuantumCircuit,
-    backend_or_coupling: Any,
-    method: str,
-    budget_s: float,
-    max_seeds: int = 50,
-    seed_offset: int = 0,
-) -> dict[str, Any]:
-    """Run baseline within a fixed wall-clock budget, maximizing best-of-k.
-
-    Counts logical pre-optimization time inside the budget; routes seeds sequentially
-    until cumulative wall time would exceed budget_s (always runs at least 1 seed).
-    This gives baselines MORE seeds when they are cheap and enforces equal wall budget.
-    """
-    t0 = time.perf_counter()
-    topo = resolve_topology(backend_or_coupling, qc.num_qubits)
-    qc_k, _ = canonical_kernel(qc, seed=0)
-    route_log = qc_k
-    logical_res = None
-    lmeth = None
-    opt_level = 3
-
-    if method == "Qiskit_L3_dense":
-        lmeth = "dense"
-    elif method not in ("Qiskit_L3",):
-        if method in ("tzap_O3", "tzap_O1", "pytket_FPO"):
-            logical_res = logical_baseline(qc_k, method, timeout_s=max(2.0, budget_s * 0.5))
-            if not logical_res.ok or logical_res.qc is None:
-                return {"method": method, "ok": False, "status": logical_res.status, "wall_s": time.perf_counter() - t0, "seeds_run": 0}
-            route_log = logical_res.qc
-        elif method not in ("Qiskit_L3",):
-            raise ValueError(method)
-
-    per_seed: list[dict[str, Any]] = []
-    best_key = None
-    best_metrics = None
-    for i in range(max_seeds):
-        elapsed = time.perf_counter() - t0
-        # Always allow first seed; afterwards stop if budget exceeded
-        if i > 0 and elapsed >= budget_s:
-            break
-        s = seed_offset + i
-        qc_p, dt_r = route_qiskit(route_log, topo, s, optimization_level=opt_level, layout_method=lmeth)
-        m = routed_metrics(qc_p)
-        per_seed.append({"seed": s, **m, "wall_s": dt_r})
-        key = (m["twoq_native"], m["depth"])
-        if best_key is None or key < best_key:
-            best_key = key
-            best_metrics = m
-    out = {
-        "method": method,
-        "budget_s": budget_s,
-        "ok": best_metrics is not None,
-        "seeds_run": len(per_seed),
-        "wall_s": time.perf_counter() - t0,
-    }
-    if best_metrics is not None:
-        out.update(best_metrics)
     return out

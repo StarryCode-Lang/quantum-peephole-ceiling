@@ -1,11 +1,11 @@
-"""Core state-space search for the v13 certified rewrite landscape.
+"""Reference Python implementation of the proof-carrying rewrite landscape.
 
-This module is intentionally independent of the v12 exposure solver.  It
-operates on concrete, normalized gate listings and treats every transition as
-a proof-carrying local replacement.  Exact mode is finite-horizon BFS with a
-separate barrier traversal; an IDA* escape-depth engine is also provided for
-the target predicate ``cost < initial_cost``.  Bounded mode never reports a
-local optimum.
+Operates on concrete, normalized gate listings and treats every transition as a
+locally verified rewrite (Quartz rules or commutation exchanges). Provides
+finite-horizon BFS (full and compact barrier variants), an IDA* escape-depth
+engine for the target predicate ``cost < initial_cost``, and the pinned rule-scope
+filter shared by the native engine. This module is also the reference pre-search
+baseline for engine speedup comparisons.
 """
 
 from __future__ import annotations
@@ -349,9 +349,8 @@ def semantically_equivalent(left: LandscapeState, right: LandscapeState) -> bool
 def state_wcl(state: LandscapeState) -> LandscapeState:
     """Reorder the listing into wire-consecutive listing (WCL) order.
 
-    Mirrors ``WireTraversalPreprocessor.preprocess`` from
-    ``src/optimisation/phase1/wire_traversal.py`` on ``LandscapeState`` gate
-    tuples, with identical tie-breaking: each gate's primary wire is the
+    Deterministic wire-consecutive topological order on ``LandscapeState`` gate
+    tuples: each gate's primary wire is the
     lowest qubit index it acts on; a dependency DAG adds one deduplicated
     edge between every pair of consecutive gates on each qubit (preserving
     their listing order); and Kahn's algorithm with a min-heap keyed on
@@ -428,17 +427,8 @@ def _rule_library(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]
 
 
 def load_rule_library(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Public access to the frozen rule library: (quartz rules, auxiliary rules).
-
-    Thin wrapper over :func:`_rule_library` so audit and census scripts do not
-    import a private name (round-23 engineering debt; resolved 2026-11-07).
-    """
+    """Load a rule library JSON as ``(quartz_rules, auxiliary_rules)``."""
     return _rule_library(path)
-
-
-def rule_source_length(rule: Mapping[str, Any]) -> int:
-    """Maximal source length of one rule: operations in its source pattern."""
-    return len(rule["source"]["operations"])
 
 
 def filter_rule_scope(
@@ -477,38 +467,16 @@ def _quartz_index(path: Path, rule_scope: str = "full") -> dict[tuple[str, ...],
 
 
 @lru_cache(maxsize=8)
-def _quartz_first_index(path: Path, rule_scope: str = "full") -> dict[str, tuple[tuple[tuple[str, ...], tuple[dict[str, Any], ...]], ...]]:
-    """Index the immutable signature table by its first operation name.
-
-    The public action order remains governed by ``sort_key``.  This index only
-    removes the repeated scan over signatures that cannot match the gate at a
-    given listing position.
-    """
-    grouped: dict[str, list[tuple[tuple[str, ...], tuple[dict[str, Any], ...]]]] = defaultdict(list)
-    for signature, rules in _quartz_index(path, rule_scope).items():
-        if signature:
-            grouped[signature[0]].append((signature, rules))
-    return {name: tuple(entries) for name, entries in grouped.items()}
-
-
-@lru_cache(maxsize=8)
 def _quartz_rule_by_id(
     path: Path, rule_scope: str = "full"
 ) -> dict[str, tuple[tuple[str, ...], dict[str, Any]]]:
-    """Cache the rule-id lookup used by every exact-search state."""
+    """Cache the rule-id lookup used by exact-search states."""
 
     return {
         rule["rule_id"]: (signature, rule)
         for signature, signature_rules in _quartz_index(path, rule_scope).items()
         for rule in signature_rules
     }
-
-
-@lru_cache(maxsize=8)
-def _quartz_rule_ids(path: Path, rule_scope: str = "full") -> tuple[str, ...]:
-    """Return the immutable deterministic Quartz rule order."""
-
-    return tuple(sorted(_quartz_rule_by_id(path, rule_scope)))
 
 
 @lru_cache(maxsize=262144)
@@ -1267,52 +1235,6 @@ def search_landscape_horizons(
         certificate["certificate_sha256"] = sha256_json(certificate)
         certificates[str(horizon)] = certificate
     return certificates
-
-
-def _threshold_escape_compact(
-    initial: LandscapeState,
-    states: Mapping[str, LandscapeState],
-    horizon: int,
-    threshold: int,
-    rule_library_path: Path,
-    rule_scope: str,
-) -> tuple[str, list[LandscapeAction]] | None:
-    """Enumerate one barrier threshold without retaining a global adjacency map.
-
-    The original exact implementation keeps every action list alive until all
-    certificates are assembled.  That is convenient for the oracle but makes
-    the action objects dominate memory on long listings.  This variant
-    regenerates actions for the compact threshold frontier and retains only
-    its local parent table; the transition contract and action order are
-    unchanged.
-    """
-
-    queue = deque([(initial.state_hash, 0)])
-    parents: dict[tuple[str, int], tuple[tuple[str, int], LandscapeAction]] = {}
-    seen = {(initial.state_hash, 0)}
-    while queue:
-        current_hash, depth = queue.popleft()
-        current = states[current_hash]
-        if depth > 0 and current.cost < initial.cost:
-            path: list[LandscapeAction] = []
-            key = (current_hash, depth)
-            while key != (initial.state_hash, 0):
-                previous, action = parents[key]
-                path.append(action)
-                key = previous
-            return current_hash, list(reversed(path))
-        if depth >= horizon:
-            continue
-        for action in legal_actions(current, rule_library_path, rule_scope):
-            if action.post_state.cost > initial.cost + threshold:
-                continue
-            child = (action.post_state_sha256, depth + 1)
-            if child in seen:
-                continue
-            seen.add(child)
-            parents[child] = ((current_hash, depth), action)
-            queue.append(child)
-    return None
 
 
 def _greedy_trace_compact(

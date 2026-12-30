@@ -246,7 +246,6 @@ def verify_library(
 
 
 if __name__ == "__main__":
-    import math
     ap = argparse.ArgumentParser()
     ap.add_argument("--path", default="data/discovered_rules/verified_rules.json")
     ap.add_argument("--report", default="runs/rule_mining/verification_report.json")

@@ -73,7 +73,6 @@ def test_segment_self_replacement_exactness() -> None:
 def test_kak_and_canonical_kernel_and_tzap() -> None:
     qc = QuantumCircuit(5)
     qc.h(0); qc.cx(0, 1); qc.cx(1, 2); qc.rz(0.3, 2); qc.cx(2, 4)
-    qc.measure(0, 0) if qc.num_clbits else None
     qm = QuantumCircuit(5, 1)
     qm.compose(qc, inplace=True)
     qm.measure(0, 0)
@@ -87,3 +86,21 @@ def test_kak_and_canonical_kernel_and_tzap() -> None:
     assert ok and native_twoq_count(qkak) <= native_twoq_count(qr)
     rt = tzap_logical(qk, "O1", timeout_s=10.0)
     assert rt.ok and rt.qc is not None and verify_equivalence(qk, rt.qc)[0]
+
+
+def test_optimize_circuit_portfolio_anchor() -> None:
+    from src.hybrid_opt.pipelines import optimize_circuit
+
+    qc = _rand_qc(4, 10, 21)
+    res = optimize_circuit(
+        qc,
+        line_spec(4),
+        budget_s=15.0,
+        seed=0,
+        pipeline="H_full_orchestra",
+        use_bqskit=False,
+    )
+    assert res.equiv_ok
+    assert res.twoq_native <= res.meta["l3_fixed_seeds_anchor_twoq"]
+    ok, _, _ = verify_routed_equivalence(qc, res.circuit, res.initial_layout, res.final_layout)
+    assert ok

@@ -33,7 +33,6 @@ STANDARD_GATE_NAMES: tuple[str, ...] = (
 EXTRA_DEFAULT_GATE_NAMES: tuple[str, ...] = (
     "ecr", "id", "u1", "u2", "u3", "sx", "sxdg", "p",
 )
-STANDARD_NAMES_FOR_STD_IDS: tuple[str, ...] = STANDARD_GATE_NAMES  # exact 14 order used by Rust
 
 GateLike = Any
 
@@ -143,21 +142,3 @@ class GateEncoder:
             angle = None if abits == NAN_ANGLE_BITS else bits_to_float(abits)
             out.append(StateGate(self.id_to_name[gt], qs, angle))
         return tuple(out)
-
-
-def pack_external_list(encoder: GateEncoder, gates: Sequence[StateGate]) -> list[int]:
-    words: list[int] = []
-    for g in gates:
-        words.append(encoder.encode_meta32(g.name, g.qubits))
-        words.append(NAN_ANGLE_BITS if g.angle is None else float_to_bits(g.angle))
-    return words
-
-
-def gates_weight(gates: Sequence[StateGate], weights: Mapping[str, float] | Sequence[int] | None = None, encoder: GateEncoder | None = None) -> int:
-    if weights is None:
-        return len(gates)
-    if isinstance(weights, Mapping):
-        return sum(int(weights.get(g.name, 1)) for g in gates)
-    if encoder is None:
-        raise ValueError("encoder_required_for_sequence_weights")
-    return sum(int(weights[encoder.name_to_id[g.name]]) for g in gates)

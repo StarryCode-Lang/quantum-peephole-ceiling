@@ -36,10 +36,10 @@
 - `src/engine/`：搜索引擎 Python 封装
 - `src/rules_discovery/`：规则自动挖掘
 - `src/hybrid_opt/`：拓扑混合超优化
-- `src/phaseopt/`：相位多项式 / CNOT 拓扑优化
-- `src/hybrid_pass/`：自验证滑窗重写 pass（实测一般电路不如 `tzap`/`FPO` 前端，仅作消融对照）
-- `verification_suite/`：等价验证器、预登记 `metrics_spec.json` 与 `verify_claims.py` 记分牌装配器、基线评测脚本与历次独立红队报告（历史红队报告只增不改，新复审写新目录）
-- `src/benchmarks/`：基准语料、拓扑、标签等价与并行运行器
+- `src/phaseopt/`：相位多项式 / CNOT 拓扑块优化（受门控专科候选）
+- `src/optimisation/`：Python 参考重写景观（`certified_landscape.py`，pre 基线）与 Quartz 规则符号证明导入器
+- `verification_suite/`：等价验证器、预登记 `metrics_spec.json` 与 `verify_claims.py` 记分牌装配器、基线评测脚本与独立红队报告
+- `src/benchmarks/`：基准语料、拓扑与线标签/布局等价验证
 - `src/wire_contract.py`：跨工具线契约 / 布局推入工具
 - `src/cli.py`：统一 CLI `qreach`（子命令：`optimize`、`benchmark`、`verify-equiv`、`search-window`；运行 `.venv/Scripts/python.exe -m src.cli --help`）
 - `formal/`：新定理证明与机器验证证书
@@ -71,6 +71,6 @@
 
 ## 6. Git 安全底线
 
-- 不 `git push`、不修改 remote、不改写历史（rebase / force-reset 已提交历史）、不删除 tag（保护可恢复性）。
-- 重构前完整快照保存在本地 tag `pre-overhaul-2026-12-30`，可用只读 `git show` 查看历史文件。
+- 不擅自改写已提交历史（rebase / force-reset 已推送历史）、不删除 tag、不修改 remote；在用户明确要求推送时正常 `git push` 到 `origin`。
+- 重构前完整快照保存在 tag `pre-overhaul-2026-12-30`，可用只读 `git show` 查看历史文件。
 - 新实验输出写到 `runs/<name>/`，不要覆盖原始基准输入。

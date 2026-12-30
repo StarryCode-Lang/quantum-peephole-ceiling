@@ -50,7 +50,6 @@ def test_discovered_rules_engine_integration_and_soundness() -> None:
     for i in range(8):
         nq = 3
         gates = []
-        qc = QuantumCircuit(nq)
         for _ in range(12):
             kind = int(rng.integers(4))
             if kind == 0:

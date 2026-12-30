@@ -6,7 +6,7 @@
 
 固定环境寄存器 Hilbert 空间维数 $d$。写 $U \simeq V$（模全局相位相等） iff 存在实数 $\theta$ 使 $U = e^{i\theta}V$；对 $d\times d$ 酉矩阵，由 Cauchy–Schwarz 等号条件这等价于 $|Tr(U^\dagger V)| = d$（等价地 $|\mathrm{Tr}(U^\dagger V)|/d = 1$）。
 
-- **作用域**：纯酉电路在**全局相位契约 `≃`** 下的等价；若电路含中途测量、经典前馈或分支干涉使全局相位转化为相对相位，不能直接把单段全局相位契约跨非酉操作外推。
+- **作用域**：纯酉电路在**全局相位契约 `≃`** 下的等价；若电路含中途测量、经典前馈或分支干涉使全局相位转化为相对相位，不能直接把单段全局相位契约跨非酉操作外推。现役代码对应 [src/optimisation/certified_landscape.py](../../src/optimisation/certified_landscape.py) 中的 `semantic_pair_relation`（`commutation_mode="semantic_phase"`），独立测试见 [tests/test_projective_theory.py](../../tests/test_projective_theory.py) 与 `tests/test_commutation_modes.py`。
 - 记相邻两门 `A`（左/先作用）与 `B`（右/后作用）在其共同比特并集（维数 $d_{\text{loc}} = 2^{u}$）上的局部算子为 $A,B$，两个顺序的局部积为 $U_{AB}$ 与 $U_{BA}$。
 
 **文献边界**（详见 [../REFERENCES.md](../REFERENCES.md)）：

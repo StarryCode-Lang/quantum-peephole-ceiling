@@ -26,7 +26,6 @@ from src.engine import (
     search_window,
 )
 from src.engine.encoding import GateEncoder, StateGate, normalize_gates
-from src.engine.rules import build_config_blob
 
 
 def working_set_bytes() -> int | None:

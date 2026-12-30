@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Sequence
 
 from .gates import Gate, make_gate, seq_str
-from .qasm_io import parse_qasm_gates, circuit_to_core_gates, to_core_gate
+from .qasm_io import parse_qasm_gates, circuit_to_core_gates
 from .simulator import unitary_fingerprint
 
 

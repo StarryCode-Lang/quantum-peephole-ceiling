@@ -229,18 +229,18 @@ def optimize_h_pzx_fpo(
     run_fpo: bool = True,
     logical_cache: Any = None,
 ) -> OptResult:
+    """PyZX logical branch (plus FPO branch) routed alongside fixed-seed L3 + KAK polish."""
     t0 = time.perf_counter()
     deadline = t0 + budget_s
     qc_k, topo, km = _prepare(qc, backend_or_coupling, seed)
     sel = _Selector(qc_k, topo)
 
     # Protected anchor: plain Qiskit L3 over ALL fixed seeds
-    l3_best, l3_n, _ = _route_over_seeds(qc_k, topo, seeds, sel, "orig_L3", deadline, min_seeds=len(seeds), reserve_s=0.0)
+    _, l3_n, _ = _route_over_seeds(qc_k, topo, seeds, sel, "orig_L3", deadline, min_seeds=len(seeds), reserve_s=0.0)
     l3_anchor_twoq = int(sel.best["twoq_native"]) if sel.best is not None else None
     per_seed_est = (time.perf_counter() - t0) / max(1, l3_n)
 
-    pzx_res, pzx_charge = _cached_logical(qc_k, "pzx", min(15.0, max(1.0, budget_s * 0.2)), logical_cache)
-    logical_charge = float(pzx_res.wall_s) if logical_cache is not None else 0.0
+    pzx_res, logical_charge = _cached_logical(qc_k, "pzx", min(15.0, max(1.0, budget_s * 0.2)), logical_cache)
     meta: dict[str, Any] = {
         "kernel": km,
         "l3_anchor_twoq": l3_anchor_twoq,
@@ -324,12 +324,17 @@ def optimize_h_bqskit_topo(
     bq_enabled: bool = True,
     logical_cache: Any = None,
 ) -> OptResult:
+    """Fixed-seed L3 anchor plus KAK cleanup and bounded topology-aware BQSKit 3q blocks.
+
+    Effective on small circuit slices, but synchronous BQSKit compiles can exceed
+    the soft budget; run under a hard-killable worker for untrusted sizes.
+    """
     t0 = time.perf_counter()
     deadline = t0 + budget_s
     qc_k, topo, km = _prepare(qc, backend_or_coupling, seed)
     sel = _Selector(qc_k, topo)
 
-    l3_best, l3_n, _ = _route_over_seeds(qc_k, topo, seeds, sel, "orig_L3", deadline, min_seeds=len(seeds), reserve_s=0.0)
+    _, l3_n, _ = _route_over_seeds(qc_k, topo, seeds, sel, "orig_L3", deadline, min_seeds=len(seeds), reserve_s=0.0)
     l3_anchor_twoq = int(sel.best["twoq_native"]) if sel.best is not None else None
     l3_anchor_phys = sel.best["qc_phys"] if sel.best is not None else None
     l3_anchor_ip = list(sel.best["ip"]) if sel.best is not None else None
@@ -426,6 +431,7 @@ def optimize_h_murm_topo_sched(
     use_lookahead: bool = True,
     logical_cache: Any = None,
 ) -> OptResult:
+    """tzap O3/O1 logical branches and layout/routing variants over an L3 anchor."""
     clock = _BudgetClock(budget_s, logical_cache is not None)
     t0 = clock.t0
     qc_k, topo, km = _prepare(qc, backend_or_coupling, seed)
@@ -439,6 +445,7 @@ def optimize_h_murm_topo_sched(
     meta["l3_anchor_twoq"] = l3_anchor_twoq
 
     # Strongest scout branch: tzap O3 (MURM) logical pre-opt
+    t_o3 = None
     if run_tzap_o3 and clock.rem() > per_seed_est * 2 + 1.5:
         t_o3, c_o3 = _cached_logical(qc_k, "tzap_O3", min(15.0, max(2.0, clock.rem() * 0.35)), logical_cache)
         clock.add_charge(c_o3)
@@ -467,7 +474,7 @@ def optimize_h_murm_topo_sched(
             meta["logical"]["tzap_O1"]["seeds_run"] = len(sr1)
 
     # Secondary layout methods on MURM O3 logical circuit while budget allows
-    q_o3 = t_o3.qc if run_tzap_o3 and "t_o3" in locals() and t_o3.ok else None
+    q_o3 = t_o3.qc if (t_o3 is not None and t_o3.ok) else None
     for lmeth in extra_layouts:
         if clock.rem() < per_seed_est + 0.5:
             break
@@ -508,6 +515,12 @@ def optimize_h_full_orchestra(
     bq_timeout: float = 8.0,
     logical_cache: Any = None,
 ) -> OptResult:
+    """Full portfolio: fixed-seed L3 + tzap O3/O1 + FPO + PyZX + KAK (+ optional BQSKit).
+
+    On the Arm A holdout, ``use_bqskit=False`` (reported as
+    ``H_full_orchestra_no_bqskit``) beat plain L3 and FPO on paired W/T/L but tied
+    the per-instance best-of-portfolio oracle. Default behavior is unchanged.
+    """
     clock = _BudgetClock(budget_s, logical_cache is not None)
     t0 = clock.t0
     qc_k, topo, km = _prepare(qc, backend_or_coupling, seed)
@@ -609,7 +622,7 @@ def optimize_circuit(
     pipeline: str = "H_full_orchestra",
     **kwargs: Any,
 ) -> OptResult:
-    """Unified pipeline entry point."""
+    """Unified pipeline entry point (default ``H_full_orchestra``, called by CLI ``hybrid``)."""
     if pipeline not in PIPELINE_REGISTRY:
         raise ValueError(f"Unknown pipeline {pipeline!r}; choose from {sorted(PIPELINE_REGISTRY)}")
     fn = PIPELINE_REGISTRY[pipeline]

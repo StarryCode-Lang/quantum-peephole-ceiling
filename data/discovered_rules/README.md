@@ -34,7 +34,7 @@
 | 臂 | 平均初始门数 | 平均最终门数 | 平均省门 (省门%) | 平均省 CX | 有改进窗口比例 | 优于 A 比例 | 追平/优于 tzap O3 门数比例 | 平均节省相对 tzap O3 正节省的比值 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | A: 旧默认 e44 (149) | 13.07 | 13.03 | 0.05 (0.35%) | 0.03 | 3.3% | 0.0% | 10.4% | 0.015 |
-| B: Quartz full (1474) | 13.07 | 11.66 | 1.41 (10.81%) | 0.45 | 46.2% | 43.8% | 21.2% | 0.293 |
+| B: Quartz full (1462) | 13.07 | 11.66 | 1.41 (10.81%) | 0.45 | 46.2% | 43.8% | 21.2% | 0.293 |
 | C: 旧默认 + 本规则库 | 13.07 | 10.00 | 3.07 (23.49%) | 0.57 | 69.6% | 68.3% | 45.0% | 0.583 |
 | C-pure: 纯本规则库 | 13.07 | 10.10 | 2.97 (22.70%) | 0.57 | 66.7% | 66.2% | 43.3% | 0.557 |
 | D-ext: tzap O3 (core 基) | — | 7.38 | 5.70 | 0.80 | — | — | — | — |
@@ -65,16 +65,27 @@
 | `pyzx` | 3640 | 3640 | 0 | 1071 |
 | `pytket_fpo` | 1240 | 1240 | 0 | 194 |
 
-注：其中 Qiskit O3 在 3 windows produced overlap=0.5 under Qiskit transpile(optimization_level=3, basis=['h','x','rz','cx','s','t','cz']) verified directly with Qiskit Operator; all 3 were rejected by exact unitary gating (0 non-equivalent rules admitted). 可复现见证文件：`runs/rule_mining/non_equivalent_witnesses.json`（3 个窗口在 Qiskit 原生 `Operator` 下重叠度均为 0.5，未进入规则库）。
+注：后端非等价侧发现——3 windows produced overlap=0.5 under Qiskit transpile(optimization_level=3, basis=['h','x','rz','cx','s','t','cz']) verified directly with Qiskit Operator; all 3 were rejected by exact unitary gating (0 non-equivalent rules admitted)。本机见证文件：`runs/rule_mining/non_equivalent_witnesses.json`（3 个窗口在 Qiskit 原生 `Operator` 下重叠度均为 0.5，均未进入规则库）。
+
+## 参数化规则库 `parametric_rules.json` 与全局相位核验
+
+由 `python -m src.rules_discovery.param_generalize` 将 `verified_rules.json` 中的固定角度规则提升为符号参数规则**824** 条（schema `qreach.rules.parametric.v1`，`parameter_binding` 为 `t{k}` 的整数线性组合加常数项）。
+
+- 普适性证明：对去相位旋转 `D(theta)=diag(1,e^{i theta})`（含酉 CNOT 矩阵）做离散傅里叶 Laurent 网格证明 `U_D(t)=C_ref U'_D(t)` 对所有实参数 `t` 成立。
+- 全局相位说明：因为 `D(theta)=e^{i theta/2} RZ(theta)`，原 `RZ` 电路具有与参数无关的常数全局相位当且仅当 `S_L(t)-S_R(t)` 中每个 `t_k` 的系数为 0。独立常数全局相位与酉性核验由 Qiskit `Operator` 在每条规则 31 组随机参数上完成（824/824 通过），归档于 `verification_suite/results/parametric_rules_summary.json`，并由 `tests/test_parametric_rules.py` 回归测试覆盖。
 
 ## Schema 与复现
 
-顶层：`{"schema": "qreach.rules.v1", "rules": [...], "summary": {...}}`。每条规则字段：`id`, `num_qubits`, `lhs`, `rhs`（门为 `{"name", "qubits", "angle"}`，`angle` 为精确数值弧度或 `null`），`cost_delta`, `cx_delta`, `family`, `source_backend`, `proof_overlap`, `max_gate_overlap_check`, `non_adjacent`, `span`, `beyond_quartz_immediate`，共轭上下文规则附 `original_conjugation = {L, S_old, S_new, R}`（同一套局部端口标签）。
+`verified_rules.json` 顶层：`{"schema": "qreach.rules.v1", "rules": [...], "summary": {...}}`。每条规则字段：`id`, `num_qubits`, `lhs`, `rhs`（门为 `{"name", "qubits", "angle"}`，`angle` 为精确数值弧度或 `null`），`cost_delta`, `cx_delta`, `family`, `source_backend`, `proof_overlap`, `max_gate_overlap_check`, `non_adjacent`, `span`, `beyond_quartz_immediate`，共轭上下文规则附 `original_conjugation = {L, S_old, S_new, R}`（同一套局部端口标签）。
 
-复现命令：
+依赖：Python 包 `tzap`、`pytket`（含 `pytket-qiskit`）、`pyzx`、`qiskit`，Quartz 规则文件 `data/rules/quartz_rule_library.json`，以及本地语料 `runs/vendor`（MQTBench 源码）与 `runs/corpus_raw/qasmbench`（QASMBench）。`--workers` 默认为 2，可按机器核心数自行调大；`mine.py` 默认 `--n-fpo-mining 1000`，加上 240 个留出窗口即对应上表 `pytket_fpo` 的 1,240 次运行。
+
+完整复现命令：
 ```bash
 python -m src.rules_discovery.mine --workers 2 --n-mining 3400 --n-fpo-mining 1000 --n-holdout 240 --no-resume
 python -m src.rules_discovery.analyze --max-rules 4800 --workers 2
 python -m src.rules_discovery.verify_library
+python -m src.rules_discovery.param_generalize
 python -m src.rules_discovery.write_readme
+python -m pytest tests/test_new_science_modules.py tests/test_parametric_rules.py -q
 ```

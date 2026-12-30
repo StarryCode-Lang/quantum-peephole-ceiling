@@ -3,7 +3,7 @@
 最后更新：2026-12-30（跨会话大清理与科研重构收口版；只记录已由原始实验文件、精确矩阵/代数计算或独立红队复核核验的事实，未完成或未复现项明确标注边界）。
 本文档**不是论文**，当前阶段**只推进科学本身与机器可验证证据，暂不撰写论文**。
 
-旧流程枷锁已全部废除：强制 lock 仪式、D 编号偏差账本、C1/C2 哈希链、manifest 哈希只读门禁、tier/gate 晋升、`≤4 workers`、`≤120 min`、每轮唯一假说、`NOT_READY_FOR_PAPER` verdict 门、强制五段汇报格式（见 `AGENTS.md` §5）。重构前完整快照在本地只读 tag `pre-overhaul-2026-12-30`（未 push、未改写历史、未删 tag），gitignored `runs/` 冷备份在仓库外 `C:\Users\Saturn\q-research-overhaul-backup-2026-12-30\`。
+旧流程枷锁（强制 lock 仪式、D 编号偏差账本、哈希链/manifest 只读门禁、tier/gate 晋升、写死的 worker/时长上限、每轮唯一假说与 `NOT_READY_FOR_PAPER` verdict 门等）已全部废除（见 `AGENTS.md` §5）。重构前完整快照保存在本地只读 tag `pre-overhaul-2026-12-30`（未 push、未改写历史），仅作历史追溯。
 
 ---
 
@@ -29,16 +29,10 @@
 
 ---
 
-## 3. 大清理与写死规矩清除成果（已完成）
+## 3. 大清理后的仓库资产与工具边界（已完成）
 
-相对重构前只读 tag `pre-overhaul-2026-12-30`（585 个 git 跟踪文件）：
-- **删除 345 个旧跟踪文件（占旧跟踪文件 59%）**，包括：
-  - 旧流程官僚与锁账本：`docs/research/`（70 个，含 `CURRENT_SCIENCE.md`、`WEEKLY_PROMPT.md`、预注册锁、D 编号账本、E140–E142 备忘录）、`release/` 哈希 manifest 门、`scripts/` 一次性合规脚本（14 个）、`data/certified_landscape/` 旧账本；
-  - 已证伪/撤回/误导理论稿与手稿：`docs/theory/` 删 25 个（含 `QMA_hardness_draft.md`、`length_ladder_*`、`pattern_span_*` 等），删除 `docs/manuscript/`、`docs/supplementary/`、`docs/results/`、`docs/verification/`、`docs/analysis/`、`docs/references/`、`docs/EXPERIMENT_HISTORY.md`、`data_dictionary.md`、`reproducibility.md` 等；
-  - 死数据与死代码：`analysis/`（53 个）、`experiments/`、`data/canonical`（35 个旧 CSV）与 `data/supporting`/`data/effect_size` 旧面板、`src/optimisation/` 11 个死模块（`phase1/2`、`window_search.py`、`ceiling_aware.py`、`rewrite_exposure.py`、`ag_canonical.py` 等）、`src/config.py`（指向不存在目录的死配置）、`src/circuits/hardness_families.py`（绑定已撤回 `Theorem 7` 的误导生成器 `make_theorem7_hardness_family`）及对应测试；
-  - 根目录 Docker/mypy/`SECURITY.md`/`CONTRIBUTING.md`/`environment.yml`/`CITATION.cff`、过期哈希锁文件 `requirements-lock.txt/.in`、Docker 验证与 tier 晋升规矩。
-- **重写/更新权威入口**：`AGENTS.md`（明确废除旧流程锁清单、只保留 4 条科学诚实底线与 git 安全底线）、`README.md`、`docs/SCIENCE.md`（本文件）、`docs/theory/THEOREM_REGISTRY.md`（§1–§6 保留成立结果并修正 2q Clifford 直径 `D=9` 非 `D=7`，新增 §7 新定理组，末尾防伪记录完整保留）、`docs/REFERENCES.md`（仅收经核实的文献）、`pyproject.toml`（`pytest` `addopts="-q"` 无隐藏跳过/并发写死，`qreach = "src.cli:main"`）、`.gitignore`。
-- **第二轮清理与 CLI 修复**：删除冒烟 checkpoint `verification_suite/results/ckpt_*.jsonl` 与无主调试临时目录；移除 `run_end_to_end_benchmark.py` 写死的 `seed_i<300` 与 `min(budget, 30s)` 基线卡顶，`--workers` 默认改为 `os.cpu_count()`；修复 `src/cli.py` 多个真实运行 bug（`Path.open(lineterminator=...)` 崩溃、`hybrid` 已路由电路被二次路由、按 `ecr` 基请求却按 `cx` 计 `hybrid` 门数、`benchmark` 未核验等价与基线漏写 `equiv_ok`、位置盲误读无 `.layout` 的 KAK 电路）。统一 CLI `qreach` 四个子命令（`optimize`/`benchmark`/`verify-equiv`/`search-window`）均已通过**真实 QASM 端到端运行**验收（正例 exit 0 / 负例 exit 2、原生 `ecr` 计数准确、`equiv=True`、`two_q == all_2q`）。
+- 相对重构前只读 tag `pre-overhaul-2026-12-30`（585 个跟踪文件），已清除旧流程账本与门禁目录（`docs/research/`、`data/certified_landscape/`、`release/` 哈希门等）、已证伪/撤回理论手稿（旧 QMA-hardness、length ladder、pattern span 等草稿）、死数据与死代码（旧 `analysis/`、`experiments/`、`src/optimisation/` 的 `phase1/2`、`window_search.py`、`rewrite_exposure.py` 等旧实验模块，以及绑定已撤回定理的 `src/circuits/hardness_families.py`；现役引擎仍依赖的 `src/optimisation/certified_landscape.py` 保留）。权威入口 `AGENTS.md`、`README.md`、本文档、`docs/theory/THEOREM_REGISTRY.md` 与 `docs/REFERENCES.md` 已重写或校正。
+- 基准与 CLI 工程质量：移除早期端到端基准脚本中写死的 `seed_i<300` 与 `min(budget, 30s)` 基线卡顶（该一次性旧脚本已退役删除，端到端前端评测由 `verification_suite/run_native_basis_frontends.py` 与 hybrid holdout 评测承接），`--workers` 默认改为 `os.cpu_count()`；修复 `src/cli.py` 多处真实运行 bug（`Path.open` 参数崩溃、`hybrid` 二次路由、按 `ecr` 基请求却按 `cx` 计门数、`benchmark` 漏核验等价、位置盲误读 KAK 布局）。统一 CLI `qreach` 四个子命令（`optimize`/`benchmark`/`verify-equiv`/`search-window`）均通过真实 QASM 端到端验收（正例 exit 0 / 非等价 `verify-equiv` exit 2、原生 `ecr` 计数准确、`equiv=True`、`two_q == all_2q`）。
 
 ---
 
@@ -46,7 +40,7 @@
 
 ### 4.1 预登记契约与官方机械装配结果
 
-- 规范文件 `verification_suite/metrics_spec.json` 在 git 中**仅一次提交**（`9b5859933`，2026-12-30 11:39:18），早于所有 post 结果入库；当前工作区字节与首次提交**逐字节一致**（经 `rt-data-post` 独立 `git show` 哈希核对）。`verify_claims.py` 公式从未事后改松（唯一一次分子改动是把 Quartz 分子从 `1474` 改为实际非空加载的 `1462`，方向更保守）。本轮**未改 `metrics_spec.json` 或 `verify_claims.py` 任何一行**。
+- 规范文件 `verification_suite/metrics_spec.json` 在 git 中**仅一次提交**（`9b5859933`），早于所有 post 结果入库；工作区字节与首次提交**逐字节一致**（经独立红队哈希核对）。`verify_claims.py` 公式从未事后改松（唯一一次分子改动是把 Quartz 分子从 `1474` 改为实际非空加载的 `1462`，方向更保守），预登记后未再改动。
 - 运行 `.venv/Scripts/python.exe verification_suite/verify_claims.py` 生成 `verification_suite/results/scorecard.json`，当前机械输出：
 
 | 轴 | 定义摘要 | 官方实测比值 | ≥10x？ |
@@ -59,7 +53,7 @@
 | `r6` | 独立真实来源可加载基准电路去重数（分母 `48`，E140–E142 最大确认池） | **34.458x**（`1654/48`，无角度结构指纹去重） | 是 |
 | **综合** | `G = geometric_mean(r1..r6)`；要求 `G≥10`、≥10x 轴数 `≥4`、`theory_gate` 与 `integrity_gate` 均 True | **`G = 11.0915x`**，≥10x 轴数 **4/6**；`theory_gate=True`、`integrity_gate=True` | **官方 `composite_10x_pass = True`** |
 
-小注（不影响比值）：`verify_claims.py` 的 `details.r2_r3` 显示子字典有几个键名与 `window_budget_compare.json` 字段名不匹配导致显示 `null`；顶层 `r2`/`r3` 比值计算正确，红队已独立核对无误（`rt-data-post` 报告披露）。为彻底保持 `verify_claims.py` 零事后改动，保留原脚本未动。
+小注（不影响比值）：`verify_claims.py` 的 `details.r2_r3` 显示子字典有键名与 `window_budget_compare.json` 字段名不匹配导致显示 `null`，但顶层 `r2`/`r3` 比值计算正确，已由红队独立核对（见 `verification_suite/redteam_metrics_post/data_metrics_redteam_post.json`）。为保持 `verify_claims.py` 零事后改动，原脚本未动。
 
 ### 4.2 对称分母与指标敏感性（绝不拿官方 G=11.09x 冒充“每个维度都提升 10 倍”）
 
@@ -75,7 +69,7 @@
 | 非饱和 20 门窗口 `r2/r3` + 官方 `r4`（上界敏感性） | 42.03x | 14.50x | 4/6 |
 
 补充红队独立实测口径（详见 `verification_suite/redteam_metrics_post/data_metrics_redteam_post.json` 的 `sensitivity_geometric_means`）：
-- `r1` 暖机噪声与基线溯源：`engine_baseline.json` 钉死吞吐为 `609.94 st/s`（高负载下测得），官方 `engine_speedup.json` 同进程热 Python 分母为 `1,939.87 st/s`（更保守）。引擎红队 `rt-engine-rules` 认定公平保守端到端提速区间为 **40x–130x**（对干净自写 Python BFS 同工作量中位约 120x，尾部最低约 32–35x），否定早期偏乐观的 `321.7x`（慢分母）。`rt-data-post` 自测 30 窗交替暖测三轮比值为 `51.41x / 17.36x / 44.44x`（均值 `30.90x`）——`r1 > 10x` 稳健，但精确倍数有 17–51x 噪声（8 门窗口平均仅扩展 `18.12` 个状态，调用开销占比大）。此外 `engine_baseline.json` 与 `baseline_windows.json` 生成后在 git 中尚未提交锁定（本轮收尾一并提交入库以固定溯源），它们的 pre 逐窗数值经红队核对与 `window_budget_compare.json` 的 pre **200/200 完全一致**（无偷换 pre 证据）。
+- `r1` 暖机噪声与基线溯源：`baselines/pre_overhaul/engine_baseline.json` 钉死吞吐为 `609.94 st/s`（高负载下测得），官方 `verification_suite/results/engine_speedup.json` 同进程热 Python 分母为 `1,939.87 st/s`（更保守）。引擎红队认可公平保守端到端提速区间为 **40x–130x**（对干净自写 Python BFS 同工作量中位约 120x，尾部最低约 32–35x），否定早期偏乐观的 `321.7x`（慢分母）。红队另做 30 窗交替暖测三轮比值为 `51.41x / 17.36x / 44.44x`（均值 `30.90x`）——`r1 > 10x` 稳健，但精确倍数有 17–51x 噪声（8 门窗口平均仅扩展 `18.12` 个状态，调用开销占比大）。`baselines/pre_overhaul/engine_baseline.json` 与 `baselines/pre_overhaul/baseline_windows.json` 的 pre 逐窗数值经红队核对与 `verification_suite/results/window_budget_compare.json` 的 pre **200/200 完全一致**（无偷换 pre 证据）。
 - `r4` 补充说明：原始 `quartz_rule_library.json` 共 1,488 个条目 = `quartz_v1` **1,474** 条 + `structural_exchange_v1` **9** 条 + `pair_v1` **5** 条；引擎过滤 `quartz_v1` 后跳过 12 条空源规则，实际加载 **1,462** 条（`e44_core_v1` 恰 149 条且全非空加载）。4,800 条发现规则与 1,462 条 Quartz 模板**零重叠**、内部 4,800 全 distinct、`Operator` 全量独立审计 0 失败。红队另指出 Quartz-e44 的 149 条里有 1 对参数化等价模板（去重后 148）。
 - `r2`/`r3` 窗口含义：官方 8 门窗口**严重天花板饱和**（pre 平均只用 `0.189s` 就拿到 `0.94` 平均节省，远未用满 1s），测不出深搜索优势，所以 `r2/r3` 只有 ~1.09x/1.12x；20 门非饱和盲抽窗口（不筛 post 结果）上 pre 平均省 `2.41`、post（Rust+全量规则 1s 预算）省 `5.55–5.57`（`r2≈2.29–2.31x`），对 `tzap O3` 战绩从 `32/46/122`（胜率 16%）变为 `85/66/49`（胜率 42.5%，`r3≈2.63x`）——但仍**未在 20 门窗口平均省门上反超 `tzap O3`（`5.55` vs `6.035`）**。`r2/r3` 在 10x 意义上未达成，如实公开。
 - `r6` 语料规模：`data/benchmark_corpus/manifest.jsonl` 共 1,867 条索引（`1,843` 可加载且 100% 经 `load_circuit` 实载通过，24 个不可加载附具体原因）。无角度结构指纹去重为 **1,654**（`r6=34.46x`，官方保守口径）；含绑定角度指纹去重为 **1,808**（`37.67x`，低估而非夸大）。纯酉主战场 `1,664` 实例 / `1,629` 指纹，宽度 `N=2–433`（纯酉桶 `3–8/9–16/17–32/33–64/65+` 分别 `502/340/320/293/194`），覆盖 MQTBench **42/42** 族、QASMBench 252 全索引（228 可加载）、本地 188 全加载。边界：MQTBench 占约 79.5%，规模扩张主要来自约 41–42 个算法族的宽度×参数种子网格，不能等同于 1,800 种完全不同算法思想。
@@ -114,8 +108,8 @@
   - **规模成绩**：`verification_suite/results/equivalence_scale.json`：`max_exact_qubit_width = 256`、`verified_by_script = True`（`r5 = 25.6x`）。`N = 16,32,64,100,128,192,256` 每个宽度 5 个种子正例全过且 15/15 负对照全拒、与 `src/benchmarks/equivalence.py` 模块一致率 **100%**；混合无理角（`sqrt2, e, 0.7, -sqrt3`）与中途任意位置 `L·L⁻¹` 插入扩展在全部宽度正例 5/5、负例 5/5。N=100 万门级验证约 `0.2s`（N=256 百万门含无理角约 `12–15s`）。
 - **`src/benchmarks/equivalence.py` 相位多项式验证器**：`_to_pi_fraction` 与角度处理已同步修正（不再用 `limit_denominator` 把 `pi+1e-9` 四舍五入成 `pi`），域内（含任意实数浮点角）`FP=0, FN=0`；域外门默认抛 `UnsupportedGateError`（或显式返回 `unsupported=True`），**从不硬猜 True**（红队实测 822 次域外调用全部正确弃权/抛错）。非 H-free 或非酉比较请使用其 `check_logical_equivalence` / `check_routed_equivalence`（布局对齐 `Operator`）。
 - **独立红队终审结论**（`verification_suite/redteam_metrics_post/data_metrics_redteam_post.json`，报告 SHA 记录于 `verification_suite/results/integrity_gate.json`）：
-  - 旧 `fatal_flaw` 四项指控（FF1 无理角局部符号碰撞、FF2 全局相位忽略与 `p/rz` 混淆、FF3 无理角大量假阴性、FF4 `pi+1e-9` 四舍五入）**全部确认解除（resolved）**；原微扰容差回退假阳性（FF_POST_1）与修复中途一次 kron 小端序笔误（17:21 中间版 `basis_k` 张量键序与 `qpos` 不匹配导致 `cx/cy` 控制目标互换，红队独立用 80 位 `mpmath` 抓到最小反例 `h(0);cx(0,1)` vs `cz(0,1);h(0)` 残差 `√2`）**均已在冻结最终版（SHA-256 `0a451667…`）彻底消除**，完整历史审计轨迹保留在 `data_metrics_redteam_post.json` 的 `history_of_findings` 与 `verification_suite/redteam_metrics_post/*snapshot*`。
-  - 红队对终审冻结版独立运行 **4,800 次纯 Clifford 比较（含 cx/cy 方向）FP=0/FN=0**（`mod=True` 零弃权，`mod=False` 对未严格验全局相位的 1,389 例诚实弃权）、大宽度 `n=11/12/16` 对照 `60/60` 零 FP/FN、24 个 `True` 判决经 `mpmath` 80 位复核 `24/24` 一致（0 假阳性）、原 12 组微扰探针 24 次比较全部弃权 `None`、150 对混合 `H+rz` 等价电路全部弃权从不误判 True；主控另独立跑了 21,044 个单生成元共轭矩阵精确对比（最大误差 `1.78e-15`）与 5,000 对随机 Clifford（FP=0/FN=0），脚本 `tests/test_independent_equiv.py` 固化全部回归。数据红队最终 `overall_rating = sound_with_caveats`、`integrity_gate_component_pass = true`。
+  - 旧 `fatal_flaw` 四项指控（FF1 无理角局部符号碰撞、FF2 全局相位忽略与 `p/rz` 混淆、FF3 无理角大量假阴性、FF4 `pi+1e-9` 四舍五入）**全部确认解除（resolved）**；原微扰容差回退假阳性（FF_POST_1）与修复中途一次 kron 小端序笔误（中间版 `basis_k` 张量键序与 `qpos` 位序不匹配导致 `cx/cy` 控制目标互换，红队独立用 80 位 `mpmath` 抓到最小反例 `h(0);cx(0,1)` vs `cz(0,1);h(0)` 残差 `√2`）**均已在冻结最终版（SHA-256 `0a451667…`）彻底消除**，完整审计轨迹保留在 `verification_suite/redteam_metrics_post/data_metrics_redteam_post.json` 的 `history_of_findings` 与同目录 `data_metrics_redteam_post_1718_snapshot.json`。
+  - 红队对终审冻结版独立运行 **4,800 次纯 Clifford 比较（含 cx/cy 方向）FP=0/FN=0**（`mod=True` 零弃权，`mod=False` 对未严格验全局相位的 1,389 例诚实弃权）、大宽度 `n=11/12/16` 对照 `60/60` 零 FP/FN、24 个 `True` 判决经 `mpmath` 80 位复核 `24/24` 一致（0 假阳性）、原 12 组微扰探针 24 次比较全部弃权 `None`、150 对混合 `H+rz` 等价电路全部弃权从不误判 True；另独立运行了 21,044 个单生成元共轭矩阵精确对比（最大误差 `1.78e-15`）与 5,000 对随机 Clifford（FP=0/FN=0），脚本 `tests/test_independent_equiv.py` 固化全部回归。数据红队最终 `overall_rating = sound_with_caveats`、`integrity_gate_component_pass = true`。
 
 ---
 
@@ -125,7 +119,7 @@
 
 ### 6.1 原生硬件基（Eagle `ecr` / Heron `cz`）下的基线强弱反转（独立红队 100% 复现）
 
-此前理想基实验常在 `{cx,h,rz}` 下评测，得出“`tzap O3` 较强”的印象。本轮在主控独立实验中，把输入前端经同一个 Qiskit L3 后端（`optimization_level=3`、种子 `{0,1,2,3,4}`）路由到**真实离线 IBM 设备诱导子图原生 `Target`**：FakeBrisbane（heavy-hex，原生 **`ecr`**，基 `ecr/rz/sx/x`）与 FakeTorino（**`cz`**，基 `cz/rz/sx/x`），在 40 个真实套件电路（`N=5–12`、初始门数 `30–600`、盲抽每族最多 3 个）上比较。
+此前理想基实验常在 `{cx,h,rz}` 下评测，得出“`tzap O3` 较强”的印象。在原生基对照实验中，把输入前端经同一个 Qiskit L3 后端（`optimization_level=3`、种子 `{0,1,2,3,4}`）路由到**真实离线 IBM 设备诱导子图原生 `Target`**：FakeBrisbane（heavy-hex，原生 **`ecr`**，基 `ecr/rz/sx/x`）与 FakeTorino（**`cz`**，基 `cz/rz/sx/x`），在 40 个真实套件电路（`N=5–12`、初始门数 `30–600`、盲抽每族最多 3 个）上比较。
 所有对比输出均通过 `ip/fp` 布局对齐的 4 探针（2 计算基态 + 2 复高斯随机态，显式 `initialize` 批量 Aer 执行）等价核验（所有方法 `n_equiv_ok = 40/40`；该验证器自检含 12 正例、12 普通负例与 12 个“保持真空 `|0⟩` 但非恒等”的 CX 负对照，**全部检出/通过**）。
 证据与复现：脚本 `verification_suite/run_native_basis_frontends.py`（2 电路冒烟 24/24 种子列表与归档精确一致），汇总与逐行结果归档 `verification_suite/results/native_basis_frontends.json` 与 `native_basis_frontends_rows.jsonl`。
 
@@ -145,10 +139,10 @@
 
 - **验证器与公平性保障**：
   - 修复了 `qft` 崩溃（`to_sim_basis` 完全分解）与 Aer `initial_statevector` 真空漏洞（改用 Aer C++ 原生 `SetStatevector` 注入，4 探针，SV 重叠与精确 `Operator` 重叠最大误差 `1.33e-15`，30/30 随机负对照全拒）；**旧 checkpoint 的 `equiv_ok` 一律作废重判**。
-  - **样本与预选**：发现旧 `run_kill_clean.py` 实际读的是 `tuning` 而非 `holdout`（旧 `kill_base_ckpt.jsonl` 0 条 holdout）。本轮全部在干净新 checkpoint 从头跑 holdout：从 160 个留出电路按 `(n, logical_2q, id)` 排序后固定分位公式**运行前等距抽 32 个电路**（`N=4..18`），乘 3 个拓扑（`ibm20` 20 节点 FakeBrisbane `ecr` 子图、`line`、`grid`）= **96 单元**。holdout 上不做调参。BQ 管线子集在 `run_arm_a_holdout.py:170` 以 **`bq_units = sub[:8]`** 硬编码预选（恰为排序列表前 8 个最小电路，`n=4..6`、L3 平均 2q `13.81`，**运行前固定、绝非按 post 胜负挑选**——`rt-opt-post` 已核对 manifest 证实）。
+  - **样本与预选**：为保证留出集纯净，全部实验在干净新 checkpoint 上从头跑 holdout（不复用任何 tuning 阶段缓存）：从 160 个留出电路按 `(n, logical_2q, id)` 排序后固定分位公式**运行前等距抽 32 个电路**（`N=4..18`），乘 3 个拓扑（`ibm20` 20 节点 FakeBrisbane `ecr` 子图、`line`、`grid`）= **96 单元**。holdout 上不做调参。BQ 管线子集以 **`bq_units = sub[:8]`** 预先固定（恰为排序列表前 8 个最小电路，`n=4..6`、L3 平均 2q `13.81`，**运行前固定、绝非按 post 胜负挑选**——`rt-opt-post` 已核对 manifest 证实）。
   - **预算口径**：采用 **Arm A 固定种子集 `S={0,1,2,3,4}`**（确定性路由，门数不受 CPU 抢占与共享 `route_cache` 命中影响）；受并行 CPU 负载影响，未跑受墙钟干扰的 Arm B（如实说明）。所有基线 `ok` 行 **`seeds_run=5` 比例 100%**（无任何基线少跑种子；我方锚点分支 `<5` 种子 0/96，非锚点种子路由分支仅 `2/1,022` 次评估 `<5` 种子——**对我方更保守，绝无克扣基线预算**）。
   - 代码一致性：实验运行首尾 `equiv.py`/`pipelines.py`/`runner.py`/`baselines.py` SHA-256 不变（`arm_a_holdout_manifest.json`）。
-  - 原始证据：`runs/hybrid_opt/kill_clean_summary.json`、`KILL_CLEAN_REPORT.md`（汇总副本归档 `verification_suite/results/hybrid_holdout_arm_a_summary.json`）、`arm_a_holdout_*ckpt.jsonl`、340 个保存电路 `runs/hybrid_opt/saved_circuits/*.pkl`（独立红队可直接重算）。
+  - 入库证据：`verification_suite/results/hybrid_holdout_arm_a_summary.json`（含 `manifest`、`holdout_arm_a` 全量比较与等价验证器自测）与独立红队审计 `verification_suite/redteam_optimizer_post/opt_integrity_redteam.json`。原始逐行 checkpoint 与 340 个保存电路 `.pkl` 为本地临时运行产物，红队已从原始文件独立重算核验并将结果归档于上述 JSON。
 
 **ITＴ 完成与等价核验**（满格单元 96；BQ 两条管线仅调度预选 24 单元）：
 - 基线：`Qiskit_L3`、`tzap_O3`、`tzap_O1`、`pyzx_only_L3` 均 **96/96 等价通过、0 超时**；`pytket_FPO` **87/96**（其余 9 行是 3 个含 `qft/rccx/CircBox` 电路的 pytket 适配转换报错，**0 超时、`not_in_cache=0`**——如实作为适配失败，不伪装成等价）。
@@ -172,12 +166,12 @@
 - **`H_full_orchestra_no_bq` 唯一负场的机理**：1 个负场是 `multiplier_n15`（`qasmbench_0122`）在 `ibm20` 上内部 **25s 软墙钟预算在 L3 锚点阶段耗尽导致 `tzap_O3` 分支根本没启动**（基线单跑 `tzap_O3` 得 357 门，我方组合未跑 O3 拿到 494 门）。在 `tzap_O3` 分支实际执行的其余 **95** 个单元上，组合对 `oracle3` 平均 Δ = **`+0.116` 门**（略优于 oracle 但仍接近平）。按拓扑看：`line` 上组合对 `oracle3` 为 `1/31/0`（Δ=`+0.12`，0 负）、`grid` 为 `1/31/0`（Δ=`+0.06`，0 负），`ibm20` 的 2/29/1 全来自那个软预算饥饿单元（其余 31 个 `ibm20` 单元 0 负）。选择器内部一致性检查 96/96 无选错分支 bug。
 - **5 行 BQ 电路反向 `ecr` 元数据问题（红队发现，非假等价）**：`rt-opt-post` 发现 5 行 BQ `ibm20` 保存电路（`H_bqskit_topo` 4 行、`H_full_orchestra_plus_bq` 1 行）含 25 个**反向方向 `ecr`**（均落在 heavy-hex **无向**耦合边上，当次按无向边口径检查合法）。它们经独立酉等价验证全部等价、2q 门数真实；用**严格有向 `CouplingMap`** 重编译（`opt_level=0/1`）后 `ecr` 数**完全不变**（`6,20,18,6,29`），仅需局部 1q 基变换即可修正方向、不增加 2q 成本。非 BQ 主对比（`H_full_orchestra_no_bq` 等）方向违规为 **0 行**。本文保留该 caveat 并提醒在真机部署前必须用严格有向 `Target` 最后做一次方向合规检查（`ibm20_ecr` 耦合方向目前部分允许反向转换吸收在 1q 门里，严格硬件接口需显式方向合规）。
 - **BQ 最小切片不可外推**：`H_bqskit_topo` 的 `11/10/0` 只在预选的最小 8 个电路（`n=4..6`）的 21 个非超时配对上成立，且 ITT 下超时抹平优势；这只是“小规模 3q 块存在可被精确 QSearch 重写的结构互补”的证据，**不能外推为全尺寸电路超越最强基线**。未来方向是给 BQSKit QSearch 加严格有界搜索（小 `max_layer`、限 frontier 与硬进程超时并行化）以消除超时。
-- **赛后引擎加固说明**：主控赛后加固了 `twoq_kak_cleanup`（防止无 `u` 基时残留 `unitary`）与 `_Selector`（拒绝非原生展开 2q 与离拓扑边候选），并修复了 `src/cli.py` 多处接口问题（新增 `tests/test_cli_and_selector_regression.py` 固化）。`rt-opt-post` 已独立确认归档 340 个 holdout `.pkl` 0 例受该潜在陷阱影响、归档 checkpoint 统计零不一致。
+- **后续引擎加固说明**：在 holdout 归档后加固了 `twoq_kak_cleanup`（防止无 `u` 基时残留 `unitary`）与 `_Selector`（拒绝非原生展开 2q 与离拓扑边候选），并修复了 `src/cli.py` 多处接口问题（新增 `tests/test_cli_and_selector_regression.py` 固化）。`rt-opt-post` 已独立确认归档 340 个 holdout `.pkl` 0 例受该潜在陷阱影响、归档 checkpoint 统计零不一致。
 
 ### 6.3 240 电路标准基线实测（`baselines/pre_overhaul/`）与“逻辑赢、路由输”实证
 
-- **规模与 ITT 完整性**：240 个电路（`benchmark_suite_v1.json`：MQTBench 60、QASMBench 60、本地 60、合成 60，宽度 `N=4..64`）× 3 个固定拓扑（`line`/`grid`/`ibm_heavy_hex`，边列表固定于 `topology_edges.json`）× 5 个路由种子，在理想 `{cx,h,x,rz}` 基（全部 2q 门为 `cx`）下测量。`circuit_baselines.csv` 共 **12,000 行**（每电路 50 行，`bench_id` 240/240 唯一无重复）；`circuit_baselines_summary.json` 为最新全量汇总。四个预分母锁定文件（`baseline_windows.json`、`engine_baseline.json`、`engine_window_results.csv`、`topology_edges.json`）经 SHA-256 前后比对**一字节未改**。
-- **ITT 完成与超时（`n_attempted=240`，分母绝不缩小）**：`orig` 240 ok；`Qiskit_L3` 240 ok / 0 超时；`tzap_O3` **237 ok / 3 timeout**；`pytket_FPO` **228 ok / 12 timeout**（FPO 在 12 个大电路上真实超时）；PyZX **225 ok / 15 timeout / 0 error**（22 个旧转换器报错行已用新转换器重测修复为 0 报错，其中 20 变 ok、2 变真实超时）。所有 timeout 行计入 ITT 分母。
+- **规模与 ITT 完整性**：240 个电路（`benchmark_suite_v1.json`：MQTBench 60、QASMBench 60、本地 60、合成 60，宽度 `N=4..64`）× 3 个固定拓扑（`line`/`grid`/`ibm_heavy_hex`，边列表固定于 `topology_edges.json`）× 5 个路由种子，在理想 `{cx,h,x,rz}` 基（全部 2q 门为 `cx`）下测量。`baselines/pre_overhaul/circuit_baselines.csv` 共 **12,000 行**（每电路 50 行，`bench_id` 240/240 唯一无重复）；`baselines/pre_overhaul/circuit_baselines_summary.json` 为全量汇总。四个分母/配置基准文件（`baselines/pre_overhaul/` 下的 `baseline_windows.json`、`engine_baseline.json`、`engine_window_results.csv`、`topology_edges.json`）经 SHA-256 前后比对**一字节未改**。
+- **ITT 完成与超时（`n_attempted=240`，分母绝不缩小）**：`orig` 240 ok；`Qiskit_L3` 240 ok / 0 超时；`tzap_O3` **237 ok / 3 timeout**；`pytket_FPO` **228 ok / 12 timeout**（FPO 在 12 个大电路上真实超时）；PyZX **225 ok / 15 timeout / 0 error**。所有 timeout 行计入 ITT 分母。
   - **严禁引用未配对的全体均值**：`pytket_FPO` 因 12 个大电路超时而只在 228 个较易电路上有均值（如 `line` 全体均值 198 对比 Qiskit 全体均值 336），这是典型的**超时幸存者偏差**。必须看**共同 ok / 共同核验配对子集**。
 - **真实 4 探针核验覆盖与旧标签清理**：`baselines` 的旧检查器同样踩了 Aer `initial_statevector` 真空坑（旧标签 `aer_statevector_2probes/4probes` 实际只测了真空）。修复为显式 `initialize` 的 `aer_sv_real_probes_4probes_*`（40/40 正例与 `Statevector` 一致、200/200 篡改布局/加门负样本全部检出）。现在 **5,290 行**非 orig 行具有真实 4 探针核验（`equiv_ok=1`）；**全部 155 个 `N≤10` 电路的所有 `ok` 非 orig 行 100% 真探针核验**；未能重算复现的 2,942 行统一诚实改标 `aer_sv_vacuum_only_legacy` 且 `equiv_ok` 留空（绝不把真空检查或未核验标成通过），`N>12` 标 `unverified_large_n`（3,273 行）。主 ITT 均值含未酉核验但 `status=ok` 的大电路行，同时提供**严格真核验子集**与 **`N≤10` 100% 真核验子集**。
 - **`N≤10` 100% 真核验子集（n=155，`{cx,h,rz}` 理想 CX 基路由）**：`tzap O3` 在理想 CX 基下确实强于 `Qiskit L3` 与 `FPO`：
@@ -193,14 +187,15 @@
 - **“逻辑上 `tzap` 省门、路由后反而更差”实测**（237 个双方逻辑与路由都 ok 的电路）：
   - `tzap_O3_logical` CX 少于 `Qiskit_L3_logical` 的电路共 **88** 个（`tzap` 逻辑平均 CX `97.03` vs L3 `115.12`）。
   - 这 88 个逻辑获胜电路中，路由后 mean5 CX 反而更差的比例为：**`line` 8/88 = 9.09%**、`grid` 5/88 = **5.68%**、`ibm_heavy_hex` **9/88 = 10.23%**（占全部 237 个对比电路的 3.38% / 2.11% / 3.80%）。
-  - 最典型见证 **`B037`**（`rg_qft_multiplier`，`N=16`）：逻辑 CX `tzap=495` vs `Qiskit L3=592`（省 **97** 个 CX），但路由后 mean5 CX **`line` 2,871.8 vs 1,623.6**（**多 1,248.2 个 CX**，接近翻倍），`grid` 多 76.2，`ibm_heavy_hex` **2,171.0 vs 1,427.8（多 743.2）**——三个拓扑全部大幅反超！其他见证：`B076`（`qpe` N=9，逻辑 35 vs 43，line 路由后 121.6 vs 90.4）、`B183`（逻辑 37 vs 38，line 112.2 vs 93.0）等（完整 top15 见 `circuit_baselines_summary.json` 的 `logic_lower_route_worse_circuit_level`）。
-  - 这从 240 电路规模**严格证实**了 E141 观察到但未大样本确认的现象：纯逻辑、无拓扑感知的 MURM 压缩可能破坏路由局部性，在真实耦合图上被路由 SWAP 开销吞没并反转（与文献 TopAS `2206.13645` 对 SABRE 布局扰动的警告一致）。
+  - 最典型见证 **`B037`**（`rg_qft_multiplier`，`N=16`）：逻辑 CX `tzap=495` vs `Qiskit L3=592`（省 **97** 个 CX），但路由后 mean5 CX **`line` 2,871.8 vs 1,623.6**（**多 1,248.2 个 CX**，接近翻倍），`grid` 多 76.2，`ibm_heavy_hex` **2,171.0 vs 1,427.8（多 743.2）**——三个拓扑全部大幅反超！其他见证：`B076`（`qpe` N=9，逻辑 35 vs 43，line 路由后 121.6 vs 90.4）、`B183`（逻辑 37 vs 38，line 112.2 vs 93.0）等（完整 top15 见 `baselines/pre_overhaul/circuit_baselines_summary.json` 的 `logic_lower_route_worse_circuit_level`）。
+  - 这从 240 电路规模**严格证实**了 早期小样本观察但未在大样本确认的现象：纯逻辑、无拓扑感知的 MURM 压缩可能破坏路由局部性，在真实耦合图上被路由 SWAP 开销吞没并反转（与文献 TopAS `2206.13645` 对 SABRE 布局扰动的警告一致）。
 
 ### 6.4 相位多项式 / CNOT 拓扑协同优化（PhaseTopo，`src/phaseopt/`）
 
-- **重大实验完整性审计发现（必须先披露）**：上一会话的 `runs/phaseopt/raw_*.jsonl` 虽然日志打印 `ALL BENCHMARK PARTS COMPLETE`，但 `bench_worker.py` 的 `pre_cache` 只初始化了 `"orig"`，而 PhaseTopo 任务用 `pre_key="pure"` 去 `pre_cache.get("pure")` 读取——导致 **218/218 个 PhaseTopo 行全部是 `routed_2q=None, pre_error="not_computed"` 空占位**，原 `summarize_full.py` 若直接跑所有 PhaseTopo 对比都是 `n=0`！此外 `src/phaseopt/verify.py` 的 `verify_statevector_overlap` 生成了 `psi0` 却根本没传给 `sim.run`，且受 Aer 0.17.2 `initial_statevector` 失效叠加影响（三重初态失效），原 300 个基线 `aer_statevector` 的 `equiv_ok=True` 实际只测了真空。
-- **修复与重算**：原始 `raw_*.jsonl` 一字未改（保留在案），原始汇总备份在 `runs/phaseopt/followup/summary_as_written.json`；已修复 `verify.py`（自测 10/10 正例通过、20/20 负例拒绝，含 3 个纯 CNOT 线性映射在真空上完全一致的负例），并在 followup 中对全部 218 行**重新真实计算 + 独立等价核验**。对 `PhaseTopo_pure_L3` 用自包含 `Fraction` 精确逐块 + 全局相位证明（H-free 相位多项式精确符号证明，无抽样）复核：**218/218 行精确等价通过**；另做端到端布局对齐 routed statevector 检查 `174/174` 通过。独立复核还在 `PhaseTopo_tzap_L3` / `PhaseTopo_tzap_peephole_L3` 中抓到 **各 2 行非等价输出**（已被等价门拦下不计胜利）——证明端到端等价把关真实有效。
-- 证据：`runs/phaseopt/PHASEOPT_ANALYSIS.md`、`runs/phaseopt/equiv_audit_results.json`；归档汇总 `verification_suite/results/phaseopt_audited_summary.json`、逐行结果 `verification_suite/results/phaseopt_audited_results.csv`、原生 holdout `verification_suite/results/phaseopt_native_holdout_summary.json`。
+- **重大实验完整性审计发现（必须先披露）**：原始 PhaseTopo 基准运行日志虽打印 `ALL BENCHMARK PARTS COMPLETE`，但 `bench_worker.py` 的 `pre_cache` 只初始化了 `"orig"`，而 PhaseTopo 任务用 `pre_key="pure"` 去 `pre_cache.get("pure")` 读取——导致 **218/218 个 PhaseTopo 行全部是 `routed_2q=None, pre_error="not_computed"` 空占位**，原 `summarize_full.py` 若直接跑所有 PhaseTopo 对比都是 `n=0`！此外 `src/phaseopt/verify.py` 的 `verify_statevector_overlap` 生成了 `psi0` 却根本没传给 `sim.run`，且受 Aer 0.17.2 `initial_statevector` 失效叠加影响（三重初态失效），原 300 个基线 `aer_statevector` 的 `equiv_ok=True` 实际只测了真空。
+- **修复与重算**：已修复 `src/phaseopt/verify.py`（自测 10/10 正例通过、20/20 负例拒绝，含 3 个纯 CNOT 线性映射在真空上完全一致的负例），并在修复后的重算中对全部 218 行**重新真实计算 + 独立等价核验**（未修复的旧空占位行未用于任何正结论）。对 `PhaseTopo_pure_L3` 用自包含 `Fraction` 精确逐块 + 全局相位证明（H-free 相位多项式精确符号证明，无抽样）复核：**218/218 行精确等价通过**；另做端到端布局对齐 routed statevector 检查 `174/174` 通过。独立复核还在 `PhaseTopo_tzap_L3` / `PhaseTopo_tzap_peephole_L3` 中抓到 **各 2 行非等价输出**（已被等价门拦下不计胜利）——证明端到端等价把关真实有效。
+- 入库证据：归档汇总 `verification_suite/results/phaseopt_audited_summary.json`、逐行结果 `verification_suite/results/phaseopt_audited_results.csv`、原生 holdout `verification_suite/results/phaseopt_native_holdout_summary.json`，以及独立红队复核 `verification_suite/redteam_optimizer_post/phaseopt_reaudit.json`。
+- **补充诚实披露（代码已修，历史行标签限定）**：旧版 `optimize_phase_blocks(method="peephole")` 曾把 `"peephole"` 放进宽松白名单，导致历史结果中 `PhaseTopo_peephole_L3` / `PhaseTopo_tzap_peephole_L3` 标签下混入了 `coords`/`uncomp` 候选——因此这两组历史行**不作为纯 peephole 消融证据**（上文也不依赖它们支撑正结论）。现版本已修正为严格 `label == "peephole"`，并修正了 `uncomp_*` 候选 `topo_legal` 硬编码 `False` 的标志计算。默认 `method="auto"`（对应 `PhaseTopo_pure_L3` 与 CLI `phase`）逻辑未变，上文全部 `pure` 主结论不受影响。清理中同时移除了被淘汰的旧滑窗原型与旧贪心/beam/A* 综合内核，现役相位块候选仅由 `coords_engine`（Rust `coords_reduce` 坐标下降 + 星形 uncompute 阶梯 + CNOT 交换 peephole）生成并经 `PhasePolyBlock.equivalent_to` 逐块符号核验。
 
 **结果（仅等价核验通过行计入胜负；`mean_rel_reduction_pct` 正 = PhaseTopo 更省 2q）**：
 
@@ -213,16 +208,16 @@
 3. **真实硬件原生 `ecr`/`cz` holdout（40 个新电路，未在主集用过）**：拓扑取 FakeBrisbane heavy-hex 壳层连通子图；基 `['ecr','rz','sx','x']`（数 `ecr`）与 `['cz','rz','sx','x']`（数 `cz`），5 个种子 `[42,1,7,123,2024]`，比较 `orig`、`tzap`、`PT_pure`、`tzap_PT` 及对称 2 方法 portfolio `PT_port2` 与基线组合 `base_port2=min(orig, tzap)`。39/40 完成（1 个 `bell` 电路超 10 分钟终止，在 ITT 按 0% 平局计入）；`N` 覆盖 `8–40`。
    - 所有输出原生基纯度 100%（`bad_2q_count=0, cx_left=0`），320 项端到端 routed statevector 检查全过；含 `tzap` 的严格双方核验子集仅 n=16（原因有两部分：`N>22` 非 H-free 电路的 `tzap` 保守未计入 verified，但进 ITT；另 `rt-opt-post` 独立核查确认 `tzap` 有 30 行跨两基的种子行实测 `equiv_logical_ok=False`——每基 3 个任务 × 5 种子——**全部 `included_verified=False` 未混入 verified**，0 例非等价计入胜利）。
    - 结果（ecr 与 cz 几乎相同）：`PT_pure` vs `orig` verified mean5（n=37）`+0.20%`（CI `[−0.85, +1.49]%`，p=`0.46` 不显著；真实电路子集 0/17/0 全平）；对称 portfolio `PT_port2` vs `base_port2` **对称回退 ITT（n=37）`2/33/2`、−0.04%（精确 −0.0376%，p≈1.0）**（严格 verified n=16 为 `1/13/2`、均值 −0.157% ≈ −0.16%）；`tzap_PT` vs `tzap`（verified n=16）`+0.99%`（p=`0.56` 不显著）。
-   - 字段引用防混淆注：本段引用的对称回退 ITT 来自 `holdout_summary.json` 的 `clean_itt_and_by_family` 口径（`rt-opt-post` 已从 1,560 行原始 `holdout_raw.jsonl` 重算确认 `2/33/2, −0.0376%` 一致）；`holdout_summary.json` 顶层旧 `comparisons` 字段里还残留早期非对称 ITT 数字（如 `[12,23,2]`），那是旧版把基线未核验行非对称处理的旧口径，**报告与本节均未采用**，特此标明以免误读。
+   - 字段引用防混淆注：本段引用的对称回退 ITT 来自 `verification_suite/results/phaseopt_native_holdout_summary.json` 中 `by_basis.<basis>.clean_itt_and_by_family` 口径（`rt-opt-post` 从 1,560 行原始 holdout 记录重算确认 `2/33/2, −0.0376%` 一致，重算归档见 `verification_suite/redteam_optimizer_post/phaseopt_holdout_raw_recomputed.json`）；同文件旧 `by_basis.<basis>.comparisons` 字段的部分 `mean5_itt_all_tasks` 里还残留早期非对称 ITT 数字（如 `PT_port2_vs_tzap` 的 `[12,23,2]`），那是旧版把基线未核验行非对称处理的旧口径，**报告与本节均未采用**，特此标明以免误读。
    - **可复现性边界**：holdout 的轻量 Pauli-Z 参数（权重 3–6）只得到 `+1.23%`（2/0/4，p=1.0），**未在原生路由 holdout 复现主集 `+9.05%` 的大幅提升**——`+9%` 属于主集中重阶梯参数配置下的效果，不能外推为所有 Pauli-Z 电路都省 9%。followup 未含 FPO 5 种子臂（共享机预算保护，已在报告说明）。
-4. **独立红队复核（`rt-opt-post`）**：从 CSV 独立重算 `pauli_z_trotter` 切片得 **`19/0/3`、`+9.048%`、`p=1.46e-4` 完全吻合**，确认 `family` 为预先定义标签（非按 post 筛选）、块证明含全局相位严密；从 `holdout_raw.jsonl` 1,560 行独立重算对称 ITT 与严格 verified 结果与报告一致；红队确认报告已如实披露整体不显著与 QAOA 负收益，仅将其定位为“探索性族分层信号”而非普遍优势（记入 caveat 而非违规）。
+4. **独立红队复核（`rt-opt-post`）**：从 CSV 独立重算 `pauli_z_trotter` 切片得 **`19/0/3`、`+9.048%`、`p=1.46e-4` 完全吻合**，确认 `family` 为预先定义标签（非按 post 筛选）、块证明含全局相位严密；从 1,560 行原始 holdout 逐行记录独立重算对称 ITT 与严格 verified 结果与报告一致；红队确认报告已如实披露整体不显著与 QAOA 负收益，仅将其定位为“探索性族分层信号”而非普遍优势（记入 caveat 而非违规）。
 
 ---
 
 ## 7. 非平凡新定理与机器证明（`theory_gate` 已通过）
 
 - **预登记门状态**：独立理论红队 `rt-theory` 已将裁决写入 `verification_suite/results/theory_gate.json`：**`passed = true`、`overall_rating = "sound_with_caveats"`、`fatal_findings = []`**。
-- **定理注册表**：完整精确陈述与边界见 **`docs/theory/THEOREM_REGISTRY.md` §7** 及 `formal/README.md`（含非主张清单）；文献新颖性独立审计全文归档于 `docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md` 与 `docs/REFERENCES.md` §6。
+- **定理注册表**：完整精确陈述与边界见 **`docs/theory/THEOREM_REGISTRY.md` §1** 及 `formal/README.md`（含非主张清单）；文献新颖性独立审计全文归档于 `docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md` 与 `docs/REFERENCES.md` §6。
 - **一键复现机器证书**：
   ```bash
   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/Scripts/python.exe formal/verifiers/verify_all.py
@@ -243,7 +238,7 @@
 **理论边界与防伪红线（必须遵守）**：
 - **严禁外推一般 n**：没有证明一般 n 的 `D_CNOT(P_n) = n²−1` 或 `s(R_n) = n²−1`，也没有证明 `D_CNOT(P_6) = 35` 或星 `D_CNOT(K_{1,5}) = 19`；循环代价加法公式是未证猜想。
 - **`R_7` 补充探索区间（非 `formal/` 定理）**：`s_{P_7}(R_7)` 严格位于 **`[39, 48]`**（下界 39 证书 `docs/theory/supplementary/r7_and_star_z3/r7_fast2_b38.json`：`heap_remaining=0`、`expanded_pops=unique_states=8,658,289`、确定性重跑 checksum 一致；上界 48 来自 KMS `n²−1` 并经独立基矢模拟验证）。四种独立启发式搜索均未找到 `< n²−1` 的 `R_7`/`R_8` 电路。四种补充证书复核脚本 `docs/theory/supplementary/r7_and_star_z3/verify_lit_theory_results.py` 已实测全部 PASS。
-  - **作废数据警示**：早期 `runs/lit_theory/` 中的 `r7_astar_b40_40.json` 等 `unsat_bound` 记录是探索脚本“超时 break 后未重置默认 status”的标签 bug 产物（heap 还剩数百万状态却标 unsat），给出的 `s(R_7) ≥ 41` **无效、严禁引用**；该批假标签 JSON 已在大清理中彻底删除销毁（不再保留于工作区），唯一有效下界证书 `r7_fast2_b38.json` 已归档至 `docs/theory/supplementary/r7_and_star_z3/`。`formal/` 的正式 PDB prover 已经红队逐行核实无此 bug。
+  - **作废数据警示**：早期未入库探索脚本存在“超时 break 后未重置默认 status”的标签 bug（heap 还剩数百万状态却标 `unsat_bound`），曾给出无效的 `s(R_7) ≥ 41` 记录；该批假标签文件已在大清理中彻底删除销毁，**严禁引用**。唯一有效下界证书 `r7_fast2_b38.json` 已归档至 `docs/theory/supplementary/r7_and_star_z3/`。`formal/` 的正式 PDB prover 已经红队逐行核实无此 bug。
 - **补充外部 Z3 有限扩展（未纳入 `verify_all.py`）**：叶对换 `=8` 的 Z3 `unsat@7` 另扩展证到 **`n=9..24`**（合起来 `3≤n≤24`，`n>24` 下界未证！）；含中心 3-环精确 `=6` 扩展证到 **`4≤n≤21`**。证书与脚本归档 `docs/theory/supplementary/r7_and_star_z3/`。
 - **小样本拟合反例警示**：单向链幺下三角群 `UT(n,2)` 在相邻单向门下的 Cayley size 直径实测 `n=2..7` 为 **`1, 4, 8, 12, 19, 26`**——`n=3,4,5` 完美拟合 `4n−4`，`n=6` 立即偏离（`19≠20`）。这是防止“拿 3–5 个点拟合当定理”（本仓库历史多次犯此错误）的活教材。
 - **红队文献真实性结论**：`formal/` 引用的所有 arXiv 编号（含 `quant-ph/0701194`、`2610.37045`、`2611.40889`、`2504.00634` 等）经文献审计与红队双重 WebFetch/PDF 核实**全部真实存在且标题/内容匹配，零捏造文献**。红队提醒 `2611.40889`（Qin 等）的新定理是关于 **depth**（≤2 多项式 vs ≤3 NP 完全）而非 size，我们已核查引用语境恰当并在文档中显式注明 size NP 完全应引 `2609.04160` / `2608.03825`。
@@ -259,12 +254,12 @@
 | 审计轮次与主体 | 报告位置 | 裁决 | 核心发现与后续处理 |
 |---|---|---|---|
 | 引擎与规则红队 `rt-engine-rules`（第一轮） | `verification_suite/redteam/engine_rules_redteam.json` | `sound_with_caveats`（`fatal_findings=[]`） | 确认 Rust BFS 精确等价、规则酉真实与 `r1` 保守 40–130x；抓到 **4,800 固定规则只有 2.10% 触发**的表达力水分。已用参数化规则与覆盖数据回应（§5.2），并在叙事中取消把总条数当泛化能力。 |
-| 数据与指标红队 `rt-data-metrics`（第一轮） | `verification_suite/redteam_metrics/data_metrics_redteam.json`（`redteam_metrics_post` 对比基线） | **`fatal_flaw`** | 抓到旧 `independent_equiv.py` 无理角局部符号编号假阳性（`sqrt2` vs `e`）、`mod_global_phase=False` 漏全局相位、`limit_denominator` 把 `pi+1e-9` 当 `pi`、大比例假阴性，以及 `r4` 分子分母作用域不对称与 G 敏感性。**该历史报告原样保留**（旧进程 `equiv_fuzz.py` 已在本次会话清理孤儿进程前终止，其输出为修复前结果）。 |
-| 干净数据红队 `rt-data-post`（修复后全新红队，含一轮 resume 复审） | `verification_suite/redteam_metrics_post/data_metrics_redteam_post.json`（早期 17:18 快照另存 `*_1718_snapshot`） | 初审 `fatal_flaw` → **终审 `sound_with_caveats`、`integrity_gate_component_pass = true`、`fatal_findings=[]`** | 独立确认旧 FF1–FF4 **全部 resolved**、符号域 3,200 比较 FP=0/FN=0、`r5=256` 内存复现成立、规则与 6 轴数值独立重算一致。随后严格按“1 假阳性即 fatal”抓出两处中间问题：FF_POST_1（域外 `1e-11` 数值回退容差把 `2e-11` 扰动判 True）与中间版 kron 小端位序 bug（`cx/cy` 互换）。两者均通过**删除一切数值容差 True 回退（精确 Pauli 共轭 + 弃权）**与 `reversed(letters)` 修复，红队对冻结 `sha256=0a451667…` 版独立 4,800 比较 **FP=0/FN=0** 后签署 `passed` 分量。`r4` 对称口径、`r2/r3` 不足 10x 等作为诚实 caveat 保留。 |
+| 数据与指标红队 `rt-data-metrics`（第一轮） | `verification_suite/redteam_metrics/data_metrics_redteam.json`（`redteam_metrics_post` 对比基线） | **`fatal_flaw`** | 抓到旧 `independent_equiv.py` 无理角局部符号编号假阳性（`sqrt2` vs `e`）、`mod_global_phase=False` 漏全局相位、`limit_denominator` 把 `pi+1e-9` 当 `pi`、大比例假阴性，以及 `r4` 分子分母作用域不对称与 G 敏感性。**该历史报告原样保留**（该报告记录的是修复前版本的输出）。 |
+| 干净数据红队 `rt-data-post`（修复后全新红队，含一轮 resume 复审） | `verification_suite/redteam_metrics_post/data_metrics_redteam_post.json`（早期阶段快照另存于同目录） | 初审 `fatal_flaw` → **终审 `sound_with_caveats`、`integrity_gate_component_pass = true`、`fatal_findings=[]`** | 独立确认旧 FF1–FF4 **全部 resolved**、符号域 3,200 比较 FP=0/FN=0、`r5=256` 内存复现成立、规则与 6 轴数值独立重算一致。随后严格按“1 假阳性即 fatal”抓出两处中间问题：FF_POST_1（域外 `1e-11` 数值回退容差把 `2e-11` 扰动判 True）与中间版 kron 小端位序 bug（`cx/cy` 互换）。两者均通过**删除一切数值容差 True 回退（精确 Pauli 共轭 + 弃权）**与 `reversed(letters)` 修复，红队对冻结 `sha256=0a451667…` 版独立 4,800 比较 **FP=0/FN=0** 后签署 `passed` 分量。`r4` 对称口径、`r2/r3` 不足 10x 等作为诚实 caveat 保留。 |
 | 理论红队 `rt-theory`（干净上下文） | `verification_suite/rt_theory/RT_THEORY_AUDIT.md` 与 `verification_suite/results/theory_gate.json` | **`passed = true`（`sound_with_caveats`）** | 自写第三套全空间 BFS、第二套 PDB A*（证 39/39 下界）与 Z3 跨范式复核（15/39），182 负向对照 0 假 unsat，322,560 次割秩穷举 0 违例，SHA-256 全匹配；文献逐篇核实 0 捏造。直接写出 `theory_gate.json`。 |
 | 优化器完整性红队 `rt-opt-post`（干净上下文） | `verification_suite/redteam_optimizer_post/opt_integrity_redteam.json` 与 `OPT_INTEGRITY_REPORT.md` | **`sound_with_caveats`、`integrity_gate_component_pass = true`、`fatal_findings=[]`** | 独立重算 hybrid holdout W/T/L 与 checkpoint **0 不一致**；158/158 负对照检出；64 个抽样电路（含 30 胜）独立酉核验全过；基线全部满 5 种子无克扣；BQ 预选 `sub[:8]` 确为赛前规则；340 `.pkl` 0 `unitary` 异常；原生基 160 组新跑 160/160 吻合且等价全过；PhaseTopo `19/0/3`、+9.048% 吻合。如实记录 5 行 BQ 反向 `ecr`（有向重编译后 2q 数不变）与软墙钟导致少数分支未满 5 种子等 caveat。 |
 
-- **`integrity_gate.json` 生成方式**：`verification_suite/assemble_integrity_gate.py` **纯机械计算**，取 `rt-data-post` 与 `rt-opt-post` 两份独立红队报告中 `integrity_gate_component_pass is True` 且 `overall_rating ∈ {sound, sound_with_caveats}` 的**严格逻辑与**（主控绝不手工把 False 改 True），并记录两份原始红队 JSON 的 SHA-256 以便篡改检测。当前输出 `passed = true`（两份均为 `sound_with_caveats`、组件通过均为 `true`）。
+- **`integrity_gate.json` 生成方式**：`verification_suite/assemble_integrity_gate.py` **纯机械计算**，取 `rt-data-post` 与 `rt-opt-post` 两份独立红队报告中 `integrity_gate_component_pass is True` 且 `overall_rating ∈ {sound, sound_with_caveats}` 的**严格逻辑与**（绝不由人工把 False 改 True），并记录两份原始红队 JSON 的 SHA-256 以便篡改检测。当前输出 `passed = true`（两份均为 `sound_with_caveats`、组件通过均为 `true`）。
 - **官方预登记记分牌最终状态**：`scorecard.json` 中 `complete = true`、`composite_geometric_mean = 11.0915`、`axes_at_least_10x_count = 4`、`theory_gate.passed = true`、`integrity_gate.passed = true`、**`composite_10x_pass = true`**（`verify_claims.py` 退出码 0）。同时 §4.2 已明确公开：该复合结论依赖预登记的 `r4` 不对称分母与饱和 8 门窗口，对称口径下 `G≈6.55–7.57x`，窗口 `r2/r3` 远不足 10x；**真正的科研跃迁主要由非平凡的机器认证 CNOT 拓扑定理群、零假阳性 N=256 精确等价证明（+ 任意宽度精确 Clifford 共轭）、40–130x 的原生精确搜索提速、34–38x 语料规模与硬件原生基基线反转实证支撑**。
 
 ---
