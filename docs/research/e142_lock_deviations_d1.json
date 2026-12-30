@@ -1,0 +1,49 @@
+{
+  "base_lock_sha256": "c39bc63f1ef0292b72536bd3a427df9ee524c0eab25f9ba5796fa81e1ceb2034",
+  "created_utc": "2026-12-30T01:47:02.753712+00:00",
+  "deviated_files": {
+    "scripts/finalize_e142_manifest.py": {
+      "new_sha256": "2b68c0928e8185b0aa925543e8a2bf94fa66cae3949c2cfb5e3424ac96f85c5e",
+      "old_sha256": "4a60959436005c9b1355f4cb593bc275f18db86964357b37256a898f6b0a9407",
+      "reason": "D1 post-measurement CLI contract fix: use argparse for positional out path so --help exits 0; MANIFEST computation and serialization byte-format unchanged."
+    },
+    "scripts/make_e142_lock.py": {
+      "new_sha256": "a13eb9a75ce6a9a45e13a480045576765a493705a3c20175929882efa341859e",
+      "old_sha256": "c3873ac471ab36e22bc00998ec5486b5173e28286ad9e365da5f5486cf946230",
+      "reason": "D1 post-measurement CLI safety fix: add --help exit-0 branch and require explicit --write-lock flag so test_script_entrypoints.py --help can NEVER execute lock generation or overwrite lock files."
+    },
+    "scripts/verify_e142_wire_contract.py": {
+      "new_sha256": "6181efd7da8adfdd75f6e5f92f9941d16ede74aac92c2ce19abea0b353699d85",
+      "old_sha256": "20e0684333e540ecb7994fa2212c3fe72b0a4b7a4ef1a51c4ced054ce36f524f",
+      "reason": "D1 post-measurement verifier harness budget & hash-chain fix: (1) bound optional u_numpy_indep cross-check to circuits with <=700 (logical) / <=900 (routed) instructions so slow numpy oracle does not cause harness TIMEOUT on circuits that completed in driver (Aer C++ oracle unchanged on 100% of cells); (2) verify D1 script hash chain against original git C2 bytes + pin frozen measurement CSV/stage hashes; (3) add explicit lock_integrity_mode field and 7th tamper test T_G. Thresholds, denominators, hypotheses, bootstrap/signflip parameters, L3 routing/adapter logic all UNCHANGED."
+    }
+  },
+  "deviation_id": "D1",
+  "frozen_data_sha256": {
+    "circuit_status.csv": "47a9cdc0c15302c64ab7fb8c3595f3c075119c7b2e2a6b0fb5686c2e91b06067",
+    "raw_rows.csv": "d58e74251a3793ccb02360a8f7302c138fa8e39fcef2a7290019b0dcb2a3406c",
+    "stage_metrics.json": "e0f14c06d4acb4916c106eb44d989a10b96f2d412c2174ead5c77fc13cd9732a"
+  },
+  "lock_commit_C1": "7598e2d0664874b00c6aed7058240ce0ed8a565f",
+  "lock_commit_C2": "572a17ade108034cabd55d8ab5639b47f6b164a7",
+  "measurement_completed_evidence": {
+    "driver_finished_local": "2026-12-30 09:34:14 +0800, exit code 0, 48/48 OK",
+    "driver_started_local": "2026-12-30 09:30:26 +0800 (HEAD=C2, git-committed lock)",
+    "first_verifier_finished_local": "2026-12-30 09:39:03 +0800, exit code 0, integrity/soundness/tamper all True",
+    "first_verifier_manifest_sha256": "543de9ccb423af9f92bbcec61a7373c0b5f13808f8dd1bdbfe7863e8c1d62487",
+    "first_verifier_report_sha256": "75eff5f234c91c955839bba2ea5b82922d36bafef6def38625c3d7088579c635",
+    "first_verifier_summary_sha256": "72cc7ebe486435f3136ac09a474f54ac9039f5dfc7f7941d998d7dd1b6dae390",
+    "preserved_at": "runs/e142_wire_contract/first_verifier_snapshot/",
+    "redteam_completed_local": "2026-12-30 ~09:45 +0800 (independent red team verified all 57 lock file_sha256 against disk and C2 with 0 mismatches before D1 edits)"
+  },
+  "post_measurement": true,
+  "unchanged_assertions": [
+    "docs/research/prereg_e142_lock.json original C2 bytes unchanged (SHA-256 c39bc63f...)",
+    "all 48 frozen input QASMs unchanged (checked against lock file_sha256 directly)",
+    "scripts/run_e142_wire_contract.py unchanged (checked against lock file_sha256 directly)",
+    "src/wire_contract.py and tests/test_wire_contract.py unchanged",
+    "raw_rows.csv, circuit_status.csv, stage_metrics.json byte-identical to first verifier MANIFEST",
+    "first verifier summary.json and verifier_report.json preserved byte-identically under first_verifier_snapshot/"
+  ],
+  "why_occurred": "Two independent triggers AFTER confirmatory measurement and AFTER first full independent verifier run: (1) closing repo-wide pytest tests/test_script_entrypoints.py ran every scripts/*.py with --help; make_e142_lock.py lacked --help handling and overwrote the uncommitted working-tree copy of prereg_e142_lock.json (all locked input QASMs regenerated with identical bytes or lock metadata timestamp/commit_C1 changed); original C2 lock bytes were immediately restored via git restore --source=C2 and verified byte-identical (SHA-256 c39bc63f...), and frozen measurement CSV/stage/first-verifier files were verified byte-identical to first-verifier MANIFEST hashes (untouched). (2) Independent red team flagged that verifier c13 TIMEOUT was a harness compute-budget artifact (driver finished c13 in ~23.6s) that left c13's 40 CSV rows unchecked in Level-3. D1 fixes only script CLI safety/help contracts and verifier numpy cross-check budget, never touching driver, src/wire_contract.py, tests, prereg, lock bytes, thresholds, or frozen measurement data."
+}

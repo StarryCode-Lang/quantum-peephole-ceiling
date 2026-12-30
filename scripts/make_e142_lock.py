@@ -44,6 +44,11 @@ def critical_k(n: int, p0: float, alpha: float) -> int:
 
 
 def main() -> None:
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print("Usage: make_e142_lock.py [--help] [--write-lock]\nGenerate E142 lock JSON once before lock commit. Refuses to write without explicit --write-lock flag.")
+        return
+    if "--write-lock" not in sys.argv:
+        raise SystemExit("Refusing to write/modify lock without explicit --write-lock flag (lock is immutable once committed).")
     prereg_path = ROOT / "docs/research/prereg_e142_wire_contract.md"
     assert prereg_path.exists(), "prereg md must exist before lock generation"
     commit_c1 = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
