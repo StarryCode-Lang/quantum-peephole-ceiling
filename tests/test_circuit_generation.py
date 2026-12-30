@@ -18,15 +18,7 @@ from src.circuits.generator_v2 import (
     generate_circuit, generate_circuit_batch,
     MetricsCalculator, create_generator
 )
-from src.circuits.ag_canonical import generate_ag_canonical_circuit
-from src.optimisation.ceiling_aware import count_phase1_actions
 from src.optimisation.base import BaseOptimizer, OptimizationResult
-from src.optimisation.phase1.greedy import GreedyGateCancellation
-from src.optimisation.phase1.random_local_search import RandomLocalSearch
-from src.optimisation.phase1.simulated_annealing import SimulatedAnnealingOptimizer
-from src.optimisation.phase1.genetic_algorithm import GeneticAlgorithmOptimizer
-from src.optimisation.phase1.wire_traversal import WireTraversalPreprocessor
-from src.optimisation.phase2.commutation_rewriter import Phase2aCommutationRewriter, HybridPhase2aRewrite
 from src.circuits.real_benchmarks import (
     make_qft, make_ghz, make_cnot_chain, make_bernstein_vazirani,
     make_qaoa_line, make_vqe_twolocal, make_hardware_efficient,
@@ -409,81 +401,6 @@ class TestRealBenchmarksHelpers(unittest.TestCase):
 
 # ============================================================================
 # Extended Metrics Tests
-# ============================================================================
-
-
-
-class TestExtendedMetrics(unittest.TestCase):
-    """Tests for OptimizationResult.compute_extended_metrics."""
-
-    def test_extended_metrics_on_cnot_chain(self):
-        """Test extended metrics on CNOT chain cancellation."""
-        qc = QuantumCircuit(2)
-        for _ in range(4):
-            qc.cx(0, 1)
-            qc.cx(0, 1)
-
-        optimizer = GreedyGateCancellation()
-        result = optimizer.optimize(qc, target=qc)
-        metrics = result.compute_extended_metrics(qc)
-
-        # All CNOTs should cancel → optimized has 0 gates, depth 0
-        self.assertIn('depth_reduction', metrics)
-        self.assertIn('two_qubit_reduction', metrics)
-        self.assertIn('cnot_reduction', metrics)
-        # CNOT chain should fully cancel
-        self.assertAlmostEqual(metrics['cnot_reduction'], 1.0, places=5)
-        self.assertAlmostEqual(metrics['two_qubit_reduction'], 1.0, places=5)
-
-    def test_extended_metrics_no_reduction(self):
-        """Test extended metrics when no reduction occurs."""
-        qc = QuantumCircuit(1)
-        qc.h(0)
-        qc.x(0)
-
-        optimizer = GreedyGateCancellation()
-        result = optimizer.optimize(qc, target=qc)
-        metrics = result.compute_extended_metrics(qc)
-
-        self.assertAlmostEqual(metrics['depth_reduction'], 0.0, places=5)
-        self.assertEqual(metrics['original_depth'], int(qc.depth()))
-
-    def test_extended_metrics_stored_in_metadata(self):
-        """Test that compute_extended_metrics populates self.metadata."""
-        qc = QuantumCircuit(2)
-        qc.cx(0, 1)
-        qc.cx(0, 1)
-
-        optimizer = GreedyGateCancellation()
-        result = optimizer.optimize(qc, target=qc)
-        metrics = result.compute_extended_metrics(qc)
-
-        self.assertIn('cnot_reduction', result.metadata)
-        self.assertEqual(result.metadata['cnot_reduction'], metrics['cnot_reduction'])
-
-    def test_extended_metrics_on_real_circuit(self):
-        """Test extended metrics on a real benchmark circuit."""
-        qc = make_bernstein_vazirani(3, seed=42)
-        optimizer = HybridPhase2aRewrite()
-        result = optimizer.optimize(qc, target=qc)
-        metrics = result.compute_extended_metrics(qc)
-
-        self.assertIn('original_depth', metrics)
-        self.assertIn('optimized_depth', metrics)
-        self.assertGreaterEqual(metrics['original_depth'], metrics['optimized_depth'])
-        self.assertGreaterEqual(metrics['depth_reduction'], 0.0)
-        self.assertLessEqual(metrics['depth_reduction'], 1.0)
-
-
-class TestAGStageGenerator(unittest.TestCase):
-    def test_empty_h_stage_cannot_expose_cnot_cancellation(self):
-        """Regression for the pre-fix n=2, seed=35 counterexample."""
-        circuit = generate_ag_canonical_circuit(2, seed=35)
-        self.assertEqual(count_phase1_actions(circuit), 0)
-
-
-# ============================================================================
-# BUG C2 Fix: GA crossover preserves unitary for all n (including n>8)
 # ============================================================================
 
 

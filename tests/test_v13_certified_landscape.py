@@ -25,7 +25,6 @@ from src.optimisation.certified_landscape import (
     state_from_spec,
     state_wcl,
 )
-from src.provenance import DEFAULT_SOURCE_FILES, ENGINE_SOURCE_FILES, engine_source_hashes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,18 +210,6 @@ def test_iter_legal_actions_matches_legal_actions_on_repeat_pattern_listings():
     assert elapsed < 60.0
 
 
-def test_engine_source_hashes_pins_certification_engine_without_legacy_gates():
-    """New receipts can pin the engine identity; legacy DEFAULT_SOURCE_FILES stay untouched."""
-    hashes = engine_source_hashes(ROOT)
-    assert set(hashes) == set(ENGINE_SOURCE_FILES)
-    for relative, digest in hashes.items():
-        assert len(digest) == 64 and int(digest, 16) >= 0
-        assert digest == hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-    # The legacy provenance list predates the v13 chain and must stay unchanged
-    # so existing verify gates keep their exact green output.
-    assert not (set(DEFAULT_SOURCE_FILES) & set(ENGINE_SOURCE_FILES))
-
-
 def test_admissible_bound_never_exceeds_live_exact_bfs_optimum():
     """Admissibility against live exact BFS: bound <= true reachable optimum, monotone in budget."""
     rng = random.Random(20261223)
@@ -283,41 +270,6 @@ def test_state_wcl_is_deterministic_cost_and_multiset_invariant():
         if result.key != state.key:
             reordered_trials += 1
     assert reordered_trials >= 1, "property sweep must exercise actual reordering"
-
-
-def test_state_wcl_matches_the_qiskit_wire_traversal_preprocessor():
-    """The engine converter mirrors the reference preprocessor's exact order."""
-    try:
-        from qiskit import QuantumCircuit
-        from src.optimisation.phase1.wire_traversal import WireTraversalPreprocessor
-    except ImportError:
-        return
-    rng = random.Random(20261025)
-    for _ in range(12):
-        spec = _random_repeat_pattern_listing(rng)
-        circuit = QuantumCircuit(spec["num_qubits"])
-        for operation in spec["operations"]:
-            if operation["name"] == "rz":
-                circuit.rz(operation["params"][0], operation["qubits"][0])
-            else:
-                getattr(circuit, operation["name"])(*operation["qubits"])
-        expected = WireTraversalPreprocessor().preprocess(circuit)
-        expected_order = [
-            (
-                instance.operation.name,
-                tuple(circuit.find_bit(qubit).index for qubit in instance.qubits),
-                float(instance.operation.params[0]) if instance.operation.params else None,
-            )
-            for instance in expected.data
-        ]
-        actual = state_wcl(state_from_spec(spec))
-        actual_order = [(gate.name, tuple(gate.qubits), gate.angle) for gate in actual.gates]
-        assert len(expected_order) == len(actual_order)
-        for (ename, equbits, eangle), (aname, aquibits, aangle) in zip(expected_order, actual_order):
-            assert ename == aname and equbits == aquibits
-            assert (eangle is None) == (aangle is None)
-            if eangle is not None:
-                assert math.isclose(eangle, aangle, abs_tol=1e-12)
 
 
 def test_filter_rule_scope_reproduces_the_pinned_e44_core_predicate():

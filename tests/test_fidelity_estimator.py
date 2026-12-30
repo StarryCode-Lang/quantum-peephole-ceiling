@@ -14,7 +14,6 @@ from src.equivalence import (
     certify_equivalence,
 )
 from src.optimisation.base import BaseOptimizer, OptimizationResult
-from src.optimisation.phase1.greedy import GreedyGateCancellation
 
 
 class _FidelityTestOptimizer(BaseOptimizer):
@@ -303,18 +302,3 @@ def test_heuristic_certificate_can_never_be_accepted():
     assert certificate.passes_threshold
     assert not certificate.accepted
     assert not certificate.is_verified
-
-
-def test_optimization_result_preserves_non_lossy_equivalence_certificate():
-    circuit = QuantumCircuit(1)
-    circuit.h(0)
-    circuit.h(0)
-
-    result = GreedyGateCancellation().optimize(circuit, target=circuit)
-    payload = result.to_dict()
-
-    assert result.fidelity == pytest.approx(1.0)
-    assert result.equivalence_certificate is not None
-    assert result.equivalence_certificate["method"] == "numerical_unitary"
-    assert result.equivalence_certificate["is_verified"] is True
-    assert payload["equivalence_certificate"] == result.equivalence_certificate

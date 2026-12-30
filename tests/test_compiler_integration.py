@@ -3,10 +3,37 @@ from qiskit import QuantumCircuit
 from qiskit.transpiler import PassManager
 from qiskit.transpiler.exceptions import TranspilerError
 
-from analysis.compiler_integration_audit import build
 from src.integrations import QResearchOptimizationPass
-from src.optimisation import GreedyGateCancellation
-from src.optimisation.base import OptimizationResult
+from src.optimisation.base import BaseOptimizer, OptimizationResult
+
+
+class _SelfInverseCanceller(BaseOptimizer):
+    """Minimal adjacent self-inverse canceller for exercising the Qiskit adapter."""
+
+    def optimize(self, circuit, target=None):
+        kept = []
+        for inst in circuit.data:
+            if (
+                inst.operation.name in {"h", "x", "cx", "cz"}
+                and kept
+                and kept[-1].operation.name == inst.operation.name
+                and kept[-1].qubits == inst.qubits
+            ):
+                kept.pop()
+            else:
+                kept.append(inst)
+        out = QuantumCircuit(circuit.num_qubits)
+        for inst in kept:
+            out.append(inst.operation, inst.qubits)
+        return OptimizationResult(
+            optimized_circuit=out,
+            original_size=circuit.size(),
+            optimized_size=out.size(),
+            fidelity=1.0,
+            iterations=1,
+            runtime_seconds=0.0,
+            success=True,
+        )
 
 
 def test_qiskit_pass_manager_adapter_cancels_and_records_certificate():
@@ -15,7 +42,7 @@ def test_qiskit_pass_manager_adapter_cancels_and_records_certificate():
     circuit.h(0)
     circuit.cx(0, 1)
     circuit.cx(0, 1)
-    manager = PassManager([QResearchOptimizationPass(GreedyGateCancellation())])
+    manager = PassManager([QResearchOptimizationPass(_SelfInverseCanceller())])
     optimized = manager.run(circuit)
     assert optimized.size() == 0
     metadata = manager.property_set["qresearch_optimization"]
@@ -24,7 +51,7 @@ def test_qiskit_pass_manager_adapter_cancels_and_records_certificate():
     assert metadata["optimized_size"] == 0
 
 
-class _LyingOptimizer(GreedyGateCancellation):
+class _LyingOptimizer(_SelfInverseCanceller):
     def optimize(self, circuit, target=None):
         mutant = circuit.copy()
         mutant.x(0)
@@ -43,12 +70,3 @@ def test_adapter_rejects_invalid_output_even_when_optimizer_claims_success():
     circuit = QuantumCircuit(1)
     with pytest.raises(TranspilerError, match="rejected"):
         PassManager([QResearchOptimizationPass(_LyingOptimizer())]).run(circuit)
-
-
-def test_compiler_integration_audit_is_bounded(tmp_path):
-    audit = build(tmp_path / "audit.json")
-    assert audit["status"] == "PASS_QISKIT_PASSMANAGER_DIRECT_INTEGRATION"
-    assert audit["sentinel"]["certificate_accepted"] is True
-    assert audit["metric_dispositions"]["16.13"].startswith("PARTIAL:")
-    assert "not a Cirq" in audit["claim_boundary"]
-

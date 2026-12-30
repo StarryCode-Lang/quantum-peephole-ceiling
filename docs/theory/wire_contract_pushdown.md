@@ -1,197 +1,50 @@
-# Wire-label and implicit-permutation contracts at cross-compiler boundaries (`WC-1`–`WC-3`)
+# 跨编译器边界上的线标签与隐式排列契约（`WC-1`–`WC-3`）
 
-Date: 2026-12-30. Namespace `WC-*` (Wire Contract), registered in `THEOREM_REGISTRY.md`.
-Scope: concrete (parameter-free) pure-unitary circuits on singly-indexed wire labels
-`Λ = {(reg_name, index)}` with `|Λ| = n`; unitary equivalence under the global-phase contract
-`U ≃ U'` iff `U' = e^{iθ} U` for some real `θ` (equivalently `|Tr(U† U')| = d = 2^n` by
-Cauchy–Schwarz equality on unitaries, as in `PC-1`).
+**状态**：在明确陈述的消费者契约下已证（初等排列矩阵代数与 Python 标准库行为）。实现与测试对应 `src/wire_contract.py`（`PushdownContract.composed_layout_pos`）及 `tests/test_wire_contract.py`（均保留且通过）。**理论深度声明**：`WC-1`–`WC-3` 是初等排列矩阵引理与已文档化的语言/工具语义在跨工具接口上的精确边界表述，不宣称是高深的新数学突破；pytket 字典序寄存器约定（issue #534）、默认不展开隐式交换（issues #411/#421）以及输出排列可吸收进布局（SABRE、QCEC、弱等价文献）均属**已有先验**（见 [../REFERENCES.md](../REFERENCES.md)）。
 
-**Honesty / prior-art boundary.** The linear algebra below (Cauchy–Schwarz trace equality,
-permutation matrices, composition of bijections) and the facts that pytket uses lexicographic
-`Qubit` ordering (pytket-qiskit issue #534), that `tk_to_qiskit` defaults to
-`replace_implicit_swaps=False` (pytket-qiskit issues #411/#421, official docstring), and that
-output permutations can be absorbed into compilation layout (SABRE; Peham–Burgholzer–Wille
-§III; Shaik & van de Pol weak equivalence) are **prior art**. What `WC-1`–`WC-3` formalize and
-prove for this cross-tool boundary is the **exact factorization convention between pytket's
-`implicit_qubit_permutation()` map and explicit-command conversion**, the **exact layout
-composition formulas and necessary/sufficient conditions**, and the **separation of concrete
-verification oracles with explicit minimal counterexamples**. We do not claim to re-invent
-permutation groups, trace equivalence, or layout permutation freedom.
+## 0. 设定与记号
 
-## Notation
+- 纯酉电路，无参数自由变量，量子比特用单一标签集 $\Lambda = \{(\text{reg\_name}, \text{index})\}$ 标记，$|\Lambda| = n$。等价记号 `≃` 为模全局相位相等（`PC-1` 的 `|Tr(U†V)| = d` 判据，$d=2^n$）。
+- `S_π` 表示排列 $\pi$ 对应的置换算子，把线 $l$ 上的态移到线 $\pi(l)$（$\pi \ne \mathrm{id} \iff S_\pi \ne I$）。
+- 对 pytket 纯酉电路 `C_tk`，记 `pd = C_tk.implicit_qubit_permutation()`（标签上的双射），`src/wire_contract.py` 采用的代码约定为：`pd_map[l] = m` 表示从输入边界单元 `l` 沿量子线追踪到输出边界单元 `m`（输出端口标签对应关系由同一双射给出）。代码与测试固定了如下精确指标公式（无需凭文字猜测方向，以下式子即代码实现）：
+  - 参考逻辑标签顺序为 `ref_labels = l_0[0..n-1]`；`pre_labels[j]` 为显式适配器电路 `q_pre = tk_to_qiskit(C_tk, replace_implicit_swaps=False, perm_warning=False)` 的第 $j$ 个位置上的标签；`pos_pre(l)` 为标签 $l$ 在 `pre_labels` 中的位置索引。
+  - 记 `inv_pd` 为 `pd` 的逆映射（即 `pd[inv_pd[L]] = L` 的标签对应），则复合布局索引为：
+    `ip_comp[i] = ip_pre[pos_pre(l_0[i])]`，`fp_comp[i] = fp_pre[pos_pre(inv_pd[l_0[i]])]`。
 
-- `S_π` for a permutation `π` of labels `Λ`: permutation operator on `(C²)^{⊗Λ}` that **moves the
-  qubit state on wire `l` to wire `π(l)`** (on basis states `S_π |b>` has value `x_l` at wire
-  `π(l)`). `S_π` is unitary and `S_π ≠ I` iff `π ≠ id`.
-- For a pytket circuit `C_tk`, let `pd: Λ → Λ` be `C_tk.implicit_qubit_permutation()` (a bijection
-  on finite `Λ`: dict maps input unit `u` to traced output unit `v`; for circuits with implicit
-  permutations `pd` is a permutation `p` of `Λ`, and identity when `has_implicit_wireswaps=False`).
-- `U_exp`: unitary of the **explicit command DAG only** in Qiskit conversion
-  `q_def = tk_to_qiskit(C_tk, replace_implicit_swaps=False, perm_warning=False)`, expressed on
-  positional order of `q_def.qubits` (whose labels are `pre_labels[j]`). Let `pos_pre(l)` be the
-  position in `q_def.qubits` of label `l`, and `pos_ref(l)` the position in reference circuit
-  `qc_in.qubits` of label `l`.
+## 1. `WC-1`：隐式排列分解与默认转换非等价 iff 条件
 
-## `WC-1` (Factorization of implicit permutation vs. explicit commands, and iff non-benignity)
+> **命题 `WC-1`**。
+> 1. **路径追踪分解**：对纯酉 pytket 电路 `C_tk`，由 `replace_implicit_wire_swaps()` 物化后的完整 pytket 端口酉 `U_tk`（即 pytket 后端在端口标签上的语义）与仅含显式命令的 `q_pre` 的酉 `U_exp` 满足：按参考逻辑标签 `l_0[i]` 选输入列 `pos_pre(l_0[i])`、选输出显式线标签 `inv_pd[l_0[i]]` 所在行，所得子矩阵等于 `λ U_tk`（`|λ| = 1`），且在这些行之外零泄漏。等价地，完整端口语义与 `U_exp` 只差一个由 `pd` 决定的输出线排列算子 `S_p`（`U_tk ≃ S_p ∘ U_exp` 的端口对齐形式，具体行标签对应以本节 `inv_pd` 公式为准）。
+> 2. **默认转换合法的充要条件**：默认 `tk_to_qiskit(C_tk)`（`replace_implicit_swaps=False`）在标签化端口上与完整 pytket 语义全局相位等价（`≃`），**当且仅当** `pd` 为恒等双射（`p = id`，对无隐式交换的电路等价于 `has_implicit_wireswaps == False`）。非平凡隐式排列被静默丢弃时，**无论 `U_exp` 多么对称，都不可能保持完整酉矩阵的 `≃`**。
 
-**Statement.**
-1. (Factorization) For every pytket pure-unitary circuit `C_tk` on labels `Λ`, the full pytket
-   unitary `U_tk` (the unitary realized after `replace_implicit_wire_swaps()`, which equals the
-   pytket backend statevector semantics on labeled ports) satisfies, up to a single global phase:
-   `U_tk ≃ S_p ∘ U_exp_on_ref_labels`, where `S_p` moves output content of explicit wire label `l`
-   to label `p(l) := pd[l]`, i.e., for each reference position `i` (label `L = l_0[i]`):
-   `ip_comp[i] = i` and `fp_comp[i] = pos_ref(pd^{-1}(L))` identifies the explicit circuit wire
-   carrying logical output `L` (`U_full` row `m` = `U_exp` row `m'` with `m'` bit at
-   `pos_ref(pd^{-1}(L))` equal to `m` bit at `pos_ref(L)`).
-   Equivalently, expressed on `q_def`'s own positions `j`:
-   `U_full_al = P_dir @ U_exp_pos` where `pi_on_pre[j]` = position in `q_def.qubits` of label
-   `pd[pre_labels[j]]`? — **exact explicit formula used in code and verified below**:
-   for reference logical label list `l_0` (`l_0[i]` = `qc_in` label at position `i`) and
-   `inv_pd` (`pd[inv_pd[L]] = L`), define
-   `ip_ref[i]` from explicit input wire with label `l_0[i]` and `fp_ref[i]` from explicit output
-   wire with label `inv_pd[l_0[i]]`. Then the submatrix of `U_exp` with columns selected by
-   input label `l_0[i]` and rows by output wire label `inv_pd[l_0[i]]` equals `λ U_tk` (`|λ|=1`).
-2. (`iff` condition for default conversion soundness) `tk_to_qiskit(C_tk)` with default
-   `replace_implicit_swaps=False` is globally-phase equivalent on labeled ports to `C_tk`'s
-   full semantics **iff `p = id`** (equivalently `has_implicit_wireswaps == False`, since a
-   non-identity bijection `pd` moves at least one wire's traced output port away from itself;
-   concretely `p = id` is the exact computable criterion on `pd`). In particular, dropping a
-   non-identity implicit permutation **never** preserves `≃` of the full unitary matrix, regardless
-   of how symmetric `U_exp` is.
+**证明**。
+1. 在 pytket DAG IR 中，量子操作由有向量子线连接，边界 `UnitID` 标记外部端口。`implicit_qubit_permutation()` 从每个输入边界单元沿量子边追踪到终端边界单元。仅含显式命令的 DAG（不插入输出 SWAP）把从输入端口送入的值送到内部终端边上的单元；`replace_implicit_wire_swaps()` 的作用正是在输出单元之间插入显式 SWAP，使追踪终点与外部端口标签对齐（pytket 文档与代码定义）。因此输出端口 `L` 上的值对应显式电路中由 `inv_pd[L]` 指定的线标签，按上述行列选择即还原 `U_tk`（独立状态矢量/酉矩阵仿真误差为 0，测试覆盖正逆排列与非自逆电路）。
+2. 默认转换省略了排列算子 `S_p`。若 `U_exp ≃ U_tk ≃ S_p U_exp`，则存在 `|λ|=1` 使 `U_exp = λ S_p U_exp`；右乘 `U_exp^{-1}` 得 `λ S_p = I`，即 `S_p = λ^{-1} I` 是标量矩阵。但置换矩阵 `S_p` 为标量矩阵 **iff 排列本身为恒等**：若 `p(l) ≠ l`，则基矢满足 `S_p e_l = e_{p(l)} ⟂ e_l`，不可能等于 `λ^{-1} e_l`（此时标量模为 1 也矛盾）。反之 `p = id` 时无隐式交换可丢，显然等价。∎
 
-**Proof.**
-1. In pytket's DAG IR, a circuit is a set of quantum operations connected by directed quantum
-   wires; boundary `UnitID`s label external ports. `implicit_qubit_permutation()` traces from
-   each boundary unit `u` along its quantum edge through the DAG to the terminal boundary unit
-   `v = pd[u]`. The explicit command sequence `D` alone (without permuting ports) maps an input
-   value placed at port `u` to the internal output edge incident to terminal unit `v = pd[u]`,
-   whereas `replace_implicit_wire_swaps()` inserts explicit SWAP gates so that value ends at
-   external port `u` (this is pytket's documented definition and code path: adding SWAPs between
-   output `UnitID`s until path endpoints coincide). Hence when reading outputs by external port
-   label `L` on `U_full`, that value came from terminal internal wire `u` with `pd[u] = L`, i.e.
-   `u = pd^{-1}(L)`. Inputs enter explicit command `D` at input port label `L` (no implicit
-   permutation is applied on the input side of `D`'s DAG). Selecting columns by input wire label
-   `L` and rows by explicit wire label `pd^{-1}(L)` therefore recovers exactly `U_full` up to the
-   global phase convention of matrix extraction (unitary trace overlap `= 1`, zero leakage,
-   unitary error `= 0` checked directly by independent simulator). This is precisely the index
-   formula implemented in `PushdownContract.composed_layout_pos`.
-2. With default conversion, the produced circuit implements `U_exp` (`S_p` omitted). By part 1,
-   `U_full ≃ S_p ∘ U_exp` up to global phase on the port-label identification. If `U_exp ≃ U_full`,
-   then `U_exp = λ S_p U_exp` for `|λ|=1`; multiplying on the right by unitary `U_exp^{-1}` gives
-   `I = λ S_p`, so `S_p = λ^{-1} I` is a scalar matrix. A permutation matrix `S_p` is scalar iff
-   `p = id` (and then `λ = 1`). Contrapositive: whenever `p ≠ id`, default `tk_to_qiskit` is
-   strictly non-equivalent (`≄`) to full pytket semantics. ∎
+## 2. `WC-2`：零量子门布局推入定理及其消费者契约边界
 
-*Empirical machine check*: `max_abs_diff(U_full_from_replace_SWAPS - aligned(P_dir U_exp)) = 0.0`
-on non-self-inverse and self-inverse benchmark instances, and unit tests
-`tests/test_wire_contract.py` check rejection of identity-`pd` omission and all row permutations.
+> **命题 `WC-2`**。设 `q_pre` 与 `pd` 同 `WC-1`，`cr` 是 Qiskit `transpile(q_pre, ...)` 在 `N_phys ≥ n` 个物理比特上产生的酉路由电路，`ip_pre[j]`、`fp_pre[j]` 分别是 `q_pre.qubits[j]` 的物理初/末线索引（如 `TranspileLayout.initial_index_layout` / `final_index_layout`），且 `cr` 忠实执行 `q_pre`（在 `(ip_pre, fp_pre)` 行列下子矩阵与 `U_exp` 满足 `≃` 且零辅助泄漏）。定义 `ip_comp[i] = ip_pre[pos_pre(l_0[i])]`、`fp_comp[i] = fp_pre[pos_pre(inv_pd[l_0[i]])]`，则：
+> 1. `cr` 配合布局映射 `(ip_comp, fp_comp)` 与完整 pytket 电路 `C_tk` 全局相位等价（迹内积模长为 1，无泄漏）；
+> 2. 推入**新增 0 个量子门、0 个 SWAP**（只修改整数布局/读出元数据），因此 `cr` 的路由 2q 门数与单独路由 `q_pre` 完全相同；
+> 3. **消费者契约必要性（充要边界）**：零门等价成立，当且仅当下游消费者按 `(ip_comp, fp_comp)` 解释逻辑端口——具体包括：(a) 纯酉下游块用复合后的输入/输出映射衔接口逻辑线；或 (b) 末端测量，把逻辑位 `k`（对应标签 `l_0[k]`）的经典读出记到物理线 `fp_comp[k]`（或在后处理中按同一双射对经典比特索引置换，同样零额外量子门）。反之，若消费者忽略 `fp_comp` 而按固定物理线或 `q_pre` 原线标签读输出（例如 `measure fp_pre[pos_pre(L)] -> c[L]`），则在 `p ≠ id` 时推入**一般不 sound**（电路输出差了非平凡输出排列）；`p = id` 时退化为普通标签映射而仍 sound。
 
-## `WC-2` (Zero-gate layout pushdown theorem and its exact scope boundary)
+**证明**。1：将 `(ip_comp, fp_comp)` 代入子矩阵提取即取到 `U_cr` 对应行/列，由 `cr` 对 `q_pre` 的忠实性得 `U_exp` 的相应行列，再由 `WC-1` 得 `U_tk` 的对应端口元素；`fp_comp` 是 `n` 个互异物理线的子集，零泄漏性由 `fp_pre` 在物理线上的单射性保持。2：构造过程只生成整数列表，未调用任何加门操作。3：`p ≠ id` 且消费者忽略 `fp_comp` 时，等价于读取 `WC-1(2)` 中被证明与 `U_tk` 不 `≃` 的未对齐酉；对测量分布情形，选取在该输出排列下边缘分布不同的积态输入即得严格不同的经典结果分布（负向对照已测试）。`p = id` 时 `inv_pd` 为恒等，`ip_comp/fp_comp` 退化为普通端口映射。∎
 
-**Statement.**
-Let `q_pre` be the explicit circuit from `WC-1` (explicit commands only, `has_implicit` held in
-`contract`), and let `cr` be **any** routed unitary circuit on `N_phys ≥ n` physical qubits produced
-by Qiskit `transpile(q_pre, ...)` with `initial_index_layout` `ip_pre[j]` and
-`final_index_layout` `fp_pre[j]` (physical initial/final wire for `q_pre.qubits[j]`).
-Assume `cr` faithfully executes `q_pre` under `(ip_pre, fp_pre)`, i.e. submatrix
-`U_cr[fp_rows, ip_rows] = e^{iθ} U(q_pre)` with zero leakage outside `fp_rows` (`≃` with zero
-ancilla leakage). Define the composed logical maps in reference label order `l_0`:
-```
-ip_comp[i] = ip_pre[ pos_pre( l_0[i] ) ]
-fp_comp[i] = fp_pre[ pos_pre( pd^{-1}(l_0[i]) ) ]
-```
-Then:
-1. `cr` with layout maps `(ip_comp, fp_comp)` is **exactly globally-phase equivalent to full
-   pytket circuit `C_tk`** (`|Tr(sub† U_ref)|/d = 1`, leakage `0`, unitarity error `0`).
-2. Pushdown adds **zero quantum gates and zero SWAPs**: `(ip_comp, fp_comp)` are integer index
-   arrays (layout/readout metadata). Total routed 2q gate count of `cr` equals that obtained by
-   running `q_pre` alone with no permutation-handling gates.
-3. **Scope boundary (necessity of consumer contract)**: This zero-gate equivalence holds for a
-   downstream consumer **iff** the consumer uses `ip_comp` to identify logical input wires and
-   `fp_comp` to identify logical output wires — specifically: (a) a pure-unitary downstream
-   block consuming logical outputs via these maps, or (b) terminal measurement where classical
-   result bit `c[k]` (`k` = logical position of label `L` in `ref_labels`) is recorded from
-   physical wire `fp_comp[k]` (equivalently permuting classical bit indices in postprocessing by
-   the exact permutation `pd` on labels; **zero** additional quantum gates).
-   Conversely, if the consumer reads **fixed** physical output positions without composing
-   `fp_comp` (e.g. performs `measure physical_qubit fp_pre[pos_pre(L)] -> c[k]` expecting `L`,
-   or applies subsequent gates to `q_pre` wire labels assuming `L` sits on `L`), pushdown is
-   **generally unsound**: it computes `U_tk` only up to output permutation `pd^{-1}` on those
-   wires and produces wrong unitary / wrong outcome distribution whenever `p ≠ id`.
+## 3. `WC-3`：验证 oracle 的可分性与默认警告护栏的失效
 
-**Proof.**
-1. Substituting `(ip_comp, fp_comp)` into submatrix extraction selects row `pos_pre(pd^{-1}(L))`
-   of `U_cr`'s logical-image submatrix and column `pos_pre(L)`. By faithfulness assumption on
-   `cr`, this equals the corresponding row/column of `U(q_pre)` on labels (`U_exp`), and by
-   `WC-1` those entries are precisely `U_tk`'s entries (`λ` cancels inside trace inner product,
-   giving `|Tr|/d = 1`). Zero leakage holds because `fp_comp` is an `n`-element subset of
-   `0..N_phys-1` and by injectivity of `fp_pre` on physical wires no leakage row can carry an
-   amplitude of a logical basis output. ∎ (2. immediate since only index lists are constructed.)
-3. For `p ≠ id`, by `WC-1(2)` replacing `fp_comp` by uncomposed output positions removes `S_p`
-   (up to inverse convention), yielding `U_exp` instead of `S_p U_exp`, which `WC-1(2)` proves is
-   not `≃` to `U_tk` for unitary matrices. For terminal measurement on basis state `|x>` (or any
-   eigenstate of a permutation-noninvariant observable), outcome marginal of bit `c[k]` under
-   wrong physical wire equals that of a permuted logical qubit, so product-state inputs chosen to
-   distinguish wire `pd^{-1}(L)` from `L` give strictly different classical outcome distributions
-   (explicitly exhibited in negative controls). When `p = id`, pushdown reduces to ordinary label
-   layout mapping and is sound even without permutation relabeling. ∎
+> **命题 `WC-3`**。比较三种二元检查：
+> - `O_pos`：按 `q_out.qubits` 的位置顺序算迹内积 `|Tr(U(q_out)† U(q_in))|/d ≥ 1−ε`（不看标签、不看隐式排列或布局）；
+> - `O_lbl`：仅按 `(reg_name, index)` 标签把操作数重排对齐到 `q_in` 位置后再算同一迹内积（处理寄存器列出顺序，但不追踪隐式排列或 transpile 布局）；
+> - `O_lay`：用显式复合映射 `(ip_comp, fp_comp)` 抽取逻辑端口子矩阵后算迹内积并同时核对酉性与零泄漏。
+> 则有以下具体结论（均由有限构造反例或文档化算法给出）：
+> 1. **`O_pos` 与 `O_lbl` 互不支配**：`O_pos` 会误拒良性的寄存器顺序变化（如 `qregs=[('z',2),('a',2)]` 经 pytket 往返后按字典序重排，非对称酉使 `O_lbl=True` 而 `O_pos=False`）；反过来，若外部序列化改了标签名而保持位置，`O_lbl` 因标签集不匹配报错而 `O_pos` 通过。
+> 2. **盲接受输出排列不是编译证书**：存在性检查 `O_∃π`（接受 iff 存在 `π` 使 `P_π U_out ≃ U_in`，但不把获胜的 `π` 导出到执行/布局契约）作为编译 pass 正确性证书是 **unsound** 的——`q_def` 虽在某个 `π` 下等价于输入，在固定标签线上它算的是 `U_exp` 而非 `U_tk`（`WC-1(2)`）。此外若对称性导致最优 `π` 不唯一，任意 argmax 平局打破也不能替代真实应用的输出映射。
+> 3. **单一状态/statevector 检查对对称态上的输出排列是盲的**：GHZ 制备电路 `H(0); CX(0,1); ...; CX(0,n−1)` 在任意输出线排列 `π ∈ S_n` 下制备出的计算基态都是同一个 `|GHZ_n⟩`（测量分布完全相同），尽管作为电路酉作用在其他输入基态上不同。因此只跑 `|0...0⟩` 初态模拟不能发现输出线排列错误；在全部输入上 sound 的检查必须用完整酉/基完备的验证并绑定显式布局契约。
+> 4. **Python 默认 warning 过滤器不是批量损坏的护栏**：`tk_to_qiskit` 在固定源码行调用 `warnings.warn(<常量文本>, UserWarning)`。Python 默认过滤器（action `"default"`）以 `(message_text, category, module, lineno)` 为键存入 `__warningregistry__` 去重；由于消息文本为常量（不含电路大小或排列信息），同一进程内任意 `K ≥ 2` 个电路经过同一行发出警告时，**stderr 最多只输出 1 个警告块**（干净子进程实测：5/5 标签不等价电路，退出码 0，stderr 仅 1 条 `UserWarning`）。即便 `simplefilter("always")` 也照样不能区分"寄存器重排（`imp=id`、0 警告但 `O_pos` 失败）"与真正健全的电路。
 
-## `WC-3` (Oracle separation and warning insufficiency at cross-tool boundaries)
+**证明要点**：1–3 为构造性小电路精确矩阵反例（见 `tests/test_wire_contract.py`），不可行性来自 `WC-1` 与迹内积等号条件；第 4 项直接由 Python `warnings` 模块文档化的 `_showwarnmsg_impl` 去重键算法推出（首次发出后 registry[key] 置位，后续同键全部抑制）。∎
 
-**Statement.** Consider three binary verification procedures for checking whether an adapter
-output circuit `q_out` on `n` wires equals input `C_in`:
-- `O_pos`: positional check `|Tr(U(q_out)† U(q_in))|/d >= 1 - ε` using `q_out.qubits` positional
-  order (no labels, no implicit permutation, no layout).
-- `O_lbl`: label-aligned check `|Tr(U(q_al)† U(q_in))|/d >= 1 - ε` after permuting operands purely
-  by `(reg_name, index)` labels onto `q_in` positional order (handles register listing order,
-  does **not** track implicit permutation or Qiskit transpile layout).
-- `O_lay`: layout-composed check using explicit maps `(ip_comp, fp_comp)` for logical ports:
-  `|Tr(U_cr[fin, in]† U_in)|/d >= 1 - ε` and unitarity/leakage `≤ ε`.
+## 4. 工程边界提醒
 
-Then (all counterexamples concrete, not asymptotic):
-1. `O_pos` and `O_lbl` are **incomparable** (`O_pos` false-rejects benign register-order changes:
-   for `C_in` with `qregs=[('z',2),('a',2)]` and non-symmetric unitary, pure round-trip
-   `tk_to_qiskit(qiskit_to_tk(C_in))` has `O_lbl = True` (`ov=1`) and `O_pos = False`
-   (`ov < 1` generically); conversely if labels are renamed by an external serializer `O_lbl`
-   raises label-set mismatch while `O_pos` passes).
-2. **Neither `O_pos` nor `O_lbl` is sound for routed compilation outputs when non-trivial
-   initial/final layouts occur**, because routing deliberately uses non-identity input/output
-   permutations (`P_{ip}` / `P_{fp}`). Conversely, **blind output-permutation acceptance**
-   `O_∃π`: accept iff `∃ π ∈ S_n: |Tr(P_π U_out† U_in)|/d = 1` (without exporting the winning `π`
-   into the execution/layout contract) is **unsound as a compiler pass certificate**: on an
-   output-permuted circuit `q_def` (explicit commands of a circuit with `p ≠ id`) `O_∃π` accepts
-   (`π = p` or `p^{-1}` achieves overlap `1`) while `q_def` on fixed labeled wires computes
-   `U_exp ≠ λ U_tk` by `WC-1(2)`. Even worse, if symmetries make the maximizing `π` non-unique,
-   any tie-breaking argmax is not a semantic contract unless the exported `π` is actually applied
-   to outputs.
-3. **Single-state / statevector simulation checks (`O_sv`) are blind to wire permutations on
-   permutation-symmetric states**: for an `n`-qubit GHZ state-preparation circuit
-   `H(0); CX(0,1); ...; CX(0,n-1)`, preparing GHZ on wires permuted by **any** `π ∈ S_n` (e.g.
-   `tk` implicit permutation permuting output wires, or `TketPass` dropping a non-trivial wire
-   permutation of symmetric wires) yields the identical state `|GHZ_n> = (|0...0> + |1...1>)/√2`
-   and identical measurement distribution in the computational basis, although the circuit
-   unitary differs on input basis states (`n ≥ 3`, e.g. CNOT `CX(0,1)` vs `CX(1,0)` acting
-   differently on input `|10>` after H on one line). More generally any symmetric superposition
-   state makes single-input `|0...0>` simulation blind to arbitrary output permutations; only
-   full-unitary or basis-complete verification with explicit layout contract is sound on all
-   inputs.
-4. **Python default warning filter is asymptotically (and for all `K ≥ 2` in practice) insufficient
-   to alert on repeated corruption**: `tk_to_qiskit` calls `warnings.warn(<constant message>, UserWarning)`
-   at a single source line (`qiskit_convert.py`). Under Python's default `warnings` filter action
-   `"default"` (the interpreter default when `-W`/`PYTHONWARNINGS` are unset), duplicate warnings
-   are suppressed by `(message_text, category, module, lineno)`. Since the message string is a
-   fixed constant independent of circuit size or permutation, **for any `K` circuits run through
-   `PassManager([TketPass(...)])` in one process, at most one warning block is emitted at that line
-   number regardless of `K`** (verified in a clean subprocess: `5/5` label-non-equivalent circuits,
-   exit code 0, **1** `UserWarning` block in stderr). Under `simplefilter("always")`, warning
-   emission still cannot distinguish Mode A (`imp = id`, register reorder only, `0` warnings, yet
-   `O_pos` fails and downstream position-based routing changes) from sound circuits.
-
-**Proof of 1–4.** Items 1–3 are constructive: exhibit the stated small circuits and verify by
-exact unitary matrices (computer-verified in `tests/test_wire_contract.py` and E142 verifier
-`negative_controls` section); trace/Cauchy–Schwarz (`PC-1`) gives soundness of each full-unitary
-trace criterion **once the correct port bijection is fixed**, and impossibility claims follow
-because the two circuits exhibited have overlap `< 1 - ε` under the wrong port bijection. Item 4
-is Python's documented `warnings` filtering algorithm (`_showwarnmsg_impl` / `__warningregistry__`
-keyed by text/category/module/lineno under action `"default"`): with fixed `text`, after the first
-emission `registry[key] = 1` suppresses all subsequent emissions at that line. ∎
+- `PushdownContract` 当前返回外部 Python 索引/映射结构，并未内嵌重写 Qiskit `TranspileLayout` 对象；跨 `mid-circuit` 测量/前馈场景必须显式物化 SWAP 或同步处理经典比特映射，不能套用 `WC-2` 的零门结论。
+- `allow_swaps=False` 并非"免费的隐式排列安全补丁"：在 1D line 拓扑等受限连线上禁用隐式交换会丢掉 `FullPeepholeOptimise` 借隐式排列获得的 2q 优化收益（稀疏分布、电路间差异大），而布局推入至少在对齐契约内不损失这部分逻辑优化。

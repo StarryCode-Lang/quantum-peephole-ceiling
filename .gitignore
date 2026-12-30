@@ -62,5 +62,11 @@ Thumbs.db
 nul
 *.swp
 
+# Native build outputs (rebuild via native/build.py)
+/native/bin/
+/native/target/
+**/native/bin/
+*.pyd
+
 # Node (unused by core project)
 node_modules/

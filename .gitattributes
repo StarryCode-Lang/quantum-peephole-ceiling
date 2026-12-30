@@ -1,6 +1,5 @@
-# Pinned evidence under data/ is checked by SHA-256 (`qreach verify`).
-# Disable Git EOL conversion so checkout bytes always match manifest digests.
-data/** -text
-
-# Manifest and code JSON are canonical LF.
-release/*.json text eol=lf
+# Normalize text files to LF on checkout; treat binary assets as binary.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.jpg binary

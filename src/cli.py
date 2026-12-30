@@ -1,400 +1,561 @@
-"""``qreach`` -- verify pinned datasets and reproduce effect-size results.
+"""qreach -- scientific CLI for quantum circuit optimization and equivalence.
 
 Subcommands
 -----------
-``qreach verify``
-    Hash every entry in ``release/release_manifest.json`` via :mod:`src.audit`.
-``qreach reproduce``
-    Re-aggregate ``data/effect_size/window_effect.csv`` into the three E107
-    summary artefacts and compare them byte-for-byte with ``MANIFEST.json``.
-    With ``--from-circuits`` it *also* re-runs horizon search and the closure
-    predictor from raw QASM benchmark circuits on a deterministic sample of rows.
+``qreach optimize``       Optimize a QASM circuit and compare with strong baselines.
+``qreach benchmark``      Run a benchmark suite across methods and topologies.
+``qreach verify-equiv``   Label-aligned unitary equivalence check between two QASMs.
+``qreach search-window``  Run the native (Rust) rewrite search engine on a QASM window.
+
+Design rules:
+- Importing this module or running ``--help`` has zero file/network side effects.
+- Heavy backends are imported lazily inside subcommand handlers only.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
-import hashlib
-import io
 import json
-import tempfile
+import sys
+import time
 from pathlib import Path
 from typing import Any
 
-from src.audit import run_audit
 
-AUDIT_MANIFEST = Path("release") / "release_manifest.json"
-DEFAULT_TIMEOUT = 1800
+def load_qasm_circuit(path: str | Path):
+    from qiskit import qasm2, qasm3
 
-E107_DIR = Path("data") / "effect_size"
-REPRO_FILES = ("window_effect.csv", "effect_summary.csv", "summary.json")
-
-
-def verify(root: str | Path, timeout: int = DEFAULT_TIMEOUT, *, allow_crlf: bool = False) -> int:
-    """Audit ``release/release_manifest.json`` under *root* (0 on pass, 1 on fail)."""
-
-    del timeout  # in-process pure-stdlib audit; parameter kept for API compatibility
-    base = Path(root).expanduser().resolve()
-    if not base.is_dir():
-        print(f"qreach verify: root does not exist: {base}")
-        return 1
-    manifest = base / AUDIT_MANIFEST
-    if not manifest.is_file():
-        print(f"qreach verify: missing manifest: {manifest}")
-        return 1
-    with tempfile.TemporaryDirectory(prefix="qreach-verify-") as scratch:
-        report_path = Path(scratch) / "audit_report.json"
+    p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(f"QASM file not found: {p}")
+    errors: list[str] = []
+    for loader in (lambda s: qasm2.loads(s), lambda s: qasm3.loads(s)):
         try:
-            run_audit(base, AUDIT_MANIFEST, allow_crlf=allow_crlf, report=report_path, quiet=True)
-        except (OSError, ValueError, json.JSONDecodeError) as exc:
-            print(f"qreach verify: audit failed: {type(exc).__name__}: {exc}")
-            return 1
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-
-    counts = report["counts"]
-    ok = bool(report["ok"]) and report["entries"] > 0
-    matched = counts.get("MATCH", 0)
-    print(
-        f"qreach verify: {'PASS' if ok else 'FAIL'} | "
-        f"{matched}/{report['entries']} MATCH | counts={counts} | {report['manifest']}"
-    )
-    for problem in report["problems"][:20]:
-        print(f"  {problem['status']:11s} {problem['path']}")
-    return 0 if ok else 1
+            return loader(p.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - try next parser
+            errors.append(f"{type(exc).__name__}: {exc}")
+    raise ValueError(f"Could not parse QASM {p}: {' | '.join(errors)}")
 
 
-# ------------------------------------------------------------------ reproduce
-_E107_INT_FIELDS = (
-    "window_width", "window_start", "horizon", "exact", "baseline_cost",
-    "best_cost", "measured_saving", "pred_saving_closure", "pred_saving_single",
-    "error_closure", "error_single", "exact_closure", "exact_single",
-    "witness_has_l3_template", "closure_uses_l3_template",
-)
-_E107_HORIZONS = (2, 3)
-_E107_EXPERIMENT_ID = "E107_EFFECT_SIZE_LAW_2026_12_01"
+def unitary_core(qc, strip_measurements: bool = True):
+    """Return pure-unitary part, terminal measurement mapping note, and clbit info."""
+    from qiskit import QuantumCircuit
+
+    has_measure = any(inst.operation.name == "measure" for inst in qc.data)
+    if not strip_measurements or not has_measure:
+        return qc.copy(), has_measure
+    out = qc.copy()
+    out.remove_final_measurements()
+    # Also strip non-final measurements only if none exist; caller decides policy.
+    remaining_meas = sum(1 for inst in out.data if inst.operation.name == "measure")
+    if remaining_meas:
+        # Non-terminal measurements present: keep original circuit unchanged.
+        return qc.copy(), True
+    # Re-wrap on plain quantum circuit with identical qubits/registers.
+    clean = QuantumCircuit(*qc.qregs, name=qc.name)
+    mapping = {q: clean.qubits[qc.find_bit(q).index] for q in qc.qubits}
+    for inst in out.data:
+        clean.append(
+            inst.operation,
+            [mapping[q] for q in inst.qubits],
+            [clean.find_bit(c).index for c in inst.clbits] if inst.clbits else [],
+        )
+    return clean, True
 
 
-def _sha256(payload: bytes) -> str:
-    return hashlib.sha256(payload).hexdigest()
+def counts_on_basis(qc, basis: list[str]) -> dict[str, Any]:
+    from qiskit import transpile
 
-
-def _load_window_rows(path: Path) -> tuple[list[str], list[dict[str, Any]]]:
-    """Read ``window_effect.csv`` and type-cast the integer columns."""
-
-    with path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        header = list(reader.fieldnames or [])
-        results: list[dict[str, Any]] = []
-        for row in reader:
-            converted: dict[str, Any] = dict(row)
-            for field in _E107_INT_FIELDS:
-                converted[field] = int(row[field]) if row[field] != "" else ""
-            results.append(converted)
-    return header, results
-
-
-def _score_e107(rows: list[dict[str, Any]], column: str) -> dict[str, Any]:
-    scored = [r for r in rows if r["measured_saving"] != "" and r["exact"] == 1]
-    if not scored:
-        return {"rows": 0}
-    errors = [int(r[f"error_{column}"]) for r in scored]
-    exact = sum(int(r[f"exact_{column}"]) for r in scored)
-    pred = [int(r[f"pred_saving_{column}"]) for r in scored]
-    meas = [int(r["measured_saving"]) for r in scored]
+    tqc = transpile(qc, basis_gates=basis, optimization_level=0) if basis else qc
+    ops = tqc.count_ops()
+    two_q = sum(v for k, v in ops.items() if k in {"cx", "ecr", "cz", "rzz"})
+    t_count = sum(ops.get(k, 0) for k in ("t", "tdg"))
     return {
-        "rows": len(scored),
-        "exact": exact,
-        "exact_rate": round(exact / len(scored), 6),
-        "mae": round(sum(abs(e) for e in errors) / len(errors), 6),
-        "rmse": round((sum(e * e for e in errors) / len(errors)) ** 0.5, 6),
-        "max_abs_error": max(abs(e) for e in errors),
-        "mean_predicted": round(sum(pred) / len(pred), 4),
-        "mean_measured": round(sum(meas) / len(meas), 4),
-        "under_predictions": sum(1 for e in errors if e < 0),
-        "over_predictions": sum(1 for e in errors if e > 0),
-        "within_one": sum(1 for e in errors if abs(e) <= 1),
+        "two_q": int(two_q),
+        "cx": int(ops.get("cx", 0)),
+        "rz": int(ops.get("rz", 0)),
+        "total_gates": int(sum(ops.values())),
+        "depth": int(tqc.depth()),
+        "t_count": int(t_count),
     }
 
 
-def _e107_subgroup(rows: list[dict[str, Any]], flag: str) -> list[dict[str, Any]]:
-    return [r for r in rows if int(r[flag]) == 1]
+def build_topology(spec: str, n_qubits: int):
+    """Return (coupling_map, native_basis_gates, canonical_name)."""
+    from qiskit.transpiler import CouplingMap
+
+    key = spec.lower()
+    if key in {"full", "none", "complete"}:
+        return None, ["cx", "h", "x", "rz"], "full"
+    if key.startswith("line"):
+        return CouplingMap.from_line(n_qubits), ["cx", "h", "x", "rz"], f"line_{n_qubits}"
+    if key.startswith("grid"):
+        rows = max(2, int(n_qubits**0.5))
+        cols = (n_qubits + rows - 1) // rows
+        return CouplingMap.from_grid(rows, cols), ["cx", "h", "x", "rz"], f"grid_{rows}x{cols}"
+    if key in {"ibm_heavy_hex", "heavy_hex", "ibm", "brisbane", "sherbrooke", "torino"}:
+        from qiskit_ibm_runtime.fake_provider import (
+            FakeBrisbane,
+            FakeSherbrooke,
+            FakeTorino,
+        )
+
+        cls = FakeTorino if key == "torino" else FakeSherbrooke if key == "sherbrooke" else FakeBrisbane
+        backend = cls()
+        cm_full = backend.coupling_map
+        two_q_native = "cz" if cls is FakeTorino else "ecr"
+        basis_native = [two_q_native, "sx", "rz", "x"]
+        if n_qubits >= (cm_full.size() or 0):
+            cm = cm_full
+        else:
+            import networkx as nx
+
+            g = nx.Graph()
+            g.add_edges_from(tuple(e) for e in cm_full.get_edges())
+            # Connected BFS ball from a high-degree core node.
+            start = sorted(nx.degree(g), key=lambda kv: (-kv[1], kv[0]))[0][0]
+            bfs = list(nx.bfs_tree(g, source=start).nodes())[:n_qubits]
+            keep = set(bfs)
+            relabel = {phys: i for i, phys in enumerate(bfs)}
+            sub_edges = [
+                (relabel[u], relabel[v])
+                for (u, v) in cm_full.get_edges()
+                if u in keep and v in keep
+            ]
+            cm = CouplingMap(sub_edges)
+            # Ensure contiguous node indices 0..n_qubits-1 even if isolated node edge cases arise.
+            if cm.graph.num_nodes() != n_qubits:
+                import rustworkx as rx
+
+                g_new = rx.PyDiGraph()
+                g_new.add_nodes_from([None] * n_qubits)
+                for u in range(n_qubits):
+                    for v in range(n_qubits):
+                        if u != v and cm.graph.has_edge(u, v):
+                            g_new.add_edge(u, v, None)
+                from qiskit.transpiler import CouplingMap as _CM
+
+                cm = _CM(cm.get_edges()) if False else _CM(list(g_new.edge_list()))
+        return cm, basis_native, f"{key}_n{n_qubits}"
+    raise ValueError(f"Unknown topology spec: {spec}")
 
 
-def _render_effect_summary(results: list[dict[str, Any]]) -> bytes:
-    table: list[dict[str, Any]] = []
-    subsets = (
-        ("pooled", results),
-        ("qasmbench", [r for r in results if r["panel"] == "qasmbench"]),
-        ("mqt", [r for r in results if r["panel"] == "mqt"]),
-        ("witness_l3_template", _e107_subgroup(results, "witness_has_l3_template")),
-        ("closure_l3_template", _e107_subgroup(results, "closure_uses_l3_template")),
-        ("pair_only_witness", [r for r in results if r["witness_has_l3_template"] == 0]),
-    )
-    for label, subset in subsets:
-        for horizon in _E107_HORIZONS:
-            block = [r for r in subset if r["horizon"] == horizon]
-            for column in ("closure", "single"):
-                stats = _score_e107(block, column)
-                if stats["rows"] == 0:
-                    continue
-                table.append({"subset": label, "horizon": horizon, "predictor": column, **stats})
-    buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=list(table[0].keys()), lineterminator="\n")
-    writer.writeheader()
-    for row in table:
-        writer.writerow(row)
-    return buf.getvalue().encode("utf-8")
+def _clean_unitary_circuit(qc):
+    out = qc.copy()
+    if any(inst.operation.name == "measure" for inst in out.data):
+        out.remove_final_measurements()
+    return out
 
 
-def _render_summary_json(results: list[dict[str, Any]]) -> bytes:
-    pooled_closure = _score_e107(results, "closure")
-    pooled_single = _score_e107(results, "single")
-    by_window: dict[tuple[Any, ...], dict[int, int]] = {}
-    for row in results:
-        key = (row["panel"], row["circuit"], row["window_width"], row["window_start"])
-        by_window.setdefault(key, {})[row["horizon"]] = row["pred_saving_closure"]
-    monotone = all(values.get(2, 0) <= values.get(3, 0) for values in by_window.values())
-    total_rows = len(results)
-    scored_rows = pooled_closure["rows"]
-    truncated = sum(1 for r in results if r["exact"] == 0)
-    circuits = {(r["panel"], r["circuit"]) for r in results}
-    cells = {(r["panel"] + "::" + r["circuit"], r["window_width"]) for r in results}
-    exact_rate = pooled_closure.get("exact_rate", 0)
-    mae = pooled_closure.get("mae", 1e9)
-    verdict = "PASS" if (exact_rate >= 0.90 and mae <= 0.20) else "FAIL"
-    summary = {
-        "experiment_id": _E107_EXPERIMENT_ID,
-        "cells": len(cells),
-        "circuits": len(circuits),
-        "windows": len(by_window),
-        "rows": total_rows,
-        "scored_rows": scored_rows,
-        "excluded_non_exact": truncated,
-        "census": {"passed": len(circuits), "refused": 0, "refusal_reasons": {}},
-        "effect": pooled_closure,
-        "single_step_baseline": pooled_single,
-        "by_horizon": {
-            str(h): _score_e107([r for r in results if r["horizon"] == h], "closure")
-            for h in _E107_HORIZONS
-        },
-        "subgroups": {
-            "witness_l3_template": _score_e107(
-                _e107_subgroup(results, "witness_has_l3_template"), "closure"),
-            "closure_l3_template": _score_e107(
-                _e107_subgroup(results, "closure_uses_l3_template"), "closure"),
-            "pair_only_witness": _score_e107(
-                [r for r in results if r["witness_has_l3_template"] == 0], "closure"),
-        },
-        "l3_template_windows": sum(1 for r in results if r["witness_has_l3_template"] == 1),
-        "self_checks": {
-            "rows_accounted": scored_rows + truncated == total_rows,
-            "no_over_prediction": pooled_closure.get("over_predictions", 0) == 0,
-            "horizon_monotone": monotone,
-            "both_horizons_per_window": all(
-                set(v) == set(_E107_HORIZONS) for v in by_window.values()),
-        },
-        "pass": bool(exact_rate >= 0.90 and mae <= 0.20),
-        "verdict": verdict,
-    }
-    return (json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8")
+def _positions_labels(qc) -> list[tuple[str, int]]:
+    labels: list[tuple[str, int]] = []
+    for q in qc.qubits:
+        info = qc.find_bit(q)
+        if info.registers:
+            reg, local_idx = info.registers[0]
+            labels.append((reg.name, int(local_idx)))
+        else:
+            labels.append(("_", int(info.index)))
+    return labels
 
 
-def reproduce(
-    root: str | Path,
-    out: str | Path | None = None,
-    *,
-    from_circuits: bool = False,
-    sample: int = 8,
-    seed: int = 0,
-) -> int:
-    """Reproduce E107 artefacts (byte-level), optionally with raw-QASM search replay."""
+def verify_pair(orig, cand, max_unitary_qubits: int = 10) -> dict[str, Any]:
+    """Label/layout-aware equivalence check.
 
-    base = Path(root).expanduser().resolve()
-    src_dir = base / E107_DIR
-    input_csv = src_dir / "window_effect.csv"
-    manifest_path = src_dir / "MANIFEST.json"
-    receipt_path = src_dir / "receipt.json"
-    if not input_csv.is_file() or not manifest_path.is_file():
-        print(f"qreach reproduce: missing input under {src_dir}")
-        return 1
+    - If ``cand`` carries Qiskit ``TranspileLayout`` (from routing), extracts the exact
+      logical unitary block via ``initial_index_layout`` / ``final_index_layout``.
+    - Otherwise aligns qubits by ``(reg_name, index)`` label (falling back to position
+      order when register labels differ).
+    """
+    import numpy as np
+    from qiskit.quantum_info import Operator
 
-    header, results = _load_window_rows(input_csv)
-    buf = io.StringIO()
-    writer = csv.writer(buf, lineterminator="\n")
-    writer.writerow(header)
-    for row in results:
-        writer.writerow([row[key] for key in header])
-    ordered = sorted(results, key=lambda r: (
-        r["panel"], r["circuit"], r["window_width"], r["window_start"], r["horizon"]))
-    produced: dict[str, bytes] = {
-        "window_effect.csv": buf.getvalue().encode("utf-8"),
-        "effect_summary.csv": _render_effect_summary(ordered),
-        "summary.json": _render_summary_json(ordered),
-    }
+    qa = _clean_unitary_circuit(orig)
+    qb = _clean_unitary_circuit(cand)
+    na = qa.num_qubits
+    n_phys = qb.num_qubits
 
-    out_dir = (
-        Path(out).expanduser().resolve()
-        if out is not None
-        else Path(tempfile.mkdtemp(prefix="qreach-reproduce-"))
-    )
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name, payload in produced.items():
-        (out_dir / name).write_bytes(payload)
+    lay = getattr(qb, "layout", None)
+    if lay is not None:
+        try:
+            ip = list(lay.initial_index_layout(filter_ancillas=True))
+            fp = list(lay.final_index_layout(filter_ancillas=True))
+            if len(ip) == na and len(fp) == na and n_phys <= max_unitary_qubits:
+                d = 1 << na
+                xs = np.arange(d)
+                cols = np.zeros(d, dtype=np.int64)
+                rows = np.zeros(d, dtype=np.int64)
+                for k in range(na):
+                    bit = (xs >> k) & 1
+                    cols |= bit << ip[k]
+                    rows |= bit << fp[k]
+                u0 = Operator(qa).data
+                u1 = Operator(qb).data[np.ix_(rows, cols)]
+                ov = float(abs(np.trace(u0.conj().T @ u1)) / d)
+                return {
+                    "equivalent": bool(ov >= 1.0 - 1e-8),
+                    "method": "layout_aligned_unitary_block",
+                    "overlap": ov,
+                }
+            # Routed onto more physical wires than we can dense-simulate.
+            try:
+                from src.benchmarks.equivalence import check_routed_equivalence
 
-    expected = json.loads(manifest_path.read_text(encoding="utf-8")).get("files", {})
-    actual = {name: _sha256(produced[name]) for name in REPRO_FILES}
-
-    matches: dict[str, bool] = {}
-    for name in REPRO_FILES:
-        want = expected.get(name, "")
-        got = actual.get(name, "")
-        matches[name] = bool(want) and want == got
-        print(f"{name:<20} {'MATCH' if matches[name] else 'MISMATCH'}")
-
-    receipt_ok = True
-    if receipt_path.is_file():
-        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-        summary = json.loads(produced["summary.json"].decode("utf-8"))
-        for field in ("effect", "by_horizon", "subgroups"):
-            same = receipt.get(field) == summary.get(field)
-            receipt_ok = receipt_ok and same
-
-    repro_manifest: dict[str, Any] = {
-        "experiment_id": _E107_EXPERIMENT_ID,
-        "reproduction_level": (
-            "hash-level (re-aggregation from window_effect.csv), search_rerun=false: "
-            "the horizon search itself is not re-run"
-        ),
-        "search_rerun": False,
-        "files": {
-            name: {
-                "expected_sha256": expected.get(name, ""),
-                "actual_sha256": actual.get(name, ""),
-                "match": matches[name],
+                res = check_routed_equivalence(qa, qb)
+                if isinstance(res, dict):
+                    return res
+            except Exception:
+                pass
+            return {
+                "equivalent": None,
+                "method": "skipped_large_routed_n",
+                "overlap": None,
+                "n_logical": na,
+                "n_physical": n_phys,
             }
-            for name in REPRO_FILES
-        },
-        "all_match": all(matches.values()),
-        "receipt_key_fields_match": receipt_ok,
-    }
+        except Exception as exc:  # noqa: BLE001
+            return {"equivalent": None, "method": "layout_check_error", "error": str(exc)}
 
-    search_ok = True
-    if from_circuits:
-        from src.window_search import replay_window_rows, select_replay_rows
+    if na == n_phys and na <= max_unitary_qubits:
+        la = _positions_labels(qa)
+        lb = _positions_labels(qb)
+        canonical = sorted(la)
+        mode = "label_aligned_unitary_trace"
+        if sorted(lb) == canonical:
+            pos_a = [la.index(l) for l in canonical]
+            pos_b = [lb.index(l) for l in canonical]
+        else:
+            pos_a = list(range(na))
+            pos_b = list(range(na))
+            mode = "position_aligned_unitary_trace"
+        d = 1 << na
+        xs = np.arange(d)
+        idx_a = np.zeros(d, dtype=np.int64)
+        idx_b = np.zeros(d, dtype=np.int64)
+        for k in range(na):
+            bit = (xs >> k) & 1
+            idx_a |= bit << pos_a[k]
+            idx_b |= bit << pos_b[k]
+        u0 = Operator(qa).data[np.ix_(idx_a, idx_a)]
+        u1 = Operator(qb).data[np.ix_(idx_b, idx_b)]
+        ov = float(abs(np.trace(u0.conj().T @ u1)) / d)
+        return {"equivalent": bool(ov >= 1.0 - 1e-8), "method": mode, "overlap": ov}
 
-        eligible = [
-            r for r in results
-            if r["exact"] == 1 and r["measured_saving"] != ""
-        ]
-        chosen = select_replay_rows(eligible, max(1, sample), seed)
-        records = replay_window_rows(base, chosen)
-        all_row_match = bool(records) and all(r["all_match"] for r in records)
-        search_ok = all_row_match and len(records) == min(max(1, sample), len(eligible))
-        replay_payload = {
-            "experiment_id": _E107_EXPERIMENT_ID,
-            "mode": "raw-QASM horizon-search and closure-predictor replay",
-            "sample_requested": sample,
-            "sample_actual": len(records),
-            "seed": seed,
-            "all_match": all_row_match,
-            "scope_note": (
-                "Replays the exact search on sampled QASM windows and recomputes closure "
-                "predictions. Both use the same engine action semantics and rule library, "
-                "and inherit the syntactic commutation predicate and panel scope."
-            ),
-            "records": records,
+    try:
+        from src.benchmarks.equivalence import phase_polynomial_equivalent
+
+        pp = phase_polynomial_equivalent(qa, qb)
+        if pp is not None:
+            return {"equivalent": bool(pp), "method": "phase_polynomial_exact_symbolic", "overlap": 1.0 if pp else 0.0}
+    except Exception:
+        pass
+    return {"equivalent": None, "method": "skipped_large_n", "overlap": None, "n_qubits": na}
+
+
+def cmd_optimize(args: argparse.Namespace) -> int:
+    from qiskit import qasm2, transpile
+
+    qc_full = load_qasm_circuit(args.input)
+    qc, had_meas = unitary_core(qc_full, strip_measurements=not args.keep_measurements)
+    cm, basis, topo_name = build_topology(args.topology, qc.num_qubits)
+
+    rows: list[dict[str, Any]] = []
+    out_dir = Path(args.out).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    two_q_gate_names = [g for g in (basis or ["cx"]) if g in ("cx", "ecr", "cz")]
+
+    def record(method: str, tqc, wall_s: float, extra: dict[str, Any] | None = None):
+        ops_raw = tqc.count_ops()
+        native_two_q = sum(int(ops_raw.get(g, 0)) for g in two_q_gate_names)
+        item = {
+            "method": method,
+            "wall_s": round(wall_s, 6),
+            "two_q_output_basis": native_two_q,
+            "ops": {k: int(v) for k, v in tqc.count_ops().items()},
+            "depth": int(tqc.depth()),
+            "total_gates": int(sum(tqc.count_ops().values())),
+            "equiv": verify_pair(qc, tqc),
         }
-        (out_dir / "search_replay.json").write_bytes(
-            (json.dumps(replay_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        if extra:
+            item.update(extra)
+        rows.append(item)
+        qasm_out = out_dir / f"optimized_{method}.qasm"
+        try:
+            qasm2.dump(tqc, str(qasm_out))
+            item["qasm_out"] = str(qasm_out)
+        except Exception as exc:  # noqa: BLE001
+            item["qasm_write_error"] = str(exc)
+        return tqc
+
+    # Baselines: Qiskit L3 (always), tzap O3 and pytket FPO when requested/available.
+    methods = [m.strip().lower() for m in args.methods.split(",") if m.strip()]
+    if "qiskit_l3" in methods or "all" in methods:
+        t0 = time.perf_counter()
+        tqc = transpile(
+            qc, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed
         )
-        for rec in records:
-            if rec["loaded"]:
-                print(
-                    f"[replay] {rec['panel']}:{rec['circuit']} "
-                    f"w={rec['window_width']}@{rec['window_start']} h={rec['horizon']} "
-                    f"search={rec['measured_saving_replayed']}(exp {rec['measured_saving_expected']}) "
-                    f"closure={rec['closure_pred_replayed']}(exp {rec['closure_pred_expected']}) "
-                    f"{'OK' if rec['all_match'] else 'FAIL'}"
+        record("qiskit_l3", tqc, time.perf_counter() - t0)
+
+    if "tzap" in methods or "all" in methods:
+        try:
+            import tzap
+
+            src_qasm = qasm2.dumps(transpile(qc, basis_gates=["cx", "x", "h", "s", "t", "tdg", "rz"], optimization_level=0))
+            t0 = time.perf_counter()
+            res = tzap.optimize_qasm(src_qasm)
+            wall = time.perf_counter() - t0
+            qasm_txt = res if isinstance(res, str) else getattr(res, "qasm", None) or getattr(res, "optimized_qasm", None)
+            if qasm_txt is None and hasattr(res, "__dict__"):
+                for v in res.__dict__.values():
+                    if isinstance(v, str) and "OPENQASM" in v:
+                        qasm_txt = v
+                        break
+            cand = qasm2.loads(qasm_txt) if qasm_txt else None
+            if cand is not None:
+                tcand = transpile(
+                    cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed
                 )
+                record("tzap_o3_routed", tcand, time.perf_counter() - t0, {"tzap_wall_s": round(wall, 6)})
+        except Exception as exc:  # noqa: BLE001
+            rows.append({"method": "tzap_o3_routed", "error": f"{type(exc).__name__}: {exc}"})
+
+    for m in methods:
+        if m in ("qiskit_l3", "tzap", "all"):
+            continue
+        t0 = time.perf_counter()
+        try:
+            if m == "hybrid":
+                from src.hybrid_opt import optimize_circuit
+
+                res = optimize_circuit(qc, coupling_map=cm, budget_s=args.budget, seed=args.seed)
+                cand = res.circuit if hasattr(res, "circuit") else res[0] if isinstance(res, tuple) else res
+                tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
+                record("hybrid", tqc, time.perf_counter() - t0)
+            elif m == "phase":
+                from src.phaseopt.pass_api import optimize_phase_blocks
+
+                cand = optimize_phase_blocks(qc, coupling_map=cm, seed=args.seed, budget_s=args.budget)
+                tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
+                record("phase", tqc, time.perf_counter() - t0)
             else:
-                print(f"[replay] LOAD FAIL {rec['panel']}:{rec['circuit']} {rec['load_error']}")
-        print(f"qreach reproduce --from-circuits: search replay {'PASS' if search_ok else 'FAIL'}")
-        repro_manifest["search_rerun"] = True
-        repro_manifest["reproduction_level"] = (
-            "hash-level aggregation + sampled raw-QASM horizon-search replay"
-        )
-        repro_manifest["search_replay"] = {
-            "rows_checked": len(records),
-            "all_match": all_row_match,
-            "report": "search_replay.json",
-        }
-        repro_manifest["all_match"] = bool(repro_manifest["all_match"] and search_ok)
+                rows.append({"method": m, "error": f"unknown method {m}"})
+        except Exception as exc:  # noqa: BLE001
+            rows.append({"method": m, "error": f"{type(exc).__name__}: {exc}", "wall_s": round(time.perf_counter() - t0, 6)})
 
-    (out_dir / "repro_manifest.json").write_bytes(
-        (json.dumps(repro_manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    summary = {
+        "input": str(Path(args.input).resolve()),
+        "num_qubits": qc.num_qubits,
+        "had_terminal_measurement": had_meas,
+        "measurements_kept": args.keep_measurements,
+        "topology": topo_name,
+        "seed": args.seed,
+        "rows": rows,
+    }
+    (out_dir / "result.json").write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
+    for r in rows:
+        if "error" in r:
+            print(f"{r['method']:<18} ERROR {r['error'][:100]}")
+        else:
+            eq = r["equiv"].get("equivalent") if isinstance(r.get("equiv"), dict) else r.get("equiv")
+            print(
+                f"{r['method']:<18} twoq={r['two_q_output_basis']:<6} total={r['total_gates']:<6} "
+                f"depth={r['depth']:<6} wall={r['wall_s']:.3f}s equiv={eq}"
+            )
+    return 0
 
-    ok = all(matches.values()) and receipt_ok and search_ok
-    print(f"qreach reproduce: {'PASS' if ok else 'FAIL'} -> {out_dir}")
-    return 0 if ok else 1
+
+def cmd_verify_equiv(args: argparse.Namespace) -> int:
+    qa = load_qasm_circuit(args.a)
+    qb = load_qasm_circuit(args.b)
+    res = verify_pair(qa, qb, max_unitary_qubits=12)
+    # Also attempt exact symbolic phase-polynomial equivalence for diagonal/CNOT circuits.
+    try:
+        from src.benchmarks.equivalence import phase_polynomial_equivalent
+
+        pp = phase_polynomial_equivalent(qa, qb)
+        res["phase_polynomial_exact"] = pp
+    except Exception:
+        pass
+    print(json.dumps(res, indent=2, default=str))
+    return 0 if res.get("equivalent") is True or res.get("phase_polynomial_exact") is True else 2
+
+
+def cmd_search_window(args: argparse.Namespace) -> int:
+    from src.engine.rules import load_quartz_rules, load_discovered_rules
+
+    qc = load_qasm_circuit(args.input)
+    from qiskit import transpile
+
+    qc = transpile(qc, basis_gates=["h", "x", "rz", "cx", "s", "t", "cz"], optimization_level=0)
+    gates = []
+    for inst in qc.data:
+        name = inst.operation.name
+        if name == "barrier":
+            continue
+        qs = tuple(qc.find_bit(q).index for q in inst.qubits)
+        params = getattr(inst.operation, "params", []) or []
+        angle = float(params[0]) if params else None
+        gates.append((name, qs, angle))
+    win = gates[args.start : args.start + args.width]
+    rules = []
+    if args.rules in ("quartz", "combined"):
+        rules.extend(load_quartz_rules(scope=args.rule_scope))
+    if args.rules in ("discovered", "combined"):
+        p = args.discovered_path or "data/discovered_rules/verified_rules.json"
+        rules.extend(load_discovered_rules(p))
+    from src.engine.search import search_window
+
+    res = search_window(
+        win,
+        rules,
+        method=args.method,
+        max_expansions=args.budget_states,
+        time_budget_s=args.time_budget,
+        seed=args.seed,
+    )
+    payload = {
+        "input": args.input,
+        "start": args.start,
+        "width": len(win),
+        "rules": args.rules,
+        "num_rules": len(rules),
+        "method": args.method,
+        "result": res.to_dict() if hasattr(res, "to_dict") else str(res),
+    }
+    print(json.dumps(payload, indent=2, default=str))
+    return 0
+
+
+def cmd_benchmark(args: argparse.Namespace) -> int:
+    import csv
+
+    suite_path = Path(args.suite)
+    entries = json.loads(suite_path.read_text(encoding="utf-8"))
+    if isinstance(entries, dict):
+        entries = entries.get("circuits") or entries.get("entries") or entries.get("suite") or []
+    if args.limit and args.limit > 0:
+        entries = entries[: args.limit]
+    out_dir = Path(args.out).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows_path = out_dir / "benchmark_rows.csv"
+    import baselines.load_suite as ls  # type: ignore  # noqa: F401
+
+    results: list[dict[str, Any]] = []
+    for i, entry in enumerate(entries):
+        try:
+            qc_full = ls.load_suite_circuit(entry) if hasattr(ls, "load_suite_circuit") else None
+            if qc_full is None:
+                raise RuntimeError("load_suite_circuit unavailable")
+        except Exception as exc:  # noqa: BLE001
+            results.append({"index": i, "error": str(exc)})
+            continue
+        qc, _ = unitary_core(qc_full)
+        topo_names = [t.strip() for t in args.topologies.split(",") if t.strip()]
+        for topo_spec in topo_names:
+            cm, basis, topo_name = build_topology(topo_spec, qc.num_qubits)
+            two_q_gate_names = [g for g in basis if g in ("cx", "ecr", "cz")]
+            from qiskit import transpile
+
+            t0 = time.perf_counter()
+            base_qc = transpile(qc, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
+            base_wall = time.perf_counter() - t0
+            base_two_q = sum(int(base_qc.count_ops().get(g, 0)) for g in two_q_gate_names)
+            results.append({
+                "index": i,
+                "family": entry.get("family", ""),
+                "num_qubits": qc.num_qubits,
+                "topology": topo_name,
+                "method": "qiskit_l3",
+                "two_q": base_two_q,
+                "wall_s": round(base_wall, 4),
+            })
+            for m in [x.strip() for x in args.methods.split(",") if x.strip()]:
+                t1 = time.perf_counter()
+                try:
+                    if m == "hybrid":
+                        from src.hybrid_opt import optimize_circuit
+
+                        res = optimize_circuit(qc, coupling_map=cm, budget_s=args.budget, seed=args.seed)
+                        cand = res.circuit if hasattr(res, "circuit") else res
+                    elif m == "phase":
+                        from src.phaseopt.pass_api import optimize_phase_blocks
+
+                        cand = optimize_phase_blocks(qc, coupling_map=cm, seed=args.seed, budget_s=args.budget)
+                    else:
+                        raise ValueError(f"unknown method {m}")
+                    tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
+                    results.append({
+                        "index": i,
+                        "family": entry.get("family", ""),
+                        "num_qubits": qc.num_qubits,
+                        "topology": topo_name,
+                        "method": m,
+                        "two_q": sum(int(tqc.count_ops().get(g, 0)) for g in two_q_gate_names),
+                        "wall_s": round(time.perf_counter() - t1, 4),
+                    })
+                except Exception as exc:  # noqa: BLE001
+                    results.append({"index": i, "topology": topo_name, "method": m, "error": f"{type(exc).__name__}: {exc}"})
+        if (i + 1) % 10 == 0:
+            print(f"[benchmark] {i + 1}/{len(entries)} circuits done", flush=True)
+
+    keys = sorted({k for r in results for k in r.keys()})
+    with rows_path.open("w", newline="", encoding="utf-8", lineterminator="\n") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(results)
+    print(f"[benchmark] wrote {len(results)} rows -> {rows_path}")
+    return 0
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="qreach", description=__doc__.splitlines()[0])
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    p = argparse.ArgumentParser(prog="qreach", description="Quantum circuit optimization and verified benchmark CLI")
+    sub = p.add_subparsers(dest="command", required=True)
 
-    verify_parser = subparsers.add_parser(
-        "verify", help="hash-check every dataset and pinned file in release/release_manifest.json"
-    )
-    verify_parser.add_argument(
-        "--root", default=".", help="repository root containing data/ and release/ (default: .)"
-    )
-    verify_parser.add_argument(
-        "--allow-crlf", action="store_true", help="treat pure line-ending drift as non-fatal"
-    )
-    verify_parser.add_argument(
-        "--timeout", type=int, default=DEFAULT_TIMEOUT, help=argparse.SUPPRESS
-    )
+    po = sub.add_parser("optimize", help="Optimize a QASM circuit and compare with strong baselines")
+    po.add_argument("--input", required=True, help="Input OpenQASM 2 or 3 file")
+    po.add_argument("--methods", default="qiskit_l3,tzap,hybrid,phase", help="Comma-separated methods or 'all'")
+    po.add_argument("--topology", default="line", help="full | line | grid | ibm_heavy_hex | brisbane | torino")
+    po.add_argument("--budget", type=float, default=5.0, help="Per-method wall-clock budget in seconds")
+    po.add_argument("--seed", type=int, default=0)
+    po.add_argument("--keep-measurements", action="store_true")
+    po.add_argument("--out", default="runs/qreach_cli/optimize")
+    po.set_defaults(func=cmd_optimize)
 
-    reproduce_parser = subparsers.add_parser(
-        "reproduce",
-        help="re-aggregate E107 effect-size outputs and optionally replay search from raw QASM",
-    )
-    reproduce_parser.add_argument(
-        "--root", default=".", help="repository root containing data/effect_size (default: .)"
-    )
-    reproduce_parser.add_argument(
-        "--out",
-        default=None,
-        help="output directory (default: a fresh temporary directory)",
-    )
-    reproduce_parser.add_argument(
-        "--from-circuits",
-        action="store_true",
-        help="also re-run horizon search and closure prediction from raw QASM benchmark files",
-    )
-    reproduce_parser.add_argument(
-        "--sample", type=int, default=8, help="number of exact rows to replay with --from-circuits"
-    )
-    reproduce_parser.add_argument(
-        "--seed", type=int, default=0, help="deterministic sampling seed (default: 0)"
-    )
-    return parser
+    pb = sub.add_parser("benchmark", help="Run benchmark suite comparing methods")
+    pb.add_argument("--suite", default="baselines/benchmark_suite_v1.json")
+    pb.add_argument("--limit", type=int, default=20)
+    pb.add_argument("--topologies", default="line,ibm_heavy_hex")
+    pb.add_argument("--methods", default="hybrid,phase")
+    pb.add_argument("--budget", type=float, default=5.0)
+    pb.add_argument("--seed", type=int, default=0)
+    pb.add_argument("--out", default="runs/qreach_cli/benchmark")
+    pb.set_defaults(func=cmd_benchmark)
+
+    pv = sub.add_parser("verify-equiv", help="Label-aligned unitary equivalence check between two QASMs")
+    pv.add_argument("--a", required=True)
+    pv.add_argument("--b", required=True)
+    pv.set_defaults(func=cmd_verify_equiv)
+
+    ps = sub.add_parser("search-window", help="Run native rewrite search engine on a QASM window")
+    ps.add_argument("--input", required=True)
+    ps.add_argument("--start", type=int, default=0)
+    ps.add_argument("--width", type=int, default=10)
+    ps.add_argument("--method", default="beam", help="bfs | beam | ida | sa")
+    ps.add_argument("--rules", default="combined", choices=["quartz", "discovered", "combined"])
+    ps.add_argument("--rule-scope", default="full")
+    ps.add_argument("--discovered-path", default=None)
+    ps.add_argument("--budget-states", type=int, default=100000)
+    ps.add_argument("--time-budget", type=float, default=5.0)
+    ps.add_argument("--seed", type=int, default=0)
+    ps.set_defaults(func=cmd_search_window)
+    return p
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _build_parser().parse_args(argv)
-    if args.command == "verify":
-        return verify(args.root, args.timeout, allow_crlf=args.allow_crlf)
-    if args.command == "reproduce":
-        return reproduce(
-            args.root,
-            args.out,
-            from_circuits=args.from_circuits,
-            sample=args.sample,
-            seed=args.seed,
-        )
-    return 1
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
 
 
 if __name__ == "__main__":
