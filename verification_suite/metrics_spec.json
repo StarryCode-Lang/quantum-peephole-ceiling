@@ -1,0 +1,67 @@
+{
+  "spec_name": "Q-research Scientific Capability 10x Specification (pre-registered before post results)",
+  "registered_at": "2026-12-30T11:35:00+08:00",
+  "commit_context": "Wave 1 parallel agents running; metrics definition locked before final post-overhaul numbers are compiled",
+  "anti_gaming_rules": [
+    "All ratios must be computed mechanically by verification_suite/verify_claims.py from raw CSV/JSON artifacts, never hand-entered.",
+    "Higher is better for every sub-ratio r_i (all oriented so improvement gives r_i > 1).",
+    "No sub-ratio may be dropped after seeing results; if a metric cannot be computed, report it as MISSING (fail the >=10x composite claim).",
+    "Engine throughput comparison must use the same machine, single thread for both pre and post (OMP/OPENBLAS/MKL threads = 1), and same rule scope to isolate engine speed; a separate full-capability ratio is also reported.",
+    "Wall-budget window comparisons give pre and post the exact same per-window wall budget on identical windows.",
+    "Win-count ratios use Laplace smoothing (wins + 0.5) on the identical number N of paired instances to avoid division-by-zero inflation.",
+    "Corpus denominator uses 48 (the largest single confirmatory circuit pool in E140-E142, generous to pre-overhaul), not smaller slices like n=19.",
+    "Equivalence-width pre denominator is 10 qubits (the largest full-unitary verification size routinely claimed pre-overhaul; E141 used N=8).",
+    "Circuit optimization comparisons must pass independent label/layout-aligned equivalence checks; non-equivalent outputs never count as wins."
+  ],
+  "composite_formula": "G = geometric_mean(r1, r2, r3, r4, r5, r6)",
+  "pass_criteria": {
+    "composite_target": 10.0,
+    "min_individual_axes_at_least_10x": 4,
+    "hard_theory_gate": "At least one non-trivial new theorem proved rigorously in formal/proofs/ with machine-verified certificates AND surviving an independent adversarial red-team check without fatal counterexample.",
+    "hard_integrity_gate": "Independent red-team spot checks on optimizer and engine claims find no fabrication, label-mismatch false positives, or unfair baseline budgets."
+  },
+  "axes": [
+    {
+      "id": "r1",
+      "name": "Single-core exact BFS state expansion throughput speedup",
+      "numerator": "Post native Rust engine states expanded per second on baseline_windows.json (single thread, same rule scope as pre)",
+      "denominator": "Pre certified_landscape.py states expanded per second measured on the same windows and rule scope (single thread)",
+      "source_files": ["baselines/pre_overhaul/engine_baseline.json", "verification_suite/results/engine_speedup.json"]
+    },
+    {
+      "id": "r2",
+      "name": "Same-wall-budget window optimization gain",
+      "numerator": "Post mean window gate saving at fixed wall budget B=1.0s per window on baseline_windows.json (full post engine + verified discovered rules allowed)",
+      "denominator": "Pre legacy engine mean window gate saving at the same fixed wall budget B=1.0s per window on identical windows (default e44_core_v1 scope)",
+      "source_files": ["baselines/pre_overhaul/engine_baseline.json", "verification_suite/results/window_budget_compare.json"]
+    },
+    {
+      "id": "r3",
+      "name": "Window win-count ratio vs tzap baseline (Laplace smoothed)",
+      "numerator": "(post_wins_vs_tzap + 0.5) on baseline_windows.json",
+      "denominator": "(pre_wins_vs_tzap + 0.5) on the identical baseline_windows.json",
+      "source_files": ["verification_suite/results/window_budget_compare.json"]
+    },
+    {
+      "id": "r4",
+      "name": "Verified active rewrite rule template scale ratio",
+      "numerator": "Number of verified non-duplicate rewrite rule templates usable by the engine (Quartz full + unitary-verified discovered rules)",
+      "denominator": "149 (historical default rule scope e44_core_v1 size); also report ratio against full Quartz 1474",
+      "source_files": ["data/discovered_rules/verified_rules.json", "data/rules/quartz_rule_library.json"]
+    },
+    {
+      "id": "r5",
+      "name": "Exact mathematical equivalence verification qubit width ratio",
+      "numerator": "Largest qubit width N for which our exact mathematical equivalence verifier (phase-polynomial symbolic or equivalent exact method, zero sampling approximation) is demonstrated and negative-control tested",
+      "denominator": "10 (pre-overhaul full unitary verification width)",
+      "source_files": ["verification_suite/results/equivalence_scale.json"]
+    },
+    {
+      "id": "r6",
+      "name": "Independent real-source benchmark circuit count ratio",
+      "numerator": "Number of distinct, loadable real-source benchmark circuits in the curated evaluation corpus (deduplicated by structural/unitary fingerprint)",
+      "denominator": "48 (largest single confirmatory circuit pool in E140-E142; E141 used 19, E140 Part 3 used 20)",
+      "source_files": ["verification_suite/results/corpus_scale.json"]
+    }
+  ]
+}
