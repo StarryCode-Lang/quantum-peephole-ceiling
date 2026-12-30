@@ -242,11 +242,15 @@ def verify_pair(orig, cand, max_unitary_qubits: int = 10) -> dict[str, Any]:
         return {"equivalent": bool(ov >= 1.0 - 1e-8), "method": mode, "overlap": ov}
 
     try:
-        from src.benchmarks.equivalence import phase_polynomial_equivalent
+        from verification_suite.independent_equiv import exact_equivalent
 
-        pp = phase_polynomial_equivalent(qa, qb)
-        if pp is not None:
-            return {"equivalent": bool(pp), "method": "phase_polynomial_exact_symbolic", "overlap": 1.0 if pp else 0.0}
+        r = exact_equivalent(qa, qb)
+        if r.get("supported") and r.get("equivalent") is not None:
+            return {
+                "equivalent": bool(r["equivalent"]),
+                "method": "exact_phase_polynomial_symbolic",
+                "overlap": 1.0 if r["equivalent"] else None,
+            }
     except Exception:
         pass
     return {"equivalent": None, "method": "skipped_large_n", "overlap": None, "n_qubits": na}
@@ -328,10 +332,18 @@ def cmd_optimize(args: argparse.Namespace) -> int:
             if m == "hybrid":
                 from src.hybrid_opt import optimize_circuit
 
-                res = optimize_circuit(qc, coupling_map=cm, budget_s=args.budget, seed=args.seed)
-                cand = res.circuit if hasattr(res, "circuit") else res[0] if isinstance(res, tuple) else res
-                tqc = transpile(cand, coupling_map=cm, basis_gates=basis, optimization_level=3, seed_transpiler=args.seed)
-                record("hybrid", tqc, time.perf_counter() - t0)
+                res = optimize_circuit(qc, cm, budget_s=args.budget, seed=args.seed)
+                tqc = res.circuit
+                item_eq = verify_pair(qc, tqc)
+                if item_eq.get("equivalent") is not True:
+                    try:
+                        from src.hybrid_opt.equiv import verify_routed_equivalence
+
+                        ok, meth, ov = verify_routed_equivalence(qc, res.circuit, res.initial_layout, res.final_layout)
+                        item_eq = {"equivalent": bool(ok), "method": meth, "overlap": ov}
+                    except Exception:
+                        pass
+                record("hybrid", tqc, time.perf_counter() - t0, {"equiv": item_eq, "winning_branch": getattr(res, "winning_branch", "")})
             elif m == "phase":
                 from src.phaseopt.pass_api import optimize_phase_blocks
 
@@ -371,9 +383,9 @@ def cmd_verify_equiv(args: argparse.Namespace) -> int:
     res = verify_pair(qa, qb, max_unitary_qubits=12)
     # Also attempt exact symbolic phase-polynomial equivalence for diagonal/CNOT circuits.
     try:
-        from src.benchmarks.equivalence import phase_polynomial_equivalent
+        from src.benchmarks.equivalence import check_phase_polynomial_equivalence
 
-        pp = phase_polynomial_equivalent(qa, qb)
+        pp = check_phase_polynomial_equivalence(qa, qb, raise_on_unsupported=False)
         res["phase_polynomial_exact"] = pp
     except Exception:
         pass
@@ -400,7 +412,7 @@ def cmd_search_window(args: argparse.Namespace) -> int:
     win = gates[args.start : args.start + args.width]
     rules = []
     if args.rules in ("quartz", "combined"):
-        rules.extend(load_quartz_rules(scope=args.rule_scope))
+        rules.extend(load_quartz_rules(rule_scope=args.rule_scope))
     if args.rules in ("discovered", "combined"):
         p = args.discovered_path or "data/discovered_rules/verified_rules.json"
         rules.extend(load_discovered_rules(p))

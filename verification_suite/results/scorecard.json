@@ -1,0 +1,82 @@
+{
+  "spec": "verification_suite/metrics_spec.json",
+  "ratios": {
+    "r1": null,
+    "r2": null,
+    "r3": null,
+    "r4": 42.02684563758389,
+    "r5": 25.6,
+    "r6": null
+  },
+  "details": {
+    "r1": null,
+    "r2_r3": null,
+    "r4": {
+      "active_usable_rules_in_engine": 6262,
+      "independent_operator_verified_distinct_discovered_rules": 4800,
+      "quartz_rules_in_library": 1474,
+      "quartz_rules_loaded_nonempty_source": 1462,
+      "pre_default_e44_rules": 149,
+      "ratio_vs_full_quartz_library_1474": 4.248303934871099,
+      "audit_file_present": true
+    },
+    "r5": {
+      "operator_crosscheck_constructed_equivalent_pairs": "75/75",
+      "operator_crosscheck_independent_pairs": "75/75",
+      "operator_crosscheck_mutation_negatives": "150/150",
+      "scale_results": [
+        {
+          "n": 16,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        },
+        {
+          "n": 32,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        },
+        {
+          "n": 64,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        },
+        {
+          "n": 100,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        },
+        {
+          "n": 128,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        },
+        {
+          "n": 192,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        },
+        {
+          "n": 256,
+          "all_5_seeds_pos_and_15_neg_passed": true,
+          "benchmarks_module_agreement": true
+        }
+      ],
+      "max_exact_qubit_width": 256,
+      "verified_by_script": true,
+      "exact_method": "Canonical Walsh-Hadamard phase-polynomial + affine GF(2) map with exact Fraction arithmetic (complete invariant, zero sampling)"
+    },
+    "r6": null
+  },
+  "complete": false,
+  "missing_axes": [
+    "r1",
+    "r2",
+    "r3",
+    "r6"
+  ],
+  "composite_geometric_mean": null,
+  "axes_at_least_10x_count": 2,
+  "theory_gate": {},
+  "integrity_gate": {},
+  "composite_10x_pass": false
+}

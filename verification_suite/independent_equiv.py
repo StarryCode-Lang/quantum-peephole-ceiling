@@ -18,6 +18,10 @@ projective equivalence. This is a polynomial-time EXACT proof for any qubit coun
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+
 import math
 from fractions import Fraction
 from typing import Any

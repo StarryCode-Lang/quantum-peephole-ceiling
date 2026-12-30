@@ -127,23 +127,21 @@ def main() -> int:
         # Cross-check with benchmarks module if available.
         bench_agrees = None
         try:
-            from src.benchmarks.equivalence import phase_polynomial_equivalent
+            from src.benchmarks.equivalence import check_phase_polynomial_equivalence
 
-            qa = random_phase_circuit(n, 20 * n, rng)
-            qb = make_equivalent_copy(qa, rng)
-            qb_bad = qb.copy()
-            qb_bad.rz(0.0071 * np.pi, n // 2)
-            v_pos = phase_polynomial_equivalent(qa, qb)
-            v_neg = phase_polynomial_equivalent(qa, qb_bad)
-            if isinstance(v_pos, dict):
-                v_pos = v_pos.get("equivalent")
-            if isinstance(v_neg, dict):
-                v_neg = v_neg.get("equivalent")
-            bench_agrees = bool(v_pos is True and v_neg is False)
-            if bench_agrees is False:
-                ok_all = False
+            for cross_seed in range(5):
+                rr = random.Random(9999 * n + cross_seed)
+                qa = random_phase_circuit(n, 20 * n, rr)
+                qb = make_equivalent_copy(qa, rr)
+                qb_bad = qb.copy()
+                qb_bad.rz(0.0071 * np.pi, n // 2)
+                v_pos = check_phase_polynomial_equivalence(qa, qb)
+                v_neg = check_phase_polynomial_equivalence(qa, qb_bad)
+                if not (v_pos is True and v_neg is False):
+                    ok_all = False
+            bench_agrees = ok_all
         except Exception as exc:  # noqa: BLE001
-            bench_agrees = f"not_available: {type(exc).__name__}"
+            bench_agrees = f"not_available: {type(exc).__name__}: {str(exc)[:120]}"
 
         scale_results.append({
             "n": n,

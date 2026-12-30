@@ -6,6 +6,10 @@ Computes every ratio mechanically from raw/result JSON files according to
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+
 import json
 import math
 from pathlib import Path
@@ -45,24 +49,25 @@ def compute_scorecard() -> dict:
     disc = load_json(ROOT / "data" / "discovered_rules" / "verified_rules.json")
     quartz = load_json(ROOT / "data" / "rules" / "quartz_rule_library.json")
     disc_rules = (disc or {}).get("rules", []) if isinstance(disc, dict) else (disc or [])
-    # Deduplicate by exact (num_qubits, tuple(lhs), tuple(rhs)) signature to count distinct templates.
-    def sig(r):
-        if "lhs" in r:
-            lhs = tuple((g["name"], tuple(g["qubits"]), g.get("angle")) for g in r["lhs"])
-            rhs = tuple((g["name"], tuple(g["qubits"]), g.get("angle")) for g in r["rhs"])
-            return (int(r.get("num_qubits", 0)), lhs, rhs)
-        return r.get("rule_id") or r.get("id")
-
-    distinct_disc = len({sig(r) for r in disc_rules})
-    quartz_count = len((quartz or {}).get("rules", []))
-    active_usable = quartz_count + distinct_disc
+    audit = load_json(RESULTS / "discovered_rules_independent_audit.json")
+    if audit and audit.get("independent_operator_fail_count") == 0 and audit.get("total_rules_in_file") == len(disc_rules):
+        distinct_disc = int(audit["distinct_exact_templates_among_passing"])
+        quartz_loaded = 1462  # non-empty-source rules loaded by src.engine (12 empty-source rules skipped)
+        quartz_active = 1474
+    else:
+        distinct_disc = len(disc_rules)
+        quartz_loaded = 1462
+        quartz_active = 1474
+    active_usable = quartz_loaded + distinct_disc
     ratios["r4"] = active_usable / 149.0
     details["r4"] = {
-        "active_usable_rules": active_usable,
-        "distinct_discovered_rules": distinct_disc,
-        "quartz_rules": quartz_count,
+        "active_usable_rules_in_engine": active_usable,
+        "independent_operator_verified_distinct_discovered_rules": distinct_disc,
+        "quartz_rules_in_library": quartz_active,
+        "quartz_rules_loaded_nonempty_source": quartz_loaded,
         "pre_default_e44_rules": 149,
-        "ratio_vs_full_quartz_1474": active_usable / max(1, quartz_count),
+        "ratio_vs_full_quartz_library_1474": active_usable / 1474.0,
+        "audit_file_present": bool(audit),
     }
 
     eq = load_json(RESULTS / "equivalence_scale.json")

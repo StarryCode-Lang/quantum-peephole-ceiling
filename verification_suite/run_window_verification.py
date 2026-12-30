@@ -13,6 +13,10 @@ Never trusts summary numbers reported by other agents: computes everything from 
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+
 import argparse
 import json
 import math
@@ -189,7 +193,7 @@ def measure_legacy(windows: list[dict], wall_budget_s: float) -> dict:
 
 
 def measure_rust(windows: list[dict], rule_scope: str, wall_budget_s: float, rules_full: bool) -> dict:
-    from src.engine import load_discovered_rules, load_quartz_rules, search_window
+    from src.engine import EngineSession, load_discovered_rules, load_quartz_rules, search_window
 
     base_rules = load_quartz_rules(rule_scope)
     all_rules = base_rules
@@ -201,21 +205,25 @@ def measure_rust(windows: list[dict], rule_scope: str, wall_budget_s: float, rul
             all_rules = base_rules + disc
             disc_count = len(disc)
 
-    # Throughput pass (BFS on same action domain).
+    sess_bfs = EngineSession(rules=base_rules, include_pair=True, commutation_mode="syntactic")
+    sess_full = EngineSession(rules=all_rules, include_pair=True, commutation_mode="syntactic")
+
+    # Throughput pass (BFS on same action domain, persistent session).
     total_exp = 0
     total_wall = 0.0
     for w in windows:
+        t_out0 = time.perf_counter()
         r = search_window(
             w["gates"],
-            base_rules,
+            session=sess_bfs,
             method="bfs",
             commutation_mode="syntactic",
             time_budget_s=max(5.0, wall_budget_s * 5),
             max_expansions=500_000,
-            include_pair=True,
         )
+        wall_out = time.perf_counter() - t_out0
         total_exp += int(r.expanded)
-        total_wall += float(r.wall_time_s)
+        total_wall += float(r.wall_time_s) if float(r.wall_time_s) > 0 else wall_out
 
     # Fixed wall-budget pass: split budget between BFS and beam search on full verified rules.
     rows = []
@@ -224,7 +232,7 @@ def measure_rust(windows: list[dict], rule_scope: str, wall_budget_s: float, rul
         half = wall_budget_s / 2.0
         r_bfs = search_window(
             w["gates"],
-            all_rules,
+            session=sess_full,
             method="bfs",
             commutation_mode="syntactic",
             time_budget_s=half,
@@ -234,7 +242,7 @@ def measure_rust(windows: list[dict], rule_scope: str, wall_budget_s: float, rul
         rem = max(0.001, wall_budget_s - elapsed)
         r_beam = search_window(
             w["gates"],
-            all_rules,
+            session=sess_full,
             method="beam",
             commutation_mode="syntactic",
             time_budget_s=rem,
