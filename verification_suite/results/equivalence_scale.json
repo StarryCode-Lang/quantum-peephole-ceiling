@@ -1,0 +1,45 @@
+{
+  "operator_crosscheck_constructed_equivalent_pairs": "75/75",
+  "operator_crosscheck_independent_pairs": "75/75",
+  "operator_crosscheck_mutation_negatives": "150/150",
+  "scale_results": [
+    {
+      "n": 16,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    },
+    {
+      "n": 32,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    },
+    {
+      "n": 64,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    },
+    {
+      "n": 100,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    },
+    {
+      "n": 128,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    },
+    {
+      "n": 192,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    },
+    {
+      "n": 256,
+      "all_5_seeds_pos_and_15_neg_passed": true,
+      "benchmarks_module_agreement": "not_available: ModuleNotFoundError"
+    }
+  ],
+  "max_exact_qubit_width": 256,
+  "verified_by_script": true,
+  "exact_method": "Canonical Walsh-Hadamard phase-polynomial + affine GF(2) map with exact Fraction arithmetic (complete invariant, zero sampling)"
+}
