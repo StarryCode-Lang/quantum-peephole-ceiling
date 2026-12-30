@@ -2,7 +2,7 @@
 
 **Purpose:** Single authoritative index resolving historical numbering collisions.
 Always cite namespaced IDs (`MS-*`, `FR-*`, `EX-*`, `CL-*`, `BV-*`, `DF-*`, `T-*`,
-`PD-*`, `LF-*`, `RG-*`, `PC-*`), never bare `"Theorem N"`. New theorems must be added here
+`PD-*`, `LF-*`, `RG-*`, `PC-*`, `WC-*`), never bare `"Theorem N"`. New theorems must be added here
 (with statement, document path, status, and evidence) before appearing in prose.
 
 **Global scope warning (R31/R32):** unless explicitly stated otherwise, engine-backed
@@ -66,6 +66,7 @@ This arc had three successive corrections — **cite only the final status in co
 3. `CL-4` is a fixpoint certificate for **single-pair closure**, not a certificate that no template library or commutation sequence of any kind can ever improve the circuit.
 4. `T-10'` (in both equality and upper-bound forms under adjacent-only commutation) and `C27` are **withdrawn/refuted**. Cite `T-10''` (`C28`) with its explicit side-wise commutation hypotheses and no equality claim.
 5. Finite-horizon non-escape (`TRUNCATED` or bounded-depth search) must never be written as `depth = ∞` (see `C28` wording correction above).
+6. `WC-2` zero-gate permutation pushdown is sound only under its explicit consumer contract (pure-unitary downstream layout composition or terminal measurement with classical bit mapping); never apply it across mid-circuit feed-forward or to consumers reading uncomposed wires.
 
 ## 5. Projective commutation and global-phase exchange arc (`PC-*`)
 
@@ -73,3 +74,11 @@ This arc had three successive corrections — **cite only the final status in co
 |---|---|---|---|
 | `PC-1` | Under the global-phase contract `≃`, an adjacent exchange is sound in all unitary contexts iff `U_AB = λ U_BA` (`|Tr(U_AB† U_BA)| = d`, iff commutator `ABA^{-1}B^{-1} = λ^{-1}I`); `λ` is a `d`-th root of unity (`d=2` ⇒ `λ ∈ {±1}`). Strict commutation `[A,B]=0` is sufficient, not necessary (`X` and `Z` anticommute, `λ = -1`). | **Proved** (elementary linear algebra; classical ingredients, explicit iff boundary and phase formula stated for contract) | [projective_commutation_global_phase.md](projective_commutation_global_phase.md) §PC-1; `tests/test_projective_theory.py` (Qiskit `Operator` independent check); engine `commutation_mode` in E140 (`prereg_e140_semantic_scope.md`) |
 | `PC-2` | Projective trace equivalence `≡_{I_phase}` is sound with explicit telescoping phase cocycle, decidable in `O(m²)` as preservation of dependent relative orders (linear extensions of dependence DAG; Iten Lemma 2.3 applies verbatim since its proof only needs symmetric `C`); **strictly incomplete** for `≃`, tight equal-multiset counterexample `HXHX = iY` vs `XHXH = -iY` (`U(w) = -U(w')`, no projective-swap path). | **Proved** (Mazurkiewicz trace theory + explicit phase cocycle + constructive counterexample) | [projective_commutation_global_phase.md](projective_commutation_global_phase.md) §PC-2; `tests/test_projective_theory.py` |
+
+## 6. Cross-compiler wire-contract and permutation pushdown arc (`WC-*`)
+
+| ID | Statement (summary) | Status | Source / evidence |
+|---|---|---|---|
+| `WC-1` | Pytket full unitary on port labels factorizes as `U_tk ≃ S_p ∘ U_exp` from explicit commands `q_def` (`pd` maps unit label to traced output label; output `L` sits on explicit wire `pd^{-1}(L)`); default `tk_to_qiskit` (`replace_implicit_swaps=False`) is `≃` to full pytket semantics on labeled ports **iff** `pd = id` (`p = id`). | **Proved** (path-tracing factorization + permutation-matrix non-scalarity iff `p=id`); elementary linear algebra, convention pinned against `replace_implicit_wire_swaps()` to `0.0` matrix error and independent C++/numpy oracles | [wire_contract_pushdown.md](wire_contract_pushdown.md) §WC-1; `src/wire_contract.py` (`PushdownContract`); `tests/test_wire_contract.py`; E142 |
+| `WC-2` | Zero-gate layout pushdown: if `cr` faithfully executes explicit circuit `q_pre` under Qiskit `(ip_pre, fp_pre)`, then `ip_comp[i] = ip_pre[pos_pre(l_0[i])]` and `fp_comp[i] = fp_pre[pos_pre(pd^{-1}(l_0[i]))]` makes `cr` exactly `≃` to full pytket circuit `C_tk` with **zero added quantum gates**; **sound iff consumer honors composed maps** (pure-unitary downstream layout composition or terminal measurement with classical bit mapping), unsound if consumer reads uncomposed physical wires when `p ≠ id`. | **Proved under explicit consumer contract** (pure unitary interface or terminal measurement with classical bit relabeling; NOT for mid-circuit feed-forward without materialization, NOT for consumers ignoring `fp_comp`) | [wire_contract_pushdown.md](wire_contract_pushdown.md) §WC-2; `src/wire_contract.py`; `tests/test_wire_contract.py` (tamper/negative controls); E142 |
+| `WC-3` | Oracle separation: `O_pos` (position-only) and `O_lbl` (label-only) are incomparable and each has explicit false-reject/false-reliance counterexamples; blind permutation existence `∃π` without exporting `π` to layout is an unsound compiler certificate; single-state (`\|0...0>`) statevector check is blind to output permutations on symmetric states (e.g. GHZ); Python default warning filter emits **at most 1** warning block for arbitrarily many implicit-permutation-dropping circuits at a fixed call site. | **Proved / constructively verified** (finite counterexamples + documented Python `warnings` registry keying; novelty is formal boundary separation, not trace algebra or warning API) | [wire_contract_pushdown.md](wire_contract_pushdown.md) §WC-3; `tests/test_wire_contract.py`; clean-subprocess default-filter check in E142 |
