@@ -30,14 +30,23 @@ def get_coords_lib():
         if not dll.exists() and rs.exists():
             subprocess.run(
                 ["rustc", "-O", "--crate-type=cdylib", str(rs), "-o", str(dll)],
-                check=True, capture_output=True, timeout=60,
+                check=True,
+                capture_output=True,
+                timeout=60,
             )
         lib = ctypes.CDLL(str(dll))
         lib.synth_coords_reduce.argtypes = [
-            ctypes.c_size_t, ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t,
-            ctypes.POINTER(ctypes.c_uint64), ctypes.c_size_t, ctypes.POINTER(ctypes.c_uint64),
-            ctypes.c_size_t, ctypes.c_size_t, ctypes.c_uint64,
-            ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t,
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.c_size_t,
+            ctypes.c_size_t,
+            ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.c_size_t,
         ]
         lib.synth_coords_reduce.restype = ctypes.c_int64
         _CLIB = lib
@@ -50,35 +59,55 @@ def get_coords_lib():
 def peephole_cx_rz(ops, window: int = 60):
     """Fast bitset-accelerated CNOT cancellation over commuting CNOT/RZ gates.
 
-    cx(u,v) commutes with cx(x,y) iff x != v and y != u, and with rz(w) iff w != v.
-    Maintains OR-bitmasks ``bt`` of intervening CNOT targets / RZ wires and ``bc`` of
-    intervening CNOT controls, so a prior matching cx(u,v) can be popped iff
-    ``bt & (1<<u) == 0`` and ``bc & (1<<v) == 0``. Runs of non-cx/rz ops reset scanning.
+    Exact commutation relations (verified exhaustively on 2/3-qubit Pauli bases):
+      - ``cx(u,v)`` commutes with ``cx(x,y)`` iff ``x != v`` and ``y != u``;
+      - ``cx(u,v)`` commutes with ``rz(w, theta)`` iff ``w != v`` (RZ on the TARGET of a
+        CNOT does NOT commute with the CNOT; RZ on the CONTROL does commute!).
+
+    Maintains OR-bitmasks ``bt`` of intervening CNOT targets and ``bc`` of intervening
+    CNOT controls plus intervening RZ wires, so a prior matching ``cx(u,v)`` can be
+    popped iff ``bt & (1<<u) == 0`` and ``bc & (1<<v) == 0``. Any non-cx/rz instruction
+    acts as an opaque barrier that cannot be crossed.
     """
     stack = []
+    barrier_pos = 0  # indices < barrier_pos in stack are unreachable
     for op in ops:
         if op[0] == "cx":
             u, v = op[1], op[2]
             bu, bv = 1 << u, 1 << v
-            limit = max(0, len(stack) - window)
+            limit = max(barrier_pos, len(stack) - window)
             found = None
-            bt = 0  # OR of (1 << target) for intervening cx, plus (1 << w) for intervening rz
-            bc = 0  # OR of (1 << control) for intervening cx
+            bt = 0  # OR of (1 << target) for intervening cx only
+            bc = 0  # OR of (1 << control) for intervening cx, plus (1 << w) for intervening rz
             for j in range(len(stack) - 1, limit - 1, -1):
                 prev = stack[j]
                 if prev[0] == "cx":
-                    # if prev == (u, v): commutes iff (bt & bu)==0 and (bc & bv)==0 (already excluding prev)
                     if prev[1] == u and prev[2] == v and not ((bt & bu) or (bc & bv)):
                         found = j
                         break
                     bt |= 1 << prev[2]
                     bc |= 1 << prev[1]
+                elif prev[0] == "rz":
+                    # RZ on wire w commutes with current cx(u,v) iff w != v; folding w into bc
+                    # tests `w == v` via `bc & bv` while never blocking control u via `bt & bu`.
+                    bc |= 1 << prev[1]
                 else:
-                    # rz on wire prev[1]
-                    bt |= 1 << prev[1]
+                    # Opaque gate: cannot commute past it (restart barrier at j+1)
+                    barrier_pos = j + 1
+                    break
             if found is not None:
                 stack.pop(found)
+                # Removing element `found` shifts indices after it down by 1
+                if found < barrier_pos:
+                    barrier_pos = max(0, barrier_pos - 1)
                 continue
+        elif op[0] == "rz":
+            stack.append(op)
+            continue
+        else:
+            stack.append(op)
+            barrier_pos = len(stack) - 1
+            continue
         stack.append(op)
     return stack
 
@@ -136,7 +165,9 @@ def _run_rust_coords_fast(n, pairs, target_dict, l_target, restarts, max_steps, 
     la = (ctypes.c_uint64 * n)(*l_target) if l_target else None
     cap = 131072
     oa = (ctypes.c_uint32 * cap)()
-    cnt = lib.synth_coords_reduce(n, pa, len(pairs_sub), ta, k, la, restarts, max_steps, seed, oa, cap)
+    cnt = lib.synth_coords_reduce(
+        n, pa, len(pairs_sub), ta, k, la, restarts, max_steps, seed, oa, cap
+    )
     if cnt <= 0 or cnt * 3 > cap:
         return []
     ops = []
@@ -173,11 +204,15 @@ def _finish_and_verify(orig_blk, prefix_ops, n, target_phase, L_target, flips, t
     restore_linear(em, L_target)
     suffix_ops = _ops_to_gates(em.ops)
     full_ops = list(sim_prefix) + list(suffix_ops)
+    # Prefix may itself contain X gates (blk.flips tracks them); emit X only where
+    # the desired original-block flip differs from the prefix's current flip.
     for q in range(n):
-        if flips[q]:
+        if int(flips[q]) ^ int(blk.flips[q]):
             full_ops.append(("x", (), (q,)))
     sb = simulate_gates(full_ops, n)
-    dgp = wrap_angle(orig_blk.cleaned_global_phase(tol=0.0) - sb.cleaned_global_phase(tol=0.0))
+    dgp = wrap_angle(
+        orig_blk.cleaned_global_phase(tol=0.0) - sb.cleaned_global_phase(tol=0.0)
+    )
     sb.global_phase += dgp
     ok, msg = orig_blk.equivalent_to(sb, tol=1e-8)
     if not ok:
@@ -185,7 +220,9 @@ def _finish_and_verify(orig_blk, prefix_ops, n, target_phase, L_target, flips, t
     return full_ops, dgp
 
 
-def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0, mode: str = "logical"):
+def generate_block_candidates(
+    orig_gates, n, topo: TopologyGraph, seed: int = 0, mode: str = "logical"
+):
     """Generate verified candidate circuits for a block.
 
     mode='logical': candidates for logical CNOT minimization (may use non-topology edges).
@@ -205,7 +242,15 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
     sb = simulate_gates(p_gates, n)
     ok, _ = orig_blk.equivalent_to(sb, tol=1e-8)
     if ok and ncx_p <= orig_cx:
-        out.append({"ops": p_gates, "dgp": 0.0, "cx": ncx_p, "label": "peephole", "topo_legal": _all_cx_on_topo(p_gates, topo)})
+        out.append(
+            {
+                "ops": p_gates,
+                "dgp": 0.0,
+                "cx": ncx_p,
+                "label": "peephole",
+                "topo_legal": _all_cx_on_topo(p_gates, topo),
+            }
+        )
 
     if n < 2 or n > 64 or not target_phase:
         return out
@@ -214,16 +259,35 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
     # Skip expensive coordinate search on already compact weight-2 ladders.
     if orig_cx >= 2.2 * max(1, len(target_phase)):
         try:
-            raw = _run_rust_coords_fast(n, topo.dir_pairs, target_phase, L_target, restarts=8, max_steps=max(40, min(250, 4 * len(target_phase))), seed=seed + 101)
+            raw = _run_rust_coords_fast(
+                n,
+                topo.dir_pairs,
+                target_phase,
+                L_target,
+                restarts=8,
+                max_steps=max(40, min(250, 4 * len(target_phase))),
+                seed=seed + 101,
+            )
             if raw:
-                ops, dgp = _finish_and_verify(orig_blk, raw, n, target_phase, L_target, flips, topo)
+                ops, dgp = _finish_and_verify(
+                    orig_blk, raw, n, target_phase, L_target, flips, topo
+                )
                 ops_clean = _cleanup_ops(ops)
                 sb = simulate_gates(ops_clean, n)
                 sb.global_phase += dgp
                 if orig_blk.equivalent_to(sb, tol=1e-8)[0]:
                     ncx = sum(1 for g in ops_clean if g[0] == "cx")
                     nrz = sum(1 for g in ops_clean if g[0] == "rz")
-                    out.append({"ops": ops_clean, "dgp": dgp, "cx": ncx, "rz": nrz, "label": "coords_topo", "topo_legal": _all_cx_on_topo(ops_clean, topo)})
+                    out.append(
+                        {
+                            "ops": ops_clean,
+                            "dgp": dgp,
+                            "cx": ncx,
+                            "rz": nrz,
+                            "label": "coords_topo",
+                            "topo_legal": _all_cx_on_topo(ops_clean, topo),
+                        }
+                    )
         except Exception:
             pass
 
@@ -233,7 +297,9 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
     if mode == "logical" and len(target_phase) >= 3:
         import random
 
-        comp_topo = TopologyGraph(n, [(i, j) for i in range(n) for j in range(i + 1, n)])
+        comp_topo = TopologyGraph(
+            n, [(i, j) for i in range(n) for j in range(i + 1, n)]
+        )
         for s_idx in range(4):
             try:
                 rng = random.Random(seed * 131 + s_idx * 17)
@@ -242,7 +308,12 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
                 last_s = None
                 while remaining:
                     if last_s is not None and s_idx % 2 == 0:
-                        remaining.sort(key=lambda kv: -len(last_s & {i for i in range(n) if (kv[0] >> i) & 1}) + rng.uniform(0, 0.35))
+                        remaining.sort(
+                            key=lambda kv: (
+                                -len(last_s & {i for i in range(n) if (kv[0] >> i) & 1})
+                                + rng.uniform(0, 0.35)
+                            )
+                        )
                     m, th = remaining.pop(0)
                     S = [i for i in range(n) if (m >> i) & 1]
                     last_s = set(S)
@@ -274,16 +345,30 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
                     em.masks = list(sb.masks)
                     restore_linear(em, L_target)
                     g_u.extend(_ops_to_gates(em.ops))
-                    for q in range(n):
-                        if flips[q]:
-                            g_u.append(("x", (), (q,)))
+                # Affine flip correction is ALWAYS required (independent of whether linear masks
+                # already equal L_target): emit X only where target flip differs from ladder flip.
+                sb_lin = simulate_gates(g_u, n)
+                for q in range(n):
+                    if int(flips[q]) ^ int(sb_lin.flips[q]):
+                        g_u.append(("x", (), (q,)))
                 sb = simulate_gates(g_u, n)
-                dgp = wrap_angle(orig_blk.cleaned_global_phase(tol=0.0) - sb.cleaned_global_phase(tol=0.0))
+                dgp = wrap_angle(
+                    orig_blk.cleaned_global_phase(tol=0.0)
+                    - sb.cleaned_global_phase(tol=0.0)
+                )
                 sb.global_phase += dgp
                 if orig_blk.equivalent_to(sb, tol=1e-8)[0]:
                     ncx = sum(1 for g in g_u if g[0] == "cx")
                     if ncx <= orig_cx:
-                        out.append({"ops": g_u, "dgp": dgp, "cx": ncx, "label": f"uncomp_{s_idx}", "topo_legal": _all_cx_on_topo(g_u, topo)})
+                        out.append(
+                            {
+                                "ops": g_u,
+                                "dgp": dgp,
+                                "cx": ncx,
+                                "label": f"uncomp_{s_idx}",
+                                "topo_legal": _all_cx_on_topo(g_u, topo),
+                            }
+                        )
             except Exception:
                 continue
 
@@ -292,16 +377,35 @@ def generate_block_candidates(orig_gates, n, topo: TopologyGraph, seed: int = 0,
         try:
             all_pairs = [(u, v) for u in range(n) for v in range(n) if u != v]
             comp_topo = TopologyGraph(n, all_pairs)
-            raw = _run_rust_coords_fast(n, all_pairs, target_phase, L_target, restarts=8, max_steps=max(40, min(250, 4 * len(target_phase))), seed=seed + 7)
+            raw = _run_rust_coords_fast(
+                n,
+                all_pairs,
+                target_phase,
+                L_target,
+                restarts=8,
+                max_steps=max(40, min(250, 4 * len(target_phase))),
+                seed=seed + 7,
+            )
             if raw:
-                ops, dgp = _finish_and_verify(orig_blk, raw, n, target_phase, L_target, flips, comp_topo)
+                ops, dgp = _finish_and_verify(
+                    orig_blk, raw, n, target_phase, L_target, flips, comp_topo
+                )
                 ops_clean = _cleanup_ops(ops)
                 sb = simulate_gates(ops_clean, n)
                 sb.global_phase += dgp
                 if orig_blk.equivalent_to(sb, tol=1e-8)[0]:
                     ncx = sum(1 for g in ops_clean if g[0] == "cx")
                     nrz = sum(1 for g in ops_clean if g[0] == "rz")
-                    out.append({"ops": ops_clean, "dgp": dgp, "cx": ncx, "rz": nrz, "label": "coords_full", "topo_legal": _all_cx_on_topo(ops_clean, topo)})
+                    out.append(
+                        {
+                            "ops": ops_clean,
+                            "dgp": dgp,
+                            "cx": ncx,
+                            "rz": nrz,
+                            "label": "coords_full",
+                            "topo_legal": _all_cx_on_topo(ops_clean, topo),
+                        }
+                    )
         except Exception:
             pass
 

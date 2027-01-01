@@ -15,6 +15,7 @@ shared-target exchanges). Note that the Python-only ``"semantic_exact"`` and
 For many searches on the same rule set, create one :class:`EngineSession` and call
 ``session.search(...)`` repeatedly to amortize rule compilation and FFI setup.
 """
+
 from __future__ import annotations
 
 import threading
@@ -28,7 +29,18 @@ from ._native import NativeLib, get_native
 from .encoding import GateEncoder, GateLike, normalize_gates
 from .rules import PatternRule, build_config_blob, coerce_rules
 
-METHOD_CODES = {"bfs": 0, "exact_bfs": 0, "ida": 1, "idastar": 1, "ida_star": 1, "beam": 2, "beam_search": 2, "sa": 3, "annealing": 3, "simulated_annealing": 3}
+METHOD_CODES = {
+    "bfs": 0,
+    "exact_bfs": 0,
+    "ida": 1,
+    "idastar": 1,
+    "ida_star": 1,
+    "beam": 2,
+    "beam_search": 2,
+    "sa": 3,
+    "annealing": 3,
+    "simulated_annealing": 3,
+}
 
 STATUS_NAMES = {
     1: "EXACT_ESCAPE",
@@ -78,7 +90,17 @@ class SearchResult:
 
     @property
     def gate_savings(self) -> int:
+        """Gate-count savings (only equal to cost_savings under unit weights).
+
+        Returns a meaningful non-negative/zero integer for unit weights; under custom
+        or '2q' weights use ``cost_savings`` and ``gate_count_savings`` explicitly.
+        """
         return self.initial_cost - len(self.best_gates)
+
+    @property
+    def gate_count_savings(self) -> int:
+        """Difference in raw gate count relative to the initial gate list length."""
+        return self._initial_gate_count - len(self.best_gates)  # type: ignore[attr-defined]
 
     @property
     def cost_savings(self) -> int:
@@ -86,7 +108,11 @@ class SearchResult:
 
     @property
     def truncated(self) -> bool:
-        return self.exactness == "TRUNCATED" or self.status in ("EXACT_BEST_AT_BUDGET", "BEAM_BEST_AT_BUDGET", "SA_BEST_AT_BUDGET")
+        return self.exactness == "TRUNCATED" or self.status in (
+            "EXACT_BEST_AT_BUDGET",
+            "BEAM_BEST_AT_BUDGET",
+            "SA_BEST_AT_BUDGET",
+        )
 
     @property
     def landscape_state(self) -> LandscapeState:
@@ -146,7 +172,9 @@ class EngineSession:
         extra_gate_names: Sequence[str] = (),
         native: NativeLib | None = None,
     ) -> None:
-        self.rules: list[PatternRule] = coerce_rules(rules, rule_scope=rule_scope, rule_library_path=rule_library_path)
+        self.rules: list[PatternRule] = coerce_rules(
+            rules, rule_scope=rule_scope, rule_library_path=rule_library_path
+        )
         self.rule_ids: tuple[str, ...] = tuple(r.rule_id for r in self.rules)
         self.include_pair = bool(include_pair)
         self.commutation_mode = commutation_mode
@@ -157,15 +185,25 @@ class EngineSession:
         self.cost_metric = "gate_count"
         if weights is None or weights == "gate_count":
             w = [1] * len(self.encoder.names)
-        elif isinstance(weights, str) and weights in ("2q", "two_qubit", "two_qubit_10", "cx10"):
-            w = [10 if n in ("cx", "cz", "swap", "ecr") else 1 for n in self.encoder.names]
+        elif isinstance(weights, str) and weights in (
+            "2q",
+            "two_qubit",
+            "two_qubit_10",
+            "cx10",
+        ):
+            w = [
+                10 if n in ("cx", "cz", "swap", "ecr") else 1
+                for n in self.encoder.names
+            ]
             self.cost_metric = f"weighted:{weights}"
         elif isinstance(weights, Mapping):
             w = [int(weights.get(n, 1)) for n in self.encoder.names]
             self.cost_metric = "weighted_by_gate_type"
         elif isinstance(weights, Sequence):
-            w = [int(x) for x in weights] + [1] * max(0, len(self.encoder.names) - len(weights))
-            w = w[:len(self.encoder.names)]
+            w = [int(x) for x in weights] + [1] * max(
+                0, len(self.encoder.names) - len(weights)
+            )
+            w = w[: len(self.encoder.names)]
             self.cost_metric = "weighted_by_gate_type"
         else:
             raise ValueError(f"unsupported_weights:{weights!r}")
@@ -220,6 +258,7 @@ class EngineSession:
         temperature: float = 1.0,
         cooling: float = 0.9995,
         restart_steps: int = 4000,
+        include_path: bool = True,
     ) -> SearchResult:
         t_outer = time.perf_counter()
         if self._closed or not self._handle:
@@ -239,10 +278,15 @@ class EngineSession:
             raise ValueError(f"num_qubits_exceeds_encoding_capacity:{nq}")
         for g in sg:
             if g.name not in self.encoder.name_to_id:
-                raise ValueError(f"gate_name_not_registered_in_session:{g.name}; pass extra_gate_names")
+                raise ValueError(
+                    f"gate_name_not_registered_in_session:{g.name}; pass extra_gate_names"
+                )
             if any(q < 0 or q >= nq for q in g.qubits):
-                raise ValueError(f"gate_qubit_out_of_range:{g.qubits} for num_qubits={nq}")
+                raise ValueError(
+                    f"gate_qubit_out_of_range:{g.qubits} for num_qubits={nq}"
+                )
 
+        sg_init_count = len(sg)
         # Method-specific defaults (documented in README).
         if horizon is None:
             horizon = 4 if method_name == "bfs" else (8 if method_name == "ida" else 20)
@@ -282,7 +326,9 @@ class EngineSession:
 
         status_code = int(words[0])
         flags = int(words[1])
-        initial_cost = int(words[2]) if words[2] < (1 << 63) else int(words[2]) - (1 << 64)
+        initial_cost = (
+            int(words[2]) if words[2] < (1 << 63) else int(words[2]) - (1 << 64)
+        )
         best_cost = int(words[3]) if words[3] < (1 << 63) else int(words[3]) - (1 << 64)
         expanded = int(words[4])
         generated = int(words[5])
@@ -294,7 +340,7 @@ class EngineSession:
         reason_code = int(words[11])
 
         cursor = 16
-        best_gates = self.encoder.decode_external(words[cursor:cursor + 2 * best_len])
+        best_gates = self.encoder.decode_external(words[cursor : cursor + 2 * best_len])
         cursor += 2 * best_len
 
         raw_path: list[tuple[int, int]] = []
@@ -306,9 +352,10 @@ class EngineSession:
         for _ in range(best_depth):
             slen = int(words[cursor])
             cursor += 1
-            gs = self.encoder.decode_external(words[cursor:cursor + 2 * slen])
+            if include_path:
+                gs = self.encoder.decode_external(words[cursor : cursor + 2 * slen])
+                path_states_list.append(LandscapeState(nq, gs))
             cursor += 2 * slen
-            path_states_list.append(LandscapeState(nq, gs))
 
         path_dicts: list[dict[str, Any]] = []
         for tag, loc in raw_path:
@@ -321,29 +368,43 @@ class EngineSession:
             else:
                 rid = f"unknown_tag_{tag:#x}"
                 kind = "unknown"
-            path_dicts.append({"rule_id": rid, "rule_tag": tag, "location": loc, "kind": kind})
+            path_dicts.append(
+                {"rule_id": rid, "rule_tag": tag, "location": loc, "kind": kind}
+            )
 
         status = STATUS_NAMES.get(status_code, f"UNKNOWN_STATUS_{status_code}")
         reason_map = {0: "", 1: "state_budget_or_arena_cap", 2: "time_budget"}
         reason = reason_map.get(reason_code, "")
         if flags & (1 << 2):
-            reason = (reason + "+max_gates" if reason else "max_gates")
+            reason = reason + "+max_gates" if reason else "max_gates"
 
         if method_name == "bfs":
             if flags & (1 << 4):
-                exactness = "EXACT_SHORTEST_ESCAPE" if (status == "EXACT_ESCAPE") else "TRUNCATED"
+                exactness = (
+                    "EXACT_SHORTEST_ESCAPE"
+                    if (status == "EXACT_ESCAPE")
+                    else "TRUNCATED"
+                )
             elif flags & (1 << 3):
                 exactness = "EXACT_FINITE_HORIZON"
             else:
                 exactness = "TRUNCATED"
         elif method_name == "ida":
-            exactness = "EXACT_MIN_ESCAPE_DEPTH" if status == "EXACT_ESCAPE" else ("EXACT_FINITE_HORIZON" if flags & (1 << 3) and not reason else "TRUNCATED")
+            exactness = (
+                "EXACT_MIN_ESCAPE_DEPTH"
+                if status == "EXACT_ESCAPE"
+                else (
+                    "EXACT_FINITE_HORIZON"
+                    if flags & (1 << 3) and not reason
+                    else "TRUNCATED"
+                )
+            )
             if status == "EXACT_ESCAPE":
                 reason = ""
         else:
             exactness = "HEURISTIC"
 
-        return SearchResult(
+        res = SearchResult(
             best_gates=best_gates,
             initial_cost=initial_cost,
             best_cost=best_cost,
@@ -364,6 +425,8 @@ class EngineSession:
             extra=extra,
             end_to_end_wall_s=time.perf_counter() - t_outer,
         )
+        object.__setattr__(res, "_initial_gate_count", sg_init_count)
+        return res
 
 
 _SESSION_CACHE: dict[tuple, EngineSession] = {}
@@ -383,7 +446,13 @@ def _cached_default_session(
         wkey = tuple(int(v) for v in weights)
     else:
         wkey = weights
-    key = (str(rule_scope), str(rule_library_path), bool(include_pair), str(commutation_mode), wkey)
+    key = (
+        str(rule_scope),
+        str(rule_library_path),
+        bool(include_pair),
+        str(commutation_mode),
+        wkey,
+    )
     sess = _SESSION_CACHE.get(key)
     if sess is None or sess._closed:
         if len(_SESSION_CACHE) >= 8:
@@ -442,7 +511,10 @@ def search_window(
     elif rules is None or (isinstance(rules, str) and rules in ("full", "e44_core_v1")):
         sess = _cached_default_session(
             rules if isinstance(rules, str) else rule_scope,
-            rule_library_path, include_pair, commutation_mode, weights,
+            rule_library_path,
+            include_pair,
+            commutation_mode,
+            weights,
         )
     else:
         owns_session = True

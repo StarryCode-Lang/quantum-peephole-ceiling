@@ -10,6 +10,7 @@ subsets S of the target coupling graph. Every BQSKit block is:
      an allowed physical coupling edge.
 This guards against BQSKit QSearch's silent non-convergent approximate outputs.
 """
+
 from __future__ import annotations
 
 import threading
@@ -75,7 +76,11 @@ def _kill_bq_tree() -> None:
     sp = _BQ_SERVICE.get("server_popen")
     if sp is not None:
         try:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(sp.pid)], capture_output=True, timeout=15)
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(sp.pid)],
+                capture_output=True,
+                timeout=15,
+            )
         except Exception:
             pass
 
@@ -131,12 +136,12 @@ def extract_3q_segments(
     min_twoq: int = 5,
     max_segments: int = 30,
 ) -> list[dict[str, Any]]:
-    """Extract maximal S-local segments between cross-boundary 2q cut gates.
+    """Extract maximal S-local segments between cross-boundary cut gates (sound partition).
 
-    For a physical triple S, gates touching both S and V\\S delimit block boundaries.
-    All operations wholly inside S between two consecutive cut gates can be grouped
-    into one exact unitary block on S (intervening gates outside S act on disjoint
-    qubits and commute with the block). Input must already respect topo connectivity.
+    For a physical triple S, ONLY gates touching both S and V\\S delimit block boundaries.
+    Between consecutive cuts, every gate is either wholly inside S (included in the block in
+    exact original order) or wholly outside S (acts on disjoint qubits from S, hence commutes
+    with the entire segment). Cross-boundary gates never get trapped inside the segment.
     """
     data = list(qc_phys.data)
     qpos_list: list[set[int]] = []
@@ -157,6 +162,9 @@ def extract_3q_segments(
     candidates: list[dict[str, Any]] = []
     for st in sorted(triples):
         S = set(st)
+        # Cut ONLY on cross-boundary operations touching both S and V\\S (the exact condition
+        # for commuting intervening gates on V\\S past the segment: gates wholly inside S stay
+        # inside the block, gates wholly outside S are disjoint from S and commute).
         cuts = [i for i, qp in enumerate(qpos_list) if qp and (qp & S) and (qp - S)]
         prev = 0
         for c in cuts + [len(data)]:
@@ -164,11 +172,7 @@ def extract_3q_segments(
             prev = c + 1
             if len(seg_pos) < 2:
                 continue
-            seg_twoq = sum(
-                1
-                for i in seg_pos
-                if data[i].operation.num_qubits == 2
-            )
+            seg_twoq = sum(1 for i in seg_pos if data[i].operation.num_qubits == 2)
             if seg_twoq < min_twoq:
                 continue
             # Verify segment is internally connected (all qubits connected via 2q chain in segment)
@@ -217,7 +221,13 @@ def apply_block_replacement(
         out.global_phase = float(qc_phys.global_phase)
     except (TypeError, ValueError):
         out.global_phase = 0.0
-    drop = set(positions)
+    try:
+        out.global_phase = float(out.global_phase) + float(
+            getattr(block_local, "global_phase", 0.0) or 0.0
+        )
+    except (TypeError, ValueError):
+        pass
+    pos_set = set(positions)  # used for O(1) membership lookup below
     first_idx = min(positions)
     for i, inst in enumerate(qc_phys.data):
         if i == first_idx:
@@ -227,7 +237,7 @@ def apply_block_replacement(
                 lp = [block_local.find_bit(q).index for q in binst.qubits]
                 phys_qs = [out.qubits[phys_nodes[j]] for j in lp]
                 out.append(binst.operation, phys_qs, [])
-        if i in drop:
+        if i in pos_set:
             continue
         phys_qs = [out.qubits[qc_phys.find_bit(q).index] for q in inst.qubits]
         out.append(inst.operation, phys_qs, [])
@@ -275,42 +285,70 @@ def _synthesize_one_3q_inner(
             comp = _get_bq_compiler()
             out_circ = comp.compile(qiskit_to_bqskit(bu), [SetModelPass(mm), synth])
     except Exception as exc:  # noqa: BLE001
-        return None, {"status": f"bq_error:{type(exc).__name__}", "wall_s": time.perf_counter() - t0}
+        return None, {
+            "status": f"bq_error:{type(exc).__name__}",
+            "wall_s": time.perf_counter() - t0,
+        }
 
     qout = canonical_circuit(bqskit_to_qiskit(out_circ))
-    # Basis-only translation to target native gates (no coupling_map -> never permutes
-    # or routes wires, so positional local qubit order is preserved exactly).
-    qb_t = transpile(qout, basis_gates=list(topo.basis_gates), optimization_level=1)
+    # Local Target-aware basis + direction legalization on induced subgraph (no routing).
+    from qiskit.transpiler import Target, InstructionProperties
+    from qiskit.circuit.library import (
+        ECRGate,
+        CZGate,
+        CXGate,
+        RZGate,
+        SXGate,
+        XGate,
+        UGate,
+    )
+
+    target = Target(num_qubits=3)
+    dir_local = {
+        (i, j): InstructionProperties()
+        for i in range(3)
+        for j in range(3)
+        if i != j and (S_sorted[i], S_sorted[j]) in set(topo.coupling_map.get_edges())
+    }
+    cm_edges = set(topo.coupling_map.get_edges())
+    cls_map = {"ecr": ECRGate, "cz": CZGate, "cx": CXGate}
+    tq_name = next((g for g in topo.basis_gates if g in cls_map), "cx")
+    target.add_instruction(cls_map[tq_name](), dir_local)
+    target.add_instruction(
+        RZGate(0.1), {(i,): InstructionProperties() for i in range(3)}
+    )
+    target.add_instruction(SXGate(), {(i,): InstructionProperties() for i in range(3)})
+    target.add_instruction(XGate(), {(i,): InstructionProperties() for i in range(3)})
+    qb_t = transpile(qout, target=target, optimization_level=1)
     block_local = canonical_circuit(qb_t)
     new_twoq = native_twoq_count(block_local)
 
-    # Topology edge audit on physical nodes
-    cm_edges = set(topo.coupling_map.get_edges())
     edge_ok = True
     for inst in block_local.data:
         if inst.operation.num_qubits == 2:
             a, b = [block_local.find_bit(q).index for q in inst.qubits]
             pa, pb = S_sorted[a], S_sorted[b]
-            if (pa, pb) not in cm_edges and (pb, pa) not in cm_edges:
+            if (pa, pb) not in cm_edges:
                 edge_ok = False
 
-    ov = operator_overlap(seg_qc, block_local) if new_twoq < old_twoq and edge_ok else 0.0
     info = {
         "status": "ok",
         "wall_s": time.perf_counter() - t0,
         "old_twoq": old_twoq,
         "new_twoq": new_twoq,
-        "overlap": ov,
         "edge_ok": edge_ok,
     }
     if not edge_ok:
         info["status"] = "reject_edge_violation"
         return None, info
-    if ov < 1.0 - 1e-9:
-        info["status"] = "reject_nonexact"
-        return None, info
     if new_twoq >= old_twoq:
         info["status"] = "reject_no_gain"
+        info["overlap"] = 0.0
+        return None, info
+    ov = operator_overlap(seg_qc, block_local)
+    info["overlap"] = ov
+    if ov < 1.0 - 1e-9:
+        info["status"] = "reject_nonexact"
         return None, info
     info["status"] = "accepted"
     return block_local, info
@@ -372,7 +410,9 @@ def polish_with_bqskit_3q(
         )
         st = info.get("status", "error")
         if block_local is not None and st == "accepted":
-            new_cur = apply_block_replacement(current, nxt["positions"], nxt["S"], block_local)
+            new_cur = apply_block_replacement(
+                current, nxt["positions"], nxt["S"], block_local
+            )
             # Whole-circuit safety check: 2q count must strictly decrease and edges stay on target
             if native_twoq_count(new_cur) < native_twoq_count(current):
                 current = new_cur

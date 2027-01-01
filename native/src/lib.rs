@@ -677,7 +677,15 @@ fn run_sa(
 ) -> SearchOutcome {
     let initial_cost = compute_cost(init, &rs.weights);
     let max_gates = if max_gates_user > 0 { max_gates_user as usize } else { init.len() + 24 };
-    let steps_limit = if max_steps > 0 { max_steps } else { u64::MAX };
+    let steps_limit = if max_steps > 0 {
+        max_steps
+    } else if time_ms > 0.0 {
+        u64::MAX
+    } else {
+        // No expansion cap and no time budget: keep a finite safety cap so the
+        // annealing loop below always terminates (matches the search-layer default).
+        200_000
+    };
     let mut budget = ClockBudget::new(steps_limit, time_ms);
     let mut rng = Rng(seed ^ 0xa076_1d64_78bd_642f);
     let env = ExpandEnv { rs, num_qubits, max_gates };
@@ -839,7 +847,14 @@ fn run_search_inner(
 ) -> Result<Vec<u64>, String> {
     if input_ptr.is_null() && n_input > 0 { return Err("null_input_pointer".into()); }
     if num_qubits == 0 || num_qubits > 254 { return Err(format!("num_qubits_out_of_range:{num_qubits}")); }
-    let words = unsafe { std::slice::from_raw_parts(input_ptr, n_input.saturating_mul(2)) };
+    let n_words = n_input.checked_mul(2).ok_or_else(|| "input_too_large".to_string())?;
+    // `from_raw_parts(null, 0)` is UB in Rust, and the Python binding passes a null
+    // pointer when n_input == 0; use an empty slice directly in that case.
+    let words: &[u64] = if n_input == 0 {
+        &[]
+    } else {
+        unsafe { std::slice::from_raw_parts(input_ptr, n_words) }
+    };
     let mut interner = engine.interner.borrow_mut();
     let mut init = Vec::with_capacity(n_input);
     for i in 0..n_input {

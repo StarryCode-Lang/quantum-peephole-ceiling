@@ -1,0 +1,179 @@
+{
+  "note": "Audit recomputation with FIXED symbolic QuartzMatcher on identical cached windows/refs/budgets; original mining_report.json left untouched for provenance. Note: holdout split here is by window unitary fingerprint within same source circuits (circuit-level leakage caveat remains separate).",
+  "original_stored_summary": {
+    "beyond_quartz_immediate_fraction": 0.8194,
+    "depth6_reach": {
+      "A_e44_core_v1_depth6": {
+        "reached_count": 1,
+        "sample_size": 400,
+        "reach_fraction": 0.0025,
+        "budget_exhausted_count": 2,
+        "mean_states_explored": 279.2,
+        "max_states_cap": 20000,
+        "mean_found_depth": 4
+      },
+      "B_quartz_full_depth6": {
+        "reached_count": 66,
+        "sample_size": 400,
+        "reach_fraction": 0.165,
+        "budget_exhausted_count": 33,
+        "mean_states_explored": 2476.1,
+        "max_states_cap": 20000,
+        "mean_found_depth": 1.53
+      },
+      "C_discovered_rules_depth6": {
+        "reached_count": 398,
+        "sample_size": 400,
+        "reach_fraction": 0.995,
+        "budget_exhausted_count": 0,
+        "mean_states_explored": 2.3,
+        "max_states_cap": 20000,
+        "mean_found_depth": 1
+      },
+      "criterion": "Exact gate-sequence equality with rhs from lhs on fixed relative port labels (BFS over concrete sequences; never pruned by unitary equivalence since lhs and rhs share unitary).",
+      "bfs_time_s": 56.89
+    },
+    "heldout_arms": {
+      "A_e44_core_v1": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 13.025,
+        "mean_gate_saving": 0.0458,
+        "relative_gate_saving_pct": 0.351,
+        "mean_initial_cx": 2.7958,
+        "mean_final_cx": 2.7708,
+        "mean_cx_saving": 0.025,
+        "fraction_windows_improved": 0.0333,
+        "fraction_strictly_better_than_e44_gates": 0.0,
+        "fraction_reaching_or_beating_tzap_O3_gate_count": 0.1042,
+        "mean_gate_saving_ratio_vs_tzap_positive_savings": 0.0149,
+        "mean_saving_over_mean_tzap_saving_pct": 0.8,
+        "mean_expanded_states": 61.9,
+        "min_unitary_overlap_with_input_after_search": 1.0
+      },
+      "B_quartz_full": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 11.6583,
+        "mean_gate_saving": 1.4125,
+        "relative_gate_saving_pct": 10.807,
+        "mean_initial_cx": 2.7958,
+        "mean_final_cx": 2.35,
+        "mean_cx_saving": 0.4458,
+        "fraction_windows_improved": 0.4625,
+        "fraction_strictly_better_than_e44_gates": 0.4375,
+        "fraction_reaching_or_beating_tzap_O3_gate_count": 0.2125,
+        "mean_gate_saving_ratio_vs_tzap_positive_savings": 0.2926,
+        "mean_saving_over_mean_tzap_saving_pct": 24.8,
+        "mean_expanded_states": 98.1,
+        "min_unitary_overlap_with_input_after_search": 1.0
+      },
+      "C_e44_plus_discovered": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 10,
+        "mean_gate_saving": 3.0708,
+        "relative_gate_saving_pct": 23.494,
+        "mean_initial_cx": 2.7958,
+        "mean_final_cx": 2.2208,
+        "mean_cx_saving": 0.575,
+        "fraction_windows_improved": 0.6958,
+        "fraction_strictly_better_than_e44_gates": 0.6833,
+        "fraction_reaching_or_beating_tzap_O3_gate_count": 0.45,
+        "mean_gate_saving_ratio_vs_tzap_positive_savings": 0.583,
+        "mean_saving_over_mean_tzap_saving_pct": 53.91,
+        "mean_expanded_states": 67.8,
+        "min_unitary_overlap_with_input_after_search": 1.0
+      },
+      "C_pure_discovered": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 10.1042,
+        "mean_gate_saving": 2.9667,
+        "relative_gate_saving_pct": 22.697,
+        "mean_initial_cx": 2.7958,
+        "mean_final_cx": 2.2292,
+        "mean_cx_saving": 0.5667,
+        "fraction_windows_improved": 0.6667,
+        "fraction_strictly_better_than_e44_gates": 0.6625,
+        "fraction_reaching_or_beating_tzap_O3_gate_count": 0.4333,
+        "mean_gate_saving_ratio_vs_tzap_positive_savings": 0.5567,
+        "mean_saving_over_mean_tzap_saving_pct": 52.08,
+        "mean_expanded_states": 5.4,
+        "min_unitary_overlap_with_input_after_search": 1.0
+      }
+    }
+  },
+  "fixed_recomputed": {
+    "beyond_quartz_immediate": {
+      "count": 3618,
+      "total": 4800,
+      "fraction": 0.7538,
+      "direct_match_count": 5,
+      "reachable_within_2_steps_count": 1182
+    },
+    "depth6_reach": {
+      "A_e44_core_v1_depth6": {
+        "reached_count": 28,
+        "sample_size": 400,
+        "reach_fraction": 0.07,
+        "budget_exhausted_count": 2,
+        "mean_states_explored": 608.5,
+        "mean_found_depth": 1.964
+      },
+      "B_quartz_full_depth6": {
+        "reached_count": 115,
+        "sample_size": 400,
+        "reach_fraction": 0.2875,
+        "budget_exhausted_count": 38,
+        "mean_states_explored": 2975.9,
+        "mean_found_depth": 1.878
+      },
+      "C_discovered_rules_depth6": {
+        "reached_count": 398,
+        "sample_size": 400,
+        "reach_fraction": 0.995,
+        "budget_exhausted_count": 0,
+        "mean_states_explored": 2.3,
+        "mean_found_depth": 1
+      }
+    },
+    "heldout_arms_240_windows": {
+      "A_e44_core_v1": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 11.0583,
+        "mean_gate_saving": 2.0125,
+        "mean_cx_saving": 0.125,
+        "fraction_windows_improved": 0.6083,
+        "fraction_strictly_better_than_e44_gates": 0.0,
+        "min_unitary_overlap_with_input_after_search": 0.9999999999999979
+      },
+      "B_quartz_full": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 9.4083,
+        "mean_gate_saving": 3.6625,
+        "mean_cx_saving": 0.6583,
+        "fraction_windows_improved": 0.8125,
+        "fraction_strictly_better_than_e44_gates": 0.4458,
+        "min_unitary_overlap_with_input_after_search": 0.9999999999999982
+      },
+      "C_e44_plus_discovered": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 8.6458,
+        "mean_gate_saving": 4.425,
+        "mean_cx_saving": 0.6792,
+        "fraction_windows_improved": 0.8625,
+        "fraction_strictly_better_than_e44_gates": 0.6292,
+        "min_unitary_overlap_with_input_after_search": 0.9999999999999982
+      },
+      "C_pure_discovered": {
+        "mean_initial_gates": 13.0708,
+        "mean_final_gates": 10.1042,
+        "mean_gate_saving": 2.9667,
+        "mean_cx_saving": 0.5667,
+        "fraction_windows_improved": 0.6667,
+        "fraction_strictly_better_than_e44_gates": 0.525,
+        "min_unitary_overlap_with_input_after_search": 0.9999999999999982
+      }
+    },
+    "external_tzap_O3_mean_saving_reference": 5.6958,
+    "all_search_outputs_min_unitary_overlap": 0.9999999999999979,
+    "wall_s": 130.51
+  }
+}

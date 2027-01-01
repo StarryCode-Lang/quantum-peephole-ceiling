@@ -9,7 +9,7 @@
 | 文件/目录 | 内容与标签 | 定位 |
 |---|---|---|
 | [THEOREM_REGISTRY.md](THEOREM_REGISTRY.md) | 全部成立结果的精确陈述、前提、证明位置与边界；末尾附**已撤回/已证伪防伪记录** | 引用任何定理前先查这里确认前提与状态 |
-| [projective_commutation.md](projective_commutation.md) | `PC-1`、`PC-2` | 全局相位下相邻交换的充要条件、迹等价判定与 `HXHX = -XHXH` 紧边界；对应 `src/optimisation/certified_landscape.py` 的 `semantic_pair_relation` 与 `tests/test_projective_theory.py` |
+| [projective_commutation.md](projective_commutation.md) | `PC-1`、`PC-2` | 全局相位下相邻交换的充要条件、迹等价判定与 `HXHX = -XHXH` 紧边界；对应 `src/optimisation/certified_landscape.py` 的 `semantic_pair_relation` 与 `tests/test_landscape_commutation.py` |
 | [wire_contract_pushdown.md](wire_contract_pushdown.md) | `WC-1`–`WC-3` | pytket ↔ Qiskit 隐式排列追踪与零门布局推入的消费者契约；对应 `src/wire_contract.py` 与 `tests/test_wire_contract.py` |
 | [`../../formal/README.md`](../../formal/README.md)（证明稿在 `../../formal/proofs/`） | `LNN-D5`、`LNN-REV6`、`S-DIAM5`、`S-PERM`、`S-LT8`、`TR-*`、`P-1..P-4` 等 | 当前理论主体：拓扑受限纯 CNOT 精确直径与最优代价定理（`verify_all.py` 一键证书 + 独立理论红队 `passed: true`） |
 | [supplementary/LITERATURE_AUDIT_CNOT.md](supplementary/LITERATURE_AUDIT_CNOT.md) | 经逐条 WebFetch/PDF 核实的文献新颖性审计 | 归属边界（KMS、Bosco、Q-Synth、Qin 等）与真实 arXiv/DOI 清单 |

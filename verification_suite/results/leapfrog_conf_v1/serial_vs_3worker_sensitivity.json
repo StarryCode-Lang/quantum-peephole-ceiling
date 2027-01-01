@@ -1,0 +1,568 @@
+{
+  "timing": {
+    "H_leapfrog": {
+      "n": 12,
+      "serial_median_opt_wall_s": 10.06437,
+      "conc3_median_opt_wall_s": 10.24322,
+      "median_abs_diff_s": 0.14967999999999915,
+      "serial_within_1.10B_fraction": 1.0,
+      "conc3_within_1.10B_fraction": 0.9166666666666666
+    },
+    "L3_B": {
+      "n": 12,
+      "serial_median_opt_wall_s": 11.05316,
+      "conc3_median_opt_wall_s": 11.067805,
+      "median_abs_diff_s": 0.01906000000000052,
+      "serial_within_1.10B_fraction": 1.0,
+      "conc3_within_1.10B_fraction": 1.0
+    },
+    "FPO_push_L3_B": {
+      "n": 12,
+      "serial_median_opt_wall_s": 7.7635000000000005,
+      "conc3_median_opt_wall_s": 9.409525,
+      "median_abs_diff_s": 0.33342000000000027,
+      "serial_within_1.10B_fraction": 1.0,
+      "conc3_within_1.10B_fraction": 1.0
+    },
+    "tzap_L3_B": {
+      "n": 12,
+      "serial_median_opt_wall_s": 10.89188,
+      "conc3_median_opt_wall_s": 10.92948,
+      "median_abs_diff_s": 0.041845000000000354,
+      "serial_within_1.10B_fraction": 1.0,
+      "conc3_within_1.10B_fraction": 1.0
+    }
+  },
+  "paired_agreement": {
+    "H_leapfrog": {
+      "both_ok_count": 12,
+      "exact_same_twoq_count": 9,
+      "fraction_exact_same_twoq_among_both_ok": 0.75
+    },
+    "L3_B": {
+      "both_ok_count": 12,
+      "exact_same_twoq_count": 11,
+      "fraction_exact_same_twoq_among_both_ok": 0.9166666666666666
+    },
+    "FPO_push_L3_B": {
+      "both_ok_count": 12,
+      "exact_same_twoq_count": 12,
+      "fraction_exact_same_twoq_among_both_ok": 1.0
+    },
+    "tzap_L3_B": {
+      "both_ok_count": 12,
+      "exact_same_twoq_count": 12,
+      "fraction_exact_same_twoq_among_both_ok": 1.0
+    },
+    "H_vs_L3_B_serial_bothok_deltas": [
+      0,
+      26,
+      41,
+      28,
+      -2,
+      -2,
+      37,
+      0,
+      27,
+      0,
+      31,
+      0
+    ],
+    "H_vs_FPO_push_L3_B_serial_bothok_deltas": [
+      0,
+      22,
+      36,
+      0,
+      2,
+      -2,
+      26,
+      2,
+      21,
+      0,
+      1,
+      0
+    ]
+  },
+  "per_unit": [
+    {
+      "unit": "hold_mqtpair_qaoa_7|ibm_ecr",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 96,
+      "serial_wall": 10.01693,
+      "conc3_ok": true,
+      "conc3_twoq": 96,
+      "conc3_wall": 10.11572
+    },
+    {
+      "unit": "conf_qb_28|ibm_ecr",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 85,
+      "serial_wall": 10.11181,
+      "conc3_ok": true,
+      "conc3_twoq": 85,
+      "conc3_wall": 10.18963
+    },
+    {
+      "unit": "qb_60|line",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 207,
+      "serial_wall": 10.67146,
+      "conc3_ok": true,
+      "conc3_twoq": 207,
+      "conc3_wall": 14.30775
+    },
+    {
+      "unit": "qb_96|ibm_ecr",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 17,
+      "serial_wall": 9.94262,
+      "conc3_ok": true,
+      "conc3_twoq": 17,
+      "conc3_wall": 10.29681
+    },
+    {
+      "unit": "hold_qb_x_18|line",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 799,
+      "serial_wall": 9.70526,
+      "conc3_ok": true,
+      "conc3_twoq": 803,
+      "conc3_wall": 10.11452
+    },
+    {
+      "unit": "conf_big_bv_17|ibm_ecr",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 16,
+      "serial_wall": 10.25671,
+      "conc3_ok": true,
+      "conc3_twoq": 16,
+      "conc3_wall": 10.49911
+    },
+    {
+      "unit": "qb_60|ibm_ecr",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 209,
+      "serial_wall": 10.88113,
+      "conc3_ok": true,
+      "conc3_twoq": 246,
+      "conc3_wall": 11.09038
+    },
+    {
+      "unit": "conf_big_bv_17|line",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 14,
+      "serial_wall": 10.43793,
+      "conc3_ok": true,
+      "conc3_twoq": 14,
+      "conc3_wall": 10.48961
+    },
+    {
+      "unit": "conf_qb_28|line",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 79,
+      "serial_wall": 9.95504,
+      "conc3_ok": true,
+      "conc3_twoq": 83,
+      "conc3_wall": 9.96843
+    },
+    {
+      "unit": "hold_qb_x_18|ibm_ecr",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 829,
+      "serial_wall": 12.09733,
+      "conc3_ok": true,
+      "conc3_twoq": 829,
+      "conc3_wall": 11.89676
+    },
+    {
+      "unit": "qb_96|line",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 20,
+      "serial_wall": 9.90877,
+      "conc3_ok": true,
+      "conc3_twoq": 20,
+      "conc3_wall": 9.89902
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|line",
+      "method": "H_leapfrog",
+      "serial_ok": true,
+      "serial_twoq": 112,
+      "serial_wall": 9.92827,
+      "conc3_ok": true,
+      "conc3_twoq": 112,
+      "conc3_wall": 9.97763
+    },
+    {
+      "unit": "conf_qb_28|ibm_ecr",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 111,
+      "serial_wall": 11.04201,
+      "conc3_ok": true,
+      "conc3_twoq": 111,
+      "conc3_wall": 11.06844
+    },
+    {
+      "unit": "conf_qb_28|line",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 106,
+      "serial_wall": 11.05376,
+      "conc3_ok": true,
+      "conc3_twoq": 106,
+      "conc3_wall": 11.0792
+    },
+    {
+      "unit": "hold_qb_x_18|ibm_ecr",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 829,
+      "serial_wall": 11.24217,
+      "conc3_ok": true,
+      "conc3_twoq": 829,
+      "conc3_wall": 11.14592
+    },
+    {
+      "unit": "qb_96|line",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 51,
+      "serial_wall": 11.05256,
+      "conc3_ok": true,
+      "conc3_twoq": 51,
+      "conc3_wall": 11.04933
+    },
+    {
+      "unit": "qb_60|ibm_ecr",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 246,
+      "serial_wall": 11.09897,
+      "conc3_ok": true,
+      "conc3_twoq": 246,
+      "conc3_wall": 11.07669
+    },
+    {
+      "unit": "conf_big_bv_17|line",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 14,
+      "serial_wall": 11.04598,
+      "conc3_ok": true,
+      "conc3_twoq": 16,
+      "conc3_wall": 11.04938
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|line",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 112,
+      "serial_wall": 11.06456,
+      "conc3_ok": true,
+      "conc3_twoq": 112,
+      "conc3_wall": 11.06052
+    },
+    {
+      "unit": "qb_60|line",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 248,
+      "serial_wall": 11.0784,
+      "conc3_ok": true,
+      "conc3_twoq": 248,
+      "conc3_wall": 11.08554
+    },
+    {
+      "unit": "qb_96|ibm_ecr",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 45,
+      "serial_wall": 11.0471,
+      "conc3_ok": true,
+      "conc3_twoq": 45,
+      "conc3_wall": 11.04487
+    },
+    {
+      "unit": "hold_qb_x_18|line",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 797,
+      "serial_wall": 11.17094,
+      "conc3_ok": true,
+      "conc3_twoq": 797,
+      "conc3_wall": 11.36524
+    },
+    {
+      "unit": "conf_big_bv_17|ibm_ecr",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 14,
+      "serial_wall": 11.04045,
+      "conc3_ok": true,
+      "conc3_twoq": 14,
+      "conc3_wall": 11.05629
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|ibm_ecr",
+      "method": "L3_B",
+      "serial_ok": true,
+      "serial_twoq": 96,
+      "serial_wall": 11.04302,
+      "conc3_ok": true,
+      "conc3_twoq": 96,
+      "conc3_wall": 11.06717
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|ibm_ecr",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 96,
+      "serial_wall": 7.68742,
+      "conc3_ok": true,
+      "conc3_twoq": 96,
+      "conc3_wall": 9.5383
+    },
+    {
+      "unit": "conf_qb_28|line",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 100,
+      "serial_wall": 9.22441,
+      "conc3_ok": true,
+      "conc3_twoq": 100,
+      "conc3_wall": 9.29903
+    },
+    {
+      "unit": "hold_qb_x_18|line",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 801,
+      "serial_wall": 11.63301,
+      "conc3_ok": true,
+      "conc3_twoq": 801,
+      "conc3_wall": 11.54074
+    },
+    {
+      "unit": "conf_qb_28|ibm_ecr",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 107,
+      "serial_wall": 7.82131,
+      "conc3_ok": true,
+      "conc3_twoq": 107,
+      "conc3_wall": 9.52002
+    },
+    {
+      "unit": "qb_96|line",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 21,
+      "serial_wall": 7.27965,
+      "conc3_ok": true,
+      "conc3_twoq": 21,
+      "conc3_wall": 7.53029
+    },
+    {
+      "unit": "conf_big_bv_17|ibm_ecr",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 14,
+      "serial_wall": 7.36581,
+      "conc3_ok": true,
+      "conc3_twoq": 14,
+      "conc3_wall": 7.55374
+    },
+    {
+      "unit": "qb_60|ibm_ecr",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 235,
+      "serial_wall": 9.07264,
+      "conc3_ok": true,
+      "conc3_twoq": 235,
+      "conc3_wall": 9.93676
+    },
+    {
+      "unit": "qb_96|ibm_ecr",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 17,
+      "serial_wall": 7.39319,
+      "conc3_ok": true,
+      "conc3_twoq": 17,
+      "conc3_wall": 8.52603
+    },
+    {
+      "unit": "hold_qb_x_18|ibm_ecr",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 829,
+      "serial_wall": 11.83493,
+      "conc3_ok": true,
+      "conc3_twoq": 829,
+      "conc3_wall": 11.829
+    },
+    {
+      "unit": "conf_big_bv_17|line",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 16,
+      "serial_wall": 7.2804,
+      "conc3_ok": true,
+      "conc3_twoq": 16,
+      "conc3_wall": 7.55942
+    },
+    {
+      "unit": "qb_60|line",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 243,
+      "serial_wall": 8.74007,
+      "conc3_ok": true,
+      "conc3_twoq": 243,
+      "conc3_wall": 9.601
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|line",
+      "method": "FPO_push_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 112,
+      "serial_wall": 7.70569,
+      "conc3_ok": true,
+      "conc3_twoq": 112,
+      "conc3_wall": 8.09351
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|ibm_ecr",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 96,
+      "serial_wall": 10.86051,
+      "conc3_ok": true,
+      "conc3_twoq": 96,
+      "conc3_wall": 10.85408
+    },
+    {
+      "unit": "hold_qb_x_18|ibm_ecr",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 856,
+      "serial_wall": 11.68537,
+      "conc3_ok": true,
+      "conc3_twoq": 856,
+      "conc3_wall": 11.46618
+    },
+    {
+      "unit": "conf_qb_28|line",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 83,
+      "serial_wall": 10.86727,
+      "conc3_ok": true,
+      "conc3_twoq": 83,
+      "conc3_wall": 10.85654
+    },
+    {
+      "unit": "hold_mqtpair_qaoa_7|line",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 112,
+      "serial_wall": 10.84705,
+      "conc3_ok": true,
+      "conc3_twoq": 112,
+      "conc3_wall": 10.8931
+    },
+    {
+      "unit": "conf_big_bv_17|line",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 16,
+      "serial_wall": 10.95643,
+      "conc3_ok": true,
+      "conc3_twoq": 16,
+      "conc3_wall": 10.92788
+    },
+    {
+      "unit": "hold_qb_x_18|line",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 797,
+      "serial_wall": 11.7357,
+      "conc3_ok": true,
+      "conc3_twoq": 797,
+      "conc3_wall": 11.69806
+    },
+    {
+      "unit": "qb_60|line",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 205,
+      "serial_wall": 11.19971,
+      "conc3_ok": true,
+      "conc3_twoq": 205,
+      "conc3_wall": 11.34462
+    },
+    {
+      "unit": "conf_qb_28|ibm_ecr",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 89,
+      "serial_wall": 10.86035,
+      "conc3_ok": true,
+      "conc3_twoq": 89,
+      "conc3_wall": 10.96199
+    },
+    {
+      "unit": "qb_60|ibm_ecr",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 207,
+      "serial_wall": 11.15349,
+      "conc3_ok": true,
+      "conc3_twoq": 207,
+      "conc3_wall": 11.07715
+    },
+    {
+      "unit": "qb_96|ibm_ecr",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 23,
+      "serial_wall": 10.83435,
+      "conc3_ok": true,
+      "conc3_twoq": 23,
+      "conc3_wall": 10.93108
+    },
+    {
+      "unit": "qb_96|line",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 27,
+      "serial_wall": 10.83853,
+      "conc3_ok": true,
+      "conc3_twoq": 27,
+      "conc3_wall": 10.84035
+    },
+    {
+      "unit": "conf_big_bv_17|ibm_ecr",
+      "method": "tzap_L3_B",
+      "serial_ok": true,
+      "serial_twoq": 14,
+      "serial_wall": 10.91649,
+      "conc3_ok": true,
+      "conc3_twoq": 14,
+      "conc3_wall": 10.91756
+    }
+  ]
+}

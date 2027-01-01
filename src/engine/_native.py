@@ -1,7 +1,8 @@
 """Low-level ctypes bindings for the native Rust engine shared library.
 
 Loads ``native/bin/qreach_engine.{dll,so,dylib}`` (override via ``QREACH_ENGINE_DLL``)
-and auto-builds with ``native/build.py`` if missing. Uses only Python's stdlib.
+and auto-builds with ``native/build.py`` if missing or older than its Rust sources.
+Uses only Python's stdlib.
 """
 from __future__ import annotations
 
@@ -13,6 +14,27 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUILD_SCRIPT = REPO_ROOT / "native" / "build.py"
+NATIVE_SOURCES = (
+    REPO_ROOT / "native" / "src" / "lib.rs",
+    REPO_ROOT / "native" / "src" / "rule.rs",
+    REPO_ROOT / "native" / "src" / "table.rs",
+    BUILD_SCRIPT,
+)
+
+
+def sources_newer_than(dll: Path) -> bool:
+    """True if ``dll`` is missing or any native source/build script is newer."""
+    try:
+        dll_mtime = dll.stat().st_mtime
+    except OSError:
+        return True
+    for src in NATIVE_SOURCES:
+        try:
+            if src.stat().st_mtime > dll_mtime:
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def default_dll_path() -> Path:
@@ -26,10 +48,11 @@ def default_dll_path() -> Path:
 class NativeLib:
     def __init__(self, path: Path | None = None, auto_build: bool = True) -> None:
         dll = path or default_dll_path()
-        if not dll.is_file():
-            if not auto_build:
-                raise FileNotFoundError(f"native engine not built: {dll}")
-            subprocess.run([sys.executable, str(BUILD_SCRIPT)], check=True)
+        if auto_build:
+            if sources_newer_than(dll):
+                subprocess.run([sys.executable, str(BUILD_SCRIPT)], check=True)
+        elif not dll.is_file():
+            raise FileNotFoundError(f"native engine not built: {dll}")
         self.path = dll
         self._lib = ctypes.CDLL(str(dll))
         lib = self._lib

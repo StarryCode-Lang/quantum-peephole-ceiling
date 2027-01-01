@@ -77,3 +77,6 @@ node_modules/
 
 # Verification scratch checkpoints
 verification_suite/results/ckpt_*.jsonl
+
+# Local binary output circuits from archived conf_v1 (kept on local disk; results/ckpt/metadata are tracked)
+verification_suite/results/leapfrog_conf_v1/circuits/

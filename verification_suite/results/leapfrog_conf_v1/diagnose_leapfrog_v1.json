@@ -1,0 +1,470 @@
+[
+  {
+    "circuit": "syn_qft_13",
+    "topo": "line",
+    "l3_5seeds": [
+      [
+        0,
+        405,
+        0.136
+      ],
+      [
+        1,
+        426,
+        0.147
+      ],
+      [
+        2,
+        418,
+        0.173
+      ],
+      [
+        3,
+        418,
+        0.132
+      ],
+      [
+        4,
+        405,
+        0.128
+      ]
+    ],
+    "l3_best": 405,
+    "leapfrog_twoq": 388,
+    "leapfrog_wall": 16.802,
+    "winning_branch": "L3_tzap_O3",
+    "branch_best": {
+      "L3_orig": [
+        405,
+        205
+      ],
+      "L3_tzap_O3": [
+        388,
+        183
+      ]
+    },
+    "verifications": 2,
+    "logical": {
+      "tzap_O3": {
+        "ok": true,
+        "wall_s": 0.1462844000197947
+      },
+      "pyzx": {
+        "ok": false,
+        "wall_s": 1.1053033000207506
+      },
+      "FPO_push": {
+        "ok": false,
+        "wall_s": 11.750355100026354
+      }
+    },
+    "layout_echo": {
+      "generations_run": 0,
+      "distinct_initial_layouts": 7
+    }
+  },
+  {
+    "circuit": "syn_qft_13",
+    "topo": "ibm_ecr",
+    "l3_5seeds": [
+      [
+        0,
+        378,
+        0.113
+      ],
+      [
+        1,
+        394,
+        0.104
+      ],
+      [
+        2,
+        392,
+        0.11
+      ],
+      [
+        3,
+        378,
+        0.096
+      ],
+      [
+        4,
+        392,
+        0.11
+      ]
+    ],
+    "l3_best": 378,
+    "leapfrog_twoq": 372,
+    "leapfrog_wall": 14.686,
+    "winning_branch": "L3_tzap_O3",
+    "branch_best": {
+      "L3_orig": [
+        378,
+        760
+      ],
+      "L3_tzap_O3": [
+        372,
+        714
+      ],
+      "L3_pyzx": [
+        940,
+        2355
+      ]
+    },
+    "verifications": 3,
+    "logical": {
+      "tzap_O3": {
+        "ok": true,
+        "wall_s": 0.02474729996174574
+      },
+      "pyzx": {
+        "ok": true,
+        "wall_s": 0.9728736000251956
+      },
+      "FPO_push": {
+        "ok": false,
+        "wall_s": 5.608460799965542
+      }
+    },
+    "layout_echo": {
+      "generations_run": 0,
+      "distinct_initial_layouts": 12
+    }
+  },
+  {
+    "circuit": "syn_qaoa_like_13",
+    "topo": "line",
+    "l3_5seeds": [
+      [
+        0,
+        72,
+        0.021
+      ],
+      [
+        1,
+        72,
+        0.016
+      ],
+      [
+        2,
+        72,
+        0.012
+      ],
+      [
+        3,
+        72,
+        0.017
+      ],
+      [
+        4,
+        72,
+        0.016
+      ]
+    ],
+    "l3_best": 72,
+    "leapfrog_twoq": 24,
+    "leapfrog_wall": 5.467,
+    "winning_branch": "L3_phase_blocks",
+    "branch_best": {
+      "L3_orig": [
+        72,
+        52
+      ],
+      "L3_tzap_O3": [
+        29,
+        48
+      ],
+      "L3_pyzx": [
+        556,
+        321
+      ],
+      "L3_phase_blocks": [
+        24,
+        37
+      ],
+      "L3_phase_tzap_chain": [
+        24,
+        39
+      ],
+      "kak_polish": [
+        24,
+        37
+      ]
+    },
+    "verifications": 3,
+    "logical": {
+      "tzap_O3": {
+        "ok": true,
+        "wall_s": 0.012940099986735731
+      },
+      "pyzx": {
+        "ok": true,
+        "wall_s": 0.2896674000076018
+      },
+      "FPO_push": {
+        "ok": false,
+        "wall_s": 3.0834386000060476
+      },
+      "phase_blocks": {
+        "wall_s": 0.024094699998386204,
+        "cx": 24
+      }
+    },
+    "layout_echo": {
+      "generations_run": 6,
+      "distinct_initial_layouts": 2
+    }
+  },
+  {
+    "circuit": "syn_qaoa_like_13",
+    "topo": "ibm_ecr",
+    "l3_5seeds": [
+      [
+        0,
+        106,
+        0.027
+      ],
+      [
+        1,
+        106,
+        0.026
+      ],
+      [
+        2,
+        106,
+        0.028
+      ],
+      [
+        3,
+        106,
+        0.026
+      ],
+      [
+        4,
+        106,
+        0.029
+      ]
+    ],
+    "l3_best": 106,
+    "leapfrog_twoq": 35,
+    "leapfrog_wall": 7.22,
+    "winning_branch": "kak_polish",
+    "branch_best": {
+      "L3_orig": [
+        106,
+        236
+      ],
+      "L3_tzap_O3": [
+        42,
+        162
+      ],
+      "L3_pyzx": [
+        444,
+        1135
+      ],
+      "L3_phase_blocks": [
+        37,
+        143
+      ],
+      "L3_phase_tzap_chain": [
+        35,
+        139
+      ],
+      "kak_polish": [
+        35,
+        138
+      ]
+    },
+    "verifications": 8,
+    "logical": {
+      "tzap_O3": {
+        "ok": true,
+        "wall_s": 0.013915999967139214
+      },
+      "pyzx": {
+        "ok": true,
+        "wall_s": 0.33591569995041937
+      },
+      "FPO_push": {
+        "ok": false,
+        "wall_s": 3.1492917999858037
+      },
+      "phase_blocks": {
+        "wall_s": 0.03966289997333661,
+        "cx": 24
+      }
+    },
+    "layout_echo": {
+      "generations_run": 6,
+      "distinct_initial_layouts": 18
+    }
+  },
+  {
+    "circuit": "syn_vqe_like_13",
+    "topo": "line",
+    "l3_5seeds": [
+      [
+        0,
+        72,
+        0.019
+      ],
+      [
+        1,
+        72,
+        0.018
+      ],
+      [
+        2,
+        72,
+        0.016
+      ],
+      [
+        3,
+        72,
+        0.014
+      ],
+      [
+        4,
+        72,
+        0.015
+      ]
+    ],
+    "l3_best": 72,
+    "leapfrog_twoq": 72,
+    "leapfrog_wall": 7.534,
+    "winning_branch": "L3_orig",
+    "branch_best": {
+      "L3_orig": [
+        72,
+        52
+      ],
+      "L3_tzap_O3": [
+        72,
+        52
+      ],
+      "L3_pyzx": [
+        962,
+        589
+      ],
+      "L3_phase_blocks": [
+        72,
+        52
+      ],
+      "L3_phase_tzap_chain": [
+        72,
+        65
+      ],
+      "kak_polish": [
+        72,
+        52
+      ]
+    },
+    "verifications": 1,
+    "logical": {
+      "tzap_O3": {
+        "ok": true,
+        "wall_s": 0.017513800004962832
+      },
+      "pyzx": {
+        "ok": true,
+        "wall_s": 0.18042430002242327
+      },
+      "FPO_push": {
+        "ok": false,
+        "wall_s": 3.643733200035058
+      },
+      "phase_blocks": {
+        "wall_s": 0.0804016999900341,
+        "cx": 72
+      }
+    },
+    "layout_echo": {
+      "generations_run": 6,
+      "distinct_initial_layouts": 4
+    }
+  },
+  {
+    "circuit": "syn_vqe_like_13",
+    "topo": "ibm_ecr",
+    "l3_5seeds": [
+      [
+        0,
+        106,
+        0.043
+      ],
+      [
+        1,
+        106,
+        0.042
+      ],
+      [
+        2,
+        106,
+        0.042
+      ],
+      [
+        3,
+        106,
+        0.04
+      ],
+      [
+        4,
+        106,
+        0.034
+      ]
+    ],
+    "l3_best": 106,
+    "leapfrog_twoq": 106,
+    "leapfrog_wall": 9.459,
+    "winning_branch": "L3_orig",
+    "branch_best": {
+      "L3_orig": [
+        106,
+        259
+      ],
+      "L3_tzap_O3": [
+        106,
+        259
+      ],
+      "L3_pyzx": [
+        832,
+        1855
+      ],
+      "L3_phase_blocks": [
+        106,
+        259
+      ],
+      "L3_phase_tzap_chain": [
+        106,
+        270
+      ],
+      "kak_polish": [
+        106,
+        259
+      ]
+    },
+    "verifications": 2,
+    "logical": {
+      "tzap_O3": {
+        "ok": true,
+        "wall_s": 0.021457299997564405
+      },
+      "pyzx": {
+        "ok": true,
+        "wall_s": 0.2534219999797642
+      },
+      "FPO_push": {
+        "ok": false,
+        "wall_s": 4.05320710001979
+      },
+      "phase_blocks": {
+        "wall_s": 0.07899009995162487,
+        "cx": 72
+      }
+    },
+    "layout_echo": {
+      "generations_run": 6,
+      "distinct_initial_layouts": 8
+    }
+  }
+]

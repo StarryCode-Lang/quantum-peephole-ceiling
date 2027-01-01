@@ -1,11 +1,20 @@
 """Local unit tests for hybrid_opt contracts and segment replacement soundness."""
+
 from __future__ import annotations
 
 import numpy as np
 from qiskit import QuantumCircuit
 
-from src.hybrid_opt.bqskit_blocks import apply_block_replacement, extract_3q_segments, twoq_kak_cleanup
-from src.hybrid_opt.equiv import native_twoq_count, verify_equivalence, verify_routed_equivalence
+from src.hybrid_opt.bqskit_blocks import (
+    apply_block_replacement,
+    extract_3q_segments,
+    twoq_kak_cleanup,
+)
+from src.hybrid_opt.equiv import (
+    native_twoq_count,
+    verify_equivalence,
+    verify_routed_equivalence,
+)
 from src.hybrid_opt.logical import canonical_kernel, tzap_logical
 from src.hybrid_opt.topologies import ibm_brisbane_20q_spec, line_spec
 from src.hybrid_opt.baselines import layout_indices, route_qiskit
@@ -28,7 +37,9 @@ def test_layout_equivalence_and_negative_control() -> None:
     qr, _ = route_qiskit(qc, t, seed=0)
     ip, fp = layout_indices(qr, 6)
     ok, method, ov = verify_routed_equivalence(qc, qr, ip, fp)
-    assert ok and method == "full_unitary" and ov > 1 - 1e-12
+    assert (
+        ok and method.startswith("full_unitary") and ov < 1e-10
+    )  # ov now reports L2 residual (0 = exact)
     qbad = qr.copy()
     qbad.x(ip[0])
     ok2, _, _ = verify_routed_equivalence(qc, qbad, ip, fp)
@@ -41,7 +52,9 @@ def test_ibm_statevector_layout_check() -> None:
     qr, _ = route_qiskit(qc, t, seed=1)
     ip, fp = layout_indices(qr, 11)
     ok, method, ov = verify_routed_equivalence(qc, qr, ip, fp)
-    assert ok and method == "statevector_samples" and ov > 1 - 1e-8
+    assert (
+        ok and method.startswith("statevector_samples") and ov < 1e-7
+    )  # L2 residual < 1e-7
     qbad = qr.copy()
     qbad.x(0)
     ok2, _, _ = verify_routed_equivalence(qc, qbad, ip, fp)
@@ -72,7 +85,11 @@ def test_segment_self_replacement_exactness() -> None:
 
 def test_kak_and_canonical_kernel_and_tzap() -> None:
     qc = QuantumCircuit(5)
-    qc.h(0); qc.cx(0, 1); qc.cx(1, 2); qc.rz(0.3, 2); qc.cx(2, 4)
+    qc.h(0)
+    qc.cx(0, 1)
+    qc.cx(1, 2)
+    qc.rz(0.3, 2)
+    qc.cx(2, 4)
     qm = QuantumCircuit(5, 1)
     qm.compose(qc, inplace=True)
     qm.measure(0, 0)
@@ -102,5 +119,7 @@ def test_optimize_circuit_portfolio_anchor() -> None:
     )
     assert res.equiv_ok
     assert res.twoq_native <= res.meta["l3_fixed_seeds_anchor_twoq"]
-    ok, _, _ = verify_routed_equivalence(qc, res.circuit, res.initial_layout, res.final_layout)
+    ok, _, _ = verify_routed_equivalence(
+        qc, res.circuit, res.initial_layout, res.final_layout
+    )
     assert ok

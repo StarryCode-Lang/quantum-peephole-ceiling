@@ -1,0 +1,10 @@
+{
+  "legacy_window_cache_holdout_n": 240,
+  "sources_in_both_mining_and_holdout": 14,
+  "holdout_sources_total": 14,
+  "holdout_windows_sharing_4gate_exact_subsequence_with_mining": 175,
+  "fraction_sharing_4gate": 0.7292,
+  "holdout_windows_sharing_half_length_contiguous_subsequence_with_mining": 127,
+  "fraction_sharing_half_length_contiguous": 0.5292,
+  "interpretation": "Legacy split by unitary fingerprint allowed 14/14 holdout source groups (100%) to also appear in mining; x% of holdout windows share >=4-gate contiguous subsequences and y% share >=half their gate sequence with a mining window, confirming substantial sibling-window leakage."
+}

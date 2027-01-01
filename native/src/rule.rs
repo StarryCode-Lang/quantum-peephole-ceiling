@@ -663,10 +663,20 @@ fn emit_matched_rule<F: FnMut(&[u64], i64, u64, u32) -> EmitResult>(
         // Subsequence-safe splice: place rhs at positions[0], delete selected positions.
         // Soundness precondition checked by caller: intervening unselected gates act on
         // qubits disjoint from all matched gates, so matched gates can be commuted left.
+        //
+        // RHS-only template qubits (nu > 0) are bound to arbitrary unmapped physical
+        // qubits from `avail_buf`; `positions_disjoint_safe` only checks disjointness
+        // from qubits used by the matched LHS gates, so an intervening unselected gate
+        // may act on one of those newly chosen physical qubits. Placing the RHS before
+        // such a gate reorders non-commuting gates -> unsound. Reject non-contiguous
+        // matches for rules with RHS-only qubits. Contiguous matches (branch above)
+        // skip no gates and remain unaffected.
+        if nu > 0 {
+            return true;
+        }
         let n = state.len();
         let mut rhs_buf = Vec::with_capacity(r.rhs.len());
-        let mut base_map = buf.base_map(r.num_qubits as usize);
-        let mut chosen = [0u8; MAX_RULE_QUBITS];
+        let base_map = buf.base_map(r.num_qubits as usize);
         let build_and_emit = |qmap: &[u8],
                               rhs_buf: &mut Vec<u64>,
                               scratch: &mut Vec<u64>,
@@ -705,14 +715,7 @@ fn emit_matched_rule<F: FnMut(&[u64], i64, u64, u32) -> EmitResult>(
             stats.generated += 1;
             emit(scratch.as_slice(), child_cost, ridx as u64, p0 as u32)
         };
-        if nu == 0 {
-            build_and_emit(&base_map, &mut rhs_buf, scratch, stats, emit, interner)
-        } else {
-            gen_perms(&mut avail_buf[..na], nu, 0, &mut chosen, &mut |perm: &[u8]| {
-                for j in 0..nu { base_map[needed[j] as usize] = perm[j]; }
-                build_and_emit(&base_map, &mut rhs_buf, scratch, stats, emit, interner)
-            })
-        }
+        build_and_emit(&base_map, &mut rhs_buf, scratch, stats, emit, interner)
     }
 }
 

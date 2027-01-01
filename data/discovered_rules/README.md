@@ -1,3 +1,6 @@
+
+> **2027-01-01 审计与大清理说明**：本目录保留现役规则库 `verified_rules.json`（4,800 条固定规则，独立 Operator 校验全过）与 `parametric_rules.json`（824 条参数规则，已通过 `src/rules_discovery/exact_parametric_proof.py` 精确 Laurent 多项式恒等 + 常数全局相位证明，824/824 通过）。旧 `mining_report.json` 已删除，因为其 `beyond_quartz_immediate = 81.94%` 等统计由修复前存在符号参数绑定缺陷的匹配器产生；修复后真实重算值为 **75.38%**，重算数据见 `verification_suite/results/quartz_matcher_fixed_recompute.json`。旧挖掘 holdout 窗口还存在同源兄弟窗口泄漏（72.92% 共享 >=4 门连续子序列），见 `verification_suite/results/window_split_leakage_audit.json`；`src/rules_discovery/windows.py` 已改为按源电路 group split。
+
 # Q-research 自动挖掘与机器验证的局部重写规则库 (`verified_rules.json`)
 
 本目录包含由外部强编译器（`tzap` O1/O3、`pytket` `FullPeepholeOptimise`、Qiskit O3、PyZX `full_reduce`）在 3,400 个 2–4 qubit 活跃局部窗口上的真实优化输出中自动提取、经酉矩阵精确证明并去重/多样性精选的重写规则。规则覆盖非相邻端口、共轭/上下文推过（`L;S_old -> S_new;R`）、块整体替换与相位恒等式。

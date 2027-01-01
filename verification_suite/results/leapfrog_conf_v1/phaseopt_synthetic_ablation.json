@@ -1,0 +1,37 @@
+{
+  "n_blocks": 60,
+  "blocks_reduced": 60,
+  "cx_before_total": 3726,
+  "cx_after_total": 2094,
+  "operator_equiv_pass": 60,
+  "end_to_end_parity_circuits": [
+    {
+      "circuit": "syn_parity_12",
+      "topo": "line",
+      "l3_5seed_2q": 1276,
+      "tzap_l3_2q": 1249,
+      "phase_tzap_l3_2q": 1098
+    },
+    {
+      "circuit": "syn_parity_12",
+      "topo": "ibm_ecr",
+      "l3_5seed_2q": 963,
+      "tzap_l3_2q": 916,
+      "phase_tzap_l3_2q": 756
+    },
+    {
+      "circuit": "syn_parity_16",
+      "topo": "line",
+      "l3_5seed_2q": 2117,
+      "tzap_l3_2q": 3031,
+      "phase_tzap_l3_2q": 1770
+    },
+    {
+      "circuit": "syn_parity_16",
+      "topo": "ibm_ecr",
+      "l3_5seed_2q": 1517,
+      "tzap_l3_2q": 1949,
+      "phase_tzap_l3_2q": 1155
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "started_unix": 1798803828.256089,
+  "args": {
+    "panel": "runs/leapfrog/confirm_panel.json",
+    "split_key": "circuits",
+    "tag": "conf_v1",
+    "budget": 12.0,
+    "topologies": "line,ibm_ecr",
+    "methods": "L3_b5,L3_B,tzap_L3_B,FPO_L3_B,FPO_push_L3_B,L3_multilayout_B,LegacyPortfolio_B,H_leapfrog",
+    "workers": 3,
+    "bq_cx_max": 120,
+    "limit_circuits": 0
+  },
+  "panel_sha256": "144327bf2c4621035d7a971b02a6931ff2dbd68e2e5a471f736b48b6afdea724",
+  "code_sha256": {
+    "src/hybrid_opt/pipelines.py": "83d3908f292985b7b3568f127d66f39a8ea0849911bada521414881ba023868e",
+    "src/hybrid_opt/equiv.py": "2060296d43a3e61a5ce71a4adeed6bcb6618727254e6eda339d3bc77293204cf",
+    "src/hybrid_opt/logical.py": "8dbb057302d4fdb24a8a65eacd329f5fa7e8da5bad185c55bcb70a56e750449f",
+    "src/phaseopt/pass_api.py": "9e86ab86c6be74d3a1109eaaa3a239cffb93b69294e5039d4d99d3bd20b3329a",
+    "src/phaseopt/coords_engine.py": "0bdba07f7934967d55142cb857bf4aeb9a41c066d4cc48b26ff62029bf53d9ae",
+    "src/phaseopt/synthesize.py": "d067928f25c08a21edd667dfa875e9899d4c23bfd3981333e10576eca75745a7",
+    "src/hybrid_opt/bqskit_blocks.py": "e100783f12da338d0ae4131523dd6451fc59211a93510cd5c69b8ee2bff17601",
+    "verification_suite/independent_equiv.py": "655043b29549e3576aef86e35487ffdedf96c1720e0516a6115f3adca5e30ead"
+  }
+}

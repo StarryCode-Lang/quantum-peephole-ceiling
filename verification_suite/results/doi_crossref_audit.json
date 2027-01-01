@@ -1,0 +1,192 @@
+{
+  "audit_date": "2027-01-01",
+  "source": "https://api.crossref.org/works/{doi}",
+  "results": [
+    {
+      "doi": "10.1016/S0004-3702(01)00092-3",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "Disjoint pattern database heuristics",
+      "container": "Artificial Intelligence",
+      "year": {
+        "date-parts": [
+          [
+            2002,
+            1
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.1038/s43588-025-00792-y",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "Benchmarking the performance of quantum computing software for quantum circuit creation, manipulation and compilation",
+      "container": "Nature Computational Science",
+      "year": {
+        "date-parts": [
+          [
+            2025,
+            4,
+            18
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.1088/2058-9565/aad8ca",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "On the controlled-NOT complexity of controlled-NOT–phase circuits",
+      "container": "Quantum Science and Technology",
+      "year": {
+        "date-parts": [
+          [
+            2018,
+            9,
+            12
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.1088/2058-9565/ab8e92",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "t|ket⟩: a retargetable compiler for NISQ devices",
+      "container": "Quantum Science and Technology",
+      "year": {
+        "date-parts": [
+          [
+            2020,
+            11,
+            6
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.1109/JETCAS.2022.3216025",
+      "ok": false,
+      "err": "HTTP Error 404: Not Found",
+      "err2": "HTTP Error 404: Not Found",
+      "disposition": "CONFIRMED_NONEXISTENT_404_REPLACED_BY_10.1109/JETCAS.2022.3202204"
+    },
+    {
+      "doi": "10.1111/0824-7935.00065",
+      "ok": true,
+      "title": "Pattern Databases",
+      "container": [
+        "Computational Intelligence"
+      ],
+      "year": [
+        [
+          1998,
+          8
+        ]
+      ]
+    },
+    {
+      "doi": "10.1145/3498325",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "Exact and Practical Pattern Matching for Quantum Circuit Optimization",
+      "container": "ACM Transactions on Quantum Computing",
+      "year": {
+        "date-parts": [
+          [
+            2022,
+            1,
+            22
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.1145/3669940.3707240",
+      "ok": true,
+      "title": "Optimizing Quantum Circuits, Fast and Slow",
+      "container": [
+        "Proceedings of the 30th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 1"
+      ],
+      "year": [
+        [
+          2025,
+          3,
+          30
+        ]
+      ]
+    },
+    {
+      "doi": "10.1145/3839450",
+      "ok": true,
+      "title": "Synthesis of Compact and Expressive Quantum-Circuit Optimizations",
+      "container": [
+        "Proceedings of the ACM on Programming Languages"
+      ],
+      "year": [
+        [
+          2026,
+          10,
+          1
+        ]
+      ]
+    },
+    {
+      "doi": "10.4204/EPTCS.266.5",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "A Finite Presentation of CNOT-Dihedral Operators",
+      "container": "Electronic Proceedings in Theoretical Computer Science",
+      "year": {
+        "date-parts": [
+          [
+            2018,
+            2,
+            27
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.5281/zenodo.2562110",
+      "ok": true,
+      "err": "HTTP Error 429: Too Many Requests",
+      "title": "Qiskit: An Open-source Framework for Quantum Computing",
+      "container": null,
+      "year": {
+        "date-parts": [
+          [
+            2019,
+            1,
+            23
+          ]
+        ]
+      },
+      "via": "doi.org_csl_json"
+    },
+    {
+      "doi": "10.1109/JETCAS.2022.3202204",
+      "ok": true,
+      "title": "Equivalence Checking of Quantum Circuits With the ZX-Calculus",
+      "container": "IEEE Journal on Emerging and Selected Topics in Circuits and Systems",
+      "volume": "12",
+      "issue": "3",
+      "page": "662-675",
+      "via": "doi.org_csl_json"
+    }
+  ],
+  "summary": {
+    "total_distinct_dois_checked": 12,
+    "nonexistent_dois_found": [
+      "10.1109/JETCAS.2022.3216025"
+    ],
+    "note": "Crossref REST rate-limited (429) on some requests, so remaining DOIs were verified directly via https://doi.org/{doi} with Accept: application/vnd.citationstyles.csl+json (official DOI Handle resolution). All 11 pre-existing DOIs except 10.1109/JETCAS.2022.3216025 resolved with matching titles; the replacement DOI 10.1109/JETCAS.2022.3202204 was verified via arXiv API metadata (10.1109/jetcas.2022.3202204), TUM repository record and IEEE Xplore document 9868772."
+  }
+}

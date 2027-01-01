@@ -50,7 +50,12 @@ def dephased_rz(theta: float) -> np.ndarray:
     return np.diag([1.0, np.exp(1j * theta)]).astype(np.complex128)
 
 
-def simulate_dephased(gates: list[tuple], nq: int, param_assign: dict[str, float] | None = None, fixed_override: dict[int, float] | None = None) -> np.ndarray:
+def simulate_dephased(
+    gates: list[tuple],
+    nq: int,
+    param_assign: dict[str, float] | None = None,
+    fixed_override: dict[int, float] | None = None,
+) -> np.ndarray:
     """gates items: (name, qubits_tuple, angle_float_or_None, param_str_or_None)."""
     U = np.eye(1 << nq, dtype=np.complex128)
     for nm, qs, ang, prm in gates:
@@ -59,7 +64,13 @@ def simulate_dephased(gates: list[tuple], nq: int, param_assign: dict[str, float
         elif nm == "x":
             G = X2
         elif nm in ("rz", "p"):
-            theta = (param_assign[prm] if (prm is not None and param_assign is not None and prm in param_assign) else float(ang))
+            theta = (
+                param_assign[prm]
+                if (
+                    prm is not None and param_assign is not None and prm in param_assign
+                )
+                else float(ang)
+            )
             G = dephased_rz(theta)
         elif nm == "cx":
             # CNOT with control qs[0], target qs[1]: local basis index t = b0 + 2*b1.
@@ -88,7 +99,9 @@ def simulate_dephased(gates: list[tuple], nq: int, param_assign: dict[str, float
     return U
 
 
-def _embed_direct_left(G: np.ndarray, qubits: tuple[int, ...], nq: int, U: np.ndarray) -> np.ndarray:
+def _embed_direct_left(
+    G: np.ndarray, qubits: tuple[int, ...], nq: int, U: np.ndarray
+) -> np.ndarray:
     """Compute (M_G . U) directly without forming M_G, faster and exact (little-endian wires)."""
     out = U.copy()
     k = len(qubits)
@@ -111,21 +124,33 @@ def _embed_direct_left(G: np.ndarray, qubits: tuple[int, ...], nq: int, U: np.nd
 
 def parse_rule_sides(rule: dict) -> tuple[list[tuple], list[tuple], int]:
     nq = int(rule["num_qubits"])
+
     def conv(ops):
         out = []
         for o in ops:
             if isinstance(o, dict):
-                nm, qs, a = str(o["name"]), tuple(int(x) for x in o["qubits"]), o.get("angle")
+                nm, qs, a = (
+                    str(o["name"]),
+                    tuple(int(x) for x in o["qubits"]),
+                    o.get("angle"),
+                )
             else:
-                nm, qs, a = str(o[0]), tuple(int(x) for x in o[1]), (o[2] if len(o) > 2 else None)
+                nm, qs, a = (
+                    str(o[0]),
+                    tuple(int(x) for x in o[1]),
+                    (o[2] if len(o) > 2 else None),
+                )
             out.append((nm, qs, None if a is None else float(a)))
         return out
+
     lhs = conv(rule["lhs"])
     rhs = conv(rule["rhs"])
     return lhs, rhs, nq
 
 
-def find_linear_combos(target: float, vals: list[float], max_coeff: int = 2, tol: float = 1e-6) -> list[tuple]:
+def find_linear_combos(
+    target: float, vals: list[float], max_coeff: int = 2, tol: float = 1e-6
+) -> list[tuple]:
     """Find integer tuples (m_const, c_0, ..., c_{K-1}) representing angle m_const*(pi/2) + sum(c_k * t_k)."""
     K = len(vals)
     rng = range(-max_coeff, max_coeff + 1)
@@ -163,7 +188,9 @@ def prove_parametric_linear_form(
       in [-M_k, +M_k], so grid L_k >= 2*M_k + 1 guarantees identically zero for all t!
     """
     # Determine K:
-    all_dicts = [d for d in lhs_param_of_gate if d] + [d for d in rhs_coeffs_of_gate if d]
+    all_dicts = [d for d in lhs_param_of_gate if d] + [
+        d for d in rhs_coeffs_of_gate if d
+    ]
     K = 0
     for d in all_dicts:
         for k in d:
@@ -214,7 +241,9 @@ def prove_parametric_linear_form(
     def diff_norm(tvals):
         U = eval_side(lhs_base, lhs_param_of_gate, tvals)
         V = eval_side(rhs_base, rhs_coeffs_of_gate, tvals)
-        return float(np.linalg.norm(U - c_ref * V, ord="fro")), float(abs(np.trace(U.conj().T @ V)) / U.shape[0])
+        return float(np.linalg.norm(U - c_ref * V, ord="fro")), float(
+            abs(np.trace(U.conj().T @ V)) / U.shape[0]
+        )
 
     norm0, ov0 = diff_norm(t0)
     max_norm = norm0
@@ -227,7 +256,9 @@ def prove_parametric_linear_form(
     for js in product(*ranges):
         if all(j == 0 for j in js):
             continue
-        tvals = np.array([2.0 * math.pi * j / L for j, L in zip(js, Ls)], dtype=np.float64)
+        tvals = np.array(
+            [2.0 * math.pi * j / L for j, L in zip(js, Ls)], dtype=np.float64
+        )
         fn, ov = diff_norm(tvals)
         if fn > max_norm:
             max_norm = fn
@@ -253,7 +284,9 @@ def eval_side_quick(base, pforms, tvals: np.ndarray, nq: int):
     return simulate_dephased(gates, nq)
 
 
-def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Path | None = None) -> dict:
+def generalize_all_rules(
+    limit: int = 0, max_coeff: int = 2, out_path: str | Path | None = None
+) -> dict:
     src_path = ROOT / "data" / "discovered_rules" / "verified_rules.json"
     raw = json.loads(src_path.read_text(encoding="utf-8"))["rules"]
     if limit > 0:
@@ -300,7 +333,9 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
             if nm == "rz":
                 if b is None:
                     b = 0.0
-                cands = find_linear_combos(b, lhs_angle_vals, max_coeff=max_coeff, tol=2e-6)
+                cands = find_linear_combos(
+                    b, lhs_angle_vals, max_coeff=max_coeff, tol=2e-6
+                )
                 if not cands:
                     rhs_cand_lists.append(None)
                     break
@@ -323,7 +358,15 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
             if cl is not None:
                 # Sort by (homogeneous penalty, L1, coefficients)
                 # cl items are (score_with_half_mc, mc, cvec)
-                rhs_cand_lists[gi] = sorted(cl, key=lambda item: (0 if item[0] == 0 else 1, sum(abs(x) for x in item[1]), item[0], item[1]))
+                rhs_cand_lists[gi] = sorted(
+                    cl,
+                    key=lambda item: (
+                        0 if item[0] == 0 else 1,
+                        sum(abs(x) for x in item[1]),
+                        item[0],
+                        item[1],
+                    ),
+                )
 
         # Candidate joint assignments found via deterministic coordinate descent on small test grids,
         # followed by FULL exact Fourier-grid proof on every candidate selected.
@@ -357,6 +400,7 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
 
         def coord_descent(start_choice):
             cur = list(start_choice)
+
             def eval_err(ch):
                 rp = to_pforms(ch)
                 errs = 0
@@ -367,6 +411,7 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
                     if ov < 1.0 - 1e-9:
                         errs += 1
                 return errs
+
             best_e = eval_err(cur)
             if best_e == 0:
                 return tuple(cur), True
@@ -397,7 +442,10 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
         # Also try a few diverse random starts deterministic:
         rng_cd = np.random.default_rng(int(len(out_rules) * 7 + len(lhs)))
         for _s in range(4):
-            st = tuple(int(rng_cd.integers(0, min(len(cl), 4))) if cl is not None else -1 for cl in rhs_cand_lists)
+            st = tuple(
+                int(rng_cd.integers(0, min(len(cl), 4))) if cl is not None else -1
+                for cl in rhs_cand_lists
+            )
             cd_c, ok_s = coord_descent(st)
             if ok_s and cd_c not in candidates:
                 candidates.append(cd_c)
@@ -408,7 +456,9 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
         best_max_res = 1.0
         for choice in candidates[:8]:
             rhs_pforms = to_pforms(choice)
-            ok, max_res, grid_pts = prove_parametric_linear_form(lhs_base, lhs_pforms, rhs_base, rhs_pforms, nq, max_grid_points=600)
+            ok, max_res, grid_pts = prove_parametric_linear_form(
+                lhs_base, lhs_pforms, rhs_base, rhs_pforms, nq, max_grid_points=600
+            )
             if ok:
                 best_max_res = max_res
                 proved = True
@@ -458,7 +508,8 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
             "rhs": rhs_json,
             "parameter_binding": pb,
             "cost_delta": len(rhs) - len(lhs),
-            "cx_delta": sum(1 for nm, _, _ in rhs if nm in ("cx", "cz")) - sum(1 for nm, _, _ in lhs if nm in ("cx", "cz")),
+            "cx_delta": sum(1 for nm, _, _ in rhs if nm in ("cx", "cz"))
+            - sum(1 for nm, _, _ in lhs if nm in ("cx", "cz")),
             "family": "param_generalized_" + str(r.get("family", "discovered")),
             "source_rule_id": r.get("id"),
             "proof_method": "deterministic_fourier_grid_universality",
@@ -489,7 +540,11 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
         "rules": out_rules,
         "summary": summary,
     }
-    out_path = Path(out_path) if out_path is not None else (ROOT / "data" / "discovered_rules" / "parametric_rules.json")
+    out_path = (
+        Path(out_path)
+        if out_path is not None
+        else (ROOT / "data" / "discovered_rules" / "parametric_rules.json")
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
@@ -497,9 +552,25 @@ def generalize_all_rules(limit: int = 0, max_coeff: int = 2, out_path: str | Pat
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Generalize fixed-angle mined rules into proven parametric rules")
-    ap.add_argument("--limit", type=int, default=0, help="Only process first N source rules (0 = all)")
-    ap.add_argument("--max-coeff", type=int, default=2, help="Max integer coefficient magnitude in linear combinations")
-    ap.add_argument("--out", default=None, help="Output JSON path (default: data/discovered_rules/parametric_rules.json)")
+    ap = argparse.ArgumentParser(
+        description="Generalize fixed-angle mined rules into proven parametric rules"
+    )
+    ap.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="Only process first N source rules (0 = all)",
+    )
+    ap.add_argument(
+        "--max-coeff",
+        type=int,
+        default=2,
+        help="Max integer coefficient magnitude in linear combinations",
+    )
+    ap.add_argument(
+        "--out",
+        default=None,
+        help="Output JSON path (default: data/discovered_rules/parametric_rules.json)",
+    )
     args = ap.parse_args()
     generalize_all_rules(limit=args.limit, max_coeff=args.max_coeff, out_path=args.out)

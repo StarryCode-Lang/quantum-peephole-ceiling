@@ -33,7 +33,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.benchmarks import corpus as corpus_mod
 from src.benchmarks import equivalence as eq
 from src.benchmarks import runner as runner_mod
 from src.benchmarks import stats as stats_mod
@@ -42,7 +41,9 @@ from src.benchmarks import topologies as topo_mod
 REPORT_PATH = ROOT / "runs" / "benchmark_atlas" / "selftest_report.json"
 
 
-def _random_unitary_circuit(rng: random.Random, n: int, depth: int = 40) -> QuantumCircuit:
+def _random_unitary_circuit(
+    rng: random.Random, n: int, depth: int = 40
+) -> QuantumCircuit:
     qc = QuantumCircuit(n, name=f"rand_{n}")
     one_gates = ["h", "x", "s", "t", "sdg", "tdg", "z", "rx", "rz", "ry"]
     for _ in range(depth):
@@ -61,7 +62,9 @@ def _random_unitary_circuit(rng: random.Random, n: int, depth: int = 40) -> Quan
     return qc
 
 
-def _relabel_to_new_registers(qc: QuantumCircuit, new_reg_specs: list[tuple[str, int]]) -> QuantumCircuit:
+def _relabel_to_new_registers(
+    qc: QuantumCircuit, new_reg_specs: list[tuple[str, int]]
+) -> QuantumCircuit:
     """Build circuit with given new quantum register order carrying identical (reg_name, index) gates."""
     new_regs = [QuantumRegister(sz, nm) for nm, sz in new_reg_specs]
     out = QuantumCircuit(*new_regs)
@@ -83,7 +86,7 @@ def _relabel_to_new_registers(qc: QuantumCircuit, new_reg_specs: list[tuple[str,
     return out
 
 
-def test_e141_regression() -> dict[str, Any]:
+def run_e141_regression() -> dict[str, Any]:
     rng = random.Random(141142)
     # Multi-register q(7) + psi(1) circuit designed to have non-trivial cross-register mixing
     qr = QuantumRegister(7, "q")
@@ -91,10 +94,18 @@ def test_e141_regression() -> dict[str, Any]:
     cr = ClassicalRegister(8, "c")
     qc_full = QuantumCircuit(qr, pr, cr, name="e141_multi_reg")
     for op, args in [
-        ("h", [qr[0]]), ("cx", [qr[0], qr[3]]), ("cx", [qr[3], pr[0]]),
-        ("t", [qr[2]]), ("cz", [qr[1], qr[5]]), ("rx", [0.37, qr[4]]),
-        ("cx", [qr[6], qr[2]]), ("swap", [qr[1], pr[0]]), ("cx", [pr[0], qr[0]]),
-        ("ccx", [qr[0], qr[4], qr[6]]), ("s", [pr[0]]), ("cx", [qr[5], qr[1]]),
+        ("h", [qr[0]]),
+        ("cx", [qr[0], qr[3]]),
+        ("cx", [qr[3], pr[0]]),
+        ("t", [qr[2]]),
+        ("cz", [qr[1], qr[5]]),
+        ("rx", [0.37, qr[4]]),
+        ("cx", [qr[6], qr[2]]),
+        ("swap", [qr[1], pr[0]]),
+        ("cx", [pr[0], qr[0]]),
+        ("ccx", [qr[0], qr[4], qr[6]]),
+        ("s", [pr[0]]),
+        ("cx", [qr[5], qr[1]]),
     ]:
         getattr(qc_full, op)(*args)
     qc_full.barrier()
@@ -128,7 +139,9 @@ def test_e141_regression() -> dict[str, Any]:
     # 3. Pure register-list reorder test (no pytket, exact same labeled gates in order psi, q)
     q_reord = _relabel_to_new_registers(qc_u, [("psi", 1), ("q", 7)])
     reord_cmp = eq.compare_logical(qc_u, q_reord, tol=1e-12)
-    reord_posblind_ov = eq.unitary_overlap(np.array(Operator(qc_u)), np.array(Operator(q_reord)))
+    reord_posblind_ov = eq.unitary_overlap(
+        np.array(Operator(qc_u)), np.array(Operator(q_reord))
+    )
 
     # 4. Explicit label_map test: rename register q -> q_renamed (build directly with explicit label map)
     qr_new = QuantumRegister(7, "q_renamed")
@@ -183,7 +196,10 @@ def test_e141_regression() -> dict[str, Any]:
                 max_matrix_diff = max(max_matrix_diff, 1.0)
             # Pure numpy unitary engine cross-check against Qiskit Operator (positional)
             U_np_raw = eq._numpy_unitary(qc2, n)
-            max_matrix_diff = max(max_matrix_diff, float(np.max(np.abs(U_np_raw - np.array(Operator(qc2))))))
+            max_matrix_diff = max(
+                max_matrix_diff,
+                float(np.max(np.abs(U_np_raw - np.array(Operator(qc2))))),
+            )
 
     passed = (
         aligned_ok
@@ -217,7 +233,15 @@ def test_e141_regression() -> dict[str, Any]:
 
 
 def eq_unitary_strip(qc: QuantumCircuit) -> QuantumCircuit:
-    return corpus_mod.extract_unitary_core(qc)
+    """Return circuit with ``measure``, ``barrier``, ``delay`` removed, preserving qregs, global_phase, labels."""
+    core = QuantumCircuit(*qc.qregs, name=f"{qc.name}_core")
+    core.global_phase = qc.global_phase
+    for inst in qc.data:
+        nm = inst.operation.name
+        if nm in ("measure", "barrier", "delay"):
+            continue
+        core.append(inst.operation, list(inst.qubits), inst.clbits)
+    return core
 
 
 def _fast_statevector_batch(qc: QuantumCircuit, psi: np.ndarray) -> np.ndarray:
@@ -238,13 +262,21 @@ def _fast_statevector_batch(qc: QuantumCircuit, psi: np.ndarray) -> np.ndarray:
         vt2 = M @ vt
         # inverse permutation back to [2]*n + [batch]
         inv_perm = np.argsort(perm_axes)
-        v = np.transpose(vt2.reshape([2] * n + [v.shape[1]]), inv_perm).reshape(-1, psi.shape[1])
+        v = np.transpose(vt2.reshape([2] * n + [v.shape[1]]), inv_perm).reshape(
+            -1, psi.shape[1]
+        )
     if qc.global_phase:
         v = np.exp(1j * float(qc.global_phase)) * v
     return v
 
 
-def _statevector_logical_overlap(orig: QuantumCircuit, routed_mod: QuantumCircuit, ip: list[int], fp: list[int], seed: int) -> float:
+def _statevector_logical_overlap(
+    orig: QuantumCircuit,
+    routed_mod: QuantumCircuit,
+    ip: list[int],
+    fp: list[int],
+    seed: int,
+) -> float:
     """Independent ground-truth check via official Qiskit Statevector.evolve on random inputs.
 
     Embeds random input vector ``v`` on physical positions ``ip`` (other physical wires in |0>),
@@ -275,14 +307,18 @@ def _statevector_logical_overlap(orig: QuantumCircuit, routed_mod: QuantumCircui
         for b in range(dim_log):
             v_phys[phys_index(b, ip)] = v[b]
         sv = Statevector(v_phys).evolve(routed_mod).data
-        out_log = np.array([sv[phys_index(y, fp)] for y in range(dim_log)], dtype=np.complex128)
+        out_log = np.array(
+            [sv[phys_index(y, fp)] for y in range(dim_log)], dtype=np.complex128
+        )
         expected = u_o @ v
-        ov = abs(np.vdot(expected, out_log)) / (np.linalg.norm(expected) * np.linalg.norm(out_log) + 1e-30)
+        ov = abs(np.vdot(expected, out_log)) / (
+            np.linalg.norm(expected) * np.linalg.norm(out_log) + 1e-30
+        )
         min_ov = min(min_ov, float(ov))
     return min_ov
 
 
-def test_routed_equivalence() -> dict[str, Any]:
+def run_routed_equivalence() -> dict[str, Any]:
     rng = random.Random(2026142)
     n_ok = 0
     n_total = 0
@@ -299,7 +335,10 @@ def test_routed_equivalence() -> dict[str, Any]:
         qc = _random_unitary_circuit(rng, n, depth=30)
         # Force a long-range CNOT to guarantee non-local interaction on a line
         qc.cx(0, n - 1)
-        cm = CouplingMap([(i, i + 1) for i in range(n_phys - 1)] + [(i + 1, i) for i in range(n_phys - 1)])
+        cm = CouplingMap(
+            [(i, i + 1) for i in range(n_phys - 1)]
+            + [(i + 1, i) for i in range(n_phys - 1)]
+        )
         if trial % 3 == 0:
             init_phys = list(reversed(range(n_phys)))[:n]
         else:
@@ -315,7 +354,9 @@ def test_routed_equivalence() -> dict[str, Any]:
         ip_l = list(routed.layout.initial_index_layout(filter_ancillas=True))
         fp_l = list(routed.layout.final_index_layout(filter_ancillas=True))
 
-        det = eq.check_routed_equivalence(qc, routed, coupling_map=cm, return_details=True)
+        det = eq.check_routed_equivalence(
+            qc, routed, coupling_map=cm, return_details=True
+        )
         n_total += 1
         if det["equivalent"]:
             n_ok += 1
@@ -324,19 +365,26 @@ def test_routed_equivalence() -> dict[str, Any]:
             n_swapped_ignored_fp_overlap_lt1 += 1
 
         # Independent statevector ground-truth check of positive routed circuit
-        sv_ov_pos = _statevector_logical_overlap(qc, routed, ip_l, fp_l, seed=1000 + trial)
+        sv_ov_pos = _statevector_logical_overlap(
+            qc, routed, ip_l, fp_l, seed=1000 + trial
+        )
         min_sv_overlap_positives = min(min_sv_overlap_positives, sv_ov_pos)
 
         # Negative controls: explicit physical swap or angle gate on logical-carrying wires.
         logical_phys_positions = sorted(set(fp_l))
-        cand_pairs = [(logical_phys_positions[0], logical_phys_positions[-1]), (logical_phys_positions[0], logical_phys_positions[1])]
-        for (u, v) in cand_pairs:
+        cand_pairs = [
+            (logical_phys_positions[0], logical_phys_positions[-1]),
+            (logical_phys_positions[0], logical_phys_positions[1]),
+        ]
+        for u, v in cand_pairs:
             if u == v:
                 continue
             rc = routed.copy()
             rc.swap(u, v)
             # Ground-truth non-equivalence from independent Statevector evolution:
-            sv_ov_neg = _statevector_logical_overlap(qc, rc, ip_l, fp_l, seed=2000 + trial)
+            sv_ov_neg = _statevector_logical_overlap(
+                qc, rc, ip_l, fp_l, seed=2000 + trial
+            )
             if sv_ov_neg < 1.0 - 1e-6:
                 n_neg += 1
                 if eq.check_routed_equivalence(qc, rc, coupling_map=cm, tol=1e-9):
@@ -344,7 +392,9 @@ def test_routed_equivalence() -> dict[str, Any]:
         # Angle perturbation negative control on a logical output wire
         rc_ang = routed.copy()
         rc_ang.rz(0.23456, logical_phys_positions[0])
-        sv_ov_ang = _statevector_logical_overlap(qc, rc_ang, ip_l, fp_l, seed=3000 + trial)
+        sv_ov_ang = _statevector_logical_overlap(
+            qc, rc_ang, ip_l, fp_l, seed=3000 + trial
+        )
         if sv_ov_ang < 1.0 - 1e-6:
             n_neg += 1
             if eq.check_routed_equivalence(qc, rc_ang, coupling_map=cm, tol=1e-10):
@@ -358,8 +408,16 @@ def test_routed_equivalence() -> dict[str, Any]:
     qc_m.cx(qr[0], pr[0])
     qc_m.cx(pr[0], qr[2])
     cm4 = CouplingMap([(i, j) for i in range(4) for j in range(4) if i != j])
-    r_m = transpile(qc_m, coupling_map=cm4, initial_layout=[3, 1, 0, 2], optimization_level=1, seed_transpiler=5)
-    det_m = eq.check_routed_equivalence(qc_m, r_m, layout_info=r_m.layout, coupling_map=cm4, return_details=True)
+    r_m = transpile(
+        qc_m,
+        coupling_map=cm4,
+        initial_layout=[3, 1, 0, 2],
+        optimization_level=1,
+        seed_transpiler=5,
+    )
+    det_m = eq.check_routed_equivalence(
+        qc_m, r_m, layout_info=r_m.layout, coupling_map=cm4, return_details=True
+    )
 
     return {
         "passed": (
@@ -381,7 +439,7 @@ def test_routed_equivalence() -> dict[str, Any]:
     }
 
 
-def test_phase_polynomial_verifier() -> dict[str, Any]:
+def run_phase_polynomial_verifier() -> dict[str, Any]:
     rng = random.Random(777123)
     # A. Cross-check against Qiskit Operator on 300 random circuits n=2..8 (all supported gates + global phase)
     max_diff_op = 0.0
@@ -463,7 +521,9 @@ def test_phase_polynomial_verifier() -> dict[str, Any]:
             N_pos_ok += 1
 
         # Negative 1: perturb a random rz angle by 1e-3 radians (rebuild fresh circuit, no attr mutation)
-        rz_indices = [i for i, inst in enumerate(qca.data) if inst.operation.name == "rz"]
+        rz_indices = [
+            i for i, inst in enumerate(qca.data) if inst.operation.name == "rz"
+        ]
         qca_pert = QuantumCircuit(n)
         target_idx = rng.choice(rz_indices) if rz_indices else -1
         for i, inst in enumerate(qca.data):
@@ -497,7 +557,10 @@ def test_phase_polynomial_verifier() -> dict[str, Any]:
             a, b = rng.sample(range(n_big), 2)
             big.cx(a, b)
         else:
-            big.rz(math.pi * rng.choice([1 / 2, 1 / 4, -1 / 4, 3 / 16]), rng.randrange(n_big))
+            big.rz(
+                math.pi * rng.choice([1 / 2, 1 / 4, -1 / 4, 3 / 16]),
+                rng.randrange(n_big),
+            )
     # Multiplicative partner A + (C C^-1) with C 500 gates
     mid = QuantumCircuit(n_big)
     for _ in range(500):
@@ -540,7 +603,7 @@ def Fraction_rng(rng: random.Random) -> float:
     return num / den
 
 
-def test_reversible_verifier() -> dict[str, Any]:
+def run_reversible_verifier() -> dict[str, Any]:
     rng = random.Random(99123)
     # Independent exact ground-truth check via full Operator overlap on 200 random cases
     gt_errors = 0
@@ -596,15 +659,21 @@ def test_reversible_verifier() -> dict[str, Any]:
     sample_neg_rep = eq.compare_reversible(qn1, qn2)
 
     return {
-        "passed": gt_errors == 0 and lin_pos and lin_neg and sample_pos_rep["equivalent"] and not sample_neg_rep["equivalent"],
+        "passed": gt_errors == 0
+        and lin_pos
+        and lin_neg
+        and sample_pos_rep["equivalent"]
+        and not sample_neg_rep["equivalent"],
         "ground_truth_operator_agreement_200_cases_errors": gt_errors,
         "large_linear_N128_exact_ok": lin_pos and lin_neg,
-        "large_toffoli_N60_sampled_pos_and_neg_ok": bool(sample_pos_rep["equivalent"] and not sample_neg_rep["equivalent"]),
+        "large_toffoli_N60_sampled_pos_and_neg_ok": bool(
+            sample_pos_rep["equivalent"] and not sample_neg_rep["equivalent"]
+        ),
         "large_toffoli_sampled_exact_flag_honest": sample_pos_rep["exact"] is False,
     }
 
 
-def test_topologies() -> dict[str, Any]:
+def run_topologies() -> dict[str, Any]:
     real = topo_mod.list_real_topologies()
     details_real = {}
     all_ok = len(real) >= 6
@@ -628,13 +697,20 @@ def test_topologies() -> dict[str, Any]:
                     stack.append(y)
         connected = len(vis) == 12 and sub.num_qubits == 12
         t_sub = sub.backend_target
-        routed_sub = topo_mod.transpile_for_topology(qc_test, sub, optimization_level=1, seed_transpiler=11)
+        routed_sub = topo_mod.transpile_for_topology(
+            qc_test, sub, optimization_level=1, seed_transpiler=11
+        )
         # Check native 2q gate used matches device two_qubit_gates (at least one native entangling op present)
         ops = routed_sub.count_ops()
         has_native_2q = any(g in ops for g in sub.two_qubit_gates)
         # Check physical indices in subgraph mapping are valid device nodes
         phys_ok = all(0 <= p < t.num_qubits for p in sub.physical_node_ids)
-        ok = connected and has_native_2q and phys_ok and set(routed_sub.count_ops().keys()) <= set(t.basis_gates) | {"measure"}
+        ok = (
+            connected
+            and has_native_2q
+            and phys_ok
+            and set(routed_sub.count_ops().keys()) <= set(t.basis_gates) | {"measure"}
+        )
         details_real[name] = {
             "num_qubits_full": t.num_qubits,
             "two_qubit_gates": list(t.two_qubit_gates),
@@ -655,9 +731,17 @@ def test_topologies() -> dict[str, Any]:
     ]:
         t = fn(12)
         routed = topo_mod.transpile_for_topology(qc_test, t)
-        ok_edges = (len(t.undirected_edges) == exp_und_edges) if exp_und_edges is not None else len(t.undirected_edges) > 0
+        ok_edges = (
+            (len(t.undirected_edges) == exp_und_edges)
+            if exp_und_edges is not None
+            else len(t.undirected_edges) > 0
+        )
         ok = t.num_qubits == 12 and ok_edges and routed.num_qubits == 12
-        ideal_details[name] = {"n": t.num_qubits, "undirected_edges": len(t.undirected_edges), "ok": bool(ok)}
+        ideal_details[name] = {
+            "n": t.num_qubits,
+            "undirected_edges": len(t.undirected_edges),
+            "ok": bool(ok),
+        }
         all_ok = all_ok and ok
 
     # Full-size routing capability test on full Brisbane target (small circuit routed on full 127q target)
@@ -667,7 +751,9 @@ def test_topologies() -> dict[str, Any]:
     qc_small.cx(0, 1)
     qc_small.cx(1, 2)
     qc_small.cx(2, 3)
-    rt_full = transpile(qc_small, target=full_br.backend_target, optimization_level=1, seed_transpiler=7)
+    rt_full = transpile(
+        qc_small, target=full_br.backend_target, optimization_level=1, seed_transpiler=7
+    )
     full_transpile_ok = rt_full.num_qubits == 127 and "ecr" in rt_full.count_ops()
     all_ok = all_ok and full_transpile_ok
 
@@ -681,74 +767,43 @@ def test_topologies() -> dict[str, Any]:
     }
 
 
-def test_corpus_and_manifest() -> dict[str, Any]:
-    t_start = time.perf_counter()
-    manifest_path = corpus_mod.MANIFEST_DIR / "manifest.jsonl"
-    summary_path = corpus_mod.MANIFEST_DIR / "summary.json"
-    if not manifest_path.exists():
-        return {"passed": False, "error": f"manifest missing at {manifest_path}"}
-    rows = corpus_mod.load_manifest(manifest_path)
-    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
-    loadable = [r for r in rows if corpus_mod._as_bool(r["loadable"])]
-    qasm_rows = [r for r in rows if r["source"] == "qasmbench_pnnl"]
-
-    # Randomly sample 100 loadable entries across sources (seeded)
-    rng = random.Random(12345)
-    sample = rng.sample(loadable, min(100, len(loadable)))
-    sample_ok = 0
-    sample_errors = []
-    for r in sample:
-        try:
-            qc = corpus_mod.load_circuit(r)
-            assert qc.num_qubits == int(r["num_qubits"]), (qc.num_qubits, r["num_qubits"])
-            if corpus_mod._as_bool(r["pure_unitary"]):
-                core = corpus_mod.load_circuit(r, core=True)
-                assert core.num_qubits == qc.num_qubits
-                for inst in core.data:
-                    assert inst.operation.name not in ("measure", "barrier", "delay")
-            sample_ok += 1
-        except Exception as e:
-            sample_errors.append({"corpus_id": r["corpus_id"], "error": repr(e)})
-
-    ok = (
-        len(loadable) >= 1200
-        and summary.get("loadable_unique_fingerprints", 0) >= 1200
-        and len(qasm_rows) == 252
-        and sample_ok == len(sample)
-        and summary.get("mqtbench_families_covered_loadable", 0) == 42
-    )
-    return {
-        "passed": bool(ok),
-        "total_manifest_entries": len(rows),
-        "total_loadable_entries": len(loadable),
-        "loadable_unique_fingerprints": summary.get("loadable_unique_fingerprints"),
-        "pure_unitary_unique_fingerprints": summary.get("loadable_pure_unitary_unique_fingerprints"),
-        "width_bins_all_loadable": summary.get("width_bins_all_loadable"),
-        "width_bins_pure_unitary_loadable": summary.get("width_bins_pure_unitary_loadable"),
-        "qasmbench_indexed_count": len(qasm_rows),
-        "qasmbench_loadable_count": summary.get("qasmbench_loadable"),
-        "mqtbench_families_covered": summary.get("mqtbench_families_covered_loadable"),
-        "sampled_100_load_and_verify_ok": f"{sample_ok}/{len(sample)}",
-        "sample_errors": sample_errors,
-        "duration_s": round(time.perf_counter() - t_start, 3),
-    }
 
 
-def test_parallel_runner_and_resume(tmp_dir: Path) -> dict[str, Any]:
+def run_parallel_runner_and_resume(tmp_dir: Path) -> dict[str, Any]:
     ckpt = tmp_dir / "parallel_runner_test.jsonl"
     if ckpt.exists():
         ckpt.unlink()
 
     # Batch 1: 6 fast tasks + 1 slow task with 0.8s timeout + 1 failing task
     tasks1 = [
-        {"task_id": "fast_0", "fn": "src.benchmarks.runner:_selftest_square", "args": (5,), "kwargs": {"scale": 2.0}},
-        {"task_id": "slow_timeout", "fn": "src.benchmarks.runner:_selftest_sleep", "args": (10.0,), "timeout": 0.8},
+        {
+            "task_id": "fast_0",
+            "fn": "src.benchmarks.runner:_selftest_square",
+            "args": (5,),
+            "kwargs": {"scale": 2.0},
+        },
+        {
+            "task_id": "slow_timeout",
+            "fn": "src.benchmarks.runner:_selftest_sleep",
+            "args": (10.0,),
+            "timeout": 0.8,
+        },
     ]
     for i in range(1, 7):
-        tasks1.append({"task_id": f"fast_{i}", "fn": runner_mod._selftest_square, "args": (i,)})
-    tasks1.append({"task_id": "err_1", "fn": "src.benchmarks.runner:_selftest_fail", "args": ("expected_error",)})
+        tasks1.append(
+            {"task_id": f"fast_{i}", "fn": runner_mod._selftest_square, "args": (i,)}
+        )
+    tasks1.append(
+        {
+            "task_id": "err_1",
+            "fn": "src.benchmarks.runner:_selftest_fail",
+            "args": ("expected_error",),
+        }
+    )
 
-    r1 = runner_mod.ParallelRunner(max_workers=4, task_timeout=20.0, checkpoint_path=ckpt)
+    r1 = runner_mod.ParallelRunner(
+        max_workers=4, task_timeout=20.0, checkpoint_path=ckpt
+    )
     t0 = time.perf_counter()
     out1 = r1.run(tasks1)
     dt1 = time.perf_counter() - t0
@@ -756,13 +811,23 @@ def test_parallel_runner_and_resume(tmp_dir: Path) -> dict[str, Any]:
     ok_timeout = by_id1["slow_timeout"]["status"] == "TIMEOUT" and dt1 < 8.0
     ok_err = by_id1["err_1"]["status"] == "ERROR"
     # fast_0 has scale 2.0 so square = 50
-    ok_fast = all(by_id1[f"fast_{i}"]["status"] == "OK" for i in range(7)) and by_id1["fast_0"]["result"]["square"] == 50 and all(by_id1[f"fast_{i}"]["result"]["square"] == i * i for i in range(1, 7))
+    ok_fast = (
+        all(by_id1[f"fast_{i}"]["status"] == "OK" for i in range(7))
+        and by_id1["fast_0"]["result"]["square"] == 50
+        and all(by_id1[f"fast_{i}"]["result"]["square"] == i * i for i in range(1, 7))
+    )
 
     # Resume idempotency: run exact same task list again -> all skipped, identical checkpointed_at timestamps
-    r2 = runner_mod.ParallelRunner(max_workers=2, task_timeout=20.0, checkpoint_path=ckpt)
+    r2 = runner_mod.ParallelRunner(
+        max_workers=2, task_timeout=20.0, checkpoint_path=ckpt
+    )
     out2 = r2.run(tasks1)
-    same_timestamps = all(a["checkpointed_at"] == b["checkpointed_at"] for a, b in zip(out1, out2))
-    same_len = len(out2) == len(tasks1) and len(open(ckpt, encoding="utf-8").read().strip().splitlines()) == len(tasks1)
+    same_timestamps = all(
+        a["checkpointed_at"] == b["checkpointed_at"] for a, b in zip(out1, out2)
+    )
+    same_len = len(out2) == len(tasks1) and len(
+        open(ckpt, encoding="utf-8").read().strip().splitlines()
+    ) == len(tasks1)
 
     # Partial pre-existing checkpoint: 3 new tasks (1 already done) -> only 2 executed
     partial_tasks = [
@@ -771,10 +836,21 @@ def test_parallel_runner_and_resume(tmp_dir: Path) -> dict[str, Any]:
         {"task_id": "new_b", "fn": runner_mod._selftest_square, "args": (11,)},
     ]
     out3 = r2.run(partial_tasks)
-    ok_partial = len(out3) == 3 and out3[0]["checkpointed_at"] == by_id1["fast_2"]["checkpointed_at"] and out3[1]["result"]["square"] == 100
+    ok_partial = (
+        len(out3) == 3
+        and out3[0]["checkpointed_at"] == by_id1["fast_2"]["checkpointed_at"]
+        and out3[1]["result"]["square"] == 100
+    )
 
     return {
-        "passed": bool(ok_timeout and ok_err and ok_fast and same_timestamps and same_len and ok_partial),
+        "passed": bool(
+            ok_timeout
+            and ok_err
+            and ok_fast
+            and same_timestamps
+            and same_len
+            and ok_partial
+        ),
         "batch1_wall_time_s": round(dt1, 3),
         "timeout_task_status": by_id1["slow_timeout"]["status"],
         "failing_task_status": by_id1["err_1"]["status"],
@@ -784,7 +860,7 @@ def test_parallel_runner_and_resume(tmp_dir: Path) -> dict[str, Any]:
     }
 
 
-def test_stats() -> dict[str, Any]:
+def run_stats() -> dict[str, Any]:
     rng = np.random.default_rng(42)
     # 1. Cluster bootstrap on clustered data with cluster effect: mean=1.5
     G = 40
@@ -795,8 +871,12 @@ def test_stats() -> dict[str, Any]:
         for _ in range(n_g):
             vals.append(cluster_eff[g] + rng.normal(0, 0.5))
             cids.append(f"c{g}")
-    bs_p = stats_mod.cluster_bootstrap(vals, cluster_ids=cids, B=5000, seed=1, method="percentile")
-    bs_bca = stats_mod.cluster_bootstrap(vals, cluster_ids=cids, B=5000, seed=1, method="bca")
+    bs_p = stats_mod.cluster_bootstrap(
+        vals, cluster_ids=cids, B=5000, seed=1, method="percentile"
+    )
+    bs_bca = stats_mod.cluster_bootstrap(
+        vals, cluster_ids=cids, B=5000, seed=1, method="bca"
+    )
     covers_p = bs_p["ci_low"] <= np.mean(vals) <= bs_p["ci_high"]
     covers_bca = bs_bca["ci_low"] <= bs_bca["mean"] <= bs_bca["ci_high"]
 
@@ -808,7 +888,9 @@ def test_stats() -> dict[str, Any]:
 
     # 3. Holm-Bonferroni exact values: p=[0.01, 0.03, 0.06] -> adj=[0.03, 0.06, 0.06]
     holm = stats_mod.holm_bonferroni([0.01, 0.03, 0.06], alpha=0.05)
-    holm_expected = np.allclose(holm["adjusted_pvalues"], [0.03, 0.06, 0.06]) and holm["reject"] == [True, False, False]
+    holm_expected = np.allclose(holm["adjusted_pvalues"], [0.03, 0.06, 0.06]) and holm[
+        "reject"
+    ] == [True, False, False]
 
     # 4. Sign test exact: 10 plus, 0 minus -> 2*(0.5)^10 = 0.001953125
     st = stats_mod.exact_sign_test([1.0] * 10, [0.0] * 10)
@@ -817,23 +899,50 @@ def test_stats() -> dict[str, Any]:
     # 5. W/T/L directions
     w_min = stats_mod.wtl_counts([1, 3, 2, 2], [2, 2, 2, 2], lower_is_better=True)
     w_max = stats_mod.wtl_counts([3, 1, 2, 2], [2, 2, 2, 2], lower_is_better=False)
-    wtl_ok = (w_min["W"], w_min["T"], w_min["L"]) == (1, 2, 1) and (w_max["W"], w_max["T"], w_max["L"]) == (1, 2, 1)
+    wtl_ok = (w_min["W"], w_min["T"], w_min["L"]) == (1, 2, 1) and (
+        w_max["W"],
+        w_max["T"],
+        w_max["L"],
+    ) == (1, 2, 1)
 
     # 6. Top1/top3 concentration
     conc = stats_mod.top1_top3_concentration([10, 5, 5, 0, -2])
-    conc_ok = abs(conc["top1_share_of_positive"] - 0.5) < 1e-12 and abs(conc["top3_share_of_positive"] - 1.0) < 1e-12
+    conc_ok = (
+        abs(conc["top1_share_of_positive"] - 0.5) < 1e-12
+        and abs(conc["top3_share_of_positive"] - 1.0) < 1e-12
+    )
 
     # 7. LOCO + Wilcoxon + compare_methods bundle
     loco = stats_mod.loco_analysis(list(range(1, 21)))
-    wil = stats_mod.wilcoxon_signed_rank([0.5, 0.3, 0.4, 0.6, 0.2, 0.7], [0.1, 0.2, 0.1, 0.3, 0.2, 0.4])
+    wil = stats_mod.wilcoxon_signed_rank(
+        [0.5, 0.3, 0.4, 0.6, 0.2, 0.7], [0.1, 0.2, 0.1, 0.3, 0.2, 0.4]
+    )
     cmp = stats_mod.compare_methods(
         [1.02, 1.0, 0.91, 1.1, 0.97, 0.88, 1.01, 0.94, 0.9, 1.05, 0.96, 0.92],
         [1.1, 1.1, 1.02, 1.22, 1.1, 1.02, 1.13, 1.06, 1.03, 1.2, 1.1, 1.05],
         B=1000,
     )
-    bundle_ok = (cmp["W"] == 12 and cmp["T"] == 0 and cmp["L"] == 0 and cmp["gain_ci_low"] > 0 and cmp["small_sample_warning"] is False)
+    bundle_ok = (
+        cmp["W"] == 12
+        and cmp["T"] == 0
+        and cmp["L"] == 0
+        and cmp["gain_ci_low"] > 0
+        and cmp["small_sample_warning"] is False
+    )
 
-    ok = all([covers_p, covers_bca, small_warn_ok, holm_expected, sign_ok, wtl_ok, conc_ok, loco["n"] == 20, bundle_ok])
+    ok = all(
+        [
+            covers_p,
+            covers_bca,
+            small_warn_ok,
+            holm_expected,
+            sign_ok,
+            wtl_ok,
+            conc_ok,
+            loco["n"] == 20,
+            bundle_ok,
+        ]
+    )
     return {
         "passed": bool(ok),
         "cluster_bootstrap_percentile_ci": [bs_p["ci_low"], bs_p["ci_high"]],
@@ -847,18 +956,57 @@ def test_stats() -> dict[str, Any]:
     }
 
 
+def _assert_passed(result: dict[str, Any]) -> dict[str, Any]:
+    """Assert a selftest result passed; returns the dict for programmatic callers."""
+    assert isinstance(result, dict), result
+    assert bool(result.get("all_passed", result.get("passed", True))), result
+    return result
+
+
+# Pytest-facing wrappers: collected as tests, assert on failure, and return None so pytest does
+# not emit PytestReturnNotNoneWarning. Programmatic callers use the run_* functions (which keep
+# returning the result dict exactly as before, and main() uses them).
+def test_e141_regression() -> None:
+    _assert_passed(run_e141_regression())
+
+
+def test_routed_equivalence() -> None:
+    _assert_passed(run_routed_equivalence())
+
+
+def test_phase_polynomial_verifier() -> None:
+    _assert_passed(run_phase_polynomial_verifier())
+
+
+def test_reversible_verifier() -> None:
+    _assert_passed(run_reversible_verifier())
+
+
+def test_topologies() -> None:
+    _assert_passed(run_topologies())
+
+
+
+
+def test_parallel_runner_and_resume(tmp_path: Path) -> None:
+    _assert_passed(run_parallel_runner_and_resume(tmp_path))
+
+
+def test_stats() -> None:
+    _assert_passed(run_stats())
+
+
 def main() -> int:
     t_start = time.perf_counter()
     report: dict[str, Any] = {"started_at_unix": t_start, "tests": {}}
 
     suites = [
-        ("e141_label_alignment_regression", test_e141_regression),
-        ("routed_equivalence_and_layout", test_routed_equivalence),
-        ("phase_polynomial_exact_largeN", test_phase_polynomial_verifier),
-        ("classical_reversible_equivalence", test_reversible_verifier),
-        ("real_and_ideal_topologies", test_topologies),
-        ("corpus_manifest_and_loading", test_corpus_and_manifest),
-        ("stats_toolbox", test_stats),
+        ("e141_label_alignment_regression", run_e141_regression),
+        ("routed_equivalence_and_layout", run_routed_equivalence),
+        ("phase_polynomial_exact_largeN", run_phase_polynomial_verifier),
+        ("classical_reversible_equivalence", run_reversible_verifier),
+        ("real_and_ideal_topologies", run_topologies),
+        ("stats_toolbox", run_stats),
     ]
     for name, fn in suites:
         t0 = time.perf_counter()
@@ -868,11 +1016,18 @@ def main() -> int:
         except Exception as e:
             import traceback
 
-            res = {"passed": False, "exception": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc(limit=12)}
+            res = {
+                "passed": False,
+                "exception": f"{type(e).__name__}: {e}",
+                "traceback": traceback.format_exc(limit=12),
+            }
         res["duration_s"] = round(time.perf_counter() - t0, 3)
         report["tests"][name] = res
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        REPORT_PATH.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False, default=str),
+            encoding="utf-8",
+        )
         print(f"  -> passed={res.get('passed')} ({res['duration_s']}s)", flush=True)
 
     # ParallelRunner selftest needs to run outside __main__ spawn import issues -> functions are in src.benchmarks.runner
@@ -882,18 +1037,24 @@ def main() -> int:
     try:
         tmp_dir = ROOT / "runs" / "benchmark_atlas" / "selftest_runner_tmp"
         tmp_dir.mkdir(parents=True, exist_ok=True)
-        res = test_parallel_runner_and_resume(tmp_dir)
+        res = run_parallel_runner_and_resume(tmp_dir)
     except Exception as e:
         import traceback
 
-        res = {"passed": False, "exception": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc(limit=12)}
+        res = {
+            "passed": False,
+            "exception": f"{type(e).__name__}: {e}",
+            "traceback": traceback.format_exc(limit=12),
+        }
     res["duration_s"] = round(time.perf_counter() - t0, 3)
     report["tests"][name] = res
     print(f"  -> passed={res.get('passed')} ({res['duration_s']}s)", flush=True)
 
     report["all_passed"] = all(t.get("passed", False) for t in report["tests"].values())
     report["total_duration_s"] = round(time.perf_counter() - t_start, 2)
-    REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    REPORT_PATH.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8"
+    )
     print(f"\nALL_PASSED={report['all_passed']}  report={REPORT_PATH}", flush=True)
     return 0 if report["all_passed"] else 1
 

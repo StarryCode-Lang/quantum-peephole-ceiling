@@ -241,9 +241,9 @@ and unbounded state budget (`state_budget=None`)**:
 
 ### 8.2 Pre-overhaul baseline crosswalk (`runs/rust_engine/crosswalk_report.json`)
 
+Throughput crosswalk on the 200 pinned windows is run via `native/crosswalk.py` (pre-overhaul reference in `baselines/pre_overhaul/`). End-to-end topology-routed optimization is evaluated by the pre-registered protocol in `verification_suite/prereg_leapfrog.json` and `verification_suite/leapfrog_benchmark/`. The legacy `metrics_spec` / `verify_claims.py` 10x scorecard was retired in the post-audit cleanup (see `docs/LEAPFROG_RESEARCH_AUDIT_AND_UPGRADE.md` for symmetric-denominator caveats).
 Official scorecard `r1` throughput uses `verification_suite/run_window_verification.py`
 (writing `verification_suite/results/engine_speedup.json`, checked by
-`verification_suite/verify_claims.py` against `baselines/pre_overhaul/engine_baseline.json`).
 The crosswalk below is an additional fixed-200-window comparison script,
 `native/crosswalk.py` (reproduces horizon-limit and crosswalk parity tables).
 

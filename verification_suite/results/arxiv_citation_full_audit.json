@@ -1,0 +1,799 @@
+{
+  "audit_date": "2027-01-01",
+  "api_source": "https://export.arxiv.org/api/query",
+  "n_distinct_ids": 41,
+  "n_verified_via_api": 41,
+  "n_nonexistent_ids": 0,
+  "nonexistent_ids_with_locations": {},
+  "entries": {
+    "2206.13645": {
+      "exists": true,
+      "canonical_id": "2206.13645v2",
+      "title": "Wide Quantum Circuit Optimization with Topology Aware Synthesis",
+      "authors": [
+        "Mathias Weiden",
+        "Justin Kalloor",
+        "John Kubiatowicz",
+        "Ed Younis",
+        "Costin Iancu"
+      ],
+      "published": "2022-06-27T21:59:30Z",
+      "summary": "Unitary synthesis is an optimization technique that can achieve optimal multi-qubit gate counts while mapping quantum circuits to restrictive qubit topologies. Because synthesis algorithms are limited in scalability by their exponentially growing run time and memory requirements, application to circuits wider than 5 qubits requires divide-and-conquer partitioning of circuits into smaller component"
+    },
+    "2204.13719": {
+      "exists": true,
+      "canonical_id": "2204.13719v3",
+      "title": "MQT Bench: Benchmarking Software and Design Automation Tools for Quantum Computing",
+      "authors": [
+        "Nils Quetschlich",
+        "Lukas Burgholzer",
+        "Robert Wille"
+      ],
+      "published": "2022-04-28T18:00:10Z",
+      "summary": "Quantum software tools for a wide variety of design tasks on and across different levels of abstraction are crucial in order to eventually realize useful quantum applications. This requires practical and relevant benchmarks for new software tools to be empirically evaluated and compared to the current state of the art. Although benchmarks for specific design tasks are commonly available, the deman"
+    },
+    "1910.14478": {
+      "exists": true,
+      "canonical_id": "1910.14478v4",
+      "title": "Optimization of CNOT circuits on limited connectivity architecture",
+      "authors": [
+        "Bujiao Wu",
+        "Xiaoyu He",
+        "Shuai Yang",
+        "Lifu Shou",
+        "Guojing Tian",
+        "Jialin Zhang",
+        "Xiaoming Sun"
+      ],
+      "published": "2019-10-31T14:13:37Z",
+      "summary": "A CNOT circuit is the key gadget for entangling qubits in quantum computing systems. However, the qubit connectivity of noisy intermediate-scale quantum (NISQ) devices is constrained by their {limited connectivity architecture}. To improve the performance of CNOT circuits on NISQ devices, we investigate the optimization of the size/depth of CNOT circuits under the limited connectivity architecture"
+    },
+    "1712.01859": {
+      "exists": true,
+      "canonical_id": "1712.01859v2",
+      "title": "On the CNOT-complexity of CNOT-PHASE circuits",
+      "authors": [
+        "Matthew Amy",
+        "Parsiad Azimzadeh",
+        "Michele Mosca"
+      ],
+      "published": "2017-12-05T19:00:19Z",
+      "summary": "We study the problem of CNOT-optimal quantum circuit synthesis over gate sets consisting of CNOT and Z-basis rotations of arbitrary angles. We show that the circuit-polynomial correspondence relates such circuits to Fourier expansions of pseudo-Boolean functions, and that for certain classes of functions this expansion uniquely determines the minimum CNOT cost of an implementation. As a corollary "
+    },
+    "1701.00140": {
+      "exists": true,
+      "canonical_id": "1701.00140v5",
+      "title": "A Finite Presentation of CNOT-Dihedral Operators",
+      "authors": [
+        "Matthew Amy",
+        "Jianxin Chen",
+        "Neil J. Ross"
+      ],
+      "published": "2016-12-31T16:43:54Z",
+      "summary": "We give a finite presentation by generators and relations of the unitary operators expressible over the {CNOT, T, X} gate set, also known as CNOT-dihedral operators. To this end, we introduce a notion of normal form for CNOT-dihedral circuits and prove that every CNOT-dihedral operator admits a unique normal form. Moreover, we show that in the presence of certain structural rules only finitely man"
+    },
+    "1709.05547": {
+      "exists": true,
+      "canonical_id": "1709.05547v2",
+      "title": "Method for Mode Mixing Separation in Empirical Mode Decomposition",
+      "authors": [
+        "Olav B. Fosso",
+        "Marta Molinas"
+      ],
+      "published": "2017-09-16T18:34:12Z",
+      "summary": "The Empirical Mode Decomposition (EMD) is a signal analysis method that separates multi-component signals into single oscillatory modes called intrinsic mode functions (IMFs), each of which can generally be associated to a physical meaning of the process from which the signal is obtained. When the phenomena of mode mixing occur, as a result of the EMD sifting process, the IMFs can lose their physi"
+    },
+    "2604.19717": {
+      "exists": true,
+      "canonical_id": "2604.19717v1",
+      "title": "Qubit Routing for (Almost) Free",
+      "authors": [
+        "Arianne Meijer-van de Griend"
+      ],
+      "published": "2026-04-21T17:43:44Z",
+      "summary": "In this paper, we give a mathematical proof that bounds the number of CNOT gates required to synthesize an $n$ qubit phase polynomial with $g$ terms to be at least $O(\\frac{gn}{\\max (\\log g, 1)})$ and at most $O(gn)$. However, when targeting restricted hardware, not all CNOTs are allowed. If we were to use SWAP-based methods to route the qubits on the architecture such that the earlier synthesized"
+    },
+    "2408.07898": {
+      "exists": true,
+      "canonical_id": "2408.07898v1",
+      "title": "Minimum Synthesis Cost of CNOT Circuits",
+      "authors": [
+        "Alan Bu",
+        "Evan Fan",
+        "Robert Sanghyeon Joo"
+      ],
+      "published": "2024-08-15T03:09:53Z",
+      "summary": "Optimizing the size and depth of CNOT circuits is an active area of research in quantum computing and is particularly relevant for circuits synthesized from the Clifford + T universal gate set. Although many techniques exist for finding short syntheses, it is difficult to assess how close to optimal these syntheses are without an exponential brute-force search. We use a novel method of categorizin"
+    },
+    "2611.40889": {
+      "exists": true,
+      "canonical_id": "2611.40889v1",
+      "title": "On the Complexity of Minimal CNOT Circuit Synthesis",
+      "authors": [
+        "Chaoyang Qin",
+        "Jialiang Tang",
+        "Xiaohan Shan",
+        "Xiaoming Sun"
+      ],
+      "published": "2026-11-30T10:38:34Z",
+      "summary": "Minimizing two-qubit gate depth in linear reversible circuit synthesis is critical for reducing latency in quantum compilation. We establish a sharp complexity threshold for exact CNOT synthesis under all-to-all connectivity and fixed wire labels. Given an explicit $n\\times n$ binary matrix, we present a deterministic $O(n^2)$-time algorithm that decides whether it admits a circuit of depth at mos"
+    },
+    "2005.13018": {
+      "exists": true,
+      "canonical_id": "2005.13018v3",
+      "title": "QASMBench: A Low-level QASM Benchmark Suite for NISQ Evaluation and Simulation",
+      "authors": [
+        "Ang Li",
+        "Samuel Stein",
+        "Sriram Krishnamoorthy",
+        "James Ang"
+      ],
+      "published": "2020-05-26T20:25:44Z",
+      "summary": "The rapid development of quantum computing (QC) in the NISQ era urgently demands a low-level benchmark suite and insightful evaluation metrics for characterizing the properties of prototype NISQ devices, the efficiency of QC programming compilers, schedulers and assemblers, and the capability of quantum system simulators in a classical computer. In this work, we fill this gap by proposing a low-le"
+    },
+    "1909.05270": {
+      "exists": true,
+      "canonical_id": "1909.05270v2",
+      "title": "Exact and practical pattern matching for quantum circuit optimization",
+      "authors": [
+        "Raban Iten",
+        "Romain Moyard",
+        "Tony Metger",
+        "David Sutter",
+        "Stefan Woerner"
+      ],
+      "published": "2019-09-11T18:00:27Z",
+      "summary": "Quantum computations are typically compiled into a circuit of basic quantum gates. Just like for classical circuits, a quantum compiler should optimize the quantum circuit, e.g. by minimizing the number of required gates. Optimizing quantum circuits is not only relevant for improving the runtime of quantum algorithms in the long term, but is also particularly important for near-term quantum device"
+    },
+    "2205.00125": {
+      "exists": true,
+      "canonical_id": "2205.00125v2",
+      "title": "Quantum Telecloning on NISQ Computers",
+      "authors": [
+        "Elijah Pelofske",
+        "Andreas Bärtschi",
+        "Bryan Garcia",
+        "Boris Kiefer",
+        "Stephan Eidenbenz"
+      ],
+      "published": "2022-04-30T01:40:24Z",
+      "summary": "Due to the no-cloning theorem, generating perfect quantum clones of an arbitrary unknown quantum state is not possible, however approximate quantum clones can be constructed. Quantum telecloning is a protocol that originates from a combination of quantum teleportation and quantum cloning. Here we present $1 \\rightarrow 2$ and $1 \\rightarrow 3$ quantum telecloning circuits, with and without ancilla"
+    },
+    "2506.00695": {
+      "exists": true,
+      "canonical_id": "2506.00695v2",
+      "title": "Multi-Controlled Quantum Gates in Linear Nearest Neighbor",
+      "authors": [
+        "Ben Zindorf",
+        "Sougato Bose"
+      ],
+      "published": "2025-05-31T20:01:21Z",
+      "summary": "Multi-controlled single-target (MC) gates are some of the most crucial building blocks for varied quantum algorithms. How to implement them optimally is thus a pivotal question. To answer this question in an architecture-independent manner, and to get a worst-case estimate, we should look at a linear nearest-neighbor (LNN) architecture, as this can be embedded in almost any qubit connectivity. Mot"
+    },
+    "2409.08844": {
+      "exists": true,
+      "canonical_id": "2409.08844v2",
+      "title": "Benchmarking the performance of quantum computing software",
+      "authors": [
+        "Paul D. Nation",
+        "Abdullah Ash Saki",
+        "Sebastian Brandhofer",
+        "Luciano Bello",
+        "Shelly Garion",
+        "Matthew Treinish",
+        "Ali Javadi-Abhari"
+      ],
+      "published": "2024-09-13T14:03:09Z",
+      "summary": "We present Benchpress, a benchmarking suite for evaluating the performance and range of functionality of multiple quantum computing software development kits. This suite consists of a collection of over $1000$ tests measuring key performance metrics for a wide variety of operations on quantum circuits comprised of up to $930$ qubits and $\\mathcal{O}(10^{6})$ two-qubit gates, as well as an executio"
+    },
+    "2503.01467": {
+      "exists": true,
+      "canonical_id": "2503.01467v2",
+      "title": "On Exact Sizes of Minimal CNOT Circuits",
+      "authors": [
+        "Jens Emil Christensen",
+        "Søren Fuglede Jørgensen",
+        "Andreas Pavlogiannis",
+        "Jaco van de Pol"
+      ],
+      "published": "2025-03-03T12:20:48Z",
+      "summary": "Computing a minimum-size circuit that implements a certain function is a standard optimization task. We consider circuits of CNOT gates, which are fundamental binary gates in reversible and quantum computing. Algebraically, CNOT circuits on $n$ qubits correspond to $GL(n,2)$, the general linear group over the field of two elements, and circuit minimization reduces to computing distances in the Cay"
+    },
+    "2609.19160": {
+      "exists": true,
+      "canonical_id": "2609.19160v1",
+      "title": "AlchemQ: Proof-Carrying Quantum Circuit Optimization with Per-Result Equivalence Certificates",
+      "authors": [
+        "Adam Laabs"
+      ],
+      "published": "2026-08-24T10:17:57Z",
+      "summary": "We present AlchemQ v0.5, a proof-of-concept system that couples an untrusted beam-search optimizer with a machine-checkable per-result certification layer and a versioned certificate protocol (0.2.0), so that every optimized circuit ships with a verifiable artifact rather than a bare claim. The certifier proves equivalence up to global phase by ZX-calculus full reduction, with a numeric-tensor fal"
+    },
+    "2610.37045": {
+      "exists": true,
+      "canonical_id": "2610.37045v1",
+      "title": "AI-Assisted Discovery of CNOT Decompositions for Quantum Permutations on Constrained Topologies",
+      "authors": [
+        "Daniele Lizzio Bosco",
+        "Jacopo Cossio",
+        "Simone Faro",
+        "Francesco Pio Marino",
+        "Gabriele Messina",
+        "Carla Piazza",
+        "Giuseppe Serra"
+      ],
+      "published": "2026-10-27T11:15:22Z",
+      "summary": "Efficient quantum circuit compilation is challenging for quantum computers, where limited qubit connectivity can introduce substantial overhead in the implementation of logical operations. Recent AI-assisted synthesis methods have shown considerable potential for reducing circuit complexity, but their role in uncovering principles that can guide the design of new deterministic compilation algorith"
+    },
+    "2009.13247": {
+      "exists": true,
+      "canonical_id": "2009.13247v3",
+      "title": "Quantum circuits of CNOT gates",
+      "authors": [
+        "Marc Bataille"
+      ],
+      "published": "2020-09-24T17:32:55Z",
+      "summary": "We study in detail the algebraic structures underlying quantum circuits generated by CNOT gates. Our results allow us to propose polynomial-time heuristics to reduce the number of gates used in a given CNOT circuit and we also give algorithms to optimize this type of circuits in some particular cases. Finally we show how to create some usefull entangled states when a CNOT circuit acts on a fully f"
+    },
+    "1904.04735": {
+      "exists": true,
+      "canonical_id": "1904.04735v2",
+      "title": "PyZX: Large Scale Automated Diagrammatic Reasoning",
+      "authors": [
+        "Aleks Kissinger",
+        "John van de Wetering"
+      ],
+      "published": "2019-04-09T15:34:55Z",
+      "summary": "The ZX-calculus is a graphical language for reasoning about ZX-diagrams, a type of tensor networks that can represent arbitrary linear maps between qubits. Using the ZX-calculus, we can intuitively reason about quantum theory, and optimise and validate quantum circuits. In this paper we introduce PyZX, an open source library for automated reasoning with large ZX-diagrams. We give a brief introduct"
+    },
+    "2408.04349": {
+      "exists": true,
+      "canonical_id": "2408.04349v1",
+      "title": "Optimal Layout-Aware CNOT Circuit Synthesis with Qubit Permutation",
+      "authors": [
+        "Irfansha Shaik",
+        "Jaco van de Pol"
+      ],
+      "published": "2024-08-08T10:20:13Z",
+      "summary": "CNOT optimization plays a significant role in noise reduction for Quantum Circuits. Several heuristic and exact approaches exist for CNOT optimization. In this paper, we investigate more complicated variations of optimal synthesis by allowing qubit permutations and handling layout restrictions. We encode such problems into Planning, SAT, and QBF. We provide optimization for both CNOT gate count an"
+    },
+    "2504.00634": {
+      "exists": true,
+      "canonical_id": "2504.00634v1",
+      "title": "CNOT-Optimal Clifford Synthesis as SAT",
+      "authors": [
+        "Irfansha Shaik",
+        "Jaco van de Pol"
+      ],
+      "published": "2025-04-01T10:35:58Z",
+      "summary": "Clifford circuit optimization is an important step in the quantum compilation pipeline. Major compilers employ heuristic approaches. While they are fast, their results are often suboptimal. Minimization of noisy gates, like 2-qubit CNOT gates, is crucial for practical computing. Exact approaches have been proposed to fill the gap left by heuristic approaches. Among these are SAT based approaches t"
+    },
+    "2108.10472": {
+      "exists": true,
+      "canonical_id": "2108.10472v1",
+      "title": "Bayesian Inference for Generalized Linear Model with Linear Inequality Constraints",
+      "authors": [
+        "Rahul Ghosal",
+        "Sujit K. Ghosh"
+      ],
+      "published": "2021-08-24T01:42:13Z",
+      "summary": "Bayesian statistical inference for Generalized Linear Models (GLMs) with parameters lying on a constrained space is of general interest (e.g., in monotonic or convex regression), but often constructing valid prior distributions supported on a subspace spanned by a set of linear inequality constraints can be challenging, especially when some of the constraints might be binding leading to a lower di"
+    },
+    "2411.04104": {
+      "exists": true,
+      "canonical_id": "2411.04104v1",
+      "title": "Optimizing Quantum Circuits, Fast and Slow",
+      "authors": [
+        "Amanda Xu",
+        "Abtin Molavi",
+        "Swamit Tannu",
+        "Aws Albarghouthi"
+      ],
+      "published": "2024-11-06T18:34:35Z",
+      "summary": "Optimizing quantum circuits is critical: the number of quantum operations needs to be minimized for a successful evaluation of a circuit on a quantum processor. In this paper we unify two disparate ideas for optimizing quantum circuits, rewrite rules, which are fast standard optimizer passes, and unitary synthesis, which is slow, requiring a search through the space of circuits. We present a clean"
+    },
+    "2608.03825": {
+      "exists": true,
+      "canonical_id": "2608.03825v1",
+      "title": "CNOT-Distance is NP-complete under all-to-all connectivity",
+      "authors": [
+        "Antonio Acuaviva",
+        "Arturo Acuaviva",
+        "Pablo Acuaviva"
+      ],
+      "published": "2026-08-04T15:34:26Z",
+      "summary": "Given $A\\in\\operatorname{GL}(N,2)$ and an integer $K$, we ask whether $A$ can be implemented by at most $K$ CNOT gates on fixed labelled wires with all-to-all connectivity. We prove that this problem is NP-complete. From a finite simple graph $G=(V,E)$, we construct an upper-unitriangular matrix $A_G\\in\\operatorname{GL}(2|V|+|E|+1,2)$ satisfying $\\ell_{\\mathrm{CNOT}}(A_G)=2|V|+2|E|+τ(G)$, where $τ"
+    },
+    "2604.13812": {
+      "exists": true,
+      "canonical_id": "2604.13812v2",
+      "title": "AlphaCNOT: Learning CNOT Minimization with Model-Based Planning",
+      "authors": [
+        "Jacopo Cossio",
+        "Daniele Lizzio Bosco",
+        "Riccardo Romanello",
+        "Giuseppe Serra",
+        "Carla Piazza"
+      ],
+      "published": "2026-04-15T12:46:40Z",
+      "summary": "Quantum circuit optimization is a central task in quantum computing, as current NISQ devices suffer from error propagation that often scales with the number of operations. Among quantum operations, the CNOT gate is of fundamental importance, being the only two-qubit gate in the universal Clifford+T set. Minimizing CNOT gates is therefore particularly important, as these gates exhibit higher error "
+    },
+    "2609.01762": {
+      "exists": true,
+      "canonical_id": "2609.01762v1",
+      "title": "Synthesis of Compact and Expressive Quantum-Circuit Optimizations",
+      "authors": [
+        "Wei Qiang",
+        "Ronghui Gu"
+      ],
+      "published": "2026-09-01T18:29:11Z",
+      "summary": "Today's quantum devices are noisy, so reducing circuit size is critical for reliable execution. Existing rule-based optimizers often rely on large rule sets that are difficult to manage and still miss long-distance transformations. We present QSymb, a framework for synthesizing compact and expressive quantum-circuit rewrite rules with formal guarantees. We formalize symbolic rewrite rules in which"
+    },
+    "2611.22315": {
+      "exists": true,
+      "canonical_id": "2611.22315v1",
+      "title": "Circuit compilation in the quspect quantum SDK: selecting routings after coupling-constrained resynthesis",
+      "authors": [
+        "Xusheng Xu",
+        "Runqing Zhang",
+        "Hongtao Xue",
+        "Jize Han",
+        "Jingwei Wen",
+        "Ruoyu Zhou",
+        "Lei Jin",
+        "Xiaoxiao Hu",
+        "Gui-Lu Long"
+      ],
+      "published": "2026-11-17T07:13:44Z",
+      "summary": "quspect is an open-source quantum computing SDK that provides circuit construction, C++ state-vector simulation with adjoint gradients, support for variational and combinatorial-optimization algorithms, Hamiltonian simulation, control-pulse envelopes and backends for several cloud quantum processors. Here we describe and evaluate its circuit compiler. Routing and synthesis interact: inserting a SW"
+    },
+    "quant-ph/0406176": {
+      "exists": true,
+      "canonical_id": "quant-ph/0406176v5",
+      "title": "Synthesis of Quantum Logic Circuits",
+      "authors": [
+        "Vivek V. Shende",
+        "Stephen S. Bullock",
+        "Igor L. Markov"
+      ],
+      "published": "2004-06-23T19:53:07Z",
+      "summary": "We discuss efficient quantum logic circuits which perform two tasks: (i) implementing generic quantum computations and (ii) initializing quantum registers. In contrast to conventional computing, the latter task is nontrivial because the state-space of an n-qubit register is not finite and contains exponential superpositions of classical bit strings. Our proposed circuits are asymptotically optimal"
+    },
+    "2405.08810": {
+      "exists": true,
+      "canonical_id": "2405.08810v3",
+      "title": "Quantum computing with Qiskit",
+      "authors": [
+        "Ali Javadi-Abhari",
+        "Matthew Treinish",
+        "Kevin Krsulich",
+        "Christopher J. Wood",
+        "Jake Lishman",
+        "Julien Gacon",
+        "Simon Martiel",
+        "Paul D. Nation",
+        "Lev S. Bishop",
+        "Andrew W. Cross",
+        "Blake R. Johnson",
+        "Jay M. Gambetta"
+      ],
+      "published": "2024-05-14T17:55:32Z",
+      "summary": "We describe Qiskit, a software development kit for quantum information science. We discuss the key design decisions that have shaped its development, and examine the software architecture and its core components. We demonstrate an end-to-end workflow for solving a problem in condensed matter physics on a quantum computer that serves to highlight some of Qiskit's capabilities, for example the repre"
+    },
+    "2608.00189": {
+      "exists": true,
+      "canonical_id": "2608.00189v1",
+      "title": "Phase transitions in quantum-circuit compilation",
+      "authors": [
+        "Andrea De Girolamo",
+        "Davide Rattacaso",
+        "Simone Notarnicola",
+        "Ilaria Siloi",
+        "Simone Montangero"
+      ],
+      "published": "2026-07-31T18:14:09Z",
+      "summary": "Quantum-circuit compilation aims at finding an optimized realization of a target circuit under given constraints, e.g., the minimization of hardware-induced errors and the unitary-equivalence of the circuit. We connect the compilation process with the thermodynamics of a many-body spin system: circuit infidelity plays the role of the energy function and low-temperature states correspond to compile"
+    },
+    "2609.04160": {
+      "exists": true,
+      "canonical_id": "2609.04160v3",
+      "title": "Vanilla Exact Synthesis of CNOT Circuits is NP-hard",
+      "authors": [
+        "Chenjian Li",
+        "Ji Guan"
+      ],
+      "published": "2026-09-03T17:49:16Z",
+      "summary": "Exact CNOT synthesis seeks a minimum-size circuit implementing a given invertible binary linear transformation. We study its vanilla formulation: synthesis from the identity on fixed labeled qubits, without ancillas and with all-to-all connectivity. We prove that this problem is NP-hard and that its bounded decision version is NP-complete. Hardness persists even for unitriangular targets that are "
+    },
+    "2612.06602": {
+      "exists": true,
+      "canonical_id": "2612.06602v1",
+      "title": "Exploiting Pauli Commutation Don't-Cares for Global Clifford+T Optimization",
+      "authors": [
+        "Hanyu Wang",
+        "Jason Cong"
+      ],
+      "published": "2026-12-03T22:41:17Z",
+      "summary": "T-count optimization is a central problem in quantum compilation, both for reducing fault-tolerant execution costs and for understanding non-Clifford resource requirements of quantum computing. Many existing methods exploit phase-polynomial identities but restrict optimization to commuting blocks. Recent work on multiproduct commutation relations (MCR) exposes optimization opportunities across Cli"
+    },
+    "2208.12820": {
+      "exists": true,
+      "canonical_id": "2208.12820v1",
+      "title": "Equivalence Checking of Quantum Circuits with the ZX-Calculus",
+      "authors": [
+        "Tom Peham",
+        "Lukas Burgholzer",
+        "Robert Wille"
+      ],
+      "published": "2022-08-26T18:00:01Z",
+      "summary": "As state-of-the-art quantum computers are capable of running increasingly complex algorithms, the need for automated methods to design and test potential applications rises. Equivalence checking of quantum circuits is an important, yet hardly automated, task in the development of the quantum software stack. Recently, new methods have been proposed that tackle this problem from widely different per"
+    },
+    "1809.02573": {
+      "exists": true,
+      "canonical_id": "1809.02573v2",
+      "title": "Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices",
+      "authors": [
+        "Gushu Li",
+        "Yufei Ding",
+        "Yuan Xie"
+      ],
+      "published": "2018-09-07T16:50:02Z",
+      "summary": "Due to little consideration in the hardware constraints, e.g., limited connections between physical qubits to enable two-qubit gates, most quantum algorithms cannot be directly executed on the Noisy Intermediate-Scale Quantum (NISQ) devices. Dynamically remapping logical qubits to physical qubits in the compiler is needed to enable the two-qubit gates in the algorithm, which introduces additional "
+    },
+    "1904.00633": {
+      "exists": true,
+      "canonical_id": "1904.00633v2",
+      "title": "CNOT circuit extraction for topologically-constrained quantum memories",
+      "authors": [
+        "Aleks Kissinger",
+        "Arianne Meijer-van de Griend"
+      ],
+      "published": "2019-04-01T08:26:00Z",
+      "summary": "Many physical implementations of quantum computers impose stringent memory constraints in which 2-qubit operations can only be performed between qubits which are nearest neighbours in a lattice or graph structure. Hence, before a computation can be run on such a device, it must be mapped onto the physical architecture. That is, logical qubits must be assigned physical locations in the quantum memo"
+    },
+    "2003.10611": {
+      "exists": true,
+      "canonical_id": "2003.10611v3",
+      "title": "t$|$ket$\\rangle$ : A Retargetable Compiler for NISQ Devices",
+      "authors": [
+        "Seyon Sivarajah",
+        "Silas Dilkes",
+        "Alexander Cowtan",
+        "Will Simmons",
+        "Alec Edgington",
+        "Ross Duncan"
+      ],
+      "published": "2020-03-24T01:49:08Z",
+      "summary": "We present t$|$ket$\\rangle$, a quantum software development platform produced by Cambridge Quantum Computing Ltd. The heart of t$|$ket$\\rangle$ is a language-agnostic optimising compiler designed to generate code for a variety of NISQ devices, which has several features designed to minimise the influence of device error. The compiler has been extensively benchmarked and outperforms most competitor"
+    },
+    "quant-ph/0308033": {
+      "exists": true,
+      "canonical_id": "quant-ph/0308033v3",
+      "title": "Minimal Universal Two-qubit Quantum Circuits",
+      "authors": [
+        "Vivek V. Shende",
+        "Igor L. Markov",
+        "Stephen S. Bullock"
+      ],
+      "published": "2003-08-06T19:42:16Z",
+      "summary": "We give quantum circuits that simulate an arbitrary two-qubit unitary operator up to global phase. For several quantum gate libraries we prove that gate counts are optimal in worst and average cases. Our lower and upper bounds compare favorably to previously published results. Temporary storage is not used because it tends to be expensive in physical implementations. For each gate library, best ga"
+    },
+    "2204.09033": {
+      "exists": true,
+      "canonical_id": "2204.09033v2",
+      "title": "Quartz: Superoptimization of Quantum Circuits (Extended Version)",
+      "authors": [
+        "Mingkuan Xu",
+        "Zikun Li",
+        "Oded Padon",
+        "Sina Lin",
+        "Jessica Pointing",
+        "Auguste Hirth",
+        "Henry Ma",
+        "Jens Palsberg",
+        "Alex Aiken",
+        "Umut A. Acar",
+        "Zhihao Jia"
+      ],
+      "published": "2022-04-19T17:52:59Z",
+      "summary": "Existing quantum compilers optimize quantum circuits by applying circuit transformations designed by experts. This approach requires significant manual effort to design and implement circuit transformations for different quantum devices, which use different gate sets, and can miss optimizations that are hard to find manually. We propose Quartz, a quantum circuit superoptimizer that automatically g"
+    },
+    "2605.13929": {
+      "exists": true,
+      "canonical_id": "2605.13929v2",
+      "title": "Linear-Time T-Gate Optimization via Random Abstraction",
+      "authors": [
+        "Aws Albarghouthi"
+      ],
+      "published": "2026-05-13T15:54:13Z",
+      "summary": "Quantum computers promise exponential speedups for problems in cryptography, chemistry, and optimization. Realizing this promise requires fault tolerance: physical qubits are noisy, so logical qubits must be encoded redundantly across many physical ones using quantum error-correcting codes. In most practical fault-tolerance schemes, T gates cannot be implemented transversally and instead require c"
+    },
+    "2612.08014": {
+      "exists": true,
+      "canonical_id": "2612.08014v1",
+      "title": "Fast Quantum-Circuit Superoptimization",
+      "authors": [
+        "Aws Albarghouthi"
+      ],
+      "published": "2026-09-15T14:40:18Z",
+      "summary": "Optimizing quantum circuits is critical: circuits must fit within the resource limits of a quantum computer, and every unnecessary operation increases their cost and probability of failure. We present a simple optimization algorithm for quantum circuits that (1) is very fast, (2) scales to millions of operations, and (3) matches or outperforms the optimization quality of the best existing optimize"
+    },
+    "quant-ph/0701194": {
+      "exists": true,
+      "canonical_id": "quant-ph/0701194v1",
+      "title": "Computation at a distance",
+      "authors": [
+        "Samuel A. Kutin",
+        "David Petrie Moulton",
+        "Lawren M. Smithline"
+      ],
+      "published": "2007-01-26T19:48:41Z",
+      "summary": "We consider a model of computation motivated by possible limitations on quantum computers. We have a linear array of n wires, and we may perform operations only on pairs of adjacent wires. Our goal is to build a circuits that perform specified operations spanning all n wires. We show that the natural lower bound of n-1 on circuit depth is nearly tight for a variety of problems, and we prove linear"
+    }
+  },
+  "locations": {
+    "1701.00140": [
+      "docs/REFERENCES.md:35",
+      "docs/theory/THEOREM_REGISTRY.md:59",
+      "verification_suite/results/arxiv_citation_full_audit.json:37",
+      "verification_suite/results/arxiv_citation_full_audit.json:39",
+      "verification_suite/results/arxiv_citation_full_audit.json:184"
+    ],
+    "1709.05547": [
+      "docs/REFERENCES.md:35",
+      "docs/REFERENCES.md:35",
+      "docs/theory/THEOREM_REGISTRY.md:59",
+      "verification_suite/results/arxiv_citation_full_audit.json:49",
+      "verification_suite/results/arxiv_citation_full_audit.json:51",
+      "verification_suite/results/arxiv_citation_full_audit.json:188"
+    ],
+    "1712.01859": [
+      "docs/REFERENCES.md:35",
+      "docs/theory/THEOREM_REGISTRY.md:59",
+      "verification_suite/results/arxiv_citation_full_audit.json:25",
+      "verification_suite/results/arxiv_citation_full_audit.json:27",
+      "verification_suite/results/arxiv_citation_full_audit.json:193"
+    ],
+    "1809.02573": [
+      "docs/REFERENCES.md:37",
+      "verification_suite/results/arxiv_citation_full_audit.json:132",
+      "verification_suite/results/arxiv_citation_full_audit.json:134",
+      "verification_suite/results/arxiv_citation_full_audit.json:197"
+    ],
+    "1904.00633": [
+      "docs/REFERENCES.md:76",
+      "formal/README.md:85",
+      "formal/proofs/lnn_diameter_reversal.md:179",
+      "formal/proofs/star_permutation_cnot.md:264",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:120",
+      "verification_suite/rt_theory/build_reports.py:57",
+      "verification_suite/rt_theory/build_reports.py:129",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post.json:406",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post_1718_snapshot.json:454",
+      "verification_suite/redteam_metrics_post/prereg_and_axes_audit.json:385",
+      "verification_suite/results/arxiv_citation_full_audit.json:144",
+      "verification_suite/results/arxiv_citation_full_audit.json:146"
+    ],
+    "1904.04735": [
+      "docs/REFERENCES.md:55",
+      "verification_suite/results/arxiv_citation_full_audit.json:97",
+      "verification_suite/results/arxiv_citation_full_audit.json:99",
+      "verification_suite/results/arxiv_citation_full_audit.json:214"
+    ],
+    "1909.05270": [
+      "docs/REFERENCES.md:7",
+      "docs/theory/projective_commutation.md:13",
+      "verification_suite/results/arxiv_citation_full_audit.json:73",
+      "verification_suite/results/arxiv_citation_full_audit.json:75",
+      "verification_suite/results/arxiv_citation_full_audit.json:217"
+    ],
+    "1910.14478": [
+      "docs/REFERENCES.md:76",
+      "formal/README.md:85",
+      "formal/proofs/star_permutation_cnot.md:265",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:119",
+      "verification_suite/rt_theory/build_reports.py:56",
+      "verification_suite/rt_theory/build_reports.py:129",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post.json:406",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post_1718_snapshot.json:454",
+      "verification_suite/redteam_metrics_post/prereg_and_axes_audit.json:385",
+      "verification_suite/results/arxiv_citation_full_audit.json:9",
+      "verification_suite/results/arxiv_citation_full_audit.json:11",
+      "verification_suite/results/arxiv_citation_full_audit.json:221"
+    ],
+    "2003.10611": [
+      "docs/REFERENCES.md:53",
+      "verification_suite/results/arxiv_citation_full_audit.json:155",
+      "verification_suite/results/arxiv_citation_full_audit.json:157",
+      "verification_suite/results/arxiv_citation_full_audit.json:235"
+    ],
+    "2005.13018": [
+      "docs/REFERENCES.md:59",
+      "docs/REFERENCES.md:60",
+      "verification_suite/results/arxiv_citation_full_audit.json:60",
+      "verification_suite/results/arxiv_citation_full_audit.json:62",
+      "verification_suite/results/arxiv_citation_full_audit.json:238"
+    ],
+    "2009.13247": [
+      "docs/REFERENCES.md:74",
+      "docs/theory/THEOREM_REGISTRY.md:22",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:117",
+      "formal/README.md:84",
+      "verification_suite/results/arxiv_citation_full_audit.json:87",
+      "verification_suite/results/arxiv_citation_full_audit.json:89",
+      "verification_suite/results/arxiv_citation_full_audit.json:242"
+    ],
+    "2108.10472": [
+      "docs/REFERENCES.md:60"
+    ],
+    "2204.09033": [
+      "docs/REFERENCES.md:16"
+    ],
+    "2204.13719": [
+      "docs/REFERENCES.md:61"
+    ],
+    "2205.00125": [
+      "docs/REFERENCES.md:17"
+    ],
+    "2206.13645": [
+      "docs/REFERENCES.md:29",
+      "docs/SCIENCE.md:191"
+    ],
+    "2208.12820": [
+      "docs/REFERENCES.md:42"
+    ],
+    "2405.08810": [
+      "docs/REFERENCES.md:51"
+    ],
+    "2408.04349": [
+      "docs/REFERENCES.md:44",
+      "docs/REFERENCES.md:72"
+    ],
+    "2408.07898": [
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:177",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:126",
+      "verification_suite/rt_theory/build_reports.py:63",
+      "verification_suite/rt_theory/build_reports.py:129",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post.json:406",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post_1718_snapshot.json:454",
+      "verification_suite/redteam_metrics_post/prereg_and_axes_audit.json:385",
+      "verification_suite/results/scorecard.json:192",
+      "verification_suite/results/theory_gate.json:39",
+      "verification_suite/rt_theory/rt_theory_audit_report.json:1069"
+    ],
+    "2409.08844": [
+      "docs/REFERENCES.md:57"
+    ],
+    "2411.04104": [
+      "docs/REFERENCES.md:27"
+    ],
+    "2503.01467": [
+      "docs/REFERENCES.md:74",
+      "docs/theory/THEOREM_REGISTRY.md:22",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:120",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:210",
+      "formal/README.md:84"
+    ],
+    "2504.00634": [
+      "docs/REFERENCES.md:72",
+      "docs/SCIENCE.md:236",
+      "docs/SCIENCE.md:244",
+      "docs/theory/THEOREM_REGISTRY.md:27",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:39",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:207",
+      "formal/README.md:90",
+      "formal/proofs/column_pdb_exactness.md:13",
+      "formal/proofs/column_pdb_exactness.md:127",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:125",
+      "verification_suite/rt_theory/build_reports.py:62",
+      "verification_suite/rt_theory/build_reports.py:119"
+    ],
+    "2506.00695": [
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:112",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:257"
+    ],
+    "2604.13812": [
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:204",
+      "formal/README.md:91",
+      "formal/proofs/column_pdb_exactness.md:13",
+      "formal/proofs/column_pdb_exactness.md:126",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:122",
+      "verification_suite/rt_theory/build_reports.py:59",
+      "verification_suite/rt_theory/build_reports.py:129",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post.json:406",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post_1718_snapshot.json:454",
+      "verification_suite/redteam_metrics_post/prereg_and_axes_audit.json:385",
+      "verification_suite/results/scorecard.json:192",
+      "verification_suite/results/theory_gate.json:39"
+    ],
+    "2604.19717": [
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:205",
+      "formal/README.md:91",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:123",
+      "verification_suite/rt_theory/build_reports.py:60",
+      "verification_suite/rt_theory/build_reports.py:129",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post.json:406",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post_1718_snapshot.json:454",
+      "verification_suite/redteam_metrics_post/prereg_and_axes_audit.json:385",
+      "verification_suite/results/scorecard.json:192",
+      "verification_suite/results/theory_gate.json:39",
+      "verification_suite/rt_theory/rt_theory_audit_report.json:1066"
+    ],
+    "2605.13929": [
+      "docs/REFERENCES.md:33"
+    ],
+    "2608.00189": [
+      "docs/theory/THEOREM_REGISTRY.md:72"
+    ],
+    "2608.03825": [
+      "docs/REFERENCES.md:71",
+      "docs/SCIENCE.md:244",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:214",
+      "formal/README.md:84"
+    ],
+    "2609.01762": [
+      "docs/REFERENCES.md:18",
+      "docs/theory/projective_commutation.md:14"
+    ],
+    "2609.04160": [
+      "docs/REFERENCES.md:71",
+      "docs/SCIENCE.md:244",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:215",
+      "formal/README.md:84"
+    ],
+    "2609.19160": [
+      "docs/REFERENCES.md:46"
+    ],
+    "2610.37045": [
+      "docs/REFERENCES.md:68",
+      "docs/SCIENCE.md:233",
+      "docs/SCIENCE.md:244",
+      "docs/theory/THEOREM_REGISTRY.md:24",
+      "docs/theory/THEOREM_REGISTRY.md:25",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:167",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:203",
+      "formal/README.md:86",
+      "formal/proofs/lnn_diameter_reversal.md:182",
+      "formal/proofs/star_permutation_cnot.md:250",
+      "formal/proofs/star_permutation_cnot.md:262",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:121"
+    ],
+    "2611.22315": [
+      "docs/REFERENCES.md:31"
+    ],
+    "2611.40889": [
+      "docs/REFERENCES.md:70",
+      "docs/SCIENCE.md:244",
+      "docs/SCIENCE.md:244",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:206",
+      "formal/README.md:84",
+      "formal/README.md:84",
+      "formal/proofs/column_pdb_exactness.md:13",
+      "formal/proofs/column_pdb_exactness.md:127",
+      "verification_suite/rt_theory/RT_THEORY_AUDIT.md:124",
+      "verification_suite/rt_theory/build_reports.py:61",
+      "verification_suite/rt_theory/build_reports.py:129",
+      "verification_suite/redteam_metrics_post/data_metrics_redteam_post.json:406"
+    ],
+    "2612.06602": [
+      "docs/REFERENCES.md:25",
+      "docs/theory/projective_commutation.md:15"
+    ],
+    "2612.08014": [
+      "docs/REFERENCES.md:14",
+      "docs/theory/projective_commutation.md:16"
+    ],
+    "quant-ph/0308033": [
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:77",
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:79"
+    ],
+    "quant-ph/0406176": [
+      "docs/theory/supplementary/LITERATURE_AUDIT_CNOT.md:84"
+    ],
+    "quant-ph/0701194": [
+      "formal/README.md:83",
+      "formal/proofs/lnn_diameter_reversal.md:173",
+      "formal/proofs/star_permutation_cnot.md:263"
+    ]
+  }
+}

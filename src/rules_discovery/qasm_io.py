@@ -16,11 +16,58 @@ _GATE_LINE = re.compile(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:\((.*)\))?\s+([^;]+);$"
 _QREG_LINE = re.compile(r"^qreg\s+([a-zA-Z_][a-zA-Z0-9_]*)\[(\d+)\];$")
 
 
+_ALLOWED_FUNCS = {
+    "sin": math.sin,
+    "cos": math.cos,
+    "tan": math.tan,
+    "sqrt": math.sqrt,
+    "exp": math.exp,
+    "log": math.log,
+    "asin": math.asin,
+    "acos": math.acos,
+    "atan": math.atan,
+}
+
+
 def eval_expr(expr: str) -> float:
-    s = expr.strip().replace("pi", f"({math.pi:.17g})")
-    if not _SAFE_EXPR.match(s):
-        raise ValueError(f"Unsafe expression: {expr}")
-    return float(eval(s, {"__builtins__": {}}, {}))
+    """Safe arithmetic expression evaluator supporting pi, tau and standard math functions."""
+    import ast as _ast
+
+    _bin = {
+        _ast.Add: lambda a, b: a + b,
+        _ast.Sub: lambda a, b: a - b,
+        _ast.Mult: lambda a, b: a * b,
+        _ast.Div: lambda a, b: a / b,
+        _ast.Pow: lambda a, b: a**b,
+    }
+    _un = {_ast.USub: lambda a: -a, _ast.UAdd: lambda a: +a}
+
+    def visit(node):
+        if isinstance(node, _ast.Expression):
+            return visit(node.body)
+        if isinstance(node, _ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, _ast.Name):
+            if node.id == "pi":
+                return math.pi
+            if node.id == "tau":
+                return math.tau
+            raise ValueError(f"Unknown constant {node.id}")
+        if isinstance(node, _ast.BinOp) and type(node.op) in _bin:
+            return _bin[type(node.op)](visit(node.left), visit(node.right))
+        if isinstance(node, _ast.UnaryOp) and type(node.op) in _un:
+            return _un[type(node.op)](visit(node.operand))
+        if (
+            isinstance(node, _ast.Call)
+            and isinstance(node.func, _ast.Name)
+            and node.func.id in _ALLOWED_FUNCS
+            and len(node.args) == 1
+            and not node.keywords
+        ):
+            return float(_ALLOWED_FUNCS[node.func.id](visit(node.args[0])))
+        raise ValueError(f"Unsupported expression AST: {type(node).__name__}")
+
+    return float(visit(_ast.parse(expr.strip(), mode="eval")))
 
 
 def _split_operands(s: str) -> list[str]:
@@ -41,7 +88,9 @@ def _split_operands(s: str) -> list[str]:
 
 
 @lru_cache(maxsize=32768)
-def _decomp_template(name: str, arity: int, params: tuple[float, ...]) -> tuple[Gate, ...]:
+def _decomp_template(
+    name: str, arity: int, params: tuple[float, ...]
+) -> tuple[Gate, ...]:
     qc = QuantumCircuit(arity)
     inst_map = {
         "s": lambda c, q: c.s(q[0]),
@@ -67,12 +116,15 @@ def _decomp_template(name: str, arity: int, params: tuple[float, ...]) -> tuple[
     }
     if name == "u3":
         from qiskit.circuit.library import U3Gate
+
         qc.append(U3Gate(*params), [0])
     elif name == "u":
         from qiskit.circuit.library import UGate
+
         qc.append(UGate(*params), [0])
     elif name == "u2":
         from qiskit.circuit.library import U2Gate
+
         qc.append(U2Gate(*params), [0])
     elif name in inst_map:
         inst_map[name](qc, list(range(arity)))
@@ -90,7 +142,9 @@ def _decomp_template(name: str, arity: int, params: tuple[float, ...]) -> tuple[
     return tuple(out)
 
 
-def to_core_gate(name: str, qubits: Sequence[int], angle: float | None = None, angles=None) -> tuple[Gate, ...]:
+def to_core_gate(
+    name: str, qubits: Sequence[int], angle: float | None = None, angles=None
+) -> tuple[Gate, ...]:
     qs = tuple(int(q) for q in qubits)
     if name == "u1":
         name, angle = "rz", angle
@@ -116,20 +170,43 @@ def to_core_gate(name: str, qubits: Sequence[int], angle: float | None = None, a
     return tuple(out)
 
 
-def parse_qasm_gates(text: str, decompose: bool = True, max_gates: int | None = None) -> tuple[list[Gate], int]:
+def parse_qasm_gates(
+    text: str, decompose: bool = True, max_gates: int | None = None
+) -> tuple[list[Gate], int]:
     """Parse QASM2 body into gate tuples on global qubit indices 0..total_q-1.
 
     Non-unitary lines (measure, barrier, reset, classical ops) are skipped; custom
     opaque definitions outside the main body are ignored. If max_gates is set,
     stops collecting once that many unitary gate applications are collected.
     """
+    # Qiskit high-fidelity parser for custom gate definitions; fast parser otherwise with zero-silent-drop fallback.
+    if "gate " in text or "opaque " in text:
+        try:
+            return _parse_via_qiskit(text, decompose=decompose, max_gates=max_gates)
+        except Exception:
+            pass
+    try:
+        return _parse_qasm_fast_body(text, decompose=decompose, max_gates=max_gates)
+    except _FastPathFallback:
+        return _parse_via_qiskit(text, decompose=decompose, max_gates=max_gates)
+
+
+def _parse_qasm_fast_body(
+    text: str, decompose: bool = True, max_gates: int | None = None
+) -> tuple[list[Gate], int]:
     regs: dict[str, tuple[int, int]] = {}
     next_q = 0
-    raw: list[tuple[str, list[int], float | None]] = []
+    raw: list[tuple[str, list[int], tuple[float, ...]]] = []
     stopped = False
     for raw_line in text.splitlines():
         line = raw_line.split("//", 1)[0].strip()
-        if not line or line.startswith("OPENQASM") or line.startswith("include") or line.startswith("gate ") or line.startswith("opaque"):
+        if (
+            not line
+            or line.startswith("OPENQASM")
+            or line.startswith("include")
+            or line.startswith("gate ")
+            or line.startswith("opaque")
+        ):
             continue
         m = _QREG_LINE.match(line)
         if m:
@@ -139,16 +216,18 @@ def parse_qasm_gates(text: str, decompose: bool = True, max_gates: int | None = 
             continue
         gm = _GATE_LINE.match(line)
         if not gm:
-            continue
+            if line.startswith(("creg ", "}")):
+                continue
+            raise _FastPathFallback(f"unparsed line: {line[:60]}")
         name, argstr, opstr = gm.group(1).lower(), gm.group(2), gm.group(3)
-        if name in ("measure", "barrier", "reset", "if", "creg"):
+        if name in ("measure", "barrier", "reset", "if", "creg", "id"):
             continue
         angles: list[float] = []
         if argstr:
             try:
                 angles = [eval_expr(a) for a in _split_operands(argstr)]
-            except Exception:
-                continue
+            except Exception as exc:
+                raise _FastPathFallback(str(exc)) from exc
         operands = _split_operands(opstr)
         op_lists: list[list[int]] = []
         bad = False
@@ -167,32 +246,124 @@ def parse_qasm_gates(text: str, decompose: bool = True, max_gates: int | None = 
                 off, sz = regs[op]
                 op_lists.append([off + i for i in range(sz)])
         if bad or not op_lists:
-            continue
+            raise _FastPathFallback(f"bad operands: {opstr}")
         # Broadcast register-wide operations.
         max_len = max(len(l) for l in op_lists)
         if max_len == 1:
             combos = [tuple(l[0] for l in op_lists)]
         else:
-            combos = [tuple(l[i] if len(l) > 1 else l[0] for l in op_lists) for i in range(max_len)]
+            combos = [
+                tuple(l[i] if len(l) > 1 else l[0] for l in op_lists)
+                for i in range(max_len)
+            ]
         for qs in combos:
             if len(set(qs)) != len(qs):
                 continue
-            raw.append((name, list(qs), angles[0] if angles else None))
+            raw.append((name, list(qs), tuple(angles)))
         if max_gates is not None and len(raw) >= max_gates:
             raw = raw[:max_gates]
             stopped = True
             break
     out: list[Gate] = []
-    for name, qs, ang in raw:
+    for name, qs, angs in raw:
+        ang0 = angs[0] if angs else None
+        if not decompose:
+            out.append(make_gate(name, qs, ang0))
+            continue
         try:
-            if decompose:
-                out.extend(to_core_gate(name, qs, ang))
-            else:
-                out.append(make_gate(name, qs, ang))
-        except Exception:
-            if not decompose:
-                out.append(make_gate(name, qs, ang))
+            out.extend(to_core_gate(name, qs, ang0, angles=angs if angs else None))
+        except Exception as exc:
+            raise _FastPathFallback(f"decomp failed {name}: {exc}") from exc
     return out, next_q
+
+
+class _FastPathFallback(Exception):
+    pass
+
+
+def _parse_via_qiskit(
+    text: str, decompose: bool = True, max_gates: int | None = None
+) -> tuple[list[Gate], int]:
+    """High-fidelity Qiskit QASM2 parser path: custom gates, u3/u2/u, trig expressions all preserved."""
+    from qiskit import qasm2
+
+    try:
+        qc = qasm2.loads(text)
+    except Exception:
+        # Retry adding qelib1 include when omitted, or wrapping bare body in a single QASM2 header.
+        import re as _re
+
+        attempts = []
+        if 'include "qelib1.inc"' not in text and "OPENQASM" in text:
+            attempts.append(
+                _re.sub(
+                    r"(OPENQASM\s+2\.0\s*;)",
+                    r'\1\ninclude "qelib1.inc";',
+                    text,
+                    count=1,
+                )
+            )
+        if "OPENQASM" not in text:
+            qregs = set(_re.findall(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*\[\s*\d+\s*\]", text))
+            if qregs:
+                hdr = ["OPENQASM 2.0;", 'include "qelib1.inc";']
+                for rn in sorted(qregs):
+                    mx = max(
+                        int(m.group(1))
+                        for m in _re.finditer(
+                            _re.escape(rn) + r"\s*\[\s*(\d+)\s*\]", text
+                        )
+                    )
+                    hdr.append(f"qreg {rn}[{mx + 1}];")
+                attempts.append("\n".join(hdr) + "\n" + text)
+        last_exc = None
+        for t_try in attempts:
+            try:
+                qc = qasm2.loads(t_try)
+                break
+            except Exception as e2:
+                last_exc = e2
+        else:
+            raise (
+                last_exc if last_exc is not None else RuntimeError("QASM2 parse failed")
+            )
+    for inst in qc.data:
+        if (
+            inst.operation.name == "reset"
+            or getattr(inst.operation, "condition", None) is not None
+        ):
+            raise ValueError(f"non-unitary instruction {inst.operation.name} in QASM")
+    n = qc.num_qubits
+    if decompose:
+        low = transpile(qc, basis_gates=["h", "x", "rz", "cx"], optimization_level=0)
+    else:
+        low = qc
+    out: list[Gate] = []
+    for inst in low.data:
+        nm = inst.operation.name
+        if nm in ("measure", "barrier", "delay"):
+            continue
+        qs = tuple(low.find_bit(b).index for b in inst.qubits)
+        if nm in ("h", "x", "cx"):
+            out.append(make_gate(nm, qs, None))
+        elif nm == "rz":
+            ang = canon_angle(float(inst.operation.params[0]))
+            if ang != 0.0:
+                out.append(make_gate("rz", qs, ang))
+        else:
+            if decompose:
+                raise ValueError(f"lowering left gate {nm}")
+            out.append(
+                make_gate(
+                    nm,
+                    qs,
+                    float(inst.operation.params[0]) if inst.operation.params else None,
+                )
+            )
+        if max_gates is not None and len(out) >= max_gates:
+            out = out[:max_gates]
+            break
+    return out, n
 
 
 def qreg_num_qubits(text: str) -> int:
@@ -205,7 +376,7 @@ def qreg_num_qubits(text: str) -> int:
 
 
 def emit_qasm(gates: Sequence[Gate], n: int) -> str:
-    lines = ['OPENQASM 2.0;', 'include "qelib1.inc";', f"qreg q[{n}];"]
+    lines = ["OPENQASM 2.0;", 'include "qelib1.inc";', f"qreg q[{n}];"]
     for name, qs, ang in gates:
         if name == "rz":
             lines.append(f"rz({ang:.17g}) q[{qs[0]}];")

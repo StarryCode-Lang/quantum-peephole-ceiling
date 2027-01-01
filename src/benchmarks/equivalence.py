@@ -70,16 +70,22 @@ def qubit_labels(qc: QuantumCircuit) -> list[Label]:
 
 def _validate_unitary_circuit(qc: QuantumCircuit) -> None:
     if qc.parameters:
-        raise EquivalenceInputError(f"circuit has unbound parameters: {list(qc.parameters)[:5]}")
+        raise EquivalenceInputError(
+            f"circuit has unbound parameters: {list(qc.parameters)[:5]}"
+        )
     for inst in qc.data:
         nm = inst.operation.name
         if nm in CFLOW_NAMES:
-            raise EquivalenceInputError(f"control-flow instruction not supported in unitary matrix check: {nm}")
+            raise EquivalenceInputError(
+                f"control-flow instruction not supported in unitary matrix check: {nm}"
+            )
         if nm == "reset":
             raise EquivalenceInputError("reset is non-unitary")
         if nm == "measure":
             # Pure terminal measurement is allowed only if caller strips it; default matrix check rejects.
-            raise EquivalenceInputError("circuit contains measurement; pass unitary core without measurements")
+            raise EquivalenceInputError(
+                "circuit contains measurement; pass unitary core without measurements"
+            )
 
 
 def canonical_unitary_matrix(
@@ -100,9 +106,11 @@ def canonical_unitary_matrix(
     # Map each canonical label to the original wire position in qc.
     orig_pos_for_can: list[int] = []
     for clab in canonical_labels:
-        own_lab = (inv_label_map.get(clab, clab) if inv_label_map is not None else clab)
+        own_lab = inv_label_map.get(clab, clab) if inv_label_map is not None else clab
         if own_lab not in pos_of_label:
-            raise EquivalenceInputError(f"canonical label {clab} (own label {own_lab}) missing in circuit")
+            raise EquivalenceInputError(
+                f"canonical label {clab} (own label {own_lab}) missing in circuit"
+            )
         orig_pos_for_can.append(pos_of_label[own_lab])
     # Map original wire position -> canonical position
     new_pos_of_orig = [0] * len(labels)
@@ -122,7 +130,9 @@ def _gate_to_matrix(op: Any) -> np.ndarray:
     try:
         return np.asarray(Operator(op).data, dtype=np.complex128)
     except Exception as e:
-        raise UnsupportedGateError(f"cannot obtain unitary matrix for gate {op.name}: {e}") from e
+        raise UnsupportedGateError(
+            f"cannot obtain unitary matrix for gate {op.name}: {e}"
+        ) from e
 
 
 def _apply_gate_matrix(U: np.ndarray, M: np.ndarray, qpos: list[int]) -> np.ndarray:
@@ -166,7 +176,9 @@ def _apply_gate_matrix(U: np.ndarray, M: np.ndarray, qpos: list[int]) -> np.ndar
     return U_next
 
 
-def _numpy_unitary(qc: QuantumCircuit, n: int, pos_map: Optional[list[int]] = None) -> np.ndarray:
+def _numpy_unitary(
+    qc: QuantumCircuit, n: int, pos_map: Optional[list[int]] = None
+) -> np.ndarray:
     """Build dense unitary matrix of ``qc`` via numpy propagation.
 
     ``pos_map`` maps ``qc`` positional wire index -> output matrix position (default identity).
@@ -261,7 +273,9 @@ def compare_logical(
                 "reason": "active_label_or_label_map_mismatch",
             }
     else:
-        if (can_labels and (set(can_labels) - set(labs_b))) or active_b != set(can_labels):
+        if (can_labels and (set(can_labels) - set(labs_b))) or active_b != set(
+            can_labels
+        ):
             return {
                 "equivalent": False,
                 "overlap": 0.0,
@@ -276,7 +290,11 @@ def compare_logical(
     if n == 0:
         # Both circuits are identity up to global phase on all wires; check global phase consistency only if requested.
         gp_a, gp_b = float(qc_a.global_phase), float(qc_b.global_phase)
-        gp_diff = abs((gp_a - gp_b + math.pi) % (2 * math.pi) - math.pi) if ignore_global_phase is False else 0.0
+        gp_diff = (
+            abs((gp_a - gp_b + math.pi) % (2 * math.pi) - math.pi)
+            if ignore_global_phase is False
+            else 0.0
+        )
         return {
             "equivalent": True if ignore_global_phase else gp_diff <= tol,
             "overlap": 1.0,
@@ -286,11 +304,15 @@ def compare_logical(
             "overlap_naive_positional": 1.0,
         }
     if n > max_qubits:
-        raise EquivalenceInputError(f"active qubit count {n} exceeds max_qubits={max_qubits}")
+        raise EquivalenceInputError(
+            f"active qubit count {n} exceeds max_qubits={max_qubits}"
+        )
 
     # Map from canonical label (label in qc_a) to qc_b's own label: that is lmap itself.
     U_a = canonical_unitary_matrix(qc_a, can_labels)
-    U_b = canonical_unitary_matrix(qc_b, can_labels, inv_label_map=lmap if lmap else None)
+    U_b = canonical_unitary_matrix(
+        qc_b, can_labels, inv_label_map=lmap if lmap else None
+    )
 
     # Naive position-blind overlap on positional order (only defined when same num_qubits).
     ov_posblind = None
@@ -310,7 +332,11 @@ def compare_logical(
         U_b_al = U_b
     frob = float(np.linalg.norm(U_a - U_b_al))
     # Exact overlap = 1 - ||U_a - U_b_al||_F^2 / (2N) (for unitaries, when global phase aligned)
-    ov = unitary_overlap(U_a, U_b) if ignore_global_phase else float(abs(np.trace(U_a.conj().T @ U_b)) / (2**n))
+    ov = (
+        unitary_overlap(U_a, U_b)
+        if ignore_global_phase
+        else float(abs(np.trace(U_a.conj().T @ U_b)) / (2**n))
+    )
     equiv = (frob <= max(tol, 1e-12)) and (ov >= 1.0 - max(tol, 1e-12))
     return {
         "equivalent": bool(equiv),
@@ -361,23 +387,31 @@ def extract_layout_indices(routed: QuantumCircuit) -> tuple[list[int], list[int]
     """
     lay = getattr(routed, "layout", None)
     if lay is None:
-        raise EquivalenceInputError("routed circuit has no .layout TranspileLayout; pass layout_info explicitly")
+        raise EquivalenceInputError(
+            "routed circuit has no .layout TranspileLayout; pass layout_info explicitly"
+        )
     ip = list(lay.initial_index_layout(filter_ancillas=True))
     fp = list(lay.final_index_layout(filter_ancillas=True))
     return [int(x) for x in ip], [int(x) for x in fp]
 
 
-def _parse_layout_info(routed: QuantumCircuit, layout_info: Any) -> tuple[list[int], list[int]]:
+def _parse_layout_info(
+    routed: QuantumCircuit, layout_info: Any
+) -> tuple[list[int], list[int]]:
     if layout_info is None:
         return extract_layout_indices(routed)
     if isinstance(layout_info, dict):
         if "ip" in layout_info and "fp" in layout_info:
-            return [int(x) for x in layout_info["ip"]], [int(x) for x in layout_info["fp"]]
+            return [int(x) for x in layout_info["ip"]], [
+                int(x) for x in layout_info["fp"]
+            ]
         if "initial_index_layout" in layout_info:
             ip = layout_info["initial_index_layout"]
             fp = layout_info.get("final_index_layout", ip)
             return [int(x) for x in ip], [int(x) for x in fp]
-        if "initial_layout" in layout_info and isinstance(layout_info["initial_layout"], (list, tuple)):
+        if "initial_layout" in layout_info and isinstance(
+            layout_info["initial_layout"], (list, tuple)
+        ):
             ip = layout_info["initial_layout"]
             fp = layout_info.get("final_layout", ip)
             if isinstance(fp, (list, tuple)):
@@ -412,20 +446,31 @@ def check_routed_equivalence(
     """
     _validate_unitary_circuit(orig)
     for inst in routed.data:
-        if inst.operation.name in CFLOW_NAMES or inst.operation.name in ("measure", "reset"):
-            raise EquivalenceInputError(f"routed circuit contains non-unitary instruction {inst.operation.name}")
+        if inst.operation.name in CFLOW_NAMES or inst.operation.name in (
+            "measure",
+            "reset",
+        ):
+            raise EquivalenceInputError(
+                f"routed circuit contains non-unitary instruction {inst.operation.name}"
+            )
 
     ip, fp = _parse_layout_info(routed, layout_info)
     n_log = orig.num_qubits
     n_phys = routed.num_qubits
     if len(ip) != n_log or len(fp) != n_log:
-        raise EquivalenceInputError(f"layout index lengths ip={len(ip)}, fp={len(fp)} != orig.num_qubits={n_log}")
+        raise EquivalenceInputError(
+            f"layout index lengths ip={len(ip)}, fp={len(fp)} != orig.num_qubits={n_log}"
+        )
     if n_phys > max_qubits:
-        raise EquivalenceInputError(f"routed physical qubit count {n_phys} exceeds max_qubits={max_qubits}")
+        raise EquivalenceInputError(
+            f"routed physical qubit count {n_phys} exceeds max_qubits={max_qubits}"
+        )
     if len(set(ip)) != n_log or len(set(fp)) != n_log:
         raise EquivalenceInputError("initial or final layout is not injective")
     if any(p < 0 or p >= n_phys for p in ip + fp):
-        raise EquivalenceInputError(f"layout indices out of range for n_phys={n_phys}: ip={ip}, fp={fp}")
+        raise EquivalenceInputError(
+            f"layout indices out of range for n_phys={n_phys}: ip={ip}, fp={fp}"
+        )
 
     U_r = _numpy_unitary(routed, n_phys)
     # Map logical basis states back to logical wires using ip (input) and fp (final output).
@@ -476,10 +521,13 @@ def check_routed_equivalence(
         map_ok = True
         for inst in routed.data:
             if len(inst.qubits) == 2 and inst.operation.name != "barrier":
-                a, b = routed.find_bit(inst.qubits[0]).index, routed.find_bit(inst.qubits[1]).index
+                a, b = (
+                    routed.find_bit(inst.qubits[0]).index,
+                    routed.find_bit(inst.qubits[1]).index,
+                )
                 if inst.operation.name in ("cx", "ecr"):
-                    # Directed native gate must be a valid directed edge (Qiskit target transpile guarantees this)
-                    if (a, b) not in edges and (b, a) not in edges:
+                    # Directed native gate must lie on the exact directed coupling edge (never accept reversed edge)
+                    if (a, b) not in edges:
                         map_ok = False
                 else:
                     if (min(a, b), max(a, b)) not in und_edges:
@@ -599,12 +647,16 @@ class PhasePolyResult:
         else:
             self.val_terms[mask] = val
 
-    def simulate_gate(self, name: str, qpos: list[int], params: Iterable[Any], max_den: int) -> None:
+    def simulate_gate(
+        self, name: str, qpos: list[int], params: Iterable[Any], max_den: int
+    ) -> None:
         nm = name
         if nm in ("barrier", "delay", "id"):
             return
         if nm in CFLOW_NAMES or nm in ("measure", "reset"):
-            raise UnsupportedGateError(f"non-unitary or control-flow gate {nm} in phase polynomial simulator")
+            raise UnsupportedGateError(
+                f"non-unitary or control-flow gate {nm} in phase polynomial simulator"
+            )
         if nm == "x":
             q = qpos[0]
             self.offsets[q] ^= 1
@@ -640,21 +692,41 @@ class PhasePolyResult:
                 self.const_val += theta * (b - Fraction(1, 2))
                 self._add_val_phase(mask, theta if b == 0 else -theta)
             return
-        raise UnsupportedGateError(f"unsupported gate for exact phase polynomial simulation: {nm}")
+        raise UnsupportedGateError(
+            f"unsupported gate for exact phase polynomial simulation: {nm}"
+        )
 
 
 _SUPPORTED_PHASE_GATES = {
-    "x", "cx", "swap", "rz", "p", "phase", "u1", "s", "sdg", "t", "tdg", "z", "id", "barrier", "delay",
+    "x",
+    "cx",
+    "swap",
+    "rz",
+    "p",
+    "phase",
+    "u1",
+    "s",
+    "sdg",
+    "t",
+    "tdg",
+    "z",
+    "id",
+    "barrier",
+    "delay",
 }
 
 
-def _simulate_instruction_recursive(res: PhasePolyResult, op: Any, qpos: list[int], max_den: int, depth: int) -> None:
+def _simulate_instruction_recursive(
+    res: PhasePolyResult, op: Any, qpos: list[int], max_den: int, depth: int
+) -> None:
     nm = op.name
     if nm in _SUPPORTED_PHASE_GATES:
         res.simulate_gate(nm, qpos, op.params, max_den)
         return
     if nm in CFLOW_NAMES or nm in ("measure", "reset"):
-        raise UnsupportedGateError(f"non-unitary or control-flow instruction {nm} in phase polynomial simulator")
+        raise UnsupportedGateError(
+            f"non-unitary or control-flow instruction {nm} in phase polynomial simulator"
+        )
     # Recursively inline composite gates / instructions (e.g. custom subcircuit blocks)
     definition = getattr(op, "definition", None)
     if definition is not None and depth < 16:
@@ -664,19 +736,27 @@ def _simulate_instruction_recursive(res: PhasePolyResult, op: Any, qpos: list[in
         for sub_inst in definition.data:
             sub_local = [definition.find_bit(q).index for q in sub_inst.qubits]
             sub_qpos = [qpos[lp] for lp in sub_local]
-            _simulate_instruction_recursive(res, sub_inst.operation, sub_qpos, max_den, depth + 1)
+            _simulate_instruction_recursive(
+                res, sub_inst.operation, sub_qpos, max_den, depth + 1
+            )
         return
-    raise UnsupportedGateError(f"unsupported gate for exact phase polynomial simulation: {nm}")
+    raise UnsupportedGateError(
+        f"unsupported gate for exact phase polynomial simulation: {nm}"
+    )
 
 
-def simulate_phase_polynomial(qc: QuantumCircuit, max_den: int = 2**24) -> PhasePolyResult:
+def simulate_phase_polynomial(
+    qc: QuantumCircuit, max_den: int = 2**24
+) -> PhasePolyResult:
     """Simulate ``qc`` exactly into ``PhasePolyResult`` (supports N in the hundreds/thousands).
 
     Supported gates: ``x, cx, swap, rz, s, sdg, z, t, tdg, p/phase`` plus ``id/barrier/delay``;
     composite blocks whose definitions contain only supported gates are recursively inlined.
     """
     if qc.parameters:
-        raise EquivalenceInputError(f"circuit has unbound parameters: {list(qc.parameters)[:5]}")
+        raise EquivalenceInputError(
+            f"circuit has unbound parameters: {list(qc.parameters)[:5]}"
+        )
     res = PhasePolyResult(qc.num_qubits)
     # Position order: qc.qubits positional index p corresponds to logical wire p (little-endian).
     if qc.global_phase:
@@ -739,21 +819,40 @@ def compare_phase_polynomial(
         return {"equivalent": False, "unsupported": True, "reason": str(e)}
 
     if sa.n != sb.n:
-        return {"equivalent": False, "unsupported": False, "reason": f"width mismatch {sa.n} vs {sb.n}"}
+        return {
+            "equivalent": False,
+            "unsupported": False,
+            "reason": f"width mismatch {sa.n} vs {sb.n}",
+        }
 
-    linear_diff_wires = [i for i in range(sa.n) if sa.rows[i] != sb.rows[i] or sa.offsets[i] != sb.offsets[i]]
+    linear_diff_wires = [
+        i
+        for i in range(sa.n)
+        if sa.rows[i] != sb.rows[i] or sa.offsets[i] != sb.offsets[i]
+    ]
     all_masks = set(sa.terms.keys()) | set(sb.terms.keys())
     bad_parity_terms = []
     for m in sorted(all_masks):
-        diff = ((sa.terms.get(m, Fraction(0)) - sb.terms.get(m, Fraction(0))) % 2)
+        diff = (sa.terms.get(m, Fraction(0)) - sb.terms.get(m, Fraction(0))) % 2
         if diff != 0:
             bad_parity_terms.append(m)
     all_val_masks = set(sa.val_terms.keys()) | set(sb.val_terms.keys())
-    bad_val_terms = [m for m in sorted(all_val_masks) if sa.val_terms.get(m, Fraction(0)) != sb.val_terms.get(m, Fraction(0))]
+    bad_val_terms = [
+        m
+        for m in sorted(all_val_masks)
+        if sa.val_terms.get(m, Fraction(0)) != sb.val_terms.get(m, Fraction(0))
+    ]
     const_pi_diff = (sa.const_pi - sb.const_pi) % 2
     const_val_diff = sa.const_val - sb.const_val
-    global_phase_mismatch = (const_pi_diff != 0 or const_val_diff != 0) and (not mod_phase)
-    equiv = (not linear_diff_wires) and (not bad_parity_terms) and (not bad_val_terms) and (not global_phase_mismatch)
+    global_phase_mismatch = (const_pi_diff != 0 or const_val_diff != 0) and (
+        not mod_phase
+    )
+    equiv = (
+        (not linear_diff_wires)
+        and (not bad_parity_terms)
+        and (not bad_val_terms)
+        and (not global_phase_mismatch)
+    )
     return {
         "equivalent": bool(equiv),
         "unsupported": False,
@@ -888,20 +987,32 @@ def compare_reversible(
         for inst in qc.data:
             nm = inst.operation.name
             if nm not in REVERSIBLE_GATES:
-                raise UnsupportedGateError(f"gate {nm} outside reversible set {sorted(REVERSIBLE_GATES)}")
+                raise UnsupportedGateError(
+                    f"gate {nm} outside reversible set {sorted(REVERSIBLE_GATES)}"
+                )
             if nm == "x" and len(inst.qubits) != 1:
                 raise UnsupportedGateError("x with unexpected arity")
 
     n_a, n_b = qc_a.num_qubits, qc_b.num_qubits
     if n_a != n_b:
-        return {"equivalent": False, "exact": True, "reason": "width mismatch", "num_qubits": n_a}
+        return {
+            "equivalent": False,
+            "exact": True,
+            "reason": "width mismatch",
+            "num_qubits": n_a,
+        }
     n = n_a
 
     if _only_affine_gates(qc_a) and _only_affine_gates(qc_b):
         ra, oa = _simulate_linear_affine(qc_a, n)
         rb, ob = _simulate_linear_affine(qc_b, n)
         eq = ra == rb and oa == ob
-        return {"equivalent": bool(eq), "exact": True, "method": "gf2_affine", "num_qubits": n}
+        return {
+            "equivalent": bool(eq),
+            "exact": True,
+            "method": "gf2_affine",
+            "num_qubits": n,
+        }
 
     if n <= max_exact_qubits:
         width_bits = 1 << n
@@ -949,4 +1060,6 @@ def check_reversible_equivalence(
     seed: int = 12345,
 ) -> bool:
     """Boolean wrapper for :func:`compare_reversible`."""
-    return bool(compare_reversible(qc_a, qc_b, max_exact_qubits, n_samples, seed)["equivalent"])
+    return bool(
+        compare_reversible(qc_a, qc_b, max_exact_qubits, n_samples, seed)["equivalent"]
+    )

@@ -1,0 +1,113 @@
+[
+  {
+    "id": "conf_big_qft_17",
+    "topo": "line",
+    "pass_trace_changes": [],
+    "exact_transpile_5seeds": [
+      {
+        "seed": 0,
+        "twoq": 689,
+        "ok": true,
+        "resid": 1.7732641298477342e-14
+      },
+      {
+        "seed": 1,
+        "twoq": 730,
+        "ok": true,
+        "resid": 1.4578961432341852e-14
+      },
+      {
+        "seed": 2,
+        "twoq": 689,
+        "ok": true,
+        "resid": 1.9090394856684035e-14
+      },
+      {
+        "seed": 3,
+        "twoq": 702,
+        "ok": true,
+        "resid": 1.7743749126337502e-14
+      },
+      {
+        "seed": 4,
+        "twoq": 702,
+        "ok": true,
+        "resid": 1.7578724744638333e-14
+      }
+    ]
+  },
+  {
+    "id": "conf_big_qft_17",
+    "topo": "ibm_ecr",
+    "pass_trace_changes": [],
+    "exact_transpile_5seeds": [
+      {
+        "seed": 0,
+        "twoq": 740,
+        "ok": true,
+        "resid": 5.38818126284565e-09
+      },
+      {
+        "seed": 1,
+        "twoq": 753,
+        "ok": false,
+        "resid": 2.4347477089416692e-08
+      },
+      {
+        "seed": 2,
+        "twoq": 721,
+        "ok": false,
+        "resid": 8.950136912769575e-08
+      },
+      {
+        "seed": 3,
+        "twoq": 732,
+        "ok": true,
+        "resid": 9.51916525803606e-12
+      },
+      {
+        "seed": 4,
+        "twoq": 717,
+        "ok": true,
+        "resid": 5.133960795954971e-09
+      }
+    ]
+  },
+  {
+    "id": "conf_big_qftentangled_17",
+    "topo": "ibm_ecr",
+    "pass_trace_changes": [],
+    "exact_transpile_5seeds": [
+      {
+        "seed": 0,
+        "twoq": 765,
+        "ok": true,
+        "resid": 1.0655372657178906e-11
+      },
+      {
+        "seed": 1,
+        "twoq": 798,
+        "ok": false,
+        "resid": 6.804373686890111e-08
+      },
+      {
+        "seed": 2,
+        "twoq": 783,
+        "ok": true,
+        "resid": 3.025597670337661e-11
+      },
+      {
+        "seed": 3,
+        "twoq": 763,
+        "ok": true,
+        "resid": 2.301001630411266e-12
+      },
+      {
+        "seed": 4,
+        "twoq": 781,
+        "ok": false,
+        "resid": 6.804406817442516e-08
+      }
+    ]
+  }
+]

@@ -71,10 +71,16 @@ def make_coupling_map(topology: str, n: int, bidirectional: bool = True) -> Coup
     return CouplingMap(full)
 
 
-def _coupling_to_topology_graph(n: int, coupling_map, topology: str | None) -> TopologyGraph:
+def _coupling_to_topology_graph(
+    n: int, coupling_map, topology: str | None
+) -> TopologyGraph:
     if coupling_map is not None:
         if isinstance(coupling_map, CouplingMap):
-            edges = [(int(u), int(v)) for u, v in coupling_map.get_edges() if int(u) < n and int(v) < n]
+            edges = [
+                (int(u), int(v))
+                for u, v in coupling_map.get_edges()
+                if int(u) < n and int(v) < n
+            ]
         elif hasattr(coupling_map, "edges"):
             edges = list(coupling_map.edges())
         else:
@@ -144,6 +150,93 @@ def pyzx_push_simplify(qc: QuantumCircuit, full_reduce: bool = True) -> QuantumC
     return _pyzx_to_qiskit(out_circ, flat.num_qubits)
 
 
+def _verify_whole_circuit(
+    qc_ref: QuantumCircuit, qc_cand: QuantumCircuit, tol_l2: float = 1e-9
+) -> bool:
+    """Strict whole-circuit equivalence check for preprocessing guards.
+
+    Exact symbolic / Clifford proof first; dense Operator next when small;
+    otherwise phase-aligned L2 residual on diverse basis+Haar probes with tight 1e-9 bound
+    (never uses loose `1 - |<v|w>|` thresholds that accept O(1e-4) rad angle drift).
+    """
+    if qc_ref.num_qubits != qc_cand.num_qubits:
+        return False
+    try:
+        from verification_suite.independent_equiv import exact_equivalent
+
+        r = exact_equivalent(qc_ref, qc_cand, mod_global_phase=True)
+        if r.get("supported"):
+            return bool(r.get("equivalent"))
+    except Exception:
+        pass
+    try:
+        import numpy as np
+        from qiskit import transpile
+        from qiskit.quantum_info import Operator
+        import qiskit_aer  # noqa: F401
+        from qiskit_aer import AerSimulator
+        from qiskit_aer.library.set_instructions.set_statevector import SetStatevector
+
+        def sim_clean(q):
+            out = QuantumCircuit(q.num_qubits)
+            for inst in q.data:
+                if inst.operation.name in ("barrier", "delay"):
+                    continue
+                out.append(
+                    inst.operation, [q.find_bit(b).index for b in inst.qubits], []
+                )
+            return transpile(
+                out,
+                basis_gates=["cx", "rz", "h", "x", "u", "cz", "ecr"],
+                optimization_level=0,
+            )
+
+        cr, cc = sim_clean(qc_ref), sim_clean(qc_cand)
+        n = qc_ref.num_qubits
+        if n <= 8 and len(cr.data) <= 150 and len(cc.data) <= 150:
+            u1, u2 = Operator(cr).data, Operator(cc).data
+            ip = np.trace(u1.conj().T @ u2)
+            phase = np.exp(-1j * np.angle(ip))
+            return float(np.linalg.norm(u1 - phase * u2) / np.sqrt(2**n)) <= tol_l2
+        rng = np.random.default_rng(20261231)
+        dim = 1 << n
+        probes = []
+        for _ in range(2):
+            v = np.zeros(dim, dtype=np.complex128)
+            v[int(rng.integers(0, dim))] = 1.0
+            probes.append(v)
+        for _ in range(8):
+            v = rng.normal(size=dim) + 1j * rng.normal(size=dim)
+            probes.append(v / np.linalg.norm(v))
+        outs = []
+        for qc_s in (cr, cc):
+            circs = []
+            for psi in probes:
+                c = QuantumCircuit(n)
+                c.append(SetStatevector(psi), list(range(n)))
+                c.compose(qc_s, inplace=True)
+                c.save_statevector()
+                circs.append(c)
+            res = (
+                AerSimulator(method="statevector")
+                .run(circs, max_parallel_threads=1)
+                .result()
+            )
+            outs.append(
+                [
+                    np.asarray(res.get_statevector(i), dtype=np.complex128)
+                    for i in range(len(circs))
+                ]
+            )
+        for v1, v2 in zip(outs[0], outs[1]):
+            ph = np.exp(1j * np.angle(np.vdot(v1, v2)))
+            if float(np.linalg.norm(v2 - ph * v1)) > tol_l2:
+                return False
+        return True
+    except Exception:
+        return False
+
+
 def _emit_block_gates(out: QuantumCircuit, ops, active_sorted):
     for nm, pr, qa in ops:
         gq = [out.qubits[active_sorted[q]] for q in qa]
@@ -177,6 +270,7 @@ def optimize_phase_blocks(
     push_h: bool = False,
     min_block_cx: int = 2,
     require_topology: bool = False,
+    prefer_topology: bool = False,
 ) -> QuantumCircuit:
     """Optimize maximal {x,cx,swap,rz,p,z,s,sdg,t,tdg,cz,cp} blocks.
 
@@ -201,16 +295,23 @@ def optimize_phase_blocks(
     base_qc = qc
     if push_h:
         try:
-            base_qc = pyzx_push_simplify(qc, full_reduce=True)
+            cand_qc = pyzx_push_simplify(qc, full_reduce=True)
+            if _verify_whole_circuit(qc, cand_qc):
+                base_qc = cand_qc
         except Exception:
-            base_qc = qc
+            pass
 
     n_total = base_qc.num_qubits
     topo_full = _coupling_to_topology_graph(n_total, coupling_map, topology)
 
     out = base_qc.copy_empty_like()
     out.global_phase = float(base_qc.global_phase)
-    stats = {"blocks_seen": 0, "blocks_optimized": 0, "cx_before_blocks": 0, "cx_after_blocks": 0}
+    stats = {
+        "blocks_seen": 0,
+        "blocks_optimized": 0,
+        "cx_before_blocks": 0,
+        "cx_after_blocks": 0,
+    }
 
     cur_gates: list = []
     cur_qubits: set[int] = set()
@@ -237,24 +338,44 @@ def optimize_phase_blocks(
             (g2l[u], g2l[v]) for u, v in topo_full.und_edges if u in qset and v in qset
         ]
         gsub = TopologyGraph(m, induced_edges)
+        # For logical mode (prefer_topology=False), the coordinate/uncomp synthesis uses complete-graph
+        # or induced-subgraph structure depending on block topology density; preserve complete-graph
+        # freedom for mode='logical' by letting Candidate C/D use complete graph as designed.
 
         if cx_before < min_block_cx or m < 2:
             _emit_block_gates(out, local_gates, active_sorted)
             stats["cx_after_blocks"] += cx_before
             return
 
-        remaining_time = None if budget_s is None else max(0.0, budget_s - (time.perf_counter() - t_start))
+        remaining_time = (
+            None
+            if budget_s is None
+            else max(0.0, budget_s - (time.perf_counter() - t_start))
+        )
         if remaining_time is not None and remaining_time < 0.02:
             _emit_block_gates(out, local_gates, active_sorted)
             stats["cx_after_blocks"] += cx_before
             return
 
+        gen_mode = "topology" if (require_topology or prefer_topology) else "logical"
+        # In logical mode, provide a dense local topology graph to _finish_and_verify / coords search
+        # only when prefer_topology=False: logical blocks are later routed by Qiskit L3, so restricting
+        # their internal coordinate synthesis to physical induced edges defeats CNOT reduction.
+        topo_for_gen = gsub
+        if gen_mode == "logical" and not coupling_map and topology is not None:
+            # When caller passed topology="line" merely as a placeholder with coupling_map=None,
+            # use full graph for logical synthesis? Keep explicit: caller in H_leapfrog passes
+            # coupling_map=None, topology="line"; use complete graph for logical CNOT reduction.
+            comp_e = [(i, j) for i in range(m) for j in range(m) if i != j]
+            topo_for_gen = TopologyGraph(m, comp_e)
         try:
-            cands = generate_block_candidates(local_gates, m, gsub, seed=seed, mode="logical")
+            cands = generate_block_candidates(
+                local_gates, m, topo_for_gen, seed=seed, mode=gen_mode
+            )
         except Exception:
             cands = []
 
-        # Filter by method and topology requirement and never-regress on logical CX
+        # Filter by method and topology requirement and never-regress.
         valid = []
         for c in cands:
             if method == "coords":
@@ -262,11 +383,20 @@ def optimize_phase_blocks(
                     continue
             elif method != "auto" and c["label"] != method:
                 continue
-            if require_topology and not c["topo_legal"]:
+            if (require_topology or prefer_topology) and not c["topo_legal"]:
                 continue
-            # Strict logical CX reduction only: never permute/reorder blocks on ties (avoids
-            # gratuitous downstream layout perturbations when CNOT count does not drop).
             if c["cx"] < cx_before:
+                if prefer_topology:
+                    pen = 0
+                    for op in c["ops"]:
+                        if op[0] == "cx":
+                            u, v = int(op[1]), int(op[2])
+                            if (min(u, v), max(u, v)) not in gsub.edge_set:
+                                d = int(gsub.dist[u][v])
+                                pen += 2 * max(1, d) - 1
+                    c["_est_cx"] = c["cx"] + pen
+                else:
+                    c["_est_cx"] = c["cx"]
                 valid.append(c)
 
         if not valid:
@@ -274,7 +404,15 @@ def optimize_phase_blocks(
             stats["cx_after_blocks"] += cx_before
             return
 
-        best = min(valid, key=lambda c: (c["cx"], sum(1 for g in c["ops"] if g[0] == "rz"), len(c["ops"])))
+        best = min(
+            valid,
+            key=lambda c: (
+                c.get("_est_cx", c["cx"]),
+                c["cx"],
+                sum(1 for g in c["ops"] if g[0] == "rz"),
+                len(c["ops"]),
+            ),
+        )
         _emit_block_gates(out, best["ops"], active_sorted)
         total_gp += float(best["dgp"])
         stats["blocks_optimized"] += 1

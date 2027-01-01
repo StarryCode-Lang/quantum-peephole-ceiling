@@ -27,7 +27,9 @@ from scipy import stats as sp_stats
 DEFAULT_BOOTSTRAP_B = 5000
 
 
-def _cluster_aggregate(values: np.ndarray, cluster_ids: Optional[Sequence[Any]]) -> tuple[np.ndarray, np.ndarray]:
+def _cluster_aggregate(
+    values: np.ndarray, cluster_ids: Optional[Sequence[Any]]
+) -> tuple[np.ndarray, np.ndarray]:
     """Aggregate per-observation values into cluster means ``m_g`` and cluster sizes ``n_g``.
 
     If ``cluster_ids`` is None, each observation is its own cluster (n_g = 1).
@@ -56,7 +58,9 @@ def _cluster_aggregate(values: np.ndarray, cluster_ids: Optional[Sequence[Any]])
     return sums_arr / cnts_arr, cnts_arr
 
 
-def _cluster_sum_count(values: np.ndarray, cluster_ids: Optional[Sequence[Any]]) -> tuple[np.ndarray, np.ndarray]:
+def _cluster_sum_count(
+    values: np.ndarray, cluster_ids: Optional[Sequence[Any]]
+) -> tuple[np.ndarray, np.ndarray]:
     v = np.asarray(values, dtype=np.float64).ravel()
     if cluster_ids is None:
         return v.copy(), np.ones(len(v), dtype=np.int64)
@@ -76,7 +80,9 @@ def _cluster_sum_count(values: np.ndarray, cluster_ids: Optional[Sequence[Any]])
     return np.asarray(sums, dtype=np.float64), np.asarray(cnts, dtype=np.int64)
 
 
-def _bca_bounds(boot: np.ndarray, observed: float, jack: np.ndarray, ci: float) -> tuple[float, float, dict[str, float]]:
+def _bca_bounds(
+    boot: np.ndarray, observed: float, jack: np.ndarray, ci: float
+) -> tuple[float, float, dict[str, float]]:
     n_boot = len(boot)
     alpha_low = (1.0 - ci) / 2.0
     alpha_high = 1.0 - alpha_low
@@ -102,7 +108,11 @@ def _bca_bounds(boot: np.ndarray, observed: float, jack: np.ndarray, ci: float) 
     a1 = float(np.clip(adj_alpha(alpha_low), 1e-6, 0.999999))
     a2 = float(np.clip(adj_alpha(alpha_high), 0.000001, 0.999999))
     lo, hi = np.quantile(boot, [a1, a2])
-    return float(lo), float(hi), {"z0": z0, "a": a, "alpha_low_eff": a1, "alpha_high_eff": a2}
+    return (
+        float(lo),
+        float(hi),
+        {"z0": z0, "a": a, "alpha_low_eff": a1, "alpha_high_eff": a2},
+    )
 
 
 def cluster_bootstrap(
@@ -187,7 +197,9 @@ def cluster_bootstrap(
     elif method.lower() == "percentile":
         lo, hi, bca_info = p_lo, p_hi, {}
     else:
-        raise ValueError(f"unknown bootstrap method {method}; use 'percentile' or 'bca'")
+        raise ValueError(
+            f"unknown bootstrap method {method}; use 'percentile' or 'bca'"
+        )
 
     ci_width = max(0.0, hi - lo)
     med = float(np.median(v))
@@ -199,10 +211,16 @@ def cluster_bootstrap(
         reasons.append(f"n_clusters={G} < 8 (low statistical power)")
     if ci_width < 1e-15:
         # A zero-width bootstrap CI estimates zero uncertainty — degenerate (constant/extreme sample).
-        reasons.append(f"degenerate zero-width bootstrap CI (width={ci_width:.3e}, bootstrap variance estimate is zero; extreme_dom={extreme_dom})")
+        reasons.append(
+            f"degenerate zero-width bootstrap CI (width={ci_width:.3e}, bootstrap variance estimate is zero; extreme_dom={extreme_dom})"
+        )
     small_warn = bool(reasons)
     if small_warn:
-        warnings.warn(f"cluster_bootstrap small sample warning: {'; '.join(reasons)}", UserWarning, stacklevel=2)
+        warnings.warn(
+            f"cluster_bootstrap small sample warning: {'; '.join(reasons)}",
+            UserWarning,
+            stacklevel=2,
+        )
 
     return {
         "mean": float(obs),
@@ -247,7 +265,13 @@ def wilcoxon_signed_rank(
         d_eff = d
     n_nonzero = int(np.sum(d_eff != 0))
     if len(d_eff) == 0 or n_nonzero == 0:
-        return {"test": "wilcoxon", "p_value": 1.0, "statistic": 0.0, "n": len(d_eff), "note": "all_zero_differences"}
+        return {
+            "test": "wilcoxon",
+            "p_value": 1.0,
+            "statistic": 0.0,
+            "n": len(d_eff),
+            "note": "all_zero_differences",
+        }
     res = sp_stats.wilcoxon(d_eff, alternative=alternative, zero_method="wilcox")
     return {
         "test": "wilcoxon",
@@ -280,6 +304,7 @@ def exact_sign_test(
         return {
             "test": "exact_sign",
             "p_value": 1.0,
+            "n": int(len(d)),
             "n_plus": n_plus,
             "n_minus": n_minus,
             "n_ties": n_ties,
@@ -290,6 +315,7 @@ def exact_sign_test(
     return {
         "test": "exact_sign",
         "p_value": float(res.pvalue),
+        "n": int(len(d)),
         "n_plus": n_plus,
         "n_minus": n_minus,
         "n_ties": n_ties,
@@ -361,7 +387,9 @@ def wtl_counts(
     }
 
 
-def top1_top3_concentration(gains: Sequence[float], item_ids: Optional[Sequence[Any]] = None) -> dict[str, Any]:
+def top1_top3_concentration(
+    gains: Sequence[float], item_ids: Optional[Sequence[Any]] = None
+) -> dict[str, Any]:
     """Concentration of positive gains in the top 1 and top 3 items.
 
     Only strictly positive gains contribute to the denominator ``total_positive_gain``.
@@ -425,7 +453,11 @@ def loco_analysis(values: Sequence[float]) -> dict[str, Any]:
         reasons.append("LOCO range degenerate")
     small_warn = bool(n < 8)
     if small_warn:
-        warnings.warn(f"loco_analysis small sample warning: {', '.join(reasons)}", UserWarning, stacklevel=2)
+        warnings.warn(
+            f"loco_analysis small sample warning: {', '.join(reasons)}",
+            UserWarning,
+            stacklevel=2,
+        )
     return {
         "full_mean": full_mean,
         "loco_mean_avg": loo_mean,
@@ -450,6 +482,7 @@ def compare_methods(
     tie_tol: float = 1e-9,
     lower_is_better: bool = True,
     item_ids: Optional[Sequence[Any]] = None,
+    family_pvalues: Optional[Sequence[float]] = None,
 ) -> dict[str, Any]:
     """One-stop statistical comparison bundle for paired per-instance metrics A vs B.
 
@@ -457,6 +490,20 @@ def compare_methods(
     mean difference favors A; ``gain_for_a = b - a`` is positive when A improves over B).
     Includes cluster bootstrap CI (percentile or BCa), Wilcoxon, exact sign test, W/T/L,
     positive-gain concentration and LOCO sensitivity on A's gain ``b - a``.
+
+    Test unit and multiple-comparison policy
+    ----------------------------------------
+    * When ``cluster_ids`` is provided, repeated observations belonging to the same circuit are
+      first aggregated to cluster means (``_cluster_aggregate``) and the primary
+      ``wilcoxon`` / ``sign_test`` / ``holm_pvalues_wilcoxon_sign`` results are computed on those
+      cluster-level means (``test_unit='cluster_mean'``); treating multiple topology rows of the
+      same circuit as independent samples is thus avoided. The observation-level Wilcoxon result is
+      retained for reference only in ``wilcoxon_obs_level_reference_only``.
+    * The built-in Holm correction (``holm_pvalues_wilcoxon_sign``) covers only the two tests
+      computed inside this function (Wilcoxon and exact sign test, m=2). It is NOT a family-wise
+      correction across methods/topologies/circuits. Pass ``family_pvalues`` with every p-value of
+      a larger pre-specified family to additionally obtain full-family Holm adjusted p-values in
+      ``family_holm_adjusted_p`` (computed with :func:`holm_bonferroni` at ``alpha = 1 - ci``).
     """
     va = np.asarray(a, dtype=np.float64).ravel()
     vb = np.asarray(b, dtype=np.float64).ravel()
@@ -465,11 +512,27 @@ def compare_methods(
     diff = va - vb
     gain_for_a = vb - va
 
-    bs_mean = cluster_bootstrap(diff, cluster_ids=cluster_ids, B=B, seed=seed, ci=ci, method=method)
+    bs_mean = cluster_bootstrap(
+        diff, cluster_ids=cluster_ids, B=B, seed=seed, ci=ci, method=method
+    )
     # Cluster bootstrap of gain_for_a has opposite sign CI: -ci_high, -ci_low (exact symmetry).
     wtl = wtl_counts(va, vb, tie_tol=tie_tol, lower_is_better=lower_is_better)
-    wil = wilcoxon_signed_rank(va, vb)
-    sgn = exact_sign_test(va, vb, tie_tol=max(tie_tol, 1e-12))
+
+    # Observation-level tests (kept for reference / backwards compatibility without clusters).
+    wil_obs = wilcoxon_signed_rank(va, vb)
+    sgn_obs = exact_sign_test(va, vb, tie_tol=max(tie_tol, 1e-12))
+
+    if cluster_ids is not None:
+        cl_a, _ = _cluster_aggregate(va, cluster_ids)
+        cl_b, _ = _cluster_aggregate(vb, cluster_ids)
+        va_test, vb_test = cl_a, cl_b
+        test_unit = "cluster_mean"
+    else:
+        va_test, vb_test = va, vb
+        test_unit = "observation"
+    wil = wilcoxon_signed_rank(va_test, vb_test)
+    sgn = exact_sign_test(va_test, vb_test, tie_tol=max(tie_tol, 1e-12))
+
     conc = top1_top3_concentration(gain_for_a, item_ids=item_ids)
     loco = loco_analysis(gain_for_a)
 
@@ -480,11 +543,22 @@ def compare_methods(
     else:
         loco_cluster = loco
 
-    bs_gain = cluster_bootstrap(gain_for_a, cluster_ids=cluster_ids, B=B, seed=seed, ci=ci, method=method)
-    # Holm-Bonferroni across Wilcoxon and exact sign-test p-values at familywise alpha = 1 - ci.
+    bs_gain = cluster_bootstrap(
+        gain_for_a, cluster_ids=cluster_ids, B=B, seed=seed, ci=ci, method=method
+    )
+    # Holm-Bonferroni across the two tests computed here (Wilcoxon and exact sign-test) only.
     holm = holm_bonferroni([wil["p_value"], sgn["p_value"]], alpha=1.0 - ci)
+    family_holm: Optional[dict[str, Any]] = None
+    if family_pvalues is not None:
+        family_holm = holm_bonferroni(
+            [float(p) for p in family_pvalues], alpha=1.0 - ci
+        )
 
-    small_warn = bool(bs_mean["small_sample_warning"] or bs_gain["small_sample_warning"] or loco["small_sample_warning"])
+    small_warn = bool(
+        bs_mean["small_sample_warning"]
+        or bs_gain["small_sample_warning"]
+        or loco["small_sample_warning"]
+    )
     return {
         "n_obs": int(len(va)),
         "n_clusters": int(bs_mean["n_clusters"]),
@@ -500,10 +574,20 @@ def compare_methods(
         "T": wtl["T"],
         "L": wtl["L"],
         "wtl": wtl,
+        "test_unit": test_unit,
         "wilcoxon": wil,
         "sign_test": sgn,
+        "wilcoxon_obs_level_reference_only": wil_obs,
+        "sign_test_obs_level_reference_only": sgn_obs,
         "holm_pvalues_wilcoxon_sign": holm["adjusted_pvalues"],
         "holm_reject": holm["reject"],
+        "family_holm_adjusted_p": (
+            family_holm["adjusted_pvalues"] if family_holm is not None else None
+        ),
+        "family_holm_reject": family_holm["reject"]
+        if family_holm is not None
+        else None,
+        "family_holm_m": family_holm["m"] if family_holm is not None else None,
         "top1_top3": conc,
         "loco": loco,
         "loco_cluster_level": loco_cluster,
